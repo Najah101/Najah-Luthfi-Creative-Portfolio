@@ -1,9 +1,18 @@
 import './shared/styles/global.css'
+import './sections/hero/hero.css'
+import './sections/videos/videos.css'
+
 import gsap from 'gsap'
 import Lenis from 'lenis'
 
+import { initHero } from './sections/hero/hero.js'
+import { initVideos } from './sections/videos/videos.js'
+
 // Initialize Lenis for smooth scrolling
-const lenis = new Lenis()
+const lenis = new Lenis({
+  lerp: 0.1,
+  smoothWheel: true
+})
 
 // Sync Lenis with GSAP's requestAnimationFrame
 lenis.on('scroll', gsap.ticker.add((time) => {
@@ -13,3 +22,7 @@ lenis.on('scroll', gsap.ticker.add((time) => {
 gsap.ticker.lagSmoothing(0)
 
 console.log("App initialized with GSAP and Lenis.")
+
+// Initialize Sections
+initHero('hero');
+initVideos(lenis);
