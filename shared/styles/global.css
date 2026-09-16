@@ -17,6 +17,10 @@ body {
   min-height: 100vh;
   overflow-x: hidden;
   background-color: var(--bg-primary);
+  background-image: url('../../reference images/reference images (2).png');
+  background-attachment: fixed;
+  background-size: cover;
+  background-position: center;
 }
 
 h1, h2, h3, h4, h5, h6 {

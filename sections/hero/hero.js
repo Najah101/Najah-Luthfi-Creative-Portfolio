@@ -1,5 +1,4 @@
 import * as THREE from 'three';
-import { DitherMaterial } from '../../shared/dither/DitherMaterial.js';
 
 // Import assets so Vite bundles them correctly
 import bgUrl from '../../resources/Hero BG/Layers/BG.png';
@@ -62,25 +61,6 @@ export function initHero(containerId) {
     });
   });
 
-  // Post-processing setup for Dither
-  const renderTarget = new THREE.WebGLRenderTarget(width, height);
-  const orthoCamera = new THREE.OrthographicCamera(-1, 1, 1, -1, 0, 1);
-  const orthoScene = new THREE.Scene();
-  
-  const ditherMaterial = new DitherMaterial();
-  ditherMaterial.uniforms.tDiffuse.value = renderTarget.texture;
-  ditherMaterial.uniforms.uResolution.value.set(width, height);
-  
-  const quad = new THREE.Mesh(new THREE.PlaneGeometry(2, 2), ditherMaterial);
-  orthoScene.add(quad);
-
-  // Mouse tracking
-  const mouse = new THREE.Vector2(-9999, -9999);
-  window.addEventListener('mousemove', (e) => {
-    mouse.x = e.clientX;
-    mouse.y = window.innerHeight - e.clientY;
-  });
-
   let scrollY = window.scrollY;
   window.addEventListener('scroll', () => {
     scrollY = window.scrollY;
@@ -95,15 +75,7 @@ export function initHero(containerId) {
       plane.position.y = (scrollY / depth) * 1.5; 
     });
 
-    ditherMaterial.uniforms.uMouse.value.lerp(mouse, 0.1);
-
-    renderer.setRenderTarget(renderTarget);
-    renderer.clear();
     renderer.render(scene, camera);
-
-    renderer.setRenderTarget(null);
-    renderer.clear();
-    renderer.render(orthoScene, orthoCamera);
   }
 
   animate();
@@ -114,7 +86,5 @@ export function initHero(containerId) {
     camera.aspect = w / h;
     camera.updateProjectionMatrix();
     renderer.setSize(w, h);
-    renderTarget.setSize(w, h);
-    ditherMaterial.uniforms.uResolution.value.set(w, h);
   });
 }

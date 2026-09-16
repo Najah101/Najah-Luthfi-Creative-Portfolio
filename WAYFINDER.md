@@ -9,7 +9,6 @@ Format per entry: what it is → exact path(s) → one line on what lives there 
 ## Shared / Global
 
 - **Design tokens (colors, type scale, spacing):** `/shared/styles/tokens.css` — Defines the black/white palette and typography.
-- **Dither shader utility:** `/shared/dither/` — *not yet created*. This is used by the hero and potentially other sections.
 - **Animation/scroll helpers (Lenis + GSAP setup):** `/shared/motion/` — Initialized in `main.js`.
 - **Nav component:** `/shared/nav/` — *not yet created*. Owns the full-width → floating frosted-glass morph.
 - **Global styles (resets, variables only):** `/shared/styles/reset.css` and `/shared/styles/global.css`.

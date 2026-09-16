@@ -23,6 +23,8 @@ Read this before starting any task. Append to it before ending any session. The 
 ## Session Log
 
 `2026-09-16 — [Project Init] — Initialized Vite, GSAP, Lenis, and architectural directory structure. — Initializing a Vite template directly into a non-empty directory requires generating it in a temp folder and copying it over to avoid deleting existing assets.`
+`2026-09-16 — [Hero & Videos] — Built WebGL parallax clouds, interactive bayer dither flashlight, and Lenis velocity skew. — Three.js orthographic rendering is a must for 2D post-processing. Next time, use standard ES modules imports for images in Vite to guarantee they bundle properly instead of relying on public static folders.`
+`2026-09-16 — [Dither Pivot] — Removed WebGL dither shader in favor of a static CSS background image. — Sometimes simpler CSS approaches (fixed background images) are visually superior and far more performant than complex WebGL shaders.`
 
 ---
 
