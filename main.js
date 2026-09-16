@@ -15,9 +15,9 @@ const lenis = new Lenis({
 })
 
 // Sync Lenis with GSAP's requestAnimationFrame
-lenis.on('scroll', gsap.ticker.add((time) => {
+gsap.ticker.add((time) => {
   lenis.raf(time * 1000)
-}))
+})
 
 gsap.ticker.lagSmoothing(0)
 
