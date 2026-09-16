@@ -22,12 +22,11 @@ Read this before starting any task. Append to it before ending any session. The 
 
 ## Session Log
 
-*(empty — first session hasn't happened yet. Format:)*
-
-`YYYY-MM-DD — [section worked on] — [what was built] — [what to do differently next time, if anything]`
+`2026-09-16 — [Project Init] — Initialized Vite, GSAP, Lenis, and architectural directory structure. — Initializing a Vite template directly into a non-empty directory requires generating it in a temp folder and copying it over to avoid deleting existing assets.`
 
 ---
 
 ## Standing Suggestions (ideas raised but not yet actioned)
 
-*(empty — will fill in as sessions produce ideas Najah hasn't decided on yet)*
+- **Hero Dither Interactive Lighting:** Instead of a static Bayer dither overlay, we could pass the cursor's coordinates to the WebGL shader so the halftone dots grow or shrink depending on their distance to the mouse, simulating a "flashlight" revealing the clouds.
+- **Scroll Velocity Skew:** Hook GSAP into Lenis' velocity output to slightly skew or stretch the selected works videos as they scroll past, giving them a physical, fluid momentum.

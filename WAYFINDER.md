@@ -8,11 +8,11 @@ Format per entry: what it is → exact path(s) → one line on what lives there 
 
 ## Shared / Global
 
-- **Design tokens (colors, type scale, spacing):** `/shared/tokens/` — *not yet created*
-- **Dither shader utility:** `/shared/dither/` — *not yet created*. This is used by the hero and potentially other sections — changing it has cross-section impact, see GEMINI.md's Multi-Agent Structure rule.
-- **Animation/scroll helpers (Lenis + GSAP setup):** `/shared/motion/` — *not yet created*
+- **Design tokens (colors, type scale, spacing):** `/shared/styles/tokens.css` — Defines the black/white palette and typography.
+- **Dither shader utility:** `/shared/dither/` — *not yet created*. This is used by the hero and potentially other sections.
+- **Animation/scroll helpers (Lenis + GSAP setup):** `/shared/motion/` — Initialized in `main.js`.
 - **Nav component:** `/shared/nav/` — *not yet created*. Owns the full-width → floating frosted-glass morph.
-- **Global styles (resets, variables only):** — *not yet created*
+- **Global styles (resets, variables only):** `/shared/styles/reset.css` and `/shared/styles/global.css`.
 
 ## Sections
 
@@ -24,8 +24,8 @@ Format per entry: what it is → exact path(s) → one line on what lives there 
 
 ## Build / Config
 
-- **Entry point:** — *not yet created*
-- **Build config:** — *not yet created*
+- **Entry point:** `/index.html` and `/main.js` — Initializes Lenis, GSAP, and imports global styles.
+- **Build config:** `/vite.config.js` and `/package.json` — Standard Vite Vanilla setup.
 
 ---
 
