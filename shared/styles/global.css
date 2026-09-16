@@ -9,18 +9,20 @@ html {
   font-size: 16px;
   background-color: var(--bg-primary);
   color: var(--text-primary);
-  overflow-x: hidden;
 }
 
 body {
   font-family: var(--font-body);
   min-height: 100vh;
-  overflow-x: hidden;
   background-color: var(--bg-primary);
   background-image: url('../../reference images/reference images (2).png');
   background-attachment: fixed;
   background-size: cover;
   background-position: center;
+}
+
+#app {
+  overflow: clip; /* Modern alternative to overflow: hidden that doesn't break scroll */
 }
 
 h1, h2, h3, h4, h5, h6 {
