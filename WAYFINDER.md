@@ -10,6 +10,7 @@ Format per entry: what it is → exact path(s) → one line on what lives there 
 
 - **Design tokens (colors, type scale, spacing):** `/shared/styles/tokens.css` — Defines the black/white palette and typography.
 - **Animation/scroll helpers (Lenis + GSAP setup):** `/shared/motion/` — Initialized in `main.js`.
+- **Effects (Canvas/WebGL):** `/shared/effects/` — Reusable visual effects components (e.g. `HalftoneText.js`).
 - **Nav component:** `/shared/nav/` — *not yet created*. Owns the full-width → floating frosted-glass morph.
 - **Global styles (resets, variables only):** `/shared/styles/reset.css` and `/shared/styles/global.css`.
 
