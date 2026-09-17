@@ -29,13 +29,16 @@
 }
 
 .nav-logo {
-  font-family: var(--font-display);
-  font-size: 1.75rem;
-  font-weight: 600;
-  color: #ffffff;
+  display: flex;
+  align-items: center;
   text-decoration: none;
-  line-height: 1;
-  letter-spacing: -0.02em;
+}
+
+.nav-logo img {
+  height: 28px;
+  width: auto;
+  display: block;
+  filter: invert(1); /* Assuming the SVG is black, we invert to white for the dark frosted nav */
 }
 
 .nav-links {

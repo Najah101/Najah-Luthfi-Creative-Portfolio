@@ -1,5 +1,3 @@
-import * as THREE from 'three';
-
 // Import assets so Vite bundles them correctly
 import bgUrl from '../../resources/Hero BG/Layers/BG.png';
 import starsUrl from '../../resources/Hero BG/Layers/Stars.png';
@@ -13,78 +11,53 @@ export function initHero(containerId) {
   const container = document.getElementById(containerId);
   if (!container) return;
 
-  const width = window.innerWidth;
-  const height = window.innerHeight;
-
-  const scene = new THREE.Scene();
-  const camera = new THREE.PerspectiveCamera(45, width / height, 0.1, 1000);
-  camera.position.z = 100;
-
-  const renderer = new THREE.WebGLRenderer({ alpha: true, antialias: false });
-  renderer.setSize(width, height);
-  renderer.setPixelRatio(Math.min(window.devicePixelRatio, 2));
-  container.appendChild(renderer.domElement);
-
-  const textureLoader = new THREE.TextureLoader();
   const layerData = [
-    { url: bgUrl, z: 0 },
-    { url: starsUrl, z: 5 },
-    { url: moonUrl, z: 10 },
-    { url: distantCloudsUrl, z: 20 },
-    { url: midCloudsUrl, z: 35 },
-    { url: mainCloudUrl, z: 50 },
-    { url: foreCloudsUrl, z: 70 }
+    { url: bgUrl, z: 0, speed: 0.01 },             // L1 SKY
+    { url: starsUrl, z: 5, speed: 0.05 },          // L2 STARS
+    { url: moonUrl, z: 10, speed: 0.05 },          // L2 MOON
+    { url: distantCloudsUrl, z: 20, speed: 0.15 }, // L3 FAR CLOUDS
+    { url: mainCloudUrl, z: 30, speed: 0.3 },      // L4 MAIN CLOUD TOWER
+    { url: midCloudsUrl, z: 40, speed: 0.6 },      // L5 MIDGROUND CLOUDS
+    { url: foreCloudsUrl, z: 50, speed: 1.2 }      // L6 FOREGROUND CLOUDS
   ];
 
-  const planes = [];
+  const layers = [];
 
   layerData.forEach((layer) => {
-    textureLoader.load(layer.url, (texture) => {
-      const aspect = texture.image.width / texture.image.height;
-      const vFov = camera.fov * Math.PI / 180;
-      const visibleHeight = 2 * Math.tan(vFov / 2) * (camera.position.z - layer.z);
-      // Make it slightly larger to allow parallax scrolling
-      const planeHeight = visibleHeight * 1.3; 
-      const planeWidth = planeHeight * aspect;
-
-      const geometry = new THREE.PlaneGeometry(planeWidth, planeHeight);
-      const material = new THREE.MeshBasicMaterial({ 
-        map: texture, 
-        transparent: true 
-      });
-      const mesh = new THREE.Mesh(geometry, material);
-      mesh.position.z = layer.z;
-      
-      mesh.userData = { zIndex: layer.z };
-      scene.add(mesh);
-      planes.push(mesh);
-    });
+    const el = document.createElement('div');
+    el.classList.add('hero-layer');
+    el.style.backgroundImage = `url("${layer.url}")`;
+    el.style.zIndex = layer.z;
+    container.appendChild(el);
+    layers.push({ el, speed: layer.speed });
   });
 
-  let scrollY = window.scrollY;
-  window.addEventListener('scroll', () => {
-    scrollY = window.scrollY;
-  });
+  let mouseX = 0;
+  let mouseY = 0;
+  let currentX = 0;
+  let currentY = 0;
+
+  window.addEventListener('mousemove', (e) => {
+    // Normalize mouse position to range -0.5 to 0.5
+    mouseX = (e.clientX / window.innerWidth) - 0.5;
+    mouseY = (e.clientY / window.innerHeight) - 0.5;
+  }, { passive: true });
 
   function animate() {
     requestAnimationFrame(animate);
 
-    planes.forEach(plane => {
-      const depth = 100 - plane.userData.zIndex;
-      // Parallax effect
-      plane.position.y = (scrollY / depth) * 1.5; 
-    });
+    // Smooth linear interpolation (lerp)
+    currentX += (mouseX - currentX) * 0.05;
+    currentY += (mouseY - currentY) * 0.05;
 
-    renderer.render(scene, camera);
+    layers.forEach(layer => {
+      // Move layers opposite to mouse direction for 3D effect
+      // Higher speed = closer to camera = moves more
+      const xPos = currentX * layer.speed * -40;
+      const yPos = currentY * layer.speed * -40;
+      layer.el.style.transform = `translate3d(${xPos}px, ${yPos}px, 0)`;
+    });
   }
 
   animate();
-
-  window.addEventListener('resize', () => {
-    const w = window.innerWidth;
-    const h = window.innerHeight;
-    camera.aspect = w / h;
-    camera.updateProjectionMatrix();
-    renderer.setSize(w, h);
-  });
 }

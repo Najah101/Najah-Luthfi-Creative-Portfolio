@@ -4,10 +4,11 @@
     <meta charset="UTF-8" />
     <meta name="viewport" content="width=device-width, initial-scale=1.0" />
     <title>Najah Luthfi — Creative Portfolio</title>
+    <link rel="icon" type="image/svg+xml" href="/resources/Najah Luthfi Logo.svg" />
     <!-- We will need to load a web font for Inter. We can add Didot/Bodoni later if not a local file. -->
     <link rel="preconnect" href="https://fonts.googleapis.com">
     <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600&display=swap" rel="stylesheet">
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600&family=Libre+Baskerville:ital,wght@0,400;0,700;1,400&display=swap" rel="stylesheet">
     <link rel="stylesheet" href="./shared/styles/global.css" />
     <link rel="stylesheet" href="./shared/nav/nav.css" />
     <link rel="stylesheet" href="./sections/hero/hero.css" />
@@ -18,7 +19,7 @@
       <!-- Morphing Nav -->
       <nav id="main-nav">
         <div class="nav-inner">
-          <a href="#" class="nav-logo">NL.</a>
+          <a href="#" class="nav-logo"><img src="./resources/Najah Luthfi Logo.svg" alt="Najah Luthfi Logo" /></a>
           <div class="nav-links">
             <a href="#videos">Works</a>
             <a href="#stills">Stills</a>
@@ -30,7 +31,22 @@
       
       <!-- Hero Section -->
       <section id="hero">
-        <h1 class="hero-title">NAJAH LUTHFI</h1>
+        <h1 class="hero-title">
+          <span class="word-creatively">CREATIVELY</span>
+          <span class="word-obsessed">OBSESSED</span>
+        </h1>
+        <div class="hero-bottom-gradient"></div>
+        <div class="hero-bottom-text">
+          <p class="hero-name">Najah Luthfi</p>
+          <p class="hero-quote">"Obsession is going to<br>beat talent every time"</p>
+          
+          <div class="scroll-indicator">
+            <span>Scroll Down</span>
+            <svg viewBox="0 0 24 24">
+              <path d="M4 9l8 8 8-8"/>
+            </svg>
+          </div>
+        </div>
         <!-- Canvas is injected here by hero.js -->
       </section>
 
