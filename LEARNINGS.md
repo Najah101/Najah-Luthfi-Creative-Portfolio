@@ -32,7 +32,46 @@ Read this before starting any task. Append to it before ending any session. The 
 `2026-09-17 — [Hero Interaction Updates] — Scaled flashlight size and added glass grain overlay. — Remember that Abril Fatface character widths differ drastically from geometric sans fonts, so clamp ratios must be manually dialed in rather than mathematically assuming equal character distribution.`
 ---
 
+# Learnings & Suggestions Log
+
+Read this before starting any task. Append to it before ending any session. The goal: every session starts smarter than the last one, not from zero.
+
+## How to use this file
+
+**Before starting work:** read the Mistakes-to-avoid log below. If today's task touches something already logged, don't repeat it.
+
+**While working:** if you notice your context is filling up mid-task — long file reads, a lot of back-and-forth, a big diff — say so explicitly to Najah and suggest a clean stopping point (e.g. "this is a good point to commit and start fresh — the dither shader work is done and isolated"). Don't silently push through until responses degrade.
+
+**Before ending a session:** add one dated entry below. Keep each entry to 2–4 lines: what got built, anything that took longer than it should have or broke in a non-obvious way, and one specific thing to do differently next time (not a vague "be more careful").
+
+**Also before ending a session:** give Najah 1–3 concrete suggestions for improving the site beyond the literal task — a specific interaction idea, a performance concern worth addressing, a detail that would sharpen the aesthetic. Not generic praise. Skip this if you genuinely have nothing specific.
+
+---
+
+## Mistakes to avoid (append here as they happen)
+
+*(empty — nothing logged yet)*
+
+---
+
+## Session Log
+
+`2026-09-16 — [Project Init] — Initialized Vite, GSAP, Lenis, and architectural directory structure. — Initializing a Vite template directly into a non-empty directory requires generating it in a temp folder and copying it over to avoid deleting existing assets.`
+`2026-09-16 — [Hero & Videos] — Built WebGL parallax clouds, interactive bayer dither flashlight, and Lenis velocity skew. — Three.js orthographic rendering is a must for 2D post-processing. Next time, use standard ES modules imports for images in Vite to guarantee they bundle properly instead of relying on public static folders.`
+`2026-09-16 — [Dither Pivot] — Removed WebGL dither shader in favor of a static CSS background image. — Sometimes simpler CSS approaches (fixed background images) are visually superior and far more performant than complex WebGL shaders.`
+`2026-09-16 — [Nav Bar] — Built GSAP scroll-scrubbed morphing nav. — Always test translucent UI overlays against their actual background layers; a white frosted glass pill over bright white clouds creates illegible text. Solved by pivoting to a dark glass tint.`
+`2026-09-17 — [Cleanup & Parallax] — Replaced Three.js WebGL parallax with a DOM-based implementation and removed the unused Three.js dependency. — Overcomplicating standard parallax with WebGL should be avoided if DOM transforms suffice.`
+`2026-09-17 — [Mouse Parallax] — Switched hero parallax from scroll to mouse-move and fixed layer glitching. — When using DOM elements for parallax, ensure the layers are oversized enough to not reveal edges during extreme translation, and always apply will-change: transform and backface-visibility: hidden to prevent rendering glitches.`
+`2026-09-17 — [Hero Interaction] — Implemented flashlight hover mask on text to reveal a quote inside a stroked circle cursor. — CSS mask-image with radial gradients synced to mouse coordinates in GSAP ticker creates a highly polished matte effect without needing complex SVG clip-paths.`
+`2026-09-17 — [Hero Interaction Updates] — Scaled flashlight size and added glass grain overlay. — Remember that Abril Fatface character widths differ drastically from geometric sans fonts, so clamp ratios must be manually dialed in rather than mathematically assuming equal character distribution.`
+---
+
 ## Standing Suggestions (ideas raised but not yet actioned)
 
 - **Hero Dither Interactive Lighting:** Instead of a static Bayer dither overlay, we could pass the cursor's coordinates to the WebGL shader so the halftone dots grow or shrink depending on their distance to the mouse, simulating a "flashlight" revealing the clouds.
 - **Scroll Velocity Skew:** Hook GSAP into Lenis' velocity output to slightly skew or stretch the selected works videos as they scroll past, giving them a physical, fluid momentum.
+- **Halftone Dissolve Animation:** The new CSS halftone effect could be animated by slightly rotating or shifting the radial mask positions on mouse move, giving the "eroded edges" a parallax dust feel.
+
+`2026-09-17 — [Effects Pivot] — Scrapped the complex Canvas-based HalftoneText dissolve component in favor of a pure CSS approach using radial-gradient masks and background-clip. — When a visual effect can be achieved by compositing static CSS masks (like punching holes with destination-out), avoid over-engineering it with Canvas pixel manipulation. CSS is far more performant and responsive by default.`
+`2026-09-17 — [Hero Title Pivot] — Replaced HTML/CSS text-based title and dither hover effects with a static PNG image from resources. — Be careful not to aggressively remove global event listeners (like mousemove) when removing a specific effect, as other features (like the cloud parallax) might still depend on them.`
+`2026-09-17 — [Hit-Testing] — Implemented per-pixel alpha hit-testing for the hero image hover state using a cached offscreen canvas ImageData array. — Extracting pixel data once and caching the Uint8ClampedArray for 1D index lookups during requestAnimationFrame is extremely performant compared to calling getImageData continuously.`

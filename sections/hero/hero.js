@@ -37,46 +37,97 @@ export function initHero(containerId) {
   let currentX = 0;
   let currentY = 0;
 
-  // Mask logic variables
-  const hitArea = document.querySelector('.hero-text-hit-area');
-  const baseTitle = document.querySelector('.base-title');
-  const blurredTitleWrapper = document.querySelector('.blurred-title-wrapper');
-  const matteContainer = document.querySelector('.hero-matte-container');
-  const customCursor = document.getElementById('custom-cursor');
-  
-  let targetMaskRadius = 0;
-  let currentMaskRadius = 0;
-  let localMouseX = window.innerWidth / 2;
-  let localMouseY = window.innerHeight / 2;
-  let currentLocalX = window.innerWidth / 2;
-  let currentLocalY = window.innerHeight / 2;
+  let rawMouseX = window.innerWidth / 2;
+  let rawMouseY = window.innerHeight / 2;
 
   window.addEventListener('mousemove', (e) => {
+    rawMouseX = e.clientX;
+    rawMouseY = e.clientY;
     // Normalize mouse position to range -0.5 to 0.5
     mouseX = (e.clientX / window.innerWidth) - 0.5;
     mouseY = (e.clientY / window.innerHeight) - 0.5;
-    
-    if (hitArea) {
-      const rect = hitArea.getBoundingClientRect();
-      localMouseX = e.clientX - rect.left;
-      localMouseY = e.clientY - rect.top;
-    }
   }, { passive: true });
 
-  if (hitArea) {
-    hitArea.addEventListener('mouseenter', () => {
-      targetMaskRadius = 43; // 86px diameter circle
-      if (customCursor) customCursor.classList.add('is-hovering-text');
-    });
-    
-    hitArea.addEventListener('mouseleave', () => {
-      targetMaskRadius = 0;
-      if (customCursor) customCursor.classList.remove('is-hovering-text');
-    });
+  const heroImage = document.querySelector('.hero-image-title');
+  const customCursor = document.getElementById('custom-cursor');
+  
+  let textBounds = null;
+  let imageWidth = 0;
+  let imageHeight = 0;
+
+  if (heroImage && customCursor) {
+    if (heroImage.complete) {
+      setupHitTest();
+    } else {
+      heroImage.addEventListener('load', setupHitTest);
+    }
+
+    function setupHitTest() {
+      const canvas = document.createElement('canvas');
+      imageWidth = heroImage.naturalWidth;
+      imageHeight = heroImage.naturalHeight;
+      
+      if (imageWidth === 0 || imageHeight === 0) return;
+
+      canvas.width = imageWidth;
+      canvas.height = imageHeight;
+      
+      const ctx = canvas.getContext('2d', { willReadFrequently: true });
+      ctx.drawImage(heroImage, 0, 0);
+      
+      try {
+        const data = ctx.getImageData(0, 0, imageWidth, imageHeight).data;
+        let minX = imageWidth, maxX = 0, minY = imageHeight, maxY = 0;
+        let found = false;
+        
+        for (let y = 0; y < imageHeight; y++) {
+          for (let x = 0; x < imageWidth; x++) {
+            const alpha = data[(y * imageWidth + x) * 4 + 3];
+            if (alpha > 10) {
+              if (x < minX) minX = x;
+              if (x > maxX) maxX = x;
+              if (y < minY) minY = y;
+              if (y > maxY) maxY = y;
+              found = true;
+            }
+          }
+        }
+        
+        if (found) {
+          textBounds = { minX, maxX, minY, maxY };
+        }
+      } catch (e) {
+        console.warn("Could not read image data for bounding box calculation.", e);
+      }
+    }
   }
 
   function animate() {
     requestAnimationFrame(animate);
+
+    // Bounding box hit-testing
+    if (textBounds && heroImage && customCursor) {
+      const rect = heroImage.getBoundingClientRect();
+      
+      if (rawMouseX >= rect.left && rawMouseX <= rect.right && 
+          rawMouseY >= rect.top && rawMouseY <= rect.bottom) {
+          
+        const scaleX = imageWidth / rect.width;
+        const scaleY = imageHeight / rect.height;
+        
+        const localX = Math.floor((rawMouseX - rect.left) * scaleX);
+        const localY = Math.floor((rawMouseY - rect.top) * scaleY);
+        
+        if (localX >= textBounds.minX && localX <= textBounds.maxX && 
+            localY >= textBounds.minY && localY <= textBounds.maxY) {
+          customCursor.classList.add('is-hovering-text');
+        } else {
+          customCursor.classList.remove('is-hovering-text');
+        }
+      } else {
+        customCursor.classList.remove('is-hovering-text');
+      }
+    }
 
     // Smooth linear interpolation (lerp)
     currentX += (mouseX - currentX) * 0.05;
@@ -90,41 +141,7 @@ export function initHero(containerId) {
       layer.el.style.transform = `translate3d(${xPos}px, ${yPos}px, 0)`;
     });
 
-    if (hitArea && baseTitle && matteContainer) {
-      currentMaskRadius += (targetMaskRadius - currentMaskRadius) * 0.15;
-      currentLocalX += (localMouseX - currentLocalX) * 0.15;
-      currentLocalY += (localMouseY - currentLocalY) * 0.15;
 
-      if (currentMaskRadius > 0.1) {
-        // Crisp base text hides inside circle (R) but is fully visible everywhere else
-        const baseMask = `radial-gradient(circle at ${currentLocalX}px ${currentLocalY}px, transparent ${currentMaskRadius}px, black ${currentMaskRadius + 1}px)`;
-        
-        // Blurred text is visible ONLY between R and R+25 (creates the glowing blurred halo)
-        const blurredMask = `radial-gradient(circle at ${currentLocalX}px ${currentLocalY}px, transparent ${currentMaskRadius}px, black ${currentMaskRadius + 5}px, transparent ${currentMaskRadius + 25}px)`;
-        
-        // Matte text is visible ONLY inside R
-        const matteMask = `radial-gradient(circle at ${currentLocalX}px ${currentLocalY}px, black ${currentMaskRadius - 2}px, transparent ${currentMaskRadius}px)`;
-        
-        baseTitle.style.webkitMaskImage = baseMask;
-        baseTitle.style.maskImage = baseMask;
-        
-        if (blurredTitleWrapper) {
-          blurredTitleWrapper.style.webkitMaskImage = blurredMask;
-          blurredTitleWrapper.style.maskImage = blurredMask;
-          blurredTitleWrapper.style.opacity = 1;
-        }
-
-        matteContainer.style.webkitMaskImage = matteMask;
-        matteContainer.style.maskImage = matteMask;
-        matteContainer.style.opacity = 1;
-
-      } else {
-        baseTitle.style.webkitMaskImage = 'none';
-        baseTitle.style.maskImage = 'none';
-        matteContainer.style.opacity = 0;
-        if (blurredTitleWrapper) blurredTitleWrapper.style.opacity = 0;
-      }
-    }
   }
 
   animate();
