@@ -8,6 +8,7 @@ import Lenis from 'lenis'
 import { initHero } from './sections/hero/hero.js'
 import { initVideos } from './sections/videos/videos.js'
 import { initNav } from './shared/nav/nav.js'
+import { initCursor } from './shared/cursor/cursor.js'
 
 // Initialize Lenis for smooth scrolling
 const lenis = new Lenis({
@@ -25,6 +26,7 @@ gsap.ticker.lagSmoothing(0)
 console.log("App initialized with GSAP and Lenis.")
 
 // Initialize Sections
+initCursor();
 initNav()
 initHero('hero');
 initVideos(lenis);
