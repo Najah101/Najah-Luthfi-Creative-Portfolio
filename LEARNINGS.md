@@ -28,7 +28,8 @@ Read this before starting any task. Append to it before ending any session. The 
 `2026-09-16 — [Nav Bar] — Built GSAP scroll-scrubbed morphing nav. — Always test translucent UI overlays against their actual background layers; a white frosted glass pill over bright white clouds creates illegible text. Solved by pivoting to a dark glass tint.`
 `2026-09-17 — [Cleanup & Parallax] — Replaced Three.js WebGL parallax with a DOM-based implementation and removed the unused Three.js dependency. — Overcomplicating standard parallax with WebGL should be avoided if DOM transforms suffice.`
 `2026-09-17 — [Mouse Parallax] — Switched hero parallax from scroll to mouse-move and fixed layer glitching. — When using DOM elements for parallax, ensure the layers are oversized enough to not reveal edges during extreme translation, and always apply will-change: transform and backface-visibility: hidden to prevent rendering glitches.`
-
+`2026-09-17 — [Hero Interaction] — Implemented flashlight hover mask on text to reveal a quote inside a stroked circle cursor. — CSS mask-image with radial gradients synced to mouse coordinates in GSAP ticker creates a highly polished matte effect without needing complex SVG clip-paths.`
+`2026-09-17 — [Hero Interaction Updates] — Scaled flashlight size and added glass grain overlay. — Remember that Abril Fatface character widths differ drastically from geometric sans fonts, so clamp ratios must be manually dialed in rather than mathematically assuming equal character distribution.`
 ---
 
 ## Standing Suggestions (ideas raised but not yet actioned)

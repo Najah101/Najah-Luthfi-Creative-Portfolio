@@ -8,7 +8,7 @@
     <!-- We will need to load a web font for Inter. We can add Didot/Bodoni later if not a local file. -->
     <link rel="preconnect" href="https://fonts.googleapis.com">
     <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600&family=Libre+Baskerville:ital,wght@0,400;0,700;1,400&family=Montserrat:wght@100..900&display=swap" rel="stylesheet">
+    <link href="https://fonts.googleapis.com/css2?family=Abril+Fatface&family=Barlow+Condensed:ital,wght@1,900&family=Inter:wght@400;500;600&family=Libre+Baskerville:ital,wght@0,400;0,700;1,400&family=Montserrat:wght@100..900&display=swap" rel="stylesheet">
     <link rel="stylesheet" href="./shared/styles/global.css" />
     <link rel="stylesheet" href="./shared/nav/nav.css" />
     <link rel="stylesheet" href="./sections/hero/hero.css" />
@@ -18,11 +18,23 @@
   <body>
     <!-- Custom Tracking Cursor -->
     <div id="custom-cursor">
-      <svg viewBox="94.74 259.25 65.9 57.07">
-        <polygon points="127.69 259.25 94.74 316.32 160.64 316.32 127.69 259.25"/>
-      </svg>
+      <div class="cursor-visual">
+        <svg viewBox="0 0 86 86">
+          <!-- The 'd' attribute will be transitioned via CSS -->
+          <path class="cursor-path" d="M 43,35.5 C 43,35.5 51.6,50.5 51.6,50.5 C 51.6,50.5 43,50.5 43,50.5 C 43,50.5 34.4,50.5 34.4,50.5 C 34.4,50.5 43,35.5 43,35.5 Z" />
+        </svg>
+      </div>
     </div>
     
+    <!-- SVG Filters -->
+    <svg width="0" height="0" style="position:absolute; width:0; height:0; pointer-events:none;">
+      <filter id="grain-overlay">
+        <feTurbulence type="fractalNoise" baseFrequency="1.2" numOctaves="3" result="noise" />
+        <feColorMatrix type="matrix" values="0 0 0 0 0  0 0 0 0 0  0 0 0 0 0  0 0 0 0.3 0" in="noise" result="coloredNoise" />
+        <feBlend in="SourceGraphic" in2="coloredNoise" mode="multiply" />
+      </filter>
+    </svg>
+
     <div id="app">
       <!-- Morphing Nav -->
       <nav id="main-nav">
@@ -39,10 +51,21 @@
       
       <!-- Hero Section -->
       <section id="hero">
-        <h1 class="hero-title">
-          <span class="word-creatively">CREATIVELY</span>
-          <span class="word-obsessed">OBSESSED</span>
-        </h1>
+        <div class="hero-text-hit-area">
+          <h1 class="hero-title base-title">
+            <span class="word-creatively">CREATIVELY</span>
+            <span class="word-obsessed">OBSESSED</span>
+          </h1>
+          <div class="blurred-title-wrapper">
+            <h1 class="hero-title blurred-title">
+              <span class="word-creatively">CREATIVELY</span>
+              <span class="word-obsessed">OBSESSED</span>
+            </h1>
+          </div>
+          <div class="hero-matte-container">
+            <h2 class="matte-quote">OBSESSION IS GOING TO<br/>BEAT TALENT EVERY TIME</h2>
+          </div>
+        </div>
         <div class="hero-bottom-gradient"></div>
         <div class="hero-bottom-text">
           <p class="hero-name">Najah Luthfi</p>

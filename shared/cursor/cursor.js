@@ -15,6 +15,9 @@ export function initCursor() {
     mouseY = e.clientY;
   });
 
+  let currentOffsetX = -33;
+  let currentOffsetY = -28;
+
   gsap.ticker.add(() => {
     // Lerp position for smooth trailing effect
     const dx = mouseX - cursorX;
@@ -25,24 +28,32 @@ export function initCursor() {
     // Calculate rotation angle
     const distance = Math.sqrt(dx * dx + dy * dy);
     if (distance > 0.5) {
-      // atan2 gives direction of movement. Add 90deg because triangle points UP (0, -1) by default
-      // Using GSAP's short rotation interpolation if we were using gsap.to, 
-      // but direct math is fine for continuous ticker updates.
-      // To prevent flipping from 180 to -180, we just set the raw angle.
       let targetAngle = Math.atan2(dy, dx) * (180 / Math.PI) + 90;
-      
-      // Calculate shortest path rotation
       let angleDiff = targetAngle - angle;
-      // Normalize angle difference to -180 to 180
       angleDiff = (angleDiff + 540) % 360 - 180;
-      
-      // Lerp the angle for organic movement
       angle += angleDiff * 0.2;
     }
 
-    // Translate so the top-center (the head) is positioned relative to cursor
-    // Since width is 17.25px, we subtract 8.6px from X to center it, then add offsets.
-    // Offsetting +10px X and +15px Y keeps it visually clear of the system arrow cursor.
-    cursor.style.transform = `translate3d(${cursorX - 8.6 + 10}px, ${cursorY + 15}px, 0) rotate(${angle}deg)`;
+    const isHovering = cursor.classList.contains('is-hovering-text');
+    // If hovering, we don't want the cursor to rotate, we want the circle straight (or it doesn't matter, but 0 is safe)
+    const targetAngleMult = isHovering ? 0 : 1;
+    
+    // Target offsets for the 86x86 container:
+    // Normal triangle: center of 86 box should be at mouseX + 10, mouseY + 15 => offset -33, -28
+    // Hover circle: center of 86 box should be exactly at mouseX, mouseY => offset -43, -43
+    const targetOffsetX = isHovering ? -43 : -33;
+    const targetOffsetY = isHovering ? -43 : -28;
+
+    currentOffsetX += (targetOffsetX - currentOffsetX) * 0.15;
+    currentOffsetY += (targetOffsetY - currentOffsetY) * 0.15;
+    
+    // We can lerp the angle multiplier to smooth it
+    // Or we just rotate the inner visual
+    const visual = cursor.querySelector('.cursor-visual');
+    if (visual) {
+       visual.style.transform = `rotate(${angle * targetAngleMult}deg)`;
+    }
+
+    cursor.style.transform = `translate3d(${cursorX + currentOffsetX}px, ${cursorY + currentOffsetY}px, 0)`;
   });
 }

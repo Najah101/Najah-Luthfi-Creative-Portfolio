@@ -2,16 +2,36 @@
   position: fixed;
   top: 0;
   left: 0;
-  width: 17.25px; /* 25% smaller */
-  height: 15px;
+  width: 86px;
+  height: 86px;
   pointer-events: none;
   z-index: 9999;
-  /* Pivot around the top-center point (the head of the triangle) */
-  transform-origin: 50% 0%; 
+  transform-origin: 50% 50%; 
+}
+
+.cursor-visual {
+  position: relative;
+  width: 100%;
+  height: 100%;
 }
 
 #custom-cursor svg {
+  position: absolute;
+  top: 0;
+  left: 0;
   width: 100%;
   height: 100%;
-  fill: #ffffff; /* Solid white */
+}
+
+.cursor-path {
+  fill: #ffffff;
+  stroke: transparent;
+  stroke-width: 1.5px;
+  transition: all 0.4s cubic-bezier(0.175, 0.885, 0.32, 1.275);
+}
+
+#custom-cursor.is-hovering-text .cursor-path {
+  d: path("M 43,0 C 66.75,0 86,19.25 86,43 C 86,66.75 66.75,86 43,86 C 19.25,86 0,66.75 0,43 C 0,19.25 19.25,0 43,0 Z");
+  fill: transparent;
+  stroke: #ffffff;
 }
