@@ -20,33 +20,91 @@
   backface-visibility: hidden;
 }
 
-.hero-title {
+.hero-text-hit-area {
   position: absolute;
   top: 50%;
   left: 50%;
   transform: translate(-50%, -50%);
-  color: #FFDE00; /* Vibrant yellow */
-  font-family: "Awesome Shorten", "Didot", "Bodoni MT", serif;
+  width: max-content;
+  height: max-content;
   z-index: 35;
+  cursor: none;
+}
+
+.hero-title {
+  color: #FFDE00; /* Vibrant yellow */
+  font-family: "Abril Fatface", "Didot", "Bodoni MT", serif;
   pointer-events: none;
   text-align: center;
   display: flex;
   flex-direction: column;
   align-items: center;
   width: 100vw;
+  /* Mask will be applied via JS */
 }
 
 .word-creatively {
-  font-size: clamp(7.5rem, 18vw, 15rem);
+  font-size: clamp(5.625rem, 13.5vw, 11.25rem);
   line-height: 0.8;
   letter-spacing: -0.02em;
 }
 
 .word-obsessed {
-  font-size: clamp(9.375rem, 22.5vw, 18.75rem); /* 1.25x larger than creative */
+  font-size: clamp(6.35rem, 15.25vw, 12.7rem);
   line-height: 0.8;
   letter-spacing: -0.02em;
   margin-top: -0.05em;
+}
+
+.blurred-title-wrapper {
+  position: absolute;
+  top: 0;
+  left: 0;
+  width: 100%;
+  height: 100%;
+  pointer-events: none;
+  opacity: 0; /* Updated via JS */
+}
+
+.blurred-title {
+  position: absolute;
+  top: 0; 
+  left: 0;
+  width: 100vw;
+  color: #FFDE00;
+  filter: blur(8px) url(#grain-overlay);
+  pointer-events: none;
+  text-align: center;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+}
+
+.hero-matte-container {
+  position: absolute;
+  top: 0;
+  left: 0;
+  width: 100%;
+  height: 100%;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  pointer-events: none;
+  opacity: 0;
+  /* Mask will be applied via JS */
+}
+
+.matte-quote {
+  font-family: "Barlow Condensed", sans-serif;
+  font-weight: 900;
+  font-style: italic;
+  font-size: clamp(4.125rem, 9.9vw, 8.25rem);
+  color: #FFFFFF;
+  text-align: center;
+  line-height: 0.85;
+  margin: 0;
+  white-space: nowrap;
 }
 
 .hero-bottom-gradient {
