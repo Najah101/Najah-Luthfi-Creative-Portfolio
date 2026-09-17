@@ -1,0 +1,17 @@
+#custom-cursor {
+  position: fixed;
+  top: 0;
+  left: 0;
+  width: 17.25px; /* 25% smaller */
+  height: 15px;
+  pointer-events: none;
+  z-index: 9999;
+  /* Pivot around the top-center point (the head of the triangle) */
+  transform-origin: 50% 0%; 
+}
+
+#custom-cursor svg {
+  width: 100%;
+  height: 100%;
+  fill: #ffffff; /* Solid white */
+}
