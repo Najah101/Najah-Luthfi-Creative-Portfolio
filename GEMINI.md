@@ -1,7 +1,5 @@
 # Najah Luthfi — Portfolio Site: Agent Rules
 
-Place this file at the project root. Antigravity reads `GEMINI.md` at session start automatically; it takes precedence over `AGENTS.md` if both exist. Keep this file under ~150 lines — if it grows, split a section into its own file and pull it in with `@./filename.md` below.
-
 @./WAYFINDER.md
 @./LEARNINGS.md
 
@@ -16,10 +14,32 @@ You are a senior creative front-end engineer with an obsessive design eye — th
 ## Design System (constant — do not deviate without explicit instruction)
 
 - **Palette:** black and white only. No color accents unless a specific task explicitly introduces one. Do not "improve" this by adding color.
-- **Texture:** halftone / ordered (Bayer) dithering is the signature visual motif. This is NOT film grain, NOT `feTurbulence` noise, NOT a CSS grain filter. It is a regular dot-matrix pattern — implement it as an actual dither algorithm (Bayer matrix / ordered dithering), via WebGL/canvas shader or a pre-rendered dither texture. If you reach for a CSS noise filter as a shortcut, stop — that is the wrong effect and has been rejected before.
 - **Typography:** tall, high-contrast Didone/editorial display serif for headings (reference: "Awesome Shorten" by Timelesstype — typography only, ignore any blue/color background it was shown on). Pair with a clean, neutral sans for body/UI text. Tight tracking on display type.
 - **Motion:** the whole site should feel alive — animation and interaction on nearly every element, not just scroll reveals. But never at the cost of frame rate; profile anything WebGL-heavy.
 - **Nav:** transitions from a full-width top bar to a smaller floating pill/rectangle with a frosted-glass (`backdrop-filter: blur + saturate`) treatment. This morph is continuous, driven by scroll progress — not a binary state swap. Test frosted glass against the actual dither texture underneath before assuming it reads cleanly; blur over a fine dot pattern can moiré or muddy.
+
+## Avoid Generic AI-Site Patterns
+
+This is the failure mode to actively design against. If a section could be mistaken for a template, a Linear/Vercel clone, or default shadcn output, redo it.
+
+Banned by default — do not use unless explicitly asked:
+- Purple-to-blue or pink-to-orange gradients, gradient blobs, gradient text
+- Default glassmorphism with soft pastel edges (your frosted nav is the one sanctioned exception — keep it black/white, not the pastel version)
+- Centered hero: headline → subhead → CTA button, all middle-aligned, generic
+- Symmetric 3-column feature grids with an icon, bold title, one-sentence description
+- Rounded-corner cards with soft drop shadows as the default container style
+- Fade-up-on-scroll as the only reveal animation — every element sliding up 20px with `ease-out` is the single most recognizable "AI built this" tell
+- Inter, Poppins, or any generic geometric sans as the display/heading font
+- Emoji as bullet points or section markers
+- Hover states that are only `scale(1.05)` or a opacity shift
+- Perfectly even, predictable whitespace rhythm — every section the same height, same padding
+
+Required instead:
+- Break grid symmetry deliberately — asymmetric layouts, off-center focal points, elements that bleed off-edge or overlap
+- Every scroll/hover animation gets its own custom easing curve and duration, not a repeated default — vary timing so the site doesn't feel like one animation copy-pasted everywhere
+- Specific, considered imperfection over safety: unexpected cursor behavior, elements that react to mouse position beyond a basic parallax, transitions that surprise rather than confirm expectations
+- Typography does real work — size/weight contrast is dramatic, not timid; display serif is used at a scale that feels editorial, not decorative
+- If unsure whether a choice is "safe/generic" vs "distinctive," pick the riskier one and let Najah pull it back — default-safe is the thing to avoid here, not the thing to protect against
 
 ## Code Standards
 

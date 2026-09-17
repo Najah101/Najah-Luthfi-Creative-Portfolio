@@ -26,6 +26,8 @@ Read this before starting any task. Append to it before ending any session. The 
 `2026-09-16 — [Hero & Videos] — Built WebGL parallax clouds, interactive bayer dither flashlight, and Lenis velocity skew. — Three.js orthographic rendering is a must for 2D post-processing. Next time, use standard ES modules imports for images in Vite to guarantee they bundle properly instead of relying on public static folders.`
 `2026-09-16 — [Dither Pivot] — Removed WebGL dither shader in favor of a static CSS background image. — Sometimes simpler CSS approaches (fixed background images) are visually superior and far more performant than complex WebGL shaders.`
 `2026-09-16 — [Nav Bar] — Built GSAP scroll-scrubbed morphing nav. — Always test translucent UI overlays against their actual background layers; a white frosted glass pill over bright white clouds creates illegible text. Solved by pivoting to a dark glass tint.`
+`2026-09-17 — [Cleanup & Parallax] — Replaced Three.js WebGL parallax with a DOM-based implementation and removed the unused Three.js dependency. — Overcomplicating standard parallax with WebGL should be avoided if DOM transforms suffice.`
+`2026-09-17 — [Mouse Parallax] — Switched hero parallax from scroll to mouse-move and fixed layer glitching. — When using DOM elements for parallax, ensure the layers are oversized enough to not reveal edges during extreme translation, and always apply will-change: transform and backface-visibility: hidden to prevent rendering glitches.`
 
 ---
 
