@@ -39,6 +39,8 @@ export function initHero(containerId) {
 
   let rawMouseX = window.innerWidth / 2;
   let rawMouseY = window.innerHeight / 2;
+  let maskX = rawMouseX;
+  let maskY = rawMouseY;
 
   window.addEventListener('mousemove', (e) => {
     rawMouseX = e.clientX;
@@ -50,6 +52,7 @@ export function initHero(containerId) {
 
   const heroImage = document.querySelector('.hero-image-title');
   const customCursor = document.getElementById('custom-cursor');
+  const heroHitArea = document.querySelector('.hero-text-hit-area');
   
   let textBounds = null;
   let imageWidth = 0;
@@ -121,17 +124,31 @@ export function initHero(containerId) {
         if (localX >= textBounds.minX && localX <= textBounds.maxX && 
             localY >= textBounds.minY && localY <= textBounds.maxY) {
           customCursor.classList.add('is-hovering-text');
+          if (heroHitArea) heroHitArea.classList.add('is-hovering');
         } else {
           customCursor.classList.remove('is-hovering-text');
+          if (heroHitArea) heroHitArea.classList.remove('is-hovering');
         }
       } else {
         customCursor.classList.remove('is-hovering-text');
+        if (heroHitArea) heroHitArea.classList.remove('is-hovering');
       }
     }
 
     // Smooth linear interpolation (lerp)
     currentX += (mouseX - currentX) * 0.05;
     currentY += (mouseY - currentY) * 0.05;
+
+    if (heroHitArea) {
+      maskX += (rawMouseX - maskX) * 0.15;
+      maskY += (rawMouseY - maskY) * 0.15;
+
+      const rect = heroHitArea.getBoundingClientRect();
+      const localX = maskX - rect.left;
+      const localY = maskY - rect.top;
+      heroHitArea.style.setProperty('--mouse-x', `${localX}px`);
+      heroHitArea.style.setProperty('--mouse-y', `${localY}px`);
+    }
 
     layers.forEach(layer => {
       // Move layers opposite to mouse direction for 3D effect
