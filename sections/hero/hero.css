@@ -27,16 +27,30 @@
   transform: translate(-50%, -50%);
   width: max-content;
   height: max-content;
-  z-index: 35;
+  z-index: 45;
   cursor: none;
+  display: grid;
 }
 
-.hero-image-title {
+.hero-image-title,
+.hero-image-hover {
   width: 108vw;
   max-width: 1200px;
   height: auto;
   pointer-events: none;
   display: block;
+  grid-area: 1 / 1;
+}
+
+.hero-image-hover {
+  mask-image: radial-gradient(circle 42px at var(--mouse-x, -100px) var(--mouse-y, -100px), black 100%, transparent 100%);
+  -webkit-mask-image: radial-gradient(circle 42px at var(--mouse-x, -100px) var(--mouse-y, -100px), black 100%, transparent 100%);
+  opacity: 0;
+  transition: opacity 0.2s ease;
+}
+
+.hero-text-hit-area.is-hovering .hero-image-hover {
+  opacity: 1;
 }
 
 .hero-bottom-gradient {
@@ -68,14 +82,7 @@
 
 .hero-name {
   font-size: 1.45rem;
-  margin-bottom: 0.1rem;
-}
-
-.hero-quote {
-  font-size: 1.15rem;
-  opacity: 0.8;
-  line-height: 1.4;
-  font-style: italic;
+  font-weight: 700;
   margin-bottom: 1.5rem;
 }
 
