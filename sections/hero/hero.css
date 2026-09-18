@@ -145,14 +145,14 @@
 }
 
 .hero-text-hit-area.is-hovering.is-revealed .hero-image-hover {
-  --mask-radius: 1500px;
-  --mask-edge: 750px;
+  --mask-radius: 800px;
+  --mask-edge: 400px;
   transition-duration: 3s;
 }
 
 .hero-text-hit-area.is-hovering.is-revealed .hero-image-title {
-  --mask-radius: 1500px;
-  --mask-edge: 750px;
+  --mask-radius: 800px;
+  --mask-edge: 400px;
   transition-duration: 3s;
 }
 

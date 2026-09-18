@@ -23,12 +23,6 @@
   width: 100%;
   height: 100%;
   overflow: visible;
-  transition: transform 0.4s cubic-bezier(0.25, 1, 0.5, 1);
-}
-
-#custom-cursor.is-revealed-cursor svg {
-  transform: scale(35);
-  transition-duration: 3s;
 }
 
 .cursor-path {
@@ -36,7 +30,13 @@
   stroke: transparent;
   stroke-width: 1.5px;
   vector-effect: non-scaling-stroke;
+  transform-origin: 43px 43px;
   transition: all 0.4s cubic-bezier(0.25, 1, 0.5, 1);
+}
+
+#custom-cursor.is-revealed-cursor .cursor-path {
+  transform: scale(18);
+  transition-duration: 3s;
 }
 
 #custom-cursor.is-hovering-text .cursor-path {
