@@ -75,6 +75,20 @@ export function initHero(containerId) {
     });
   }
 
+  function updateImageHeight() {
+    if (heroImage) {
+      document.body.style.setProperty('--hero-image-height', `${heroImage.offsetHeight}px`);
+    }
+  }
+  window.addEventListener('resize', updateImageHeight, { passive: true });
+  if (heroImage) {
+    if (heroImage.complete) {
+      updateImageHeight();
+    } else {
+      heroImage.addEventListener('load', updateImageHeight);
+    }
+  }
+
   function animate() {
     requestAnimationFrame(animate);
 
