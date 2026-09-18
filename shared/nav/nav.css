@@ -67,7 +67,7 @@
   height: 1px;
   bottom: -1px; /* moved closer to text */
   left: 0;
-  background-color: #ffffff;
+  background-color: var(--color-accent);
   transform: scaleX(0);
   transform-origin: center;
   transition: transform 0.3s cubic-bezier(0.16, 1, 0.3, 1);
@@ -76,7 +76,8 @@
 .nav-links a:hover {
   opacity: 1;
   font-weight: 800;
-  text-shadow: 0 0 12px rgba(255, 255, 255, 0.6);
+  color: var(--color-accent);
+  text-shadow: 0 0 12px rgba(187, 52, 47, 0.6); /* Tomato Jam glow */
 }
 
 .nav-links a:hover::after {
