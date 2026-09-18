@@ -57,40 +57,52 @@
 
 .hero-image-title {
   --mask-radius: 0px;
-  mask-image: radial-gradient(circle at var(--mouse-x, -100px) var(--mouse-y, -100px), transparent 0%, transparent var(--mask-radius), black calc(var(--mask-radius) + 1px), black 100%);
-  -webkit-mask-image: radial-gradient(circle at var(--mouse-x, -100px) var(--mouse-y, -100px), transparent 0%, transparent var(--mask-radius), black calc(var(--mask-radius) + 1px), black 100%);
+  position: relative;
+  z-index: 1;
+  mask-image: radial-gradient(circle at var(--mouse-x, -100px) var(--mouse-y, -100px), transparent 0%, transparent var(--mask-radius), black calc(var(--mask-radius) * 1.05), black 100%);
+  -webkit-mask-image: radial-gradient(circle at var(--mouse-x, -100px) var(--mouse-y, -100px), transparent 0%, transparent var(--mask-radius), black calc(var(--mask-radius) * 1.05), black 100%);
   transition: --mask-radius 0.4s cubic-bezier(0.25, 1, 0.5, 1);
 }
 
 .hero-image-blur {
   --mask-radius: 0px;
   --blur-radius: 0px;
-  width: 100%;
-  height: 100%;
+  position: absolute;
+  top: -150px;
+  bottom: -150px;
+  left: -150px;
+  right: -150px;
+  width: auto;
+  height: auto;
+  max-width: none;
+  z-index: 2;
   transform: translateZ(0);
+  opacity: 0;
   backdrop-filter: blur(5px) url(#grain-overlay);
   -webkit-backdrop-filter: blur(5px) url(#grain-overlay);
-  mask-image: radial-gradient(circle at var(--mouse-x, -100px) var(--mouse-y, -100px),
+  mask-image: radial-gradient(circle at calc(var(--mouse-x, -100px) + 150px) calc(var(--mouse-y, -100px) + 150px),
       transparent 0%,
       transparent var(--mask-radius),
       black var(--mask-radius),
-      rgba(0, 0, 0, 0.9) calc(var(--mask-radius) + 10px),
-      rgba(0, 0, 0, 0.5) calc(var(--mask-radius) + 25px),
+      rgba(0, 0, 0, 0.9) calc(var(--mask-radius) * 1.25),
+      rgba(0, 0, 0, 0.5) calc(var(--mask-radius) * 1.6),
       transparent var(--blur-radius),
       transparent 100%);
-  -webkit-mask-image: radial-gradient(circle at var(--mouse-x, -100px) var(--mouse-y, -100px),
+  -webkit-mask-image: radial-gradient(circle at calc(var(--mouse-x, -100px) + 150px) calc(var(--mouse-y, -100px) + 150px),
       transparent 0%,
       transparent var(--mask-radius),
       black var(--mask-radius),
-      rgba(0, 0, 0, 0.9) calc(var(--mask-radius) + 10px),
-      rgba(0, 0, 0, 0.5) calc(var(--mask-radius) + 25px),
+      rgba(0, 0, 0, 0.9) calc(var(--mask-radius) * 1.25),
+      rgba(0, 0, 0, 0.5) calc(var(--mask-radius) * 1.6),
       transparent var(--blur-radius),
       transparent 100%);
-  transition: --mask-radius 0.4s cubic-bezier(0.25, 1, 0.5, 1), --blur-radius 0.4s cubic-bezier(0.25, 1, 0.5, 1);
+  transition: opacity 0.4s cubic-bezier(0.25, 1, 0.5, 1), --mask-radius 0.4s cubic-bezier(0.25, 1, 0.5, 1), --blur-radius 0.4s cubic-bezier(0.25, 1, 0.5, 1);
 }
 
 .hero-image-hover {
   --mask-radius: 0px;
+  position: relative;
+  z-index: 3;
   mask-image: radial-gradient(circle var(--mask-radius) at var(--mouse-x, -100px) var(--mouse-y, -100px), black 100%, transparent 100%);
   -webkit-mask-image: radial-gradient(circle var(--mask-radius) at var(--mouse-x, -100px) var(--mouse-y, -100px), black 100%, transparent 100%);
   opacity: 1;
@@ -103,6 +115,7 @@
 
 .hero-text-hit-area.is-hovering .hero-image-title,
 .hero-text-hit-area.is-hovering .hero-image-blur {
+  opacity: 1;
   --mask-radius: 42px;
   --blur-radius: 90px;
 }
