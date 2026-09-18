@@ -46,7 +46,6 @@
   width: max-content;
   height: max-content;
   z-index: 45;
-  cursor: none;
   display: grid;
 }
 
