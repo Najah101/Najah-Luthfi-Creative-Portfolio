@@ -6,6 +6,12 @@
   background: transparent;
 }
 
+@property --mask-radius {
+  syntax: '<length>';
+  inherits: true;
+  initial-value: 0px;
+}
+
 .hero-layer {
   position: absolute;
   top: -2.5vh;
@@ -34,8 +40,8 @@
 
 .hero-image-title,
 .hero-image-hover {
-  width: 108vw;
-  max-width: 1200px;
+  width: 70vw;
+  max-width: 800px;
   height: auto;
   pointer-events: none;
   display: block;
@@ -43,14 +49,15 @@
 }
 
 .hero-image-hover {
-  mask-image: radial-gradient(circle 42px at var(--mouse-x, -100px) var(--mouse-y, -100px), black 100%, transparent 100%);
-  -webkit-mask-image: radial-gradient(circle 42px at var(--mouse-x, -100px) var(--mouse-y, -100px), black 100%, transparent 100%);
-  opacity: 0;
-  transition: opacity 0.2s ease;
+  --mask-radius: 0px;
+  mask-image: radial-gradient(circle var(--mask-radius) at var(--mouse-x, -100px) var(--mouse-y, -100px), black 100%, transparent 100%);
+  -webkit-mask-image: radial-gradient(circle var(--mask-radius) at var(--mouse-x, -100px) var(--mouse-y, -100px), black 100%, transparent 100%);
+  opacity: 1;
+  transition: --mask-radius 0.4s cubic-bezier(0.25, 1, 0.5, 1);
 }
 
 .hero-text-hit-area.is-hovering .hero-image-hover {
-  opacity: 1;
+  --mask-radius: 42px;
 }
 
 .hero-bottom-gradient {

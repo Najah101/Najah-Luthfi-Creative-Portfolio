@@ -22,13 +22,14 @@
   left: 0;
   width: 100%;
   height: 100%;
+  overflow: visible;
 }
 
 .cursor-path {
   fill: #ffffff;
   stroke: transparent;
   stroke-width: 1.5px;
-  transition: all 0.4s cubic-bezier(0.175, 0.885, 0.32, 1.275);
+  transition: all 0.4s cubic-bezier(0.25, 1, 0.5, 1);
 }
 
 #custom-cursor.is-hovering-text .cursor-path {

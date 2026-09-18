@@ -54,86 +54,19 @@ export function initHero(containerId) {
   const customCursor = document.getElementById('custom-cursor');
   const heroHitArea = document.querySelector('.hero-text-hit-area');
   
-  let textBounds = null;
-  let imageWidth = 0;
-  let imageHeight = 0;
-
-  if (heroImage && customCursor) {
-    if (heroImage.complete) {
-      setupHitTest();
-    } else {
-      heroImage.addEventListener('load', setupHitTest);
-    }
-
-    function setupHitTest() {
-      const canvas = document.createElement('canvas');
-      imageWidth = heroImage.naturalWidth;
-      imageHeight = heroImage.naturalHeight;
-      
-      if (imageWidth === 0 || imageHeight === 0) return;
-
-      canvas.width = imageWidth;
-      canvas.height = imageHeight;
-      
-      const ctx = canvas.getContext('2d', { willReadFrequently: true });
-      ctx.drawImage(heroImage, 0, 0);
-      
-      try {
-        const data = ctx.getImageData(0, 0, imageWidth, imageHeight).data;
-        let minX = imageWidth, maxX = 0, minY = imageHeight, maxY = 0;
-        let found = false;
-        
-        for (let y = 0; y < imageHeight; y++) {
-          for (let x = 0; x < imageWidth; x++) {
-            const alpha = data[(y * imageWidth + x) * 4 + 3];
-            if (alpha > 10) {
-              if (x < minX) minX = x;
-              if (x > maxX) maxX = x;
-              if (y < minY) minY = y;
-              if (y > maxY) maxY = y;
-              found = true;
-            }
-          }
-        }
-        
-        if (found) {
-          textBounds = { minX, maxX, minY, maxY };
-        }
-      } catch (e) {
-        console.warn("Could not read image data for bounding box calculation.", e);
-      }
-    }
+  if (heroHitArea && customCursor) {
+    heroHitArea.addEventListener('mouseenter', () => {
+      customCursor.classList.add('is-hovering-text');
+      heroHitArea.classList.add('is-hovering');
+    });
+    heroHitArea.addEventListener('mouseleave', () => {
+      customCursor.classList.remove('is-hovering-text');
+      heroHitArea.classList.remove('is-hovering');
+    });
   }
 
   function animate() {
     requestAnimationFrame(animate);
-
-    // Bounding box hit-testing
-    if (textBounds && heroImage && customCursor) {
-      const rect = heroImage.getBoundingClientRect();
-      
-      if (rawMouseX >= rect.left && rawMouseX <= rect.right && 
-          rawMouseY >= rect.top && rawMouseY <= rect.bottom) {
-          
-        const scaleX = imageWidth / rect.width;
-        const scaleY = imageHeight / rect.height;
-        
-        const localX = Math.floor((rawMouseX - rect.left) * scaleX);
-        const localY = Math.floor((rawMouseY - rect.top) * scaleY);
-        
-        if (localX >= textBounds.minX && localX <= textBounds.maxX && 
-            localY >= textBounds.minY && localY <= textBounds.maxY) {
-          customCursor.classList.add('is-hovering-text');
-          if (heroHitArea) heroHitArea.classList.add('is-hovering');
-        } else {
-          customCursor.classList.remove('is-hovering-text');
-          if (heroHitArea) heroHitArea.classList.remove('is-hovering');
-        }
-      } else {
-        customCursor.classList.remove('is-hovering-text');
-        if (heroHitArea) heroHitArea.classList.remove('is-hovering');
-      }
-    }
 
     // Smooth linear interpolation (lerp)
     currentX += (mouseX - currentX) * 0.05;
