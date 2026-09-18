@@ -61,7 +61,6 @@ export function initHero(containerId) {
     });
     heroHitArea.addEventListener('mouseleave', () => {
       customCursor.classList.remove('is-hovering-text');
-      customCursor.classList.remove('is-revealed-cursor');
       heroHitArea.classList.remove('is-hovering');
       heroHitArea.classList.remove('is-revealed'); // Revert when leaving hover area
     });
@@ -69,10 +68,9 @@ export function initHero(containerId) {
     heroHitArea.addEventListener('click', () => {
       const isRevealed = heroHitArea.classList.toggle('is-revealed');
       if (isRevealed) {
-        customCursor.classList.add('is-revealed-cursor');
-        customCursor.classList.add('is-hovering-text'); // Ensure it stays a circle
+        customCursor.classList.remove('is-hovering-text'); // Change back to triangle
       } else {
-        customCursor.classList.remove('is-revealed-cursor');
+        customCursor.classList.add('is-hovering-text'); // Back to circle
       }
     });
   }

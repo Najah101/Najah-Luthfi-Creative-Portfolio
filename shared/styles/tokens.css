@@ -1,17 +1,22 @@
 /* 
   Design Tokens
-  Strict Black & White palette per GEMINI.md
 */
 
 :root {
   /* Palette */
   --color-black: #000000;
   --color-white: #ffffff;
+  --color-carbon-black: #191919;
+  --color-dust-grey: #CED0CE;
+  --color-alabaster-grey: #E6E8E8;
+  --color-tomato-jam: #BB342F;
+  --color-bright-gold: #FBDE23;
   
   /* Background / Foreground assignments */
-  --bg-primary: var(--color-black);
-  --text-primary: var(--color-white);
-  --text-secondary: rgba(255, 255, 255, 0.7);
+  --bg-primary: var(--color-carbon-black);
+  --text-primary: var(--color-alabaster-grey);
+  --text-secondary: var(--color-dust-grey);
+  --color-accent: var(--color-tomato-jam);
 
   /* Typography */
   --font-display: "Libre Baskerville", "Didot", "Bodoni MT", "Times New Roman", serif;
