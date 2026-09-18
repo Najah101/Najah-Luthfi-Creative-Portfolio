@@ -12,6 +12,12 @@
   initial-value: 0px;
 }
 
+@property --blur-radius {
+  syntax: '<length>';
+  inherits: true;
+  initial-value: 0px;
+}
+
 .hero-layer {
   position: absolute;
   top: -2.5vh;
@@ -39,6 +45,7 @@
 }
 
 .hero-image-title,
+.hero-image-blur,
 .hero-image-hover {
   width: 70vw;
   max-width: 800px;
@@ -46,6 +53,40 @@
   pointer-events: none;
   display: block;
   grid-area: 1 / 1;
+}
+
+.hero-image-title {
+  --mask-radius: 0px;
+  mask-image: radial-gradient(circle at var(--mouse-x, -100px) var(--mouse-y, -100px), transparent 0%, transparent var(--mask-radius), black calc(var(--mask-radius) + 1px), black 100%);
+  -webkit-mask-image: radial-gradient(circle at var(--mouse-x, -100px) var(--mouse-y, -100px), transparent 0%, transparent var(--mask-radius), black calc(var(--mask-radius) + 1px), black 100%);
+  transition: --mask-radius 0.4s cubic-bezier(0.25, 1, 0.5, 1);
+}
+
+.hero-image-blur {
+  --mask-radius: 0px;
+  --blur-radius: 0px;
+  width: 100%;
+  height: 100%;
+  transform: translateZ(0);
+  backdrop-filter: blur(5px) url(#grain-overlay);
+  -webkit-backdrop-filter: blur(5px) url(#grain-overlay);
+  mask-image: radial-gradient(circle at var(--mouse-x, -100px) var(--mouse-y, -100px),
+      transparent 0%,
+      transparent var(--mask-radius),
+      black var(--mask-radius),
+      rgba(0, 0, 0, 0.9) calc(var(--mask-radius) + 10px),
+      rgba(0, 0, 0, 0.5) calc(var(--mask-radius) + 25px),
+      transparent var(--blur-radius),
+      transparent 100%);
+  -webkit-mask-image: radial-gradient(circle at var(--mouse-x, -100px) var(--mouse-y, -100px),
+      transparent 0%,
+      transparent var(--mask-radius),
+      black var(--mask-radius),
+      rgba(0, 0, 0, 0.9) calc(var(--mask-radius) + 10px),
+      rgba(0, 0, 0, 0.5) calc(var(--mask-radius) + 25px),
+      transparent var(--blur-radius),
+      transparent 100%);
+  transition: --mask-radius 0.4s cubic-bezier(0.25, 1, 0.5, 1), --blur-radius 0.4s cubic-bezier(0.25, 1, 0.5, 1);
 }
 
 .hero-image-hover {
@@ -58,6 +99,12 @@
 
 .hero-text-hit-area.is-hovering .hero-image-hover {
   --mask-radius: 42px;
+}
+
+.hero-text-hit-area.is-hovering .hero-image-title,
+.hero-text-hit-area.is-hovering .hero-image-blur {
+  --mask-radius: 42px;
+  --blur-radius: 90px;
 }
 
 .hero-bottom-gradient {
@@ -116,14 +163,13 @@
 }
 
 @keyframes bounce {
-  0%, 100% {
+
+  0%,
+  100% {
     transform: translateY(0);
   }
+
   50% {
     transform: translateY(8px);
   }
 }
-
-
-
-
