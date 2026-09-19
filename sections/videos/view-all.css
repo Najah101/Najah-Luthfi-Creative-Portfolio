@@ -161,14 +161,19 @@
 .grid-item .video-placeholder {
   position: absolute;
   inset: 0;
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
   display: flex;
   align-items: center;
   justify-content: center;
   font-family: 'Space Mono', monospace;
   font-size: 0.85rem;
-  color: rgba(255, 255, 255, 0.5);
+  color: #fff;
   border: 1px solid rgba(255, 255, 255, 0.1);
   z-index: 2; /* Prevent disappearing behind potential overlays during animation */
+  pointer-events: none;
+  transition: color 0.4s ease;
 }
 
 /* Aspect Toggle UI */
@@ -191,22 +196,137 @@
   align-items: center;
   justify-content: center;
   border: 1px solid var(--text-primary);
+  background-color: transparent;
   width: 14px;
   height: 14px;
   font-size: 0.45rem;
   color: var(--text-primary);
   white-space: nowrap;
-  transition: width 0.4s cubic-bezier(0.25, 1, 0.5, 1), height 0.4s cubic-bezier(0.25, 1, 0.5, 1);
+  transition: width 0.4s cubic-bezier(0.25, 1, 0.5, 1), height 0.4s cubic-bezier(0.25, 1, 0.5, 1), background-color 0.4s ease;
 }
 
 .aspect-toggle[data-aspect-state="16:9"] .aspect-box {
   width: 26px;
   height: 14px;
+  background-color: var(--text-primary);
 }
 
 .aspect-toggle[data-aspect-state="9:16"] .aspect-box {
   width: 14px;
   height: 26px;
+  background-color: var(--text-primary);
+}
+
+/* Project Detail Overlay */
+.project-detail-overlay {
+  position: fixed;
+  inset: 0;
+  z-index: 100;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  pointer-events: none;
+  padding: 5vw;
+}
+
+.detail-overlay-bg {
+  position: absolute;
+  inset: 0;
+  background-color: #000;
+  opacity: 0;
+  transition: opacity 0.6s ease 0.3s; /* Delays the fade out so the text disappears first */
+  z-index: 1;
+}
+
+.detail-content {
+  position: relative;
+  z-index: 2;
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  width: 100%;
+  max-width: 1600px;
+  gap: 4vw;
+}
+
+.detail-video-container {
+  position: relative;
+  flex: 0 0 65%;
+  aspect-ratio: 16 / 9;
+}
+
+.detail-video-container .video-placeholder {
+  color: transparent; /* Hides the redundant text while expanded */
+  pointer-events: auto; /* Enable clicking the native video controls */
+}
+
+.detail-info-container {
+  flex: 0 0 30%;
+  display: flex;
+  flex-direction: column;
+  gap: 24px;
+  opacity: 0;
+  transform: translateX(30px);
+  transition: opacity 0.6s ease, transform 0.6s ease;
+}
+
+.project-detail-overlay.is-active {
+  pointer-events: auto;
+}
+
+.project-detail-overlay.is-active .detail-overlay-bg {
+  opacity: 1;
+  transition: opacity 0.6s ease 0s; /* No delay when fading in */
+}
+
+.project-detail-overlay.is-active .detail-info-container {
+  opacity: 1;
+  transform: translateX(0);
+  transition-delay: 0.3s;
+}
+
+/* Detail Typography */
+.detail-title {
+  font-family: 'Libre Baskerville', serif;
+  font-size: 3.5rem;
+  font-weight: 400;
+  color: var(--text-primary);
+  line-height: 1.1;
+  margin: 0;
+}
+
+.detail-meta {
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+  border-top: 1px solid rgba(255, 255, 255, 0.2);
+  border-bottom: 1px solid rgba(255, 255, 255, 0.2);
+  padding: 16px 0;
+}
+
+.detail-meta-item {
+  display: flex;
+  justify-content: space-between;
+  font-family: 'Space Mono', monospace;
+  font-size: 0.75rem;
+  letter-spacing: 0.05em;
+  text-transform: uppercase;
+}
+
+.meta-label {
+  color: rgba(255, 255, 255, 0.5);
+}
+
+.meta-val {
+  color: var(--text-primary);
+}
+
+.detail-description {
+  font-family: 'Inter', sans-serif;
+  font-size: 1rem;
+  color: rgba(255, 255, 255, 0.8);
+  line-height: 1.6;
+  margin: 0;
 }
 
 

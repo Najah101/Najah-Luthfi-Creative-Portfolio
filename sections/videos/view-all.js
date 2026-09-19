@@ -31,6 +31,13 @@ export function initViewAll(lenis) {
   window.closeViewAll = function(e) {
     if (e) e.preventDefault();
     
+    // If the project detail overlay is open, the logo acts as its close button
+    const detailOverlay = document.querySelector('.project-detail-overlay');
+    if (detailOverlay && detailOverlay.classList.contains('is-active')) {
+      if (window.closeDetailOverlay) window.closeDetailOverlay();
+      return;
+    }
+
     // Unlock background scroll
     document.body.style.overflow = '';
     if (lenis) lenis.start();
@@ -188,4 +195,102 @@ export function initViewAll(lenis) {
       updateGrid(state);
     });
   }
+
+  // 4. Project Detail Overlay Logic
+  const detailOverlay = document.querySelector('.project-detail-overlay');
+  const detailVideoContainer = document.querySelector('.detail-video-container');
+  const detailOverlayBg = document.querySelector('.detail-overlay-bg');
+  const detailTitle = document.querySelector('.detail-title');
+  const detailDuration = document.querySelector('.detail-duration-val');
+  const detailSoftware = document.querySelector('.detail-software-val');
+
+  let activeGridItem = null;
+  let activePlaceholder = null;
+
+  gridItems.forEach(item => {
+    item.addEventListener('click', () => {
+      // Don't open if clicking already active element
+      if (activeGridItem) return;
+
+      activeGridItem = item;
+      activePlaceholder = item.querySelector('.video-placeholder');
+      if (!activePlaceholder) return;
+      
+      // Populate mock data
+      detailTitle.textContent = item.getAttribute('data-title') || activePlaceholder.textContent; 
+      detailDuration.textContent = item.getAttribute('data-duration') + 's';
+      detailSoftware.textContent = item.getAttribute('data-categories').replace(',', ', ');
+      
+      // 1. Capture original state in the grid
+      const state = Flip.getState(activePlaceholder);
+      
+      // 2. Move DOM node to the overlay container
+      detailVideoContainer.appendChild(activePlaceholder);
+      
+      // 3. Activate overlay (fades in bg, pointer events)
+      detailOverlay.classList.add('is-active');
+      
+      // 4. Trigger Flip animation
+      Flip.from(state, {
+        duration: 0.9,
+        ease: 'power4.inOut',
+        absolute: true,
+        scale: true, // Animates scale transform instead of width/height
+        zIndex: 101, // Keep it above everything during flight
+        onComplete: () => {
+          if (activePlaceholder.tagName === 'VIDEO') {
+            activePlaceholder.controls = true;
+          }
+        }
+      });
+    });
+  });
+
+  function closeDetail() {
+    if (!activeGridItem || !activePlaceholder) return;
+    
+    // Disable video playback and controls instantly before flight
+    if (activePlaceholder.tagName === 'VIDEO') {
+      activePlaceholder.controls = false;
+      activePlaceholder.pause();
+    }
+    
+    // Lock the detail video container dimensions so the text doesn't violently snap 
+    // to the left when the video becomes absolute positioned for the flip flight.
+    const bounds = detailVideoContainer.getBoundingClientRect();
+    detailVideoContainer.style.width = bounds.width + 'px';
+    detailVideoContainer.style.height = bounds.height + 'px';
+    
+    // 1. Deactivate overlay (fades out bg, hides text)
+    detailOverlay.classList.remove('is-active');
+    
+    // 2. Animate the video seamlessly from its current overlay position 
+    // to exactly cover the target grid item.
+    Flip.fit(activePlaceholder, activeGridItem, {
+      duration: 0.8,
+      ease: 'power3.inOut',
+      scale: true,
+      absolute: true,
+      zIndex: 101,
+      onComplete: () => {
+        // 3. Once safely landed, physically append it back to the grid DOM
+        activeGridItem.appendChild(activePlaceholder);
+        
+        // Strip inline styles so CSS takes over
+        gsap.set(activePlaceholder, { clearProps: "all" });
+        
+        // Unlock container
+        detailVideoContainer.style.width = '';
+        detailVideoContainer.style.height = '';
+        
+        activeGridItem = null;
+        activePlaceholder = null;
+      }
+    });
+  }
+
+  window.closeDetailOverlay = closeDetail;
+
+  if (detailOverlayBg) detailOverlayBg.addEventListener('click', closeDetail);
+
 }
