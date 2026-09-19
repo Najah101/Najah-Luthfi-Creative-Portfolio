@@ -56,4 +56,35 @@ export function initCursor() {
 
     cursor.style.transform = `translate3d(${cursorX + currentOffsetX}px, ${cursorY + currentOffsetY}px, 0)`;
   });
+
+  // Attach hover events to all elements with data-cursor
+  document.querySelectorAll('[data-cursor]').forEach(el => {
+    let interval;
+    el.addEventListener('mouseenter', () => {
+      const cursorText = el.getAttribute('data-cursor');
+      cursor.classList.add('is-hovering-btn');
+      const textSpan = cursor.querySelector('.cursor-text');
+      if (textSpan) {
+        if (cursorText && cursorText.includes('|')) {
+          const parts = cursorText.split('|');
+          let idx = 0;
+          textSpan.textContent = parts[idx];
+          interval = setInterval(() => {
+            idx = (idx + 1) % parts.length;
+            textSpan.textContent = parts[idx];
+          }, 2500);
+        } else {
+          textSpan.textContent = cursorText || 'VIEW';
+        }
+      }
+    });
+    
+    el.addEventListener('mouseleave', () => {
+      if (interval) {
+        clearInterval(interval);
+        interval = null;
+      }
+      cursor.classList.remove('is-hovering-btn');
+    });
+  });
 }
