@@ -48,35 +48,75 @@ export function initViewAll(lenis) {
 
   viewAllBtn.addEventListener('click', openViewAll);
 
-  // Filtering Logic
-  const filterPills = document.querySelectorAll('.filter-pill');
+  // Global State for Grid
   const gridItems = document.querySelectorAll('.view-all-grid .grid-item');
+  const filterPills = document.querySelectorAll('.filter-pill');
+  const sortToggle = document.querySelector('.sort-toggle:not(.aspect-toggle)');
+  const aspectToggle = document.querySelector('.aspect-toggle');
   
-  if (filterPills.length > 0 && gridItems.length > 0) {
-    let activeFilters = new Set();
+  if (gridItems.length === 0) return;
 
+  const gridContainer = document.querySelector('.view-all-grid');
+  let itemsArray = Array.from(gridItems);
+  
+  let activeFilters = new Set();
+  let activeAspect = 'default';
+
+  // Centralized Grid Update
+  function updateGrid(state) {
+    itemsArray.forEach(item => {
+      const itemCategories = item.getAttribute('data-categories') ? item.getAttribute('data-categories').split(',') : [];
+      const itemAspect = item.getAttribute('data-aspect-ratio');
+      
+      let categoryMatch = false;
+      if (activeFilters.size === 0) {
+        categoryMatch = true;
+      } else {
+        categoryMatch = itemCategories.some(cat => activeFilters.has(cat));
+      }
+
+      let aspectMatch = true;
+      if (activeAspect !== 'default') {
+        aspectMatch = (itemAspect === activeAspect);
+      }
+
+      if (categoryMatch && aspectMatch) {
+        item.style.display = '';
+      } else {
+        item.style.display = 'none';
+      }
+    });
+
+    Flip.from(state, {
+      duration: 0.8,
+      ease: 'power3.inOut',
+      absolute: true, // Prevents layout jumping
+      stagger: 0.02,
+      onEnter: elements => gsap.fromTo(elements, 
+        { opacity: 0, scale: 0.8 }, 
+        { opacity: 1, scale: 1, duration: 0.8, ease: 'power3.out' }
+      ),
+      onLeave: elements => gsap.to(elements, 
+        { opacity: 0, scale: 0.8, duration: 0.8, ease: 'power3.inOut' }
+      )
+    });
+  }
+
+  // 1. Category Filtering
+  if (filterPills.length > 0) {
     filterPills.forEach(pill => {
-      // 1. Structure the pill for the ripple effect
       const text = pill.textContent;
       pill.innerHTML = `<span class="pill-text">${text}</span>`;
-      
       const ripple = document.createElement('span');
       ripple.classList.add('pill-ripple');
       pill.appendChild(ripple);
 
       pill.addEventListener('click', (e) => {
-        // Find click coordinates relative to the pill
         const rect = pill.getBoundingClientRect();
-        const x = e.clientX - rect.left;
-        const y = e.clientY - rect.top;
-        
-        // Update the origin point of the ripple
-        ripple.style.left = `${x}px`;
-        ripple.style.top = `${y}px`;
+        ripple.style.left = `${e.clientX - rect.left}px`;
+        ripple.style.top = `${e.clientY - rect.top}px`;
 
         const filter = pill.getAttribute('data-filter');
-        
-        // Toggle active state
         if (activeFilters.has(filter)) {
           activeFilters.delete(filter);
           pill.classList.remove('active');
@@ -85,43 +125,67 @@ export function initViewAll(lenis) {
           pill.classList.add('active');
         }
 
-        // Capture current state of grid items
-        const state = Flip.getState(gridItems);
-
-        // Filter items
-        gridItems.forEach(item => {
-          const itemCategories = item.getAttribute('data-categories') ? item.getAttribute('data-categories').split(',') : [];
-          
-          let shouldShow = false;
-          if (activeFilters.size === 0) {
-            shouldShow = true; // Show all if no filters selected
-          } else {
-            // OR logic: true if item has at least one of the active filters
-            shouldShow = itemCategories.some(cat => activeFilters.has(cat));
-          }
-
-          if (shouldShow) {
-            item.style.display = '';
-          } else {
-            item.style.display = 'none';
-          }
-        });
-
-        // Animate the layout change
-        Flip.from(state, {
-          duration: 0.8,
-          ease: 'power3.inOut',
-          absolute: true, // Prevents layout jumping during removal
-          stagger: 0.02,
-          onEnter: elements => gsap.fromTo(elements, 
-            { opacity: 0, scale: 0.8 }, 
-            { opacity: 1, scale: 1, duration: 0.8, ease: 'power3.out' }
-          ),
-          onLeave: elements => gsap.to(elements, 
-            { opacity: 0, scale: 0.8, duration: 0.8, ease: 'power3.inOut' }
-          )
-        });
+        const state = Flip.getState(itemsArray);
+        updateGrid(state);
       });
+    });
+  }
+
+  // 2. Aspect Ratio Filtering
+  if (aspectToggle) {
+    aspectToggle.addEventListener('click', () => {
+      let currentState = aspectToggle.getAttribute('data-aspect-state');
+      let nextState = 'default';
+      
+      if (currentState === 'default') {
+        nextState = '16:9';
+      } else if (currentState === '16:9') {
+        nextState = '9:16';
+      } else {
+        nextState = 'default';
+      }
+      
+      aspectToggle.setAttribute('data-aspect-state', nextState);
+      activeAspect = nextState;
+      
+      const state = Flip.getState(itemsArray);
+      updateGrid(state);
+    });
+  }
+
+  // 3. Duration Sorting
+  if (sortToggle) {
+    sortToggle.addEventListener('click', () => {
+      let currentState = sortToggle.getAttribute('data-sort-state');
+      let nextState = 'none';
+      
+      if (currentState === 'none') {
+        nextState = 'asc';
+      } else if (currentState === 'asc') {
+        nextState = 'desc';
+      } else if (currentState === 'desc') {
+        nextState = 'none';
+      }
+
+      sortToggle.setAttribute('data-sort-state', nextState);
+
+      const state = Flip.getState(itemsArray);
+
+      itemsArray.sort((a, b) => {
+        if (nextState === 'asc') {
+          return parseInt(a.getAttribute('data-duration')) - parseInt(b.getAttribute('data-duration'));
+        } else if (nextState === 'desc') {
+          return parseInt(b.getAttribute('data-duration')) - parseInt(a.getAttribute('data-duration'));
+        } else {
+          return parseInt(a.getAttribute('data-original-index')) - parseInt(b.getAttribute('data-original-index'));
+        }
+      });
+
+      // Physically reorder DOM nodes
+      itemsArray.forEach(item => gridContainer.appendChild(item));
+
+      // Trigger Flip
+      updateGrid(state);
     });
   }
 }

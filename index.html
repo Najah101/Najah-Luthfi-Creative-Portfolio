@@ -116,7 +116,6 @@
           </div>
         </section>
       </div>
-
       <!-- View All Overlay -->
       <section id="view-all-works" data-lenis-prevent>
         <div class="view-all-header">
@@ -130,32 +129,50 @@
             <button class="filter-pill" data-filter="Clothing" data-cursor="FILTER">Clothing</button>
           </div>
         </div>
+        <div class="sort-controls">
+          <button class="sort-toggle aspect-toggle" data-aspect-state="default" data-cursor="FILTER">
+            Aspect Ratio 
+            <span class="aspect-box-container">
+              <span class="aspect-box"></span>
+            </span>
+          </button>
+          <button class="sort-toggle" data-sort-state="none" data-cursor="SORT">
+            Duration
+            <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" class="sort-arrow-svg">
+              <path class="sort-line" d="M12,3 L12,21" />
+              <path class="sort-head-up-1" d="M12,3 L6,9" />
+              <path class="sort-head-up-2" d="M12,3 L18,9" />
+              <path class="sort-head-down-1" d="M12,21 L6,15" />
+              <path class="sort-head-down-2" d="M12,21 L18,15" />
+            </svg>
+          </button>
+        </div>
         <div class="view-all-grid">
           <!-- 4-Column Grid Items (5 Rows Total) -->
-          <div class="grid-item" data-categories="University,Commercial" data-cursor="VIEW"><span class="video-placeholder">Project 1</span></div>
-          <div class="grid-item" data-categories="Cafe,Cinematic" data-cursor="VIEW"><span class="video-placeholder">Project 2</span></div>
-          <div class="grid-item" data-categories="Shortform" data-cursor="VIEW"><span class="video-placeholder">Project 3</span></div>
-          <div class="grid-item" data-categories="Clothing,Commercial" data-cursor="VIEW"><span class="video-placeholder">Project 4</span></div>
+          <div class="grid-item" data-aspect-ratio="16:9" data-original-index="0" data-duration="120" data-categories="University,Commercial" data-cursor="VIEW"><span class="video-placeholder">Project 1</span></div>
+          <div class="grid-item" data-aspect-ratio="9:16" data-original-index="1" data-duration="45" data-categories="Cafe,Cinematic" data-cursor="VIEW"><span class="video-placeholder">Project 2</span></div>
+          <div class="grid-item" data-aspect-ratio="16:9" data-original-index="2" data-duration="15" data-categories="Shortform" data-cursor="VIEW"><span class="video-placeholder">Project 3</span></div>
+          <div class="grid-item" data-aspect-ratio="16:9" data-original-index="3" data-duration="240" data-categories="Clothing,Commercial" data-cursor="VIEW"><span class="video-placeholder">Project 4</span></div>
           
-          <div class="grid-item" data-categories="University" data-cursor="VIEW"><span class="video-placeholder">Project 5</span></div>
-          <div class="grid-item" data-categories="Cinematic" data-cursor="VIEW"><span class="video-placeholder">Project 6</span></div>
-          <div class="grid-item" data-categories="Shortform,Cafe" data-cursor="VIEW"><span class="video-placeholder">Project 7</span></div>
-          <div class="grid-item" data-categories="Commercial" data-cursor="VIEW"><span class="video-placeholder">Project 8</span></div>
+          <div class="grid-item" data-aspect-ratio="16:9" data-original-index="4" data-duration="90" data-categories="University" data-cursor="VIEW"><span class="video-placeholder">Project 5</span></div>
+          <div class="grid-item" data-aspect-ratio="16:9" data-original-index="5" data-duration="35" data-categories="Cinematic" data-cursor="VIEW"><span class="video-placeholder">Project 6</span></div>
+          <div class="grid-item" data-aspect-ratio="9:16" data-original-index="6" data-duration="15" data-categories="Shortform,Cafe" data-cursor="VIEW"><span class="video-placeholder">Project 7</span></div>
+          <div class="grid-item" data-aspect-ratio="16:9" data-original-index="7" data-duration="60" data-categories="Commercial" data-cursor="VIEW"><span class="video-placeholder">Project 8</span></div>
           
-          <div class="grid-item" data-categories="Clothing" data-cursor="VIEW"><span class="video-placeholder">Project 9</span></div>
-          <div class="grid-item" data-categories="University,Cinematic" data-cursor="VIEW"><span class="video-placeholder">Project 10</span></div>
-          <div class="grid-item" data-categories="Commercial,Cafe" data-cursor="VIEW"><span class="video-placeholder">Project 11</span></div>
-          <div class="grid-item" data-categories="Shortform" data-cursor="VIEW"><span class="video-placeholder">Project 12</span></div>
+          <div class="grid-item" data-aspect-ratio="9:16" data-original-index="8" data-duration="110" data-categories="Clothing" data-cursor="VIEW"><span class="video-placeholder">Project 9</span></div>
+          <div class="grid-item" data-aspect-ratio="16:9" data-original-index="9" data-duration="180" data-categories="University,Cinematic" data-cursor="VIEW"><span class="video-placeholder">Project 10</span></div>
+          <div class="grid-item" data-aspect-ratio="16:9" data-original-index="10" data-duration="25" data-categories="Commercial,Cafe" data-cursor="VIEW"><span class="video-placeholder">Project 11</span></div>
+          <div class="grid-item" data-aspect-ratio="9:16" data-original-index="11" data-duration="10" data-categories="Shortform" data-cursor="VIEW"><span class="video-placeholder">Project 12</span></div>
 
-          <div class="grid-item" data-categories="Cinematic,Clothing" data-cursor="VIEW"><span class="video-placeholder">Project 13</span></div>
-          <div class="grid-item" data-categories="Cafe" data-cursor="VIEW"><span class="video-placeholder">Project 14</span></div>
-          <div class="grid-item" data-categories="University,Shortform" data-cursor="VIEW"><span class="video-placeholder">Project 15</span></div>
-          <div class="grid-item" data-categories="Commercial" data-cursor="VIEW"><span class="video-placeholder">Project 16</span></div>
+          <div class="grid-item" data-aspect-ratio="16:9" data-original-index="12" data-duration="300" data-categories="Cinematic,Clothing" data-cursor="VIEW"><span class="video-placeholder">Project 13</span></div>
+          <div class="grid-item" data-aspect-ratio="16:9" data-original-index="13" data-duration="55" data-categories="Cafe" data-cursor="VIEW"><span class="video-placeholder">Project 14</span></div>
+          <div class="grid-item" data-aspect-ratio="9:16" data-original-index="14" data-duration="20" data-categories="University,Shortform" data-cursor="VIEW"><span class="video-placeholder">Project 15</span></div>
+          <div class="grid-item" data-aspect-ratio="16:9" data-original-index="15" data-duration="75" data-categories="Commercial" data-cursor="VIEW"><span class="video-placeholder">Project 16</span></div>
 
-          <div class="grid-item" data-categories="Clothing" data-cursor="VIEW"><span class="video-placeholder">Project 17</span></div>
-          <div class="grid-item" data-categories="Cafe,Shortform" data-cursor="VIEW"><span class="video-placeholder">Project 18</span></div>
-          <div class="grid-item" data-categories="Cinematic" data-cursor="VIEW"><span class="video-placeholder">Project 19</span></div>
-          <div class="grid-item" data-categories="University,Commercial" data-cursor="VIEW"><span class="video-placeholder">Project 20</span></div>
+          <div class="grid-item" data-aspect-ratio="16:9" data-original-index="16" data-duration="95" data-categories="Clothing" data-cursor="VIEW"><span class="video-placeholder">Project 17</span></div>
+          <div class="grid-item" data-aspect-ratio="16:9" data-original-index="17" data-duration="40" data-categories="Cafe,Shortform" data-cursor="VIEW"><span class="video-placeholder">Project 18</span></div>
+          <div class="grid-item" data-aspect-ratio="9:16" data-original-index="18" data-duration="210" data-categories="Cinematic" data-cursor="VIEW"><span class="video-placeholder">Project 19</span></div>
+          <div class="grid-item" data-aspect-ratio="16:9" data-original-index="19" data-duration="150" data-categories="University,Commercial" data-cursor="VIEW"><span class="video-placeholder">Project 20</span></div>
         </div>
       </section>
     </div>

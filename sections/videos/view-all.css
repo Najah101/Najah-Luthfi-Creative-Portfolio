@@ -20,8 +20,8 @@
 .view-all-header {
   display: flex;
   justify-content: space-between;
-  align-items: flex-end;
-  margin-bottom: 40px;
+  align-items: center;
+  margin-bottom: 16px; /* Reduced to allow sort-controls to sit tightly underneath */
   flex-shrink: 0;
 }
 
@@ -39,8 +39,51 @@
   flex-wrap: wrap;
   gap: 12px;
   justify-content: flex-end;
-  max-width: 60%;
-  padding-bottom: 6px; /* Alignment tweak for the baseline */
+}
+
+.sort-controls {
+  display: flex;
+  justify-content: flex-end;
+  padding-bottom: 24px; /* Space between the sort row and the grid */
+}
+
+/* Sort Arrow SVG Animation */
+.sort-arrow-svg {
+  margin-left: 8px;
+  vertical-align: middle;
+}
+
+.sort-toggle {
+  background: transparent;
+  border: none;
+  color: var(--text-primary);
+  font-family: 'Space Mono', monospace;
+  font-size: 0.75rem;
+  text-transform: uppercase;
+  letter-spacing: 0.05em;
+  cursor: pointer;
+  display: flex;
+  align-items: center;
+  padding: 0;
+}
+
+.sort-arrow-svg .sort-head-up-1,
+.sort-arrow-svg .sort-head-up-2,
+.sort-arrow-svg .sort-head-down-1,
+.sort-arrow-svg .sort-head-down-2 {
+  stroke-dasharray: 10;
+  stroke-dashoffset: 10;
+  transition: stroke-dashoffset 0.4s cubic-bezier(0.25, 1, 0.5, 1);
+}
+
+.sort-toggle[data-sort-state="asc"] .sort-head-up-1,
+.sort-toggle[data-sort-state="asc"] .sort-head-up-2 {
+  stroke-dashoffset: 0;
+}
+
+.sort-toggle[data-sort-state="desc"] .sort-head-down-1,
+.sort-toggle[data-sort-state="desc"] .sort-head-down-2 {
+  stroke-dashoffset: 0;
 }
 
 .filter-pill {
@@ -127,3 +170,43 @@
   border: 1px solid rgba(255, 255, 255, 0.1);
   z-index: 2; /* Prevent disappearing behind potential overlays during animation */
 }
+
+/* Aspect Toggle UI */
+.aspect-toggle {
+  margin-right: 24px;
+}
+
+.aspect-box-container {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  width: 26px;
+  height: 26px;
+  margin-left: 8px;
+  vertical-align: middle;
+}
+
+.aspect-box {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  border: 1px solid var(--text-primary);
+  width: 14px;
+  height: 14px;
+  font-size: 0.45rem;
+  color: var(--text-primary);
+  white-space: nowrap;
+  transition: width 0.4s cubic-bezier(0.25, 1, 0.5, 1), height 0.4s cubic-bezier(0.25, 1, 0.5, 1);
+}
+
+.aspect-toggle[data-aspect-state="16:9"] .aspect-box {
+  width: 26px;
+  height: 14px;
+}
+
+.aspect-toggle[data-aspect-state="9:16"] .aspect-box {
+  width: 14px;
+  height: 26px;
+}
+
+
