@@ -21,13 +21,10 @@ Format per entry:
 
 ## Sections
 
-- **Hero:** `/sections/hero/` — BUILT. Contains, per the current pivot history:
-  - DOM-based (not WebGL/Three.js) parallax cloud layers, driven by mouse-move (not scroll). Layers oversized with `will-change: transform` + `backface-visibility: hidden` to prevent edge-reveal/glitching.
-  - Hero title is a static PNG (pivoted away from live HTML text + dither effect), with a hover/click interaction: a feathered circular wipe (CSS `mask-image` + `radial-gradient`, driven by a `--mask-edge` custom property) reveals a second "obsession text" PNG underneath.
-  - Hover trigger uses plain DOM `mouseenter`/`mouseleave` on the cropped PNG's bounds — NOT canvas alpha hit-testing (that approach was built, then removed once assets were tightly cropped).
-  - "Creative Portfolio" subtitle is a separate static element, deliberately placed outside the hero's transformed container (needed for correct z-index stacking above the cloud layers).
-  - Background dither/halftone treatment is a static CSS approach (not a live WebGL Bayer shader — that was tried and removed for being heavier with no visual gain).
-  - *Exact filenames + function/line anchors for all of the above are not yet logged — this section needs a proper pass next time it's touched, to replace these bullet descriptions with real file:line pointers.*
+- **Hero:** `/sections/hero/hero.js` → `initHero()` — BUILT. Contains:
+  - ScrollTrigger-based "fly-through" deep parallax (z-index scaled). The entire section is pinned, and elements scale up/blur/fade out based on depth as you scroll.
+  - DOM-based mouse parallax (clouds tracking opposite to cursor). Uses `gsap.set` for `x`/`y` transforms to avoid conflicting with the `scale` applied by the ScrollTrigger timeline.
+  - Hero title hover/click interaction: CSS `mask-image` circular wipe reveals the secondary text. Disabled while scrolling via the `.is-scrolling` class and `pointer-events: none`.
 - **Videos:** `/sections/videos/` — not yet created.
 - **Stills:** `/sections/stills/` — not yet created.
 - **Contact:** `/sections/contact/` — not built, deferred per PLAN.md.
