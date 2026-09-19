@@ -59,8 +59,7 @@
 }
 
 .hero-image-title,
-.hero-image-blur,
-.hero-image-hover {
+.hero-mask-container {
   width: 70vw;
   max-width: 800px;
   height: auto;
@@ -69,60 +68,33 @@
   grid-area: 1 / 1;
 }
 
+.hero-image-hover {
+  width: 100%;
+  height: auto;
+  pointer-events: none;
+  display: block;
+  will-change: transform;
+}
+
 .hero-image-title {
-  --mask-radius: 0px;
-  --mask-edge: 0px;
   position: relative;
   z-index: 1;
-  mask-image: radial-gradient(circle at var(--mouse-x, -100px) var(--mouse-y, -100px), transparent 0%, transparent var(--mask-radius), black calc(var(--mask-radius) + var(--mask-edge)), black 100%);
-  -webkit-mask-image: radial-gradient(circle at var(--mouse-x, -100px) var(--mouse-y, -100px), transparent 0%, transparent var(--mask-radius), black calc(var(--mask-radius) + var(--mask-edge)), black 100%);
-  transition: --mask-radius 0.4s cubic-bezier(0.25, 1, 0.5, 1), --mask-edge 0.4s cubic-bezier(0.25, 1, 0.5, 1), opacity 0.4s cubic-bezier(0.25, 1, 0.5, 1);
 }
 
-.hero-image-blur {
-  --mask-radius: 0px;
-  --blur-radius: 0px;
-  position: absolute;
-  top: -150px;
-  bottom: -150px;
-  left: -150px;
-  right: -150px;
-  width: auto;
-  height: auto;
-  max-width: none;
-  z-index: 2;
-  transform: translateZ(0);
-  opacity: 0;
-  backdrop-filter: blur(5px) url(#grain-overlay);
-  -webkit-backdrop-filter: blur(5px) url(#grain-overlay);
-  mask-image: radial-gradient(circle at calc(var(--mouse-x, -100px) + 150px) calc(var(--mouse-y, -100px) + 150px),
-      transparent 0%,
-      transparent var(--mask-radius),
-      black var(--mask-radius),
-      rgba(0, 0, 0, 0.9) calc(var(--mask-radius) * 1.25),
-      rgba(0, 0, 0, 0.5) calc(var(--mask-radius) * 1.6),
-      transparent var(--blur-radius),
-      transparent 100%);
-  -webkit-mask-image: radial-gradient(circle at calc(var(--mouse-x, -100px) + 150px) calc(var(--mouse-y, -100px) + 150px),
-      transparent 0%,
-      transparent var(--mask-radius),
-      black var(--mask-radius),
-      rgba(0, 0, 0, 0.9) calc(var(--mask-radius) * 1.25),
-      rgba(0, 0, 0, 0.5) calc(var(--mask-radius) * 1.6),
-      transparent var(--blur-radius),
-      transparent 100%);
-  transition: opacity 0.4s cubic-bezier(0.25, 1, 0.5, 1), --mask-radius 0.4s cubic-bezier(0.25, 1, 0.5, 1), --blur-radius 0.4s cubic-bezier(0.25, 1, 0.5, 1);
-}
-
-.hero-image-hover {
+.hero-mask-container {
   --mask-radius: 0px;
   --mask-edge: 0px;
   position: relative;
   z-index: 3;
-  mask-image: radial-gradient(circle at var(--mouse-x, -100px) var(--mouse-y, -100px), black var(--mask-radius), transparent calc(var(--mask-radius) + var(--mask-edge)));
-  -webkit-mask-image: radial-gradient(circle at var(--mouse-x, -100px) var(--mouse-y, -100px), black var(--mask-radius), transparent calc(var(--mask-radius) + var(--mask-edge)));
-  opacity: 1;
+  overflow: hidden;
+  mask-image: radial-gradient(circle at center, black 0%, black var(--mask-radius), transparent calc(var(--mask-radius) + var(--mask-edge)));
+  -webkit-mask-image: radial-gradient(circle at center, black 0%, black var(--mask-radius), transparent calc(var(--mask-radius) + var(--mask-edge)));
+  mask-repeat: no-repeat;
+  mask-position: center;
+  mask-size: calc((var(--mask-radius) + var(--mask-edge)) * 2) calc((var(--mask-radius) + var(--mask-edge)) * 2);
+  -webkit-mask-size: calc((var(--mask-radius) + var(--mask-edge)) * 2) calc((var(--mask-radius) + var(--mask-edge)) * 2);
   transition: --mask-radius 0.4s cubic-bezier(0.25, 1, 0.5, 1), --mask-edge 0.4s cubic-bezier(0.25, 1, 0.5, 1);
+  will-change: transform, mask-size;
 }
 
 .hero-subtitle {
@@ -141,34 +113,15 @@
   will-change: transform, filter, opacity;
 }
 
-.hero-text-hit-area.is-hovering .hero-image-hover {
+.hero-text-hit-area.is-hovering .hero-mask-container {
   --mask-radius: 42px;
   --mask-edge: 2px;
 }
 
-.hero-text-hit-area.is-hovering .hero-image-title,
-.hero-text-hit-area.is-hovering .hero-image-blur {
-  opacity: 1;
-  --mask-radius: 42px;
-  --mask-edge: 2px;
-  --blur-radius: 90px;
-}
-
-.hero-text-hit-area.is-hovering.is-revealed .hero-image-hover {
+.hero-text-hit-area.is-hovering.is-revealed .hero-mask-container {
   --mask-radius: 1500px;
   --mask-edge: 750px;
   transition-duration: 3s;
-}
-
-.hero-text-hit-area.is-hovering.is-revealed .hero-image-title {
-  --mask-radius: 1500px;
-  --mask-edge: 750px;
-  transition-duration: 3s;
-}
-
-.hero-text-hit-area.is-hovering.is-revealed .hero-image-blur {
-  opacity: 0;
-  transition-duration: 1.5s; /* Fade out the blur layer smoothly */
 }
 
 .hero-text-hit-area.is-scrolling {
@@ -182,8 +135,6 @@
   width: 100vw;
   height: 25vh;
   background: linear-gradient(to top, rgba(0, 0, 0, 0.7) 0%, transparent 100%);
-  backdrop-filter: blur(5px);
-  -webkit-backdrop-filter: blur(5px);
   mask-image: linear-gradient(to top, black 10%, transparent 100%);
   -webkit-mask-image: linear-gradient(to top, black 10%, transparent 100%);
   z-index: 60;
