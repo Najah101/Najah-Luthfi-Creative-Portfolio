@@ -1,9 +1,17 @@
-#hero {
+#hero-video-stack {
   position: relative;
+  width: 100vw;
+}
+
+#hero {
+  position: absolute;
+  top: 0;
+  left: 0;
   width: 100vw;
   height: 100vh;
   overflow: hidden;
   background: transparent;
+  z-index: 10;
 }
 
 @property --mask-radius {
@@ -34,7 +42,7 @@
   background-position: center center;
   background-repeat: no-repeat;
   pointer-events: none;
-  will-change: transform;
+  will-change: transform, filter, opacity;
   backface-visibility: hidden;
 }
 
@@ -47,6 +55,7 @@
   height: max-content;
   z-index: 45;
   display: grid;
+  will-change: transform, filter, opacity;
 }
 
 .hero-image-title,
@@ -129,6 +138,7 @@
   z-index: 60;
   pointer-events: none;
   white-space: nowrap;
+  will-change: transform, filter, opacity;
 }
 
 .hero-text-hit-area.is-hovering .hero-image-hover {
@@ -161,6 +171,10 @@
   transition-duration: 1.5s; /* Fade out the blur layer smoothly */
 }
 
+.hero-text-hit-area.is-scrolling {
+  pointer-events: none !important;
+}
+
 .hero-bottom-gradient {
   position: absolute;
   bottom: 0;
@@ -174,6 +188,7 @@
   -webkit-mask-image: linear-gradient(to top, black 10%, transparent 100%);
   z-index: 60;
   pointer-events: none;
+  will-change: opacity;
 }
 
 .hero-bottom-text {
@@ -186,6 +201,7 @@
   color: var(--text-primary);
   font-family: var(--font-display);
   pointer-events: none;
+  will-change: transform, filter, opacity;
 }
 
 .hero-name {

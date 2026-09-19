@@ -3,7 +3,10 @@ import './sections/hero/hero.css'
 import './sections/videos/videos.css'
 
 import gsap from 'gsap'
+import { ScrollTrigger } from 'gsap/ScrollTrigger'
 import Lenis from 'lenis'
+
+gsap.registerPlugin(ScrollTrigger)
 
 import { initHero } from './sections/hero/hero.js'
 import { initVideos } from './sections/videos/videos.js'
@@ -16,6 +19,7 @@ const lenis = new Lenis({
   lerp: 0.1,
   smoothWheel: true
 })
+lenis.on('scroll', ScrollTrigger.update)
 
 // Sync Lenis with GSAP's requestAnimationFrame
 gsap.ticker.add((time) => {
@@ -29,5 +33,5 @@ console.log("App initialized with GSAP and Lenis.")
 // Initialize Sections
 initCursor();
 initNav()
-initHero('hero');
+initHero('hero', lenis);
 initVideos(lenis);
