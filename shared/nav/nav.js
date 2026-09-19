@@ -17,10 +17,10 @@ export function initNav() {
       end: '300px top',
       scrub: true,
     },
-    width: '620px',
-    height: '54px', // Sleeker, compact pill height
+    width: '840px',
+    height: '54px', // Sleeker, compact rectangle height
     top: '20px',
-    borderRadius: '40px',
+    borderRadius: '0px',
     // Use dark translucent glass for flawless white text contrast over light clouds
     backgroundColor: 'rgba(12, 12, 12, 0.72)',
     border: '1px solid rgba(255, 255, 255, 0.18)',

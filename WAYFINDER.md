@@ -16,7 +16,7 @@ Format per entry:
 - **Design tokens (colors, type scale, spacing):** `/shared/styles/tokens.css` — defines the black/white palette and typography. *Anchor not yet logged — add specific variable names next touch.*
 - **Animation/scroll helpers (Lenis + GSAP setup):** `/shared/motion/` — initialized in `main.js`. *Anchor not yet logged.*
 - **Effects (Canvas/WebGL):** `/shared/effects/` — **`HalftoneText.js` is DEAD CODE.** The Canvas-based halftone dissolve component it contains was scrapped in favor of a pure CSS radial-gradient mask + `background-clip` approach (see Hero, below). Delete this file if nothing else references it, or mark it clearly as unused if kept for reference.
-- **Nav component:** `/shared/nav/` — BUILT. GSAP scroll-scrubbed morphing nav (full-width → floating frosted-glass pill), continuous scroll-driven interpolation. Uses a **dark** glass tint, not white/light — white was illegible over bright cloud backgrounds. *Exact filename + function/line anchor not yet logged — add next touch.*
+- **Nav component:** `/shared/nav/index.html`, `/shared/nav/nav.css`, `/shared/nav/nav.js` → `initNav()` — BUILT. GSAP scroll-scrubbed morphing nav (full-width → floating frosted-glass rectangle), continuous scroll-driven interpolation. Left side name and right side links. Uses a **dark** glass tint, not white/light — white was illegible over bright cloud backgrounds.
 - **Global styles (resets, variables only):** `/shared/styles/reset.css` and `/shared/styles/global.css`.
 
 ## Sections

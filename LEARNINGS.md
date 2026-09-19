@@ -35,4 +35,8 @@ Read this before starting any task. The goal: every session starts smarter than 
 
 - **Scroll Velocity Skew:** hook GSAP into Lenis' velocity output to slightly skew/stretch the video items as they scroll past, for a physical, fluid momentum feel. Not yet built.
 
-*(Two earlier suggestions — interactive WebGL dither lighting, and dither-based dissolve edges — are removed: both approaches were superseded by the CSS-mask pivot above and no longer apply.)*2026-09-19: Replaced basic hero buttons with a custom <industrial-btn> Web Component. Encapsulating complex HTML structures (like animated SVGs and injected mouse-tracking ripples) inside a custom element is a much cleaner pattern than dumping repetitive DOM nodes into the main HTML or relying on global querySelectors.
+*(Two earlier suggestions — interactive WebGL dither lighting, and dither-based dissolve edges — are removed: both approaches were superseded by the CSS-mask pivot above and no longer apply.)*
+
+2026-09-19: Replaced basic hero buttons with a custom <industrial-btn> Web Component. Encapsulating complex HTML structures (like animated SVGs and injected mouse-tracking ripples) inside a custom element is a much cleaner pattern than dumping repetitive DOM nodes into the main HTML or relying on global querySelectors.
+
+2026-09-19: Redesigned the navigation bar to split the layout (name on the left, logo and links on the right) and changed the scroll-morph target from a pill (`borderRadius: '40px'`) to a rectangle (`borderRadius: '0px'`). Ensure GSAP target properties like width and border-radius are explicitly updated to match the new layout structure when changing morph targets, rather than relying on previous hardcoded constraints.
