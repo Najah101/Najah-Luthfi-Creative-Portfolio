@@ -46,3 +46,5 @@ Read this before starting any task. The goal: every session starts smarter than 
 2026-09-19: Implemented a deep parallax fly-through scroll using GSAP ScrollTrigger by pinning the hero container. To avoid conflicting with the `requestAnimationFrame` mouse parallax, we switched the mouse parallax to use `gsap.set(..., {x, y})` rather than manually overwriting the `style.transform` string, allowing GSAP to correctly blend both `scale` (from ScrollTrigger) and `translate` (from mouse movement).
 
 2026-09-19: Restructured Hero and Videos sections to overlap. Instead of using `pinSpacing: false` (which causes the subsequent section to scroll up underneath during pinning), wrapping both sections in a relative stack and pinning the stack ensures the next section remains stationary behind the pinned element while fading in.
+
+2026-09-19: Upgraded the base state of the `<industrial-btn>` to use a true frosted glass effect by dropping the background opacity to `0.04` and adding a subtle inset box-shadow to simulate the glass edge. Previously it used a dark 0.5 opacity, which drowned out the blur on dark backgrounds.
