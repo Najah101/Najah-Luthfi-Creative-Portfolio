@@ -37,3 +37,37 @@
   fill: transparent;
   stroke: #ffffff;
 }
+
+#custom-cursor.is-hovering-btn {
+  mix-blend-mode: normal;
+}
+
+#custom-cursor.is-hovering-btn .cursor-path {
+  d: path("M 43,0 C 66.75,0 86,19.25 86,43 C 86,66.75 66.75,86 43,86 C 19.25,86 0,66.75 0,43 C 0,19.25 19.25,0 43,0 Z");
+  fill: #A32D29;
+  stroke: transparent;
+  transform: scale(0.935);
+  transform-origin: center;
+}
+
+.cursor-text {
+  position: absolute;
+  top: 50%;
+  left: 50%;
+  transform: translate(-50%, -50%);
+  color: #fff;
+  font-family: 'Space Mono', monospace;
+  font-weight: 600;
+  font-size: 8.4px;
+  text-transform: uppercase;
+  letter-spacing: 0.1em;
+  opacity: 0;
+  transition: opacity 0.3s ease;
+  pointer-events: none;
+  text-align: center;
+  white-space: nowrap;
+}
+
+#custom-cursor.is-hovering-btn .cursor-text {
+  opacity: 1;
+}

@@ -34,7 +34,7 @@ export function initCursor() {
       angle += angleDiff * 0.2;
     }
 
-    const isHovering = cursor.classList.contains('is-hovering-text');
+    const isHovering = cursor.classList.contains('is-hovering-text') || cursor.classList.contains('is-hovering-btn');
     // If hovering, we don't want the cursor to rotate, we want the circle straight (or it doesn't matter, but 0 is safe)
     const targetAngleMult = isHovering ? 0 : 1;
     

@@ -1,0 +1,87 @@
+/* Base Button Styling */
+.industrial-btn {
+  position: relative;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  background-color: rgba(20, 20, 20, 0.5); /* Frosted glass (Cod Gray) */
+  backdrop-filter: blur(10px) saturate(150%);
+  -webkit-backdrop-filter: blur(10px) saturate(150%);
+  color: #E6E8E6;
+  padding: 14px 36px;
+  border-radius: 0;
+  font-family: 'Space Mono', monospace;
+  font-size: 0.85rem;
+  letter-spacing: 0.1em;
+  text-decoration: none;
+  font-weight: 600;
+  text-transform: uppercase;
+  overflow: hidden;
+  border: 1px solid rgba(230, 232, 230, 0.4);
+  cursor: pointer;
+  transition: transform 0.4s cubic-bezier(0.25, 1, 0.5, 1), border-color 0.4s;
+  
+  /* 4 Hollow Rivets in Corners */
+  background-repeat: no-repeat;
+  background-image: 
+    radial-gradient(circle at 10px 10px, transparent 2px, rgba(230, 232, 230, 0.4) 2.5px, transparent 3.5px),
+    radial-gradient(circle at calc(100% - 10px) 10px, transparent 2px, rgba(230, 232, 230, 0.4) 2.5px, transparent 3.5px),
+    radial-gradient(circle at 10px calc(100% - 10px), transparent 2px, rgba(230, 232, 230, 0.4) 2.5px, transparent 3.5px),
+    radial-gradient(circle at calc(100% - 10px) calc(100% - 10px), transparent 2px, rgba(230, 232, 230, 0.4) 2.5px, transparent 3.5px);
+}
+
+/* The Ripple Element */
+.industrial-btn .btn-ripple {
+  position: absolute;
+  width: 0;
+  height: 0;
+  border-radius: 50%;
+  background: rgba(20, 20, 20, 0.85); /* Slightly darker ripple (Cod Gray) */
+  transform: translate(-50%, -50%);
+  transition: width 0.9s cubic-bezier(0.25, 1, 0.5, 1), padding-bottom 0.9s cubic-bezier(0.25, 1, 0.5, 1);
+  z-index: 0;
+  pointer-events: none;
+}
+
+@keyframes buttonBounce {
+  0% { transform: translateY(0); }
+  40% { transform: translateY(-3px); }
+  70% { transform: translateY(1px); }
+  100% { transform: translateY(0); }
+}
+
+/* Hover States */
+.industrial-btn:hover { 
+  border-color: #E6E8E6; 
+  animation: buttonBounce 0.5s ease;
+}
+
+.industrial-btn:active { 
+  transform: scale(0.98); 
+}
+
+.industrial-btn:hover .btn-ripple {
+  width: 300%;
+  padding-bottom: 300%; /* Keeps aspect ratio 1:1 */
+}
+
+.btn-content {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  position: relative;
+  z-index: 2; /* Ensures text stays above the dark ripple background */
+}
+
+/* Arrow SVG Animation */
+.animated-arrow .arrow-head-1,
+.animated-arrow .arrow-head-2 {
+  stroke-dasharray: 12;
+  stroke-dashoffset: 12;
+  transition: stroke-dashoffset 0.4s cubic-bezier(0.25, 1, 0.5, 1);
+}
+
+.industrial-btn:hover .animated-arrow .arrow-head-1,
+.industrial-btn:hover .animated-arrow .arrow-head-2 {
+  stroke-dashoffset: 0; /* Unmasks the arrow head on hover */
+}

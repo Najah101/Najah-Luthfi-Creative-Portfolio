@@ -8,12 +8,13 @@
     <!-- We will need to load a web font for Inter. We can add Didot/Bodoni later if not a local file. -->
     <link rel="preconnect" href="https://fonts.googleapis.com">
     <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-    <link href="https://fonts.googleapis.com/css2?family=Abril+Fatface&family=Barlow+Condensed:ital,wght@1,900&family=Inter:wght@400;500;600&family=Libre+Baskerville:ital,wght@0,400;0,700;1,400&family=Montserrat:wght@100..900&display=swap" rel="stylesheet">
+    <link href="https://fonts.googleapis.com/css2?family=Abril+Fatface&family=Barlow+Condensed:ital,wght@1,900&family=Inter:wght@400;500;600&family=Libre+Baskerville:ital,wght@0,400;0,700;1,400&family=Montserrat:wght@100..900&family=Space+Mono:ital,wght@0,400;0,700;1,400;1,700&display=swap" rel="stylesheet">
     <link rel="stylesheet" href="./shared/styles/global.css" />
     <link rel="stylesheet" href="./shared/nav/nav.css" />
     <link rel="stylesheet" href="./sections/hero/hero.css" />
     <link rel="stylesheet" href="./sections/videos/videos.css" />
     <link rel="stylesheet" href="./shared/cursor/cursor.css" />
+    <link rel="stylesheet" href="./shared/components/industrial-btn.css" />
   </head>
   <body>
     <!-- Custom Tracking Cursor -->
@@ -23,6 +24,7 @@
           <!-- The 'd' attribute will be transitioned via CSS -->
           <path class="cursor-path" d="M 43,35.5 C 43,35.5 51.6,50.5 51.6,50.5 C 51.6,50.5 43,50.5 43,50.5 C 43,50.5 34.4,50.5 34.4,50.5 C 34.4,50.5 43,35.5 43,35.5 Z" />
         </svg>
+        <span class="cursor-text"></span>
       </div>
     </div>
     
@@ -60,8 +62,8 @@
         <div class="hero-bottom-gradient"></div>
         <div class="hero-bottom-text">
           <div class="hero-buttons">
-            <a href="#contact" class="hero-btn">Get in touch &rarr;</a>
-            <a href="#videos" class="hero-btn">See Works &rarr;</a>
+            <industrial-btn href="#contact" data-cursor="HELLO">Get in touch</industrial-btn>
+            <industrial-btn href="#videos" data-cursor="VIEW">Explore Works</industrial-btn>
           </div>
           <div class="scroll-indicator">
             <svg viewBox="0 0 24 24">
