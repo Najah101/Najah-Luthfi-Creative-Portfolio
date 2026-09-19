@@ -40,3 +40,5 @@ Read this before starting any task. The goal: every session starts smarter than 
 2026-09-19: Replaced basic hero buttons with a custom <industrial-btn> Web Component. Encapsulating complex HTML structures (like animated SVGs and injected mouse-tracking ripples) inside a custom element is a much cleaner pattern than dumping repetitive DOM nodes into the main HTML or relying on global querySelectors.
 
 2026-09-19: Redesigned the navigation bar to split the layout (name on the left, logo and links on the right) and changed the scroll-morph target from a pill (`borderRadius: '40px'`) to a rectangle (`borderRadius: '0px'`). Ensure GSAP target properties like width and border-radius are explicitly updated to match the new layout structure when changing morph targets, rather than relying on previous hardcoded constraints.
+
+2026-09-19: Pivoted the navigation again from a scroll-driven morphing shape to a static, full-width bar with a downward-fading frosted glass gradient (using `mask-image: linear-gradient`). Used a CSS Grid (`grid-template-columns: 1fr auto 1fr`) to perfectly distribute the left, center, and right elements without flexbox offset skewing.
