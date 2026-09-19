@@ -41,15 +41,6 @@ class IndustrialButton extends HTMLElement {
       // Set the ripple's origin point to the mouse coordinates
       ripple.style.left = `${x}px`;
       ripple.style.top = `${y}px`;
-      
-      const globalCursor = document.getElementById('custom-cursor');
-      if (globalCursor) {
-        globalCursor.classList.add('is-hovering-btn');
-        const textSpan = globalCursor.querySelector('.cursor-text');
-        if (textSpan) {
-          textSpan.textContent = cursor || 'VIEW';
-        }
-      }
     });
     
     // Track where the mouse LEAVES
@@ -61,11 +52,6 @@ class IndustrialButton extends HTMLElement {
       // Move the ripple's origin point before it shrinks away
       ripple.style.left = `${x}px`;
       ripple.style.top = `${y}px`;
-      
-      const globalCursor = document.getElementById('custom-cursor');
-      if (globalCursor) {
-        globalCursor.classList.remove('is-hovering-btn');
-      }
     });
 
     this.innerHTML = '';
