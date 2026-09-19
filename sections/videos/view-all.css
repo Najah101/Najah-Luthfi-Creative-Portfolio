@@ -1,0 +1,129 @@
+#view-all-works {
+  position: fixed;
+  top: 0;
+  left: 0;
+  width: 100vw;
+  height: 100vh;
+  background-color: #141414; /* Cod Gray */
+  z-index: 900; /* Behind the #main-nav which is 1000 */
+  transform: translateY(100%); /* Start hidden off bottom */
+  will-change: transform;
+  padding: 70px 2vw 0px; /* Reduced top padding */
+  display: flex;
+  flex-direction: column;
+  overflow: hidden; /* Lock the main overlay from scrolling */
+  overscroll-behavior: contain; /* Prevent scroll bleed to body */
+}
+
+/* Scrollbar logic moved to the grid below */
+
+.view-all-header {
+  display: flex;
+  justify-content: space-between;
+  align-items: flex-end;
+  margin-bottom: 40px;
+  flex-shrink: 0;
+}
+
+.view-all-title {
+  font-family: 'Libre Baskerville', serif;
+  font-weight: 400;
+  font-size: 2.55rem;
+  letter-spacing: normal;
+  color: var(--text-primary);
+  margin-bottom: 0;
+}
+
+.filter-pills {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 12px;
+  justify-content: flex-end;
+  max-width: 60%;
+  padding-bottom: 6px; /* Alignment tweak for the baseline */
+}
+
+.filter-pill {
+  position: relative;
+  overflow: hidden;
+  background: transparent;
+  border: 1px solid var(--text-primary);
+  border-radius: 50px;
+  padding: 8px 18px;
+  color: var(--text-primary);
+  font-family: 'Space Mono', monospace; /* Updated to match buttons */
+  font-size: 0.75rem;
+  text-transform: uppercase;
+  letter-spacing: 0.05em;
+  cursor: pointer;
+  /* background transition removed, handled by ripple */
+}
+
+.filter-pill:hover {
+  background: rgba(230, 232, 232, 0.1);
+}
+
+.filter-pill .pill-text {
+  position: relative;
+  z-index: 2;
+  transition: color 0.4s ease;
+}
+
+.filter-pill.active .pill-text {
+  color: var(--color-carbon-black);
+}
+
+.filter-pill .pill-ripple {
+  position: absolute;
+  width: 150px;
+  height: 150px;
+  background: var(--text-primary);
+  border-radius: 50%;
+  transform: translate(-50%, -50%) scale(0);
+  transition: transform 0.4s cubic-bezier(0.16, 1, 0.3, 1);
+  z-index: 1;
+  pointer-events: none;
+}
+
+.filter-pill.active .pill-ripple {
+  transform: translate(-50%, -50%) scale(1.5);
+}
+
+/* 4-Column Grid Layout */
+.view-all-grid {
+  display: grid;
+  grid-template-columns: repeat(4, 1fr);
+  grid-auto-rows: max-content; /* Prevents vertical stretching of rows */
+  gap: var(--space-md);
+  width: 100%;
+  flex: 1; /* Take up remaining height */
+  min-height: 0;
+  overflow-y: scroll; /* Force scrollbar track to prevent layout jumps on filter */
+  padding-bottom: 50px;
+  position: relative; /* Crucial for GSAP Flip absolute positioning */
+  -ms-overflow-style: none;
+  scrollbar-width: none;
+}
+.view-all-grid::-webkit-scrollbar {
+  display: none;
+}
+
+.grid-item {
+  position: relative;
+  aspect-ratio: 16 / 9;
+  background-color: #1a1a1a;
+  overflow: hidden;
+}
+
+.grid-item .video-placeholder {
+  position: absolute;
+  inset: 0;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  font-family: 'Space Mono', monospace;
+  font-size: 0.85rem;
+  color: rgba(255, 255, 255, 0.5);
+  border: 1px solid rgba(255, 255, 255, 0.1);
+  z-index: 2; /* Prevent disappearing behind potential overlays during animation */
+}
