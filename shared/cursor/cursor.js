@@ -19,11 +19,17 @@ export function initCursor() {
   let currentOffsetY = -28;
 
   gsap.ticker.add(() => {
+    // Delta ratio normalizes to 60fps. If fps drops to 30, dt = 2. If it spikes to 120, dt = 0.5.
+    const dt = gsap.ticker.deltaRatio();
+    
+    // We use a base lerp of 0.06 to balance the floaty "lag" without being too slow.
+    const lerpFactor = 1 - Math.pow(1 - 0.06, dt);
+    
     // Lerp position for smooth trailing effect
     const dx = mouseX - cursorX;
     const dy = mouseY - cursorY;
-    cursorX += dx * 0.15;
-    cursorY += dy * 0.15;
+    cursorX += dx * lerpFactor;
+    cursorY += dy * lerpFactor;
 
     // Calculate rotation angle
     const distance = Math.sqrt(dx * dx + dy * dy);
@@ -31,24 +37,18 @@ export function initCursor() {
       let targetAngle = Math.atan2(dy, dx) * (180 / Math.PI) + 90;
       let angleDiff = targetAngle - angle;
       angleDiff = (angleDiff + 540) % 360 - 180;
-      angle += angleDiff * 0.2;
+      angle += angleDiff * (1 - Math.pow(1 - 0.2, dt));
     }
 
     const isHovering = cursor.classList.contains('is-hovering-text') || cursor.classList.contains('is-hovering-btn');
-    // If hovering, we don't want the cursor to rotate, we want the circle straight (or it doesn't matter, but 0 is safe)
     const targetAngleMult = isHovering ? 0 : 1;
     
-    // Target offsets for the 86x86 container:
-    // Normal triangle: center of 86 box should be at mouseX + 10, mouseY + 15 => offset -33, -28
-    // Hover circle: center of 86 box should be exactly at mouseX, mouseY => offset -43, -43
     const targetOffsetX = isHovering ? -43 : -33;
     const targetOffsetY = isHovering ? -43 : -28;
 
-    currentOffsetX += (targetOffsetX - currentOffsetX) * 0.15;
-    currentOffsetY += (targetOffsetY - currentOffsetY) * 0.15;
+    currentOffsetX += (targetOffsetX - currentOffsetX) * lerpFactor;
+    currentOffsetY += (targetOffsetY - currentOffsetY) * lerpFactor;
     
-    // We can lerp the angle multiplier to smooth it
-    // Or we just rotate the inner visual
     const visual = cursor.querySelector('.cursor-visual');
     if (visual) {
        visual.style.transform = `rotate(${angle * targetAngleMult}deg)`;
@@ -57,24 +57,30 @@ export function initCursor() {
     cursor.style.transform = `translate3d(${cursorX + currentOffsetX}px, ${cursorY + currentOffsetY}px, 0)`;
   });
 
-  // Attach hover events to all elements with data-cursor
-  document.querySelectorAll('[data-cursor]').forEach(el => {
+  // Attach hover events to all elements with data-cursor or data-cursor-icon
+  document.querySelectorAll('[data-cursor], [data-cursor-icon]').forEach(el => {
     let interval;
     el.addEventListener('mouseenter', () => {
       const cursorText = el.getAttribute('data-cursor');
+      const cursorIcon = el.getAttribute('data-cursor-icon');
       cursor.classList.add('is-hovering-btn');
-      const textSpan = cursor.querySelector('.cursor-text');
-      if (textSpan) {
-        if (cursorText && cursorText.includes('|')) {
-          const parts = cursorText.split('|');
-          let idx = 0;
-          textSpan.textContent = parts[idx];
-          interval = setInterval(() => {
-            idx = (idx + 1) % parts.length;
+      
+      if (cursorIcon) {
+        cursor.classList.add(`show-icon-${cursorIcon}`);
+      } else {
+        const textSpan = cursor.querySelector('.cursor-text');
+        if (textSpan) {
+          if (cursorText && cursorText.includes('|')) {
+            const parts = cursorText.split('|');
+            let idx = 0;
             textSpan.textContent = parts[idx];
-          }, 2500);
-        } else {
-          textSpan.textContent = cursorText || 'VIEW';
+            interval = setInterval(() => {
+              idx = (idx + 1) % parts.length;
+              textSpan.textContent = parts[idx];
+            }, 2500);
+          } else {
+            textSpan.textContent = cursorText || 'VIEW';
+          }
         }
       }
     });
@@ -84,7 +90,7 @@ export function initCursor() {
         clearInterval(interval);
         interval = null;
       }
-      cursor.classList.remove('is-hovering-btn');
+      cursor.classList.remove('is-hovering-btn', 'show-icon-left', 'show-icon-right');
     });
   });
 }

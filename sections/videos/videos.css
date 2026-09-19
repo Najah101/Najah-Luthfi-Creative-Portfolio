@@ -3,13 +3,13 @@
   width: 100vw;
   height: 100vh;
   overflow: hidden;
-  padding: var(--space-xl) var(--space-md);
+  padding: var(--space-lg) var(--space-md); /* Reduced from xl to lg so the video fits on laptop screens */
   background: url('../../resources/Images/Videos BG.jpg') center/cover no-repeat;
   display: flex;
   flex-direction: column;
   align-items: center;
   justify-content: center;
-  gap: var(--space-lg);
+  gap: var(--space-md); /* Reduced gap */
   z-index: 5;
   opacity: 0; /* Will be animated to 1 by hero.js timeline */
 }
@@ -17,39 +17,46 @@
 .video-header {
   width: 100%;
   max-width: 800px;
-  margin-bottom: var(--space-lg);
+  /* margin-bottom removed since we rely on the flex gap */
   display: flex;
   justify-content: space-between;
   align-items: flex-end;
 }
 
 .video-header h2 {
-  font-size: 3rem;
+  font-size: 2.55rem;
 }
 
-.video-header a {
-  color: var(--text-secondary);
-  text-decoration: none;
-  font-size: 0.9rem;
-  text-transform: uppercase;
-  letter-spacing: 0.05em;
-  transition: color 0.3s ease;
+.carousel-wrapper {
+  position: relative;
+  width: 100vw;
+  display: flex;
+  justify-content: center;
+  align-items: center;
+  /* Hide the off-screen items */
+  overflow: hidden;
+  /* Allow padding vertically if needed, but we already have padding on #videos */
 }
 
-.video-header a:hover {
-  color: var(--text-primary);
+.carousel-track {
+  display: flex;
+  align-items: center;
+  gap: var(--space-lg); /* Slightly reduced padding between videos */
+  width: max-content;
+  will-change: transform;
 }
 
 .video-item {
-  width: 100%;
-  max-width: 800px;
-  height: 450px;
+  width: 63.25vw; /* Increased by 15% */
+  max-width: 920px;
+  min-width: 320px;
+  aspect-ratio: 16 / 9;
   background: #111; /* Dark grey placeholder */
   display: flex;
   justify-content: center;
   align-items: center;
   overflow: hidden;
-  will-change: transform;
+  flex-shrink: 0; /* Prevent flexbox from squishing the height and breaking 16:9 */
 }
 
 .video-placeholder {
@@ -59,3 +66,14 @@
   letter-spacing: 0.1em;
   font-size: 0.8rem;
 }
+
+/* Nav Zones for Magnetic Tracking */
+.nav-zone {
+  position: absolute;
+  top: 0;
+  /* width and left are calculated dynamically in JS to match adjacent video frames exactly */
+  height: 100%;
+  z-index: 10;
+}
+
+/* .magnetic-arrow logic was removed in favor of the global custom cursor */

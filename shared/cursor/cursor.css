@@ -16,7 +16,7 @@
   height: 100%;
 }
 
-#custom-cursor svg {
+#custom-cursor .cursor-bg {
   position: absolute;
   top: 0;
   left: 0;
@@ -69,5 +69,31 @@
 }
 
 #custom-cursor.is-hovering-btn .cursor-text {
+  opacity: 1;
+}
+
+#custom-cursor.show-icon-left .cursor-text,
+#custom-cursor.show-icon-right .cursor-text {
+  opacity: 0; /* Hide text when showing icon */
+}
+
+.cursor-icon {
+  position: absolute;
+  top: 50%;
+  left: 50%;
+  transform: translate(-50%, -50%);
+  width: 24px;
+  height: 24px;
+  color: #fff;
+  opacity: 0;
+  transition: opacity 0.3s ease;
+  pointer-events: none;
+}
+
+#custom-cursor.show-icon-left .cursor-icon-left {
+  opacity: 1;
+}
+
+#custom-cursor.show-icon-right .cursor-icon-right {
   opacity: 1;
 }

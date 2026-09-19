@@ -51,3 +51,11 @@ Read this before starting any task. The goal: every session starts smarter than 
 2026-09-19: Restructured Hero and Videos sections to overlap. Instead of using `pinSpacing: false` (which causes the subsequent section to scroll up underneath during pinning), wrapping both sections in a relative stack and pinning the stack ensures the next section remains stationary behind the pinned element while fading in.
 
 2026-09-19: Upgraded the base state of the `<industrial-btn>` to use a true frosted glass effect by dropping the background opacity to `0.04` and adding a subtle inset box-shadow to simulate the glass edge. Previously it used a dark 0.5 opacity, which drowned out the blur on dark backgrounds.
+
+2026-09-19: Made the custom cursor's position calculation frame-rate independent. Never use a hardcoded lerp factor (like `0.15`) inside a GSAP ticker or requestAnimationFrame loop, because lag will artificially increase when GPU load drops the FPS. Use `gsap.ticker.deltaRatio()` to normalize lerp values.
+
+2026-09-19: Fixed interaction bug on overlapped sections. If a pinned section (like `#hero`) sits on top of a subsequent section (like `#videos`) with a higher z-index, it must have `pointer-events: none` on its root container, and `pointer-events: auto` applied only to its specific interactive children. Otherwise, the transparent full-screen container will block all hovers and clicks on the section beneath it.
+
+2026-09-19: Do not spawn autonomous browser subagents to verify visual changes unless explicitly requested by the user. It is too slow and interrupts the workflow. Rely on code reasoning or ask the user to verify manually.
+
+2026-09-19: Integrated left/right video navigation arrows directly into the global custom cursor. Specific thing to not do again: Do not add `cursor: none` to new interactive elements; this violates the rule already established in LEARNINGS.md that the OS cursor must remain visible at all times.
