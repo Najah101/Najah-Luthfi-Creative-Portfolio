@@ -9,6 +9,7 @@ import { initHero } from './sections/hero/hero.js'
 import { initVideos } from './sections/videos/videos.js'
 import { initNav } from './shared/nav/nav.js'
 import { initCursor } from './shared/cursor/cursor.js'
+import './shared/components/industrial-btn.js'
 
 // Initialize Lenis for smooth scrolling
 const lenis = new Lenis({
