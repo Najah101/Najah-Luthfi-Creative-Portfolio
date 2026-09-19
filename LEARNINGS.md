@@ -59,3 +59,5 @@ Read this before starting any task. The goal: every session starts smarter than 
 2026-09-19: Do not spawn autonomous browser subagents to verify visual changes unless explicitly requested by the user. It is too slow and interrupts the workflow. Rely on code reasoning or ask the user to verify manually.
 
 2026-09-19: Integrated left/right video navigation arrows directly into the global custom cursor. Specific thing to not do again: Do not add `cursor: none` to new interactive elements; this violates the rule already established in LEARNINGS.md that the OS cursor must remain visible at all times.
+
+2026-09-19: Implemented GSAP Flip for category filtering in CSS Grid. Two specific things to not do again: 1) Do not use `align-content: start` with `aspect-ratio` on grid items, it collapses rows in WebKit—use `grid-auto-rows: max-content` instead. 2) Do not put `width: 100%` on grid items being animated by Flip; when Flip pulls them into `position: absolute`, they will wildly expand to the container width instead of maintaining their column track width.

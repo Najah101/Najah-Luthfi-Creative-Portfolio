@@ -9,4 +9,20 @@ export function initNav() {
   
   // Navigation now uses a static gradient blur background defined in CSS,
   // so no scroll-scrubbed morphing animations are needed here.
+
+  const logo = nav.querySelector('.nav-logo');
+  let isViewAllOpen = false;
+
+  window.addEventListener('viewAllStateChange', (e) => {
+    isViewAllOpen = e.detail.isOpen;
+  });
+
+  if (logo) {
+    logo.addEventListener('click', (e) => {
+      if (isViewAllOpen) {
+        e.preventDefault();
+        if (window.closeViewAll) window.closeViewAll();
+      }
+    });
+  }
 }

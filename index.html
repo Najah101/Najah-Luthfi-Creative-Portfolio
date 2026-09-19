@@ -13,6 +13,7 @@
     <link rel="stylesheet" href="./shared/nav/nav.css" />
     <link rel="stylesheet" href="./sections/hero/hero.css" />
     <link rel="stylesheet" href="./sections/videos/videos.css" />
+    <link rel="stylesheet" href="./sections/videos/view-all.css" />
     <link rel="stylesheet" href="./shared/cursor/cursor.css" />
     <link rel="stylesheet" href="./shared/components/industrial-btn.css" />
   </head>
@@ -97,16 +98,16 @@
         <section id="videos">
           <div class="video-header">
             <h2>Selected Works</h2>
-            <industrial-btn href="#" data-cursor="VIEW ALL">View All</industrial-btn>
+            <industrial-btn id="view-all-btn" href="#" data-cursor="VIEW ALL">View All</industrial-btn>
           </div>
           <div class="carousel-wrapper">
             <div class="carousel-track">
               <!-- 5 items total for a seamless loop -->
-              <div class="video-item"><span class="video-placeholder">Project 4 Video</span></div>
-              <div class="video-item"><span class="video-placeholder">Project 5 Video</span></div>
-              <div class="video-item"><span class="video-placeholder">Project 1 Video</span></div>
-              <div class="video-item"><span class="video-placeholder">Project 2 Video</span></div>
-              <div class="video-item"><span class="video-placeholder">Project 3 Video</span></div>
+              <div class="video-item" data-cursor="VIEW"><span class="video-placeholder">Project 4 Video</span></div>
+              <div class="video-item" data-cursor="VIEW"><span class="video-placeholder">Project 5 Video</span></div>
+              <div class="video-item" data-cursor="VIEW"><span class="video-placeholder">Project 1 Video</span></div>
+              <div class="video-item" data-cursor="VIEW"><span class="video-placeholder">Project 2 Video</span></div>
+              <div class="video-item" data-cursor="VIEW"><span class="video-placeholder">Project 3 Video</span></div>
             </div>
             
             <!-- Hover zones for magnetic arrows -->
@@ -115,6 +116,48 @@
           </div>
         </section>
       </div>
+
+      <!-- View All Overlay -->
+      <section id="view-all-works" data-lenis-prevent>
+        <div class="view-all-header">
+          <h2 class="view-all-title">All Works</h2>
+          <div class="filter-pills">
+            <button class="filter-pill" data-filter="University" data-cursor="FILTER">University</button>
+            <button class="filter-pill" data-filter="Commercial" data-cursor="FILTER">Commercial</button>
+            <button class="filter-pill" data-filter="Cafe" data-cursor="FILTER">Cafe</button>
+            <button class="filter-pill" data-filter="Shortform" data-cursor="FILTER">Shortform</button>
+            <button class="filter-pill" data-filter="Cinematic" data-cursor="FILTER">Cinematic</button>
+            <button class="filter-pill" data-filter="Clothing" data-cursor="FILTER">Clothing</button>
+          </div>
+        </div>
+        <div class="view-all-grid">
+          <!-- 4-Column Grid Items (5 Rows Total) -->
+          <div class="grid-item" data-categories="University,Commercial" data-cursor="VIEW"><span class="video-placeholder">Project 1</span></div>
+          <div class="grid-item" data-categories="Cafe,Cinematic" data-cursor="VIEW"><span class="video-placeholder">Project 2</span></div>
+          <div class="grid-item" data-categories="Shortform" data-cursor="VIEW"><span class="video-placeholder">Project 3</span></div>
+          <div class="grid-item" data-categories="Clothing,Commercial" data-cursor="VIEW"><span class="video-placeholder">Project 4</span></div>
+          
+          <div class="grid-item" data-categories="University" data-cursor="VIEW"><span class="video-placeholder">Project 5</span></div>
+          <div class="grid-item" data-categories="Cinematic" data-cursor="VIEW"><span class="video-placeholder">Project 6</span></div>
+          <div class="grid-item" data-categories="Shortform,Cafe" data-cursor="VIEW"><span class="video-placeholder">Project 7</span></div>
+          <div class="grid-item" data-categories="Commercial" data-cursor="VIEW"><span class="video-placeholder">Project 8</span></div>
+          
+          <div class="grid-item" data-categories="Clothing" data-cursor="VIEW"><span class="video-placeholder">Project 9</span></div>
+          <div class="grid-item" data-categories="University,Cinematic" data-cursor="VIEW"><span class="video-placeholder">Project 10</span></div>
+          <div class="grid-item" data-categories="Commercial,Cafe" data-cursor="VIEW"><span class="video-placeholder">Project 11</span></div>
+          <div class="grid-item" data-categories="Shortform" data-cursor="VIEW"><span class="video-placeholder">Project 12</span></div>
+
+          <div class="grid-item" data-categories="Cinematic,Clothing" data-cursor="VIEW"><span class="video-placeholder">Project 13</span></div>
+          <div class="grid-item" data-categories="Cafe" data-cursor="VIEW"><span class="video-placeholder">Project 14</span></div>
+          <div class="grid-item" data-categories="University,Shortform" data-cursor="VIEW"><span class="video-placeholder">Project 15</span></div>
+          <div class="grid-item" data-categories="Commercial" data-cursor="VIEW"><span class="video-placeholder">Project 16</span></div>
+
+          <div class="grid-item" data-categories="Clothing" data-cursor="VIEW"><span class="video-placeholder">Project 17</span></div>
+          <div class="grid-item" data-categories="Cafe,Shortform" data-cursor="VIEW"><span class="video-placeholder">Project 18</span></div>
+          <div class="grid-item" data-categories="Cinematic" data-cursor="VIEW"><span class="video-placeholder">Project 19</span></div>
+          <div class="grid-item" data-categories="University,Commercial" data-cursor="VIEW"><span class="video-placeholder">Project 20</span></div>
+        </div>
+      </section>
     </div>
     <script type="module" src="/main.js"></script>
   </body>
