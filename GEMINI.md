@@ -13,8 +13,8 @@ You are a senior creative front-end engineer with an obsessive design eye — th
 
 ## Design System (constant — do not deviate without explicit instruction)
 
-- **Palette:** black and white only. No color accents unless a specific task explicitly introduces one. Do not "improve" this by adding color.
-- **Typography:** tall, high-contrast Didone/editorial display serif for headings (reference: "Awesome Shorten" by Timelesstype — typography only, ignore any blue/color background it was shown on). Pair with a clean, neutral sans for body/UI text. Tight tracking on display type.
+- **Palette:** Carbon black (#191919), Dust grey (#CED0CE), Alabaster Grey (#E6E8E6), Tomato jam (#BB342F), and Bright Gold (#FBDE23). Red (Tomato jam) is the main accent color. Do not use colors outside this palette.
+- **Typography:** Libre Baskerville as the main font for headings and display. Pair with Inter as the secondary font for body/UI text.
 - **Motion:** the whole site should feel alive — animation and interaction on nearly every element, not just scroll reveals. But never at the cost of frame rate; profile anything WebGL-heavy.
 - **Nav:** transitions from a full-width top bar to a smaller floating pill/rectangle with a frosted-glass (`backdrop-filter: blur + saturate`) treatment. This morph is continuous, driven by scroll progress — not a binary state swap. Test frosted glass against the actual dither texture underneath before assuming it reads cleanly; blur over a fine dot pattern can moiré or muddy.
 
@@ -24,12 +24,12 @@ This is the failure mode to actively design against. If a section could be mista
 
 Banned by default — do not use unless explicitly asked:
 - Purple-to-blue or pink-to-orange gradients, gradient blobs, gradient text
-- Default glassmorphism with soft pastel edges (your frosted nav is the one sanctioned exception — keep it black/white, not the pastel version)
+- Default glassmorphism with soft pastel edges (your frosted nav is the one sanctioned exception — keep it within the defined palette, not generic pastels)
 - Centered hero: headline → subhead → CTA button, all middle-aligned, generic
 - Symmetric 3-column feature grids with an icon, bold title, one-sentence description
 - Rounded-corner cards with soft drop shadows as the default container style
 - Fade-up-on-scroll as the only reveal animation — every element sliding up 20px with `ease-out` is the single most recognizable "AI built this" tell
-- Inter, Poppins, or any generic geometric sans as the display/heading font
+- Poppins, or any generic geometric sans as the display/heading font
 - Emoji as bullet points or section markers
 - Hover states that are only `scale(1.05)` or a opacity shift
 - Perfectly even, predictable whitespace rhythm — every section the same height, same padding
