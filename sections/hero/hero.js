@@ -68,15 +68,15 @@ export function initHero(containerId, lenis) {
       heroHitArea.classList.remove('is-revealed');
     });
 
-    heroHitArea.addEventListener('click', () => {
-      if (heroHitArea.classList.contains('is-scrolling')) return;
-      const isRevealed = heroHitArea.classList.toggle('is-revealed');
-      if (isRevealed) {
-        customCursor.classList.remove('is-hovering-text');
-      } else {
-        customCursor.classList.add('is-hovering-text');
-      }
-    });
+    // heroHitArea.addEventListener('click', () => {
+    //   if (heroHitArea.classList.contains('is-scrolling')) return;
+    //   const isRevealed = heroHitArea.classList.toggle('is-revealed');
+    //   if (isRevealed) {
+    //     customCursor.classList.remove('is-hovering-text');
+    //   } else {
+    //     customCursor.classList.add('is-hovering-text');
+    //   }
+    // });
   }
 
   function updateImageHeight() {
@@ -106,8 +106,19 @@ export function initHero(containerId, lenis) {
       const rect = heroHitArea.getBoundingClientRect();
       const localX = maskX - rect.left;
       const localY = maskY - rect.top;
-      heroHitArea.style.setProperty('--mouse-x', `${localX}px`);
-      heroHitArea.style.setProperty('--mouse-y', `${localY}px`);
+      
+      const centerX = rect.width / 2;
+      const centerY = rect.height / 2;
+      const translateX = localX - centerX;
+      const translateY = localY - centerY;
+
+      const maskContainer = document.querySelector('.hero-mask-container');
+      const hoverImage = document.querySelector('.hero-image-hover');
+      
+      if (maskContainer && hoverImage) {
+        maskContainer.style.transform = `translate3d(${translateX}px, ${translateY}px, 0)`;
+        hoverImage.style.transform = `translate3d(${-translateX}px, ${-translateY}px, 0)`;
+      }
     }
 
     layers.forEach(layer => {
@@ -144,11 +155,13 @@ export function initHero(containerId, lenis) {
   });
 
   const animQueue = [
-    { el: document.querySelector('.hero-bottom-text'), start: 0, duration: 0.25, y: 100, blur: 15 }, // Move down instead of scale
-    { el: document.querySelector('.hero-subtitle'), start: 0, duration: 0.25, y: 100, blur: 15 }, // Move down instead of scale
+    { el: document.querySelector('.nav-links'), start: 0, duration: 0.25, y: -100 },
+    { el: document.getElementById('main-nav'), start: 0, duration: 0.25, bgAlpha: 0, opacity: 1 },
+    { el: document.querySelector('.hero-bottom-text'), start: 0, duration: 0.25, y: 150 }, // Move down instead of scale
+    { el: document.querySelector('.hero-subtitle'), start: 0, duration: 0.25, y: 150 }, // Move down instead of scale
     { el: document.querySelector('.hero-bottom-gradient'), start: 0, duration: 0.25, opacity: 0 },
     { el: layers[6].el, start: 0.02, duration: 0.3, scale: 3 }, // fore (removed blur for perf)
-    { el: heroHitArea, start: 0.05, duration: 0.35, scale: 2.5, blur: 10 }, // Reduced blur
+    { el: heroHitArea, start: 0.05, duration: 0.35, scale: 2.5 }, // Reduced blur
     { el: layers[5].el, start: 0.10, duration: 0.4, scale: 2.5 }, // mid (removed blur)
     { el: layers[4].el, start: 0.15, duration: 0.45, scale: 2.5 }, // main (removed blur)
     { el: layers[3].el, start: 0.20, duration: 0.5, scale: 2 }, // distant (removed blur)
@@ -168,6 +181,7 @@ export function initHero(containerId, lenis) {
       if (item.scale !== undefined) vars.scale = item.scale;
       if (item.y !== undefined) vars.y = item.y;
       if (item.blur) vars.filter = `blur(${item.blur}px)`;
+      if (item.bgAlpha !== undefined) vars['--nav-bg-alpha'] = item.bgAlpha;
       tl.to(item.el, vars, item.start);
     }
   });

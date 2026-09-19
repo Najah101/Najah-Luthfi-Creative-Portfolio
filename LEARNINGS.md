@@ -31,6 +31,9 @@ Read this before starting any task. The goal: every session starts smarter than 
 
 ---
 
+- **Avoid calculating CSS radial-gradients inside a requestAnimationFrame loop.** Mutating gradient stops every frame spiked GPU usage to 100%. Replaced it with a hardware-accelerated mask: translate a container with \overflow: hidden\ one way, and translate the image inside it the opposite way.
+- **Custom elements wrap text unexpectedly if not explicitly prevented.** \<industrial-btn>\ wrapped on smaller screens, drastically increasing button height and colliding with absolute positioned subtitles. Fix with \white-space: nowrap\ on flex content.
+
 ## Standing Suggestions (ideas raised but not yet actioned)
 
 - **Scroll Velocity Skew:** hook GSAP into Lenis' velocity output to slightly skew/stretch the video items as they scroll past, for a physical, fluid momentum feel. Not yet built.

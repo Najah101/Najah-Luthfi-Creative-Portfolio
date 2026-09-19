@@ -7,7 +7,7 @@
   pointer-events: none;
   z-index: 9999;
   transform-origin: 50% 50%; 
-  mix-blend-mode: difference;
+  mix-blend-mode: normal;
 }
 
 .cursor-visual {
