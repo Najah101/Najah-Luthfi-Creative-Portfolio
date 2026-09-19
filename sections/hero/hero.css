@@ -12,6 +12,7 @@
   overflow: hidden;
   background: transparent;
   z-index: 10;
+  pointer-events: none; /* Let clicks pass through to sections underneath */
 }
 
 @property --mask-radius {
@@ -56,6 +57,7 @@
   z-index: 45;
   display: grid;
   will-change: transform, filter, opacity;
+  pointer-events: auto; /* Re-enable clicks for the hit area since #hero ignores them */
 }
 
 .hero-image-title,

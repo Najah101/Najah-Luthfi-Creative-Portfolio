@@ -25,7 +25,7 @@ Format per entry:
   - ScrollTrigger-based "fly-through" deep parallax (z-index scaled). The entire section is pinned, and elements scale up/blur/fade out based on depth as you scroll.
   - DOM-based mouse parallax (clouds tracking opposite to cursor). Uses `gsap.set` for `x`/`y` transforms to avoid conflicting with the `scale` applied by the ScrollTrigger timeline.
   - Hero title hover/click interaction: CSS `mask-image` circular wipe reveals the secondary text. Disabled while scrolling via the `.is-scrolling` class and `pointer-events: none`.
-- **Videos:** `/sections/videos/` — not yet created.
+- **Videos:** `/sections/videos/videos.js` → `initVideos()` — BUILT. Contains a 16:9 static video placeholder frame.
 - **Stills:** `/sections/stills/` — not yet created.
 - **Contact:** `/sections/contact/` — not built, deferred per PLAN.md.
 - **About:** `/sections/about/` — not built, deferred per PLAN.md.
