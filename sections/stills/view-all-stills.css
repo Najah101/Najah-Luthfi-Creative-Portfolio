@@ -40,14 +40,18 @@
   align-items: center;
   padding: 0 2vw;
   z-index: 10;
-  mix-blend-mode: difference;
-  color: #fff;
+  color: #141414;
+  text-shadow: 0 4px 16px rgba(244, 245, 244, 0.8); /* Glow to remain legible over images */
   pointer-events: none; /* Let you drag underneath the header text */
 }
 
 .view-all-stills-header h2 {
   font-size: 2.5rem;
   margin: 0;
+}
+
+.stills-filters {
+  pointer-events: auto;
 }
 
 /* Moodboard Container */
