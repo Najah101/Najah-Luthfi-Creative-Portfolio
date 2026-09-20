@@ -16,7 +16,7 @@ Format per entry:
 - **Design tokens (colors, type scale, spacing):** `/shared/styles/tokens.css` — defines the black/white palette and typography. *Anchor not yet logged — add specific variable names next touch.*
 - **Animation/scroll helpers (Lenis + GSAP setup):** `/shared/motion/` — initialized in `main.js`. *Anchor not yet logged.*
 - **Effects (Canvas/WebGL):** `/shared/effects/` — **`HalftoneText.js` is DEAD CODE.** The Canvas-based halftone dissolve component it contains was scrapped in favor of a pure CSS radial-gradient mask + `background-clip` approach (see Hero, below). Delete this file if nothing else references it, or mark it clearly as unused if kept for reference.
-- **Nav component:** `/shared/nav/index.html`, `/shared/nav/nav.css`, `/shared/nav/nav.js` → `initNav()` — BUILT. Static, full-width nav bar permanently at the top of the viewport. Uses a CSS masking gradient to create a smooth frosted-glass blur that fades downwards. Left side name, middle links, and right side logo.
+- **Nav component:** `/shared/nav/index.html`, `/shared/nav/nav.css`, `/shared/nav/nav.js` → `initNav()` — BUILT. Static, full-width nav bar at top of viewport. Left side name, middle links ("WORKS", "Stills", "Contact", "About"), and right side logo. Logo morphs into an animated Tomato Jam red close button (`.is-close-btn`) whenever an overlay (view-all or project detail) is open.
 - **Global styles (resets, variables only):** `/shared/styles/reset.css` and `/shared/styles/global.css`.
 
 ## Sections
@@ -25,7 +25,9 @@ Format per entry:
   - ScrollTrigger-based "fly-through" deep parallax (z-index scaled). The entire section is pinned, and elements scale up/blur/fade out based on depth as you scroll.
   - DOM-based mouse parallax (clouds tracking opposite to cursor). Uses `gsap.set` for `x`/`y` transforms to avoid conflicting with the `scale` applied by the ScrollTrigger timeline.
   - Hero title hover/click interaction: CSS `mask-image` circular wipe reveals the secondary text. Disabled while scrolling via the `.is-scrolling` class and `pointer-events: none`.
-- **Videos:** `/sections/videos/videos.js` → `initVideos()` — BUILT. Contains a 16:9 static video placeholder frame.
+- **Videos:**
+  - Carousel: `/sections/videos/videos.js` → `initVideos()` — BUILT. 5-item looping 3D carousel with magnetic arrows. Center item click dispatches `open-video-detail`.
+  - View All Catalog: `/sections/videos/view-all.js`, `/sections/videos/view-all.css` → `initViewAll()` — BUILT. Full-screen work archive with category filtering pills, aspect-ratio grid morph, and shared `.project-detail-overlay` with GSAP Flip flight animations.
 - **Stills:** `/sections/stills/` — not yet created.
 - **Contact:** `/sections/contact/` — not built, deferred per PLAN.md.
 - **About:** `/sections/about/` — not built, deferred per PLAN.md.
