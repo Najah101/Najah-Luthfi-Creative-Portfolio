@@ -40,8 +40,8 @@
   align-items: center;
   padding: 0 2vw;
   z-index: 10;
-  color: #141414;
-  text-shadow: 0 4px 16px rgba(244, 245, 244, 0.8); /* Glow to remain legible over images */
+  color: #E6E8E6;
+  text-shadow: 0 4px 16px rgba(20, 20, 20, 0.4); /* Dark shadow to remain legible over light grid */
   pointer-events: none; /* Let you drag underneath the header text */
 }
 

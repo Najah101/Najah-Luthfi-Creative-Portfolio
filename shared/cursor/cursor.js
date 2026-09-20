@@ -57,40 +57,50 @@ export function initCursor() {
     cursor.style.transform = `translate3d(${cursorX + currentOffsetX}px, ${cursorY + currentOffsetY}px, 0)`;
   });
 
-  // Attach hover events to all elements with data-cursor or data-cursor-icon
-  document.querySelectorAll('[data-cursor], [data-cursor-icon]').forEach(el => {
-    let interval;
-    el.addEventListener('mouseenter', () => {
-      const cursorText = el.getAttribute('data-cursor');
-      const cursorIcon = el.getAttribute('data-cursor-icon');
-      cursor.classList.add('is-hovering-btn');
-      
-      if (cursorIcon) {
-        cursor.classList.add(`show-icon-${cursorIcon}`);
-      } else {
-        const textSpan = cursor.querySelector('.cursor-text');
-        if (textSpan) {
-          if (cursorText && cursorText.includes('|')) {
-            const parts = cursorText.split('|');
-            let idx = 0;
+  // Attach hover events using event delegation for maximum reliability
+  document.addEventListener('mouseover', (e) => {
+    const el = e.target.closest('[data-cursor], [data-cursor-icon]');
+    if (!el) return;
+    
+    if (el === cursor.hoverTarget) return; // Prevent rapid firing if hovering children
+    cursor.hoverTarget = el;
+
+    const cursorText = el.getAttribute('data-cursor');
+    const cursorIcon = el.getAttribute('data-cursor-icon');
+    cursor.classList.add('is-hovering-btn');
+    
+    if (cursorIcon) {
+      cursor.classList.add(`show-icon-${cursorIcon}`);
+    } else {
+      const textSpan = cursor.querySelector('.cursor-text');
+      if (textSpan) {
+        if (cursorText && cursorText.includes('|')) {
+          const parts = cursorText.split('|');
+          let idx = 0;
+          textSpan.textContent = parts[idx];
+          cursor.textInterval = setInterval(() => {
+            idx = (idx + 1) % parts.length;
             textSpan.textContent = parts[idx];
-            interval = setInterval(() => {
-              idx = (idx + 1) % parts.length;
-              textSpan.textContent = parts[idx];
-            }, 2500);
-          } else {
-            textSpan.textContent = cursorText || 'VIEW';
-          }
+          }, 2500);
+        } else {
+          textSpan.textContent = cursorText || 'VIEW';
         }
       }
-    });
+    }
+  });
+  
+  document.addEventListener('mouseout', (e) => {
+    const el = e.target.closest('[data-cursor], [data-cursor-icon]');
+    if (!el) return;
     
-    el.addEventListener('mouseleave', () => {
-      if (interval) {
-        clearInterval(interval);
-        interval = null;
-      }
-      cursor.classList.remove('is-hovering-btn', 'show-icon-left', 'show-icon-right');
-    });
+    // Check if mouse actually left the element, not just entered a child
+    if (e.relatedTarget && el.contains(e.relatedTarget)) return;
+
+    cursor.hoverTarget = null;
+    if (cursor.textInterval) {
+      clearInterval(cursor.textInterval);
+      cursor.textInterval = null;
+    }
+    cursor.classList.remove('is-hovering-btn', 'show-icon-left', 'show-icon-right');
   });
 }
