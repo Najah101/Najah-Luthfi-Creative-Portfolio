@@ -187,9 +187,10 @@ export function initViewAllStills(lenis) {
   const canvasHeight = rows * rowHeight;
   
   let items = [];
+  let oldItemsForPan = [];
 
-  function buildGrid(activeFiltersArray = ['all']) {
-    moodboard.innerHTML = '';
+  function buildGrid(activeFiltersArray = ['all'], clearDOM = false) {
+    if (clearDOM) moodboard.innerHTML = '';
     items = [];
     
     const filteredData = stillsData.filter(item => {
@@ -280,33 +281,41 @@ export function initViewAllStills(lenis) {
       isAnimatingGrid = true;
       const filtersArray = Array.from(activeFilters);
       
-      const currentEls = getSortedItemEls();
-      gsap.to(currentEls, {
+      const oldEls = getSortedItemEls();
+      oldItemsForPan = [...items]; // Keep tracking old items for panning
+      
+      // Animate out from top to bottom
+      gsap.to(oldEls, {
         clipPath: "inset(100% 0% 0% 0%)",
         y: 40,
-        duration: 0.5,
-        stagger: { amount: 0.3, grid: [12, 15], axis: "y", from: "center" },
+        duration: 0.6,
+        stagger: (index) => Math.floor(index / cols) * 0.08, // Increased delay between rows
         ease: 'power3.inOut',
         onComplete: () => {
-          buildGrid(filtersArray);
-          updatePositions(); // Apply current wrap math
-          
-          const newEls = getSortedItemEls();
-          gsap.fromTo(newEls, 
-            { clipPath: "inset(100% 0% 0% 0%)", y: -40 },
-            { 
-              clipPath: "inset(0% 0% 0% 0%)", 
-              y: 0, 
-              duration: 0.8, 
-              stagger: { amount: 0.3, grid: [12, 15], axis: "y", from: "center" }, 
-              ease: 'power3.out',
-              onComplete: () => {
-                isAnimatingGrid = false;
-              }
-            }
-          );
+          oldEls.forEach(el => el.remove());
+          oldItemsForPan = [];
         }
       });
+      
+      // Build new grid immediately to overlap the animation
+      buildGrid(filtersArray, false);
+      updatePositions(); // Apply current wrap math to new items
+      
+      const newEls = getSortedItemEls();
+      gsap.fromTo(newEls, 
+        { clipPath: "inset(100% 0% 0% 0%)", y: -40 },
+        { 
+          clipPath: "inset(0% 0% 0% 0%)", 
+          y: 0, 
+          duration: 0.8, 
+          stagger: (index) => Math.floor(index / cols) * 0.08, // Increased delay between rows
+          ease: 'power3.out',
+          delay: 0.25, // Decreased delay between out and in animations
+          onComplete: () => {
+            isAnimatingGrid = false;
+          }
+        }
+      );
     });
   });
 
@@ -328,12 +337,15 @@ export function initViewAllStills(lenis) {
     // Apply panning to the container
     moodboard.style.transform = `translate3d(${panX}px, ${panY}px, 0)`;
     
-    items.forEach(item => {
+    const applyWrap = (item) => {
       let nx = gsap.utils.wrap(-panX - colWidth, -panX + canvasWidth - colWidth, item.x);
       let ny = gsap.utils.wrap(-panY - rowHeight, -panY + canvasHeight - rowHeight, item.y);
       item.el.style.left = `${nx}px`;
       item.el.style.top = `${ny}px`;
-    });
+    };
+    
+    items.forEach(applyWrap);
+    oldItemsForPan.forEach(applyWrap);
   };
 
   const getSortedItemEls = () => {
@@ -378,24 +390,37 @@ export function initViewAllStills(lenis) {
   const cursor = document.getElementById('custom-cursor');
   const cursorText = cursor ? cursor.querySelector('.cursor-text') : null;
   let isHovering = false;
+  let isHoveringPill = false;
   let moveTimeout = null;
+
+  filterPills.forEach(pill => {
+    pill.addEventListener('mouseenter', () => {
+      isHoveringPill = true;
+      if (cursor) cursor.classList.add('is-hovering-btn');
+      if (cursorText) cursorText.textContent = 'FILTER';
+    });
+    pill.addEventListener('mouseleave', () => {
+      isHoveringPill = false;
+      if (cursorText) cursorText.textContent = isDragging ? 'DRAG' : 'VIEW';
+    });
+  });
 
   overlay.addEventListener('mouseenter', () => {
     isHovering = true;
     if (cursor) {
       cursor.classList.add('is-hovering-btn');
-      if (cursorText) cursorText.textContent = 'VIEW';
+      if (cursorText && !isHoveringPill) cursorText.textContent = 'VIEW';
     }
   });
 
   overlay.addEventListener('mousemove', () => {
-    if (!isHovering) return;
+    if (!isHovering || isHoveringPill) return;
     
     if (cursorText) cursorText.textContent = 'DRAG';
     
     clearTimeout(moveTimeout);
     moveTimeout = setTimeout(() => {
-      if (isHovering && !isDragging && cursorText) {
+      if (isHovering && !isDragging && !isHoveringPill && cursorText) {
         cursorText.textContent = 'VIEW';
       }
     }, 150);
@@ -496,6 +521,14 @@ export function initViewAllStills(lenis) {
   });
 
   window.closeViewAllStills = function() {
+    isHovering = false;
+    isHoveringPill = false;
+    isDragging = false;
+    if (cursor) {
+      cursor.classList.remove('is-hovering-btn');
+      if (cursorText) cursorText.textContent = '';
+    }
+    
     const itemEls = getSortedItemEls();
     gsap.killTweensOf(items.map(i => i.el));
     gsap.killTweensOf(overlay);
