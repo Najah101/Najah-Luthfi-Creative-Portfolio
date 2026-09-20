@@ -71,3 +71,5 @@ Read this before starting any task. The goal: every session starts smarter than 
 2026-09-20: Fixed canvas background missing and pointer-events overlaps between hero and videos sections. Specific thing to not do again: Do not animate opacity on stacked sections without also animating pointer-events; otherwise, invisible overlay elements will block interactions on the visible sections below them.
 
 2026-09-20: Replaced interactive background shader with Liquid Mercury implementation. Specific thing to not do again: When interpolating colors/themes across scroll sections in a shader, do not pass separate color uniform interpolations if a single `uTheme` scalar can cleanly map inside the shader logic—it reduces CPU JS overhead and shifts the color mixing to the GPU.
+
+2026-09-20: Recreated Unveil.fr 3D card stack in Stills section using Three.js WebGL canvas. Specific thing to not do again: Do not try to replicate complex spatial curve overlapping depth sorting with CSS 3D transforms, it will break across browsers. Use WebGL/Three.js instead for accurate Z-depth rendering.
