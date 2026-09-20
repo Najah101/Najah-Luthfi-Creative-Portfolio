@@ -103,14 +103,17 @@ export function initStills() {
     dragStartX = targetVirtualScroll;
   });
 
+  let globalMouse = { x: window.innerWidth / 2, y: window.innerHeight / 2 };
+
   window.addEventListener('pointermove', (e) => {
+    globalMouse.x = e.clientX;
+    globalMouse.y = e.clientY;
+    
     if (!isDragging) return;
     const dx = e.clientX - startX;
     targetVirtualScroll = dragStartX - dx * 1.5;
     
-    // Determine the immediate direction of the drag to set the auto-scroll direction
     if (e.movementX !== 0) {
-      // If movementX is negative (dragging left), targetVirtualScroll increases, so speed is positive.
       autoScrollSpeed = e.movementX < 0 ? Math.abs(autoScrollSpeed) : -Math.abs(autoScrollSpeed);
     }
   });
@@ -197,5 +200,17 @@ export function initStills() {
 
     let wrappedScroll = gsap.utils.wrap(0, originalWidth, virtualScroll);
     rowContainer.style.transform = `translate3d(${-wrappedScroll}px, 0, 0)`;
+
+    // Calculate interactive light effect for the card borders
+    const items = rowContainer.querySelectorAll('.still-item');
+    items.forEach(item => {
+      const rect = item.getBoundingClientRect();
+      if (rect.right > 0 && rect.left < window.innerWidth) {
+        const x = globalMouse.x - rect.left;
+        const y = globalMouse.y - rect.top;
+        item.style.setProperty('--mouse-x', `${x}px`);
+        item.style.setProperty('--mouse-y', `${y}px`);
+      }
+    });
   });
 }

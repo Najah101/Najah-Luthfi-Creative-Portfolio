@@ -15,6 +15,7 @@
     <link rel="stylesheet" href="./sections/videos/videos.css" />
     <link rel="stylesheet" href="./sections/videos/view-all.css" />
     <link rel="stylesheet" href="./sections/stills/stills.css" />
+    <link rel="stylesheet" href="./sections/stills/view-all-stills.css" />
     <link rel="stylesheet" href="./shared/cursor/cursor.css" />
     <link rel="stylesheet" href="./shared/components/industrial-btn.css" />
   </head>
@@ -150,6 +151,19 @@
         <div class="stills-header">
           <h2>Selected Stills</h2>
           <industrial-btn id="view-all-stills-btn" href="#" data-cursor="VIEW ALL">View All</industrial-btn>
+        </div>
+      </section>
+
+      <!-- View All Stills Overlay -->
+      <section id="view-all-stills" data-lenis-prevent>
+        <canvas id="stills-grid-bg"></canvas>
+        <div class="view-all-stills-header">
+          <h2 class="view-all-title">All Stills</h2>
+        </div>
+        <div class="stills-moodboard-container">
+          <div class="stills-moodboard-canvas">
+            <!-- Images will be populated by JS -->
+          </div>
         </div>
       </section>
 
