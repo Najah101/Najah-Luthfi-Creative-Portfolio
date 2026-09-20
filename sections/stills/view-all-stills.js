@@ -413,17 +413,18 @@ export function initViewAllStills(lenis) {
     }
   });
 
-  overlay.addEventListener('mousemove', () => {
+  overlay.addEventListener('mousemove', (e) => {
     if (!isHovering || isHoveringPill) return;
     
-    if (cursorText) cursorText.textContent = 'DRAG';
+    const isHoveringImage = e.target.closest('.moodboard-item');
     
-    clearTimeout(moveTimeout);
-    moveTimeout = setTimeout(() => {
-      if (isHovering && !isDragging && !isHoveringPill && cursorText) {
+    if (cursorText) {
+      if (isHoveringImage && !isDragging) {
         cursorText.textContent = 'VIEW';
+      } else {
+        cursorText.textContent = 'DRAG';
       }
-    }, 150);
+    }
   });
 
   overlay.addEventListener('mouseleave', () => {
@@ -435,8 +436,6 @@ export function initViewAllStills(lenis) {
     }
     isDragging = false;
   });
-
-  const gridBlurFilter = document.querySelector('#grid-motion-blur .grid-motion-blur-fe');
 
   // Render Loop
   let isActive = false;
@@ -461,18 +460,9 @@ export function initViewAllStills(lenis) {
     let velX = targetPanX - panX;
     let velY = targetPanY - panY;
     
-    let actualVx = velX * 0.1;
-    let actualVy = velY * 0.1;
-    
     // Lerp towards target
-    panX += actualVx;
-    panY += actualVy;
-    
-    if (gridBlurFilter) {
-      let blurX = Math.min(Math.abs(actualVx) * 0.15, 12);
-      let blurY = Math.min(Math.abs(actualVy) * 0.15, 12);
-      gridBlurFilter.setAttribute('stdDeviation', `${blurX} ${blurY}`);
-    }
+    panX += velX * 0.1;
+    panY += velY * 0.1;
     
     updatePositions();
     
@@ -532,8 +522,6 @@ export function initViewAllStills(lenis) {
   });
 
   window.closeViewAllStills = function() {
-    overlay.style.pointerEvents = 'none'; // Instantly kill hover interactions
-    
     isHovering = false;
     isHoveringPill = false;
     isDragging = false;

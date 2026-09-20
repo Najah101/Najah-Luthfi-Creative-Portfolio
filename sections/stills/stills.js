@@ -66,17 +66,18 @@ export function initStills() {
     }
   });
 
-  wrapperContainer.addEventListener('mousemove', () => {
+  wrapperContainer.addEventListener('mousemove', (e) => {
     if (!isHovering) return;
     
-    if (cursorText) cursorText.textContent = 'DRAG';
+    const isHoveringImage = e.target.closest('.still-item');
     
-    clearTimeout(moveTimeout);
-    moveTimeout = setTimeout(() => {
-      if (isHovering && !isDragging && cursorText) {
+    if (cursorText) {
+      if (isHoveringImage && !isDragging) {
         cursorText.textContent = 'VIEW';
+      } else {
+        cursorText.textContent = 'DRAG';
       }
-    }, 150);
+    }
   });
 
   wrapperContainer.addEventListener('mouseleave', () => {
