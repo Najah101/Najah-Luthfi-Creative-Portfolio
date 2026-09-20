@@ -436,6 +436,8 @@ export function initViewAllStills(lenis) {
     isDragging = false;
   });
 
+  const gridBlurFilter = document.querySelector('#grid-motion-blur .grid-motion-blur-fe');
+
   // Render Loop
   let isActive = false;
   gsap.ticker.add(() => {
@@ -459,9 +461,18 @@ export function initViewAllStills(lenis) {
     let velX = targetPanX - panX;
     let velY = targetPanY - panY;
     
+    let actualVx = velX * 0.1;
+    let actualVy = velY * 0.1;
+    
     // Lerp towards target
-    panX += velX * 0.1;
-    panY += velY * 0.1;
+    panX += actualVx;
+    panY += actualVy;
+    
+    if (gridBlurFilter) {
+      let blurX = Math.min(Math.abs(actualVx) * 0.15, 12);
+      let blurY = Math.min(Math.abs(actualVy) * 0.15, 12);
+      gridBlurFilter.setAttribute('stdDeviation', `${blurX} ${blurY}`);
+    }
     
     updatePositions();
     
@@ -521,6 +532,8 @@ export function initViewAllStills(lenis) {
   });
 
   window.closeViewAllStills = function() {
+    overlay.style.pointerEvents = 'none'; // Instantly kill hover interactions
+    
     isHovering = false;
     isHoveringPill = false;
     isDragging = false;
