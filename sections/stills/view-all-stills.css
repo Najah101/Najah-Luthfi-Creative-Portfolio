@@ -88,8 +88,6 @@
   cursor: grab;
   user-select: none;
   -webkit-user-select: none;
-  filter: url(#grid-motion-blur);
-  will-change: transform, filter;
 }
 
 .moodboard-item:active {
