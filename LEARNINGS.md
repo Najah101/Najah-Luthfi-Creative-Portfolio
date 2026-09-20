@@ -71,5 +71,10 @@ Read this before starting any task. The goal: every session starts smarter than 
 2026-09-20: Fixed canvas background missing and pointer-events overlaps between hero and videos sections. Specific thing to not do again: Do not animate opacity on stacked sections without also animating pointer-events; otherwise, invisible overlay elements will block interactions on the visible sections below them.
 
 2026-09-20: Replaced interactive background shader with Liquid Mercury implementation. Specific thing to not do again: When interpolating colors/themes across scroll sections in a shader, do not pass separate color uniform interpolations if a single `uTheme` scalar can cleanly map inside the shader logic—it reduces CPU JS overhead and shifts the color mixing to the GPU.
+- 2026-09-20: Implemented WebGL custom shaders for Stills cards to achieve perfect anti-aliased rounded corners without heavy geometries. Avoid true frosted glass over CSS canvases in WebGL unless passing the canvas as a texture, as WebGL cannot natively blur DOM elements behind it.
 
 2026-09-20: Recreated Unveil.fr 3D card stack in Stills section using Three.js WebGL canvas. Specific thing to not do again: Do not try to replicate complex spatial curve overlapping depth sorting with CSS 3D transforms, it will break across browsers. Use WebGL/Three.js instead for accurate Z-depth rendering.
+
+2026-09-20: Scrapped the complex 3D Stills gallery for a simple horizontal DOM flex row. When the design requirements change to something fundamentally simpler, don't try to hack the previous complex architecture (e.g. Three.js canvas) to look simple—just delete it and rewrite it using basic HTML/CSS.
+
+2026-09-20: Built an infinite auto-scroll carousel in the DOM with click-to-drag, motion blur, and dynamic custom cursor text ("DRAG" vs "VIEW"). Using GSAP's `wrap` function paired with `translate3d` over cloned sets is the most performant way to infinite-scroll without relying on external carousel plugins. Setting `pointer-events: none` on images inside a drag container is crucial to prevent the native browser drag ghosting.
