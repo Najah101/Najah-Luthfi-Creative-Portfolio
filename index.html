@@ -103,11 +103,11 @@
           <div class="carousel-wrapper">
             <div class="carousel-track">
               <!-- 5 items total for a seamless loop -->
-              <div class="video-item" data-cursor="VIEW"><span class="video-placeholder">Project 4 Video</span></div>
-              <div class="video-item" data-cursor="VIEW"><span class="video-placeholder">Project 5 Video</span></div>
-              <div class="video-item" data-cursor="VIEW"><span class="video-placeholder">Project 1 Video</span></div>
-              <div class="video-item" data-cursor="VIEW"><span class="video-placeholder">Project 2 Video</span></div>
-              <div class="video-item" data-cursor="VIEW"><span class="video-placeholder">Project 3 Video</span></div>
+              <div class="video-item" data-title="Project 4" data-duration="240" data-categories="Clothing,Commercial" data-cursor="VIEW"><span class="video-placeholder">Project 4 Video</span></div>
+              <div class="video-item" data-title="Project 5" data-duration="90" data-categories="University" data-cursor="VIEW"><span class="video-placeholder">Project 5 Video</span></div>
+              <div class="video-item" data-title="SU Leaf" data-duration="120" data-categories="University,Commercial" data-cursor="VIEW"><span class="video-placeholder">Project 1 Video</span></div>
+              <div class="video-item" data-title="Project 2" data-duration="45" data-categories="Cafe,Cinematic" data-cursor="VIEW"><span class="video-placeholder">Project 2 Video</span></div>
+              <div class="video-item" data-title="Project 3" data-duration="15" data-categories="Shortform" data-cursor="VIEW"><span class="video-placeholder">Project 3 Video</span></div>
             </div>
             
             <!-- Hover zones for magnetic arrows -->
@@ -116,6 +116,27 @@
           </div>
         </section>
       </div>
+      <!-- Project Detail Overlay -->
+      <div class="project-detail-overlay">
+        <div class="detail-overlay-bg"></div>
+        
+        <div class="detail-content">
+          <div class="detail-video-container">
+            <!-- GSAP Flip moves the video here -->
+          </div>
+          <div class="detail-info-container">
+            <h3 class="detail-title">Project Title</h3>
+            <div class="detail-meta">
+              <div class="detail-meta-item"><span class="meta-label">Duration:</span> <span class="meta-val detail-duration-val">120s</span></div>
+              <div class="detail-meta-item"><span class="meta-label">Software:</span> <span class="meta-val detail-software-val">After Effects, C4D</span></div>
+            </div>
+            <p class="detail-description">
+              An immersive exploration of motion and lighting, designed to push the boundaries of digital narrative.
+            </p>
+          </div>
+        </div>
+      </div>
+
       <!-- View All Overlay -->
       <section id="view-all-works" data-lenis-prevent>
         <div class="view-all-header">
@@ -146,27 +167,6 @@
               <path class="sort-head-down-2" d="M12,21 L18,15" />
             </svg>
           </button>
-        </div>
-
-        <!-- Project Detail Overlay -->
-        <div class="project-detail-overlay">
-          <div class="detail-overlay-bg"></div>
-          
-          <div class="detail-content">
-            <div class="detail-video-container">
-              <!-- GSAP Flip moves the video here -->
-            </div>
-            <div class="detail-info-container">
-              <h3 class="detail-title">Project Title</h3>
-              <div class="detail-meta">
-                <div class="detail-meta-item"><span class="meta-label">Duration:</span> <span class="meta-val detail-duration-val">120s</span></div>
-                <div class="detail-meta-item"><span class="meta-label">Software:</span> <span class="meta-val detail-software-val">After Effects, C4D</span></div>
-              </div>
-              <p class="detail-description">
-                An immersive exploration of motion and lighting, designed to push the boundaries of digital narrative.
-              </p>
-            </div>
-          </div>
         </div>
 
         <div class="view-all-grid">

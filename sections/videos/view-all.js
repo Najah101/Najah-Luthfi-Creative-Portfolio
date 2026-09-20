@@ -207,43 +207,51 @@ export function initViewAll(lenis) {
   let activeGridItem = null;
   let activePlaceholder = null;
 
-  gridItems.forEach(item => {
-    item.addEventListener('click', () => {
-      // Don't open if clicking already active element
-      if (activeGridItem) return;
+  function openDetailFromElement(item) {
+    if (activeGridItem) return;
 
-      activeGridItem = item;
-      activePlaceholder = item.querySelector('.video-placeholder');
-      if (!activePlaceholder) return;
-      
-      // Populate mock data
-      detailTitle.textContent = item.getAttribute('data-title') || activePlaceholder.textContent; 
-      detailDuration.textContent = item.getAttribute('data-duration') + 's';
-      detailSoftware.textContent = item.getAttribute('data-categories').replace(',', ', ');
-      
-      // 1. Capture original state in the grid
-      const state = Flip.getState(activePlaceholder);
-      
-      // 2. Move DOM node to the overlay container
-      detailVideoContainer.appendChild(activePlaceholder);
-      
-      // 3. Activate overlay (fades in bg, pointer events)
-      detailOverlay.classList.add('is-active');
-      
-      // 4. Trigger Flip animation
-      Flip.from(state, {
-        duration: 0.9,
-        ease: 'power4.inOut',
-        absolute: true,
-        scale: true, // Animates scale transform instead of width/height
-        zIndex: 101, // Keep it above everything during flight
-        onComplete: () => {
-          if (activePlaceholder.tagName === 'VIDEO') {
-            activePlaceholder.controls = true;
-          }
+    activeGridItem = item;
+    activePlaceholder = item.querySelector('.video-placeholder') || item.querySelector('video');
+    if (!activePlaceholder) return;
+    
+    // Populate mock data
+    detailTitle.textContent = item.getAttribute('data-title') || activePlaceholder.textContent; 
+    detailDuration.textContent = (item.getAttribute('data-duration') || '0') + 's';
+    detailSoftware.textContent = (item.getAttribute('data-categories') || '').replace(/,/g, ', ');
+    
+    // 1. Capture original state in the grid
+    const state = Flip.getState(activePlaceholder);
+    
+    // 2. Move DOM node to the overlay container
+    detailVideoContainer.appendChild(activePlaceholder);
+    
+    // 3. Activate overlay (fades in bg, pointer events)
+    detailOverlay.classList.add('is-active');
+    window.dispatchEvent(new CustomEvent('detailStateChange', { detail: { isOpen: true } }));
+    
+    // 4. Trigger Flip animation
+    Flip.from(state, {
+      duration: 0.9,
+      ease: 'power4.inOut',
+      absolute: true,
+      scale: true, // Animates scale transform instead of width/height
+      zIndex: 1001, // Keep it above everything during flight
+      onComplete: () => {
+        if (activePlaceholder.tagName === 'VIDEO') {
+          activePlaceholder.controls = true;
         }
-      });
+      }
     });
+  }
+
+  gridItems.forEach(item => {
+    item.addEventListener('click', () => openDetailFromElement(item));
+  });
+
+  window.addEventListener('open-video-detail', (e) => {
+    if (e.detail && e.detail.item) {
+      openDetailFromElement(e.detail.item);
+    }
   });
 
   function closeDetail() {
@@ -263,6 +271,7 @@ export function initViewAll(lenis) {
     
     // 1. Deactivate overlay (fades out bg, hides text)
     detailOverlay.classList.remove('is-active');
+    window.dispatchEvent(new CustomEvent('detailStateChange', { detail: { isOpen: false } }));
     
     // 2. Animate the video seamlessly from its current overlay position 
     // to exactly cover the target grid item.
@@ -271,7 +280,7 @@ export function initViewAll(lenis) {
       ease: 'power3.inOut',
       scale: true,
       absolute: true,
-      zIndex: 101,
+      zIndex: 1001,
       onComplete: () => {
         // 3. Once safely landed, physically append it back to the grid DOM
         activeGridItem.appendChild(activePlaceholder);

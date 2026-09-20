@@ -94,6 +94,17 @@ export function initVideos(lenis) {
   rightZone.addEventListener('click', () => slide('next'));
   leftZone.addEventListener('click', () => slide('prev'));
 
+  track.addEventListener('click', (e) => {
+    const item = e.target.closest('.video-item');
+    if (!item) return;
+    
+    // Check if it's the center item (index 2)
+    const items = Array.from(track.children);
+    if (items.indexOf(item) === 2) {
+      window.dispatchEvent(new CustomEvent('open-video-detail', { detail: { item } }));
+    }
+  });
+
   // 1. Staggered Entrance Animation
   const items = track.querySelectorAll('.video-item');
   gsap.from(items, {
