@@ -28,7 +28,9 @@ Format per entry:
 - **Videos:**
   - Carousel: `/sections/videos/videos.js` → `initVideos()` — BUILT. 5-item looping 3D carousel with magnetic arrows. Center item click dispatches `open-video-detail`.
   - View All Catalog: `/sections/videos/view-all.js`, `/sections/videos/view-all.css` → `initViewAll()` — BUILT. Full-screen work archive with category filtering pills, aspect-ratio grid morph, and shared `.project-detail-overlay` with GSAP Flip flight animations.
-- **Stills:** `/sections/stills/stills.js`, `/sections/stills/stills.css` → `initStills()` — BUILT. Simple native horizontal scrolling row of 3:4 images. WebGL/Canvas implementation removed in favor of basic DOM structure.
+- **Stills:** 
+  - Preview Row: `/sections/stills/stills.js`, `/sections/stills/stills.css` → `initStills()` — BUILT. Simple native horizontal scrolling row of 3:4 images. WebGL/Canvas implementation removed in favor of basic DOM structure.
+  - View All Stills: `/sections/stills/view-all-stills.js`, `/sections/stills/view-all-stills.css` → `initViewAllStills()` — BUILT. 2D infinite wrapping draggable grid of stills with momentum physics and dynamically sorted GSAP staggered open/close transitions.
 - **Contact:** `/sections/contact/` — not built, deferred per PLAN.md.
 - **About:** `/sections/about/` — not built, deferred per PLAN.md.
 
