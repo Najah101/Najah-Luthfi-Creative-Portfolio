@@ -1,0 +1,139 @@
+import * as THREE from 'three';
+import gsap from 'gsap';
+
+const vertexShader = `
+  varying vec2 vUv;
+  void main() {
+    vUv = uv;
+    gl_Position = projectionMatrix * modelViewMatrix * vec4(position, 1.0);
+  }
+`;
+
+const fragmentShader = `
+  uniform float uTime;
+  uniform vec2 uMouse;
+  uniform vec2 uResolution;
+  uniform float uTheme; // 0.0 = dark, 1.0 = light
+
+  varying vec2 vUv;
+
+  vec3 palette(float t, float theme) {
+      // Pure monochrome sine wave
+      float v = 0.5 + 0.5 * cos(6.28318 * t);
+      // Sharpen the highlights to look like metal specular reflection
+      v = pow(v, 6.0); 
+      
+      // Dark theme: deep charcoal to mid-silver
+      vec3 darkColor = mix(vec3(0.04), vec3(0.4), v);
+      
+      // Light theme: light grey to pure white
+      vec3 lightColor = mix(vec3(0.6), vec3(1.0), v);
+      
+      return mix(darkColor, lightColor, theme);
+  }
+
+  void main() {
+    // Aspect ratio correction
+    vec2 aspect = vec2(uResolution.x/uResolution.y, 1.0);
+    vec2 uv = (vUv - 0.5) * aspect;
+    vec2 mouse = (uMouse - 0.5) * aspect;
+    
+    // Mouse stir/drag
+    vec2 dir = uv - mouse;
+    float dist = length(dir);
+    uv -= normalize(dir + 0.0001) * 0.15 * exp(-dist * 4.0);
+    
+    // Fluid distortion loop
+    vec2 p = uv * 3.0;
+    for(int i = 1; i < 6; i++) {
+        vec2 newp = p + uTime * 0.05;
+        newp.x += 0.5 / float(i) * sin(float(i) * p.y + uTime * 0.1 + 0.3);
+        newp.y += 0.5 / float(i) * cos(float(i) * p.x + uTime * 0.1 + 0.3);
+        p = newp;
+    }
+    
+    // Map fluid coordinates to color
+    float val = cos(p.x + p.y + 1.0) * 0.5 + 0.5;
+    vec3 col = palette(val + uTime * 0.05, uTheme);
+    
+    // Dynamic vignette based on theme (darker edges in dark mode)
+    float vignette = 1.0 - (length(vUv - 0.5) * mix(0.7, 0.3, uTheme));
+    col *= vignette; 
+    
+    // Cinematic film grain
+    float grain = fract(sin(dot(vUv, vec2(12.9898, 78.233))) * 43758.5453);
+    col += (grain - 0.5) * 0.05;
+    
+    gl_FragColor = vec4(col, 1.0);
+  }
+`;
+
+export function initInteractiveBg() {
+  const canvas = document.getElementById('global-interactive-bg');
+  if (!canvas) return;
+
+  const scene = new THREE.Scene();
+  const camera = new THREE.OrthographicCamera(-1, 1, 1, -1, 0, 1);
+  camera.position.z = 1;
+
+  const renderer = new THREE.WebGLRenderer({ canvas, alpha: true, antialias: false });
+  renderer.setPixelRatio(Math.min(window.devicePixelRatio, 2));
+  
+  function resize() {
+    renderer.setSize(window.innerWidth, window.innerHeight);
+    if (material) {
+      material.uniforms.uResolution.value.set(window.innerWidth, window.innerHeight);
+    }
+  }
+
+  const geometry = new THREE.PlaneGeometry(2, 2);
+  const material = new THREE.ShaderMaterial({
+    vertexShader,
+    fragmentShader,
+    uniforms: {
+      uTime: { value: 0 },
+      uMouse: { value: new THREE.Vector2(0.5, 0.5) },
+      uResolution: { value: new THREE.Vector2(window.innerWidth, window.innerHeight) },
+      uTheme: { value: 0.0 } // 0.0 = dark (videos), 1.0 = light (stills)
+    }
+  });
+
+  const mesh = new THREE.Mesh(geometry, material);
+  scene.add(mesh);
+
+  window.addEventListener('resize', resize);
+  resize();
+
+  let targetMouse = new THREE.Vector2(0.5, 0.5);
+  window.addEventListener('mousemove', (e) => {
+    targetMouse.x = e.clientX / window.innerWidth;
+    targetMouse.y = 1.0 - (e.clientY / window.innerHeight);
+  });
+
+  const clock = new THREE.Clock();
+
+  function animate() {
+    const elapsedTime = clock.getElapsedTime();
+    material.uniforms.uTime.value = elapsedTime;
+
+    material.uniforms.uMouse.value.lerp(targetMouse, 0.05);
+
+    // Scroll interpolation for Theme
+    const scrollY = window.scrollY;
+    const vh = window.innerHeight;
+    const startScroll = vh * 4.0;
+    const endScroll = vh * 4.8;
+    
+    let progress = (scrollY - startScroll) / (endScroll - startScroll);
+    progress = Math.max(0.0, Math.min(1.0, progress));
+
+    const easeProgress = progress * progress * (3.0 - 2.0 * progress);
+
+    material.uniforms.uTheme.value = easeProgress;
+
+    renderer.render(scene, camera);
+    requestAnimationFrame(animate);
+  }
+  
+  animate();
+}

@@ -7,18 +7,28 @@
 
 html {
   font-size: 16px;
-  background-color: var(--bg-primary);
+  background-color: transparent;
   color: var(--text-primary);
 }
 
 body {
   font-family: var(--font-body);
   min-height: 100vh;
-  background-color: var(--bg-primary);
+  background-color: transparent;
 }
 
 #app {
   overflow: clip; /* Modern alternative to overflow: hidden that doesn't break scroll */
+}
+
+#global-interactive-bg {
+  position: fixed;
+  top: 0;
+  left: 0;
+  width: 100vw;
+  height: 100vh;
+  z-index: -1;
+  pointer-events: none; /* Let clicks pass through to the sections */
 }
 
 h1, h2, h3, h4, h5, h6 {
