@@ -38,14 +38,41 @@
   justify-self: end;
   display: flex;
   align-items: center;
+  justify-content: center;
   text-decoration: none;
+  position: relative;
+  width: 28px;
+  height: 28px;
 }
 
-.nav-logo img {
+.nav-logo .logo-img {
   height: 28px;
   width: auto;
   display: block;
   filter: invert(1); /* Assuming the SVG is black, we invert to white for the dark frosted nav */
+  position: absolute;
+  transition: opacity 0.3s ease, transform 0.3s ease;
+}
+
+.nav-logo .close-icon {
+  width: 28px;
+  height: 28px;
+  color: var(--color-accent, #BB342F);
+  position: absolute;
+  opacity: 0;
+  transform: scale(0.5) rotate(-45deg);
+  transition: opacity 0.3s ease, transform 0.3s ease;
+}
+
+.nav-logo.is-close-btn .logo-img {
+  opacity: 0;
+  transform: scale(0.5) rotate(45deg);
+  pointer-events: none;
+}
+
+.nav-logo.is-close-btn .close-icon {
+  opacity: 1;
+  transform: scale(1) rotate(0);
 }
 
 .nav-links {
