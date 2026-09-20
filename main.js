@@ -12,6 +12,7 @@ import { initHero } from './sections/hero/hero.js'
 import { initVideos } from './sections/videos/videos.js'
 import { initViewAll } from './sections/videos/view-all.js'
 import { initStills } from './sections/stills/stills.js'
+import { initViewAllStills } from './sections/stills/view-all-stills.js'
 import { initInteractiveBg } from './shared/effects/interactive-bg.js'
 import { initNav } from './shared/nav/nav.js'
 import { initCursor } from './shared/cursor/cursor.js'
@@ -40,6 +41,7 @@ initHero('hero', lenis);
 initVideos(lenis);
 initViewAll(lenis);
 initStills(lenis);
+initViewAllStills(lenis);
 initInteractiveBg();
 
 // Refresh ScrollTrigger after all DOM manipulations and pins are created

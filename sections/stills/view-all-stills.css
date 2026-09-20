@@ -1,0 +1,107 @@
+/* View All Stills Overlay */
+#view-all-stills {
+  position: fixed;
+  top: 0;
+  left: 0;
+  width: 100vw;
+  height: 100vh;
+  z-index: 900; /* Behind the #main-nav */
+  background-color: #f4f5f4; /* Light grey base for the drafting grid */
+  display: flex;
+  flex-direction: column;
+  pointer-events: none;
+  opacity: 0;
+  overflow: hidden;
+}
+
+#view-all-stills.active {
+  pointer-events: auto;
+}
+
+/* Background Canvas */
+#stills-grid-bg {
+  position: absolute;
+  top: 0;
+  left: 0;
+  width: 100vw;
+  height: 100vh;
+  z-index: 0;
+  pointer-events: none; /* Let mouse events pass to the draggable moodboard */
+}
+
+/* Header */
+.view-all-stills-header {
+  position: absolute;
+  top: 70px;
+  left: 0;
+  width: 100%;
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  padding: 0 2vw;
+  z-index: 10;
+  mix-blend-mode: difference;
+  color: #fff;
+  pointer-events: none; /* Let you drag underneath the header text */
+}
+
+.view-all-stills-header h2 {
+  font-size: 2.5rem;
+  margin: 0;
+}
+
+/* Moodboard Container */
+.stills-moodboard-container {
+  position: absolute;
+  top: 0;
+  left: 0;
+  width: 100vw;
+  height: 100vh;
+  overflow: hidden;
+  z-index: 1;
+  touch-action: none;
+  user-select: none;
+  -webkit-user-select: none;
+}
+
+.stills-moodboard-canvas {
+  position: absolute;
+  top: 0;
+  left: 0;
+  /* Massive virtual canvas */
+  width: 4000px;
+  height: 4000px;
+  will-change: transform;
+}
+
+.moodboard-item {
+  position: absolute;
+  border-radius: 4px;
+  box-shadow: 0 4px 16px rgba(0,0,0,0.06);
+  overflow: hidden;
+  transition: transform 0.4s cubic-bezier(0.16, 1, 0.3, 1), box-shadow 0.4s cubic-bezier(0.16, 1, 0.3, 1);
+  transform-origin: center center;
+  cursor: grab;
+  user-select: none;
+  -webkit-user-select: none;
+}
+
+.moodboard-item:active {
+  cursor: grabbing;
+}
+
+.moodboard-item img {
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+  display: block;
+  pointer-events: none;
+  user-select: none;
+  -webkit-user-select: none;
+}
+
+.moodboard-item:hover {
+  transform: scale(1.05);
+  box-shadow: 0 12px 32px rgba(0,0,0,0.15);
+  z-index: 100 !important;
+}

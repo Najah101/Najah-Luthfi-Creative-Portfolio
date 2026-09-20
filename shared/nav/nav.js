@@ -37,6 +37,19 @@ export function initNav() {
     logo.addEventListener('click', (e) => {
       if (isViewAllOpen || isDetailOpen) {
         e.preventDefault();
+        
+        const detailOverlay = document.querySelector('.project-detail-overlay');
+        if (detailOverlay && detailOverlay.classList.contains('is-active')) {
+          if (window.closeDetailOverlay) window.closeDetailOverlay();
+          return;
+        }
+
+        const stillsOverlay = document.getElementById('view-all-stills');
+        if (stillsOverlay && stillsOverlay.classList.contains('active')) {
+          if (window.closeViewAllStills) window.closeViewAllStills();
+          return;
+        }
+
         if (window.closeViewAll) window.closeViewAll();
       }
     });

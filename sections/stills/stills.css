@@ -23,6 +23,7 @@
 .stills-header h2 {
   font-size: 2.55rem;
   color: #ffffff;
+  text-shadow: 0 4px 24px rgba(0, 0, 0, 0.6), 0 1px 4px rgba(0, 0, 0, 0.3);
   margin: 0;
   line-height: 1;
   letter-spacing: -0.02em;
@@ -48,17 +49,47 @@
 }
 
 .still-item {
+  position: relative;
   flex: 0 0 auto;
   height: 60vh;
   aspect-ratio: 3 / 4;
+  border-radius: 6px;
+  /* 2px outline thickness */
+  padding: 2px;
+  background: transparent;
   overflow: hidden;
-  border-radius: 4px;
+}
+
+/* The interactive glowing background that peeks through the padding */
+.still-item::before {
+  content: "";
+  position: absolute;
+  inset: 0;
+  border-radius: inherit;
+  background: radial-gradient(
+    400px circle at var(--mouse-x, 50%) var(--mouse-y, 50%),
+    rgba(230, 232, 230, 0.9), /* Bright Alabaster Grey glow */
+    transparent 50%
+  );
+  z-index: 0;
+  opacity: 0;
+  transition: opacity 0.4s ease;
+  pointer-events: none;
+}
+
+/* Triggers on all cards whenever the mouse is anywhere in the row (even between cards) */
+.stills-row-wrapper:hover .still-item::before {
+  opacity: 1;
 }
 
 .still-item img {
+  position: relative;
   width: 100%;
   height: 100%;
   object-fit: cover;
   display: block;
-  pointer-events: none; /* Prevents default image drag ghost */
+  z-index: 1;
+  border-radius: 4px; /* inner radius slightly smaller */
+  background-color: #141414; /* block the glow from bleeding behind transparent parts */
+  pointer-events: none; 
 }

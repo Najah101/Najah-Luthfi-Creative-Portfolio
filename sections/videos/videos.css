@@ -17,7 +17,6 @@
 
 .video-header {
   width: 100%;
-  max-width: 800px;
   /* margin-bottom removed since we rely on the flex gap */
   display: flex;
   justify-content: space-between;
