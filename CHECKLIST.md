@@ -5,3 +5,5 @@
 - [ ] Audit and fix button consistency across the site (ensure hover states, fonts, padding, and magnetic interactions match the design system).
 - [ ] Compress all PNG assets and audit their resolution for performance.
 - [ ] Change position up to wipe up reveal
+- [ ] **Performance Optimization on View-All Grid**: Implement an IntersectionObserver to pause/unload videos when they scroll out of the viewport. This will keep the site buttery smooth (60fps) as your portfolio grows.
+- [ ] **Full-Screen About/Contact Overlays**: Instead of traditional scrolling sections for About and Contact, consider building them out as full-screen modal overlays, similar to the video details. This will maintain the immersive SPA feel and keep transitions sharp.

@@ -28,7 +28,7 @@ Format per entry:
 - **Videos:**
   - Carousel: `/sections/videos/videos.js` → `initVideos()` — BUILT. 5-item looping 3D carousel with magnetic arrows. Center item click dispatches `open-video-detail`.
   - View All Catalog: `/sections/videos/view-all.js`, `/sections/videos/view-all.css` → `initViewAll()` — BUILT. Full-screen work archive with category filtering pills, aspect-ratio grid morph, and shared `.project-detail-overlay` with GSAP Flip flight animations.
-- **Stills:** `/sections/stills/` — not yet created.
+- **Stills:** `/sections/stills/stills.js`, `/sections/stills/stills.css` → `initStills()` — BUILT. 100vh masonry grid "Focus Pull Wall" where images are blurred by default and snap into focus/color based on mouse proximity. Reuses the global `open-video-detail` event to trigger the GSAP Flip detail overlay on click.
 - **Contact:** `/sections/contact/` — not built, deferred per PLAN.md.
 - **About:** `/sections/about/` — not built, deferred per PLAN.md.
 

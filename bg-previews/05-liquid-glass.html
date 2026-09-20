@@ -1,0 +1,110 @@
+<!DOCTYPE html>
+<html>
+<head>
+  <title>05 - Liquid Glass</title>
+  <style>
+    body { margin: 0; background: #141414; overflow: hidden; font-family: sans-serif; } 
+    .label { position: absolute; top: 20px; left: 20px; color: white; opacity: 0.5; }
+  </style>
+</head>
+<body>
+  <div class="label">05 - Liquid Glass (Mouse Trail Refraction)</div>
+  <canvas id="c"></canvas>
+  <script type="module">
+    import * as THREE from 'https://cdn.jsdelivr.net/npm/three@0.150.1/build/three.module.js';
+    const renderer = new THREE.WebGLRenderer({ canvas: document.getElementById('c'), antialias: true });
+    renderer.setSize(window.innerWidth, window.innerHeight);
+    const camera = new THREE.OrthographicCamera(-1, 1, 1, -1, 0, 1);
+    const scene = new THREE.Scene();
+    
+    // We will keep a history of mouse positions to create a fluid trail
+    const TRAIL_LENGTH = 16;
+    const trail = new Float32Array(TRAIL_LENGTH * 2);
+    
+    const material = new THREE.ShaderMaterial({
+      uniforms: { 
+        uTime: { value: 0 }, 
+        uRes: { value: new THREE.Vector2(window.innerWidth, window.innerHeight) },
+        uTrail: { value: trail }
+      },
+      vertexShader: `varying vec2 vUv; void main() { vUv = uv; gl_Position = vec4(position, 1.0); }`,
+      fragmentShader: `
+        uniform float uTime; uniform vec2 uRes; uniform float uTrail[32]; varying vec2 vUv;
+        
+        void main() {
+          vec2 aspect = vec2(uRes.x/uRes.y, 1.0);
+          vec2 uv = vUv * aspect;
+          
+          vec2 distortion = vec2(0.0);
+          float intensity = 0.0;
+          
+          // Calculate cumulative displacement from the mouse trail
+          for(int i=0; i<16; i++) {
+            vec2 tPos = vec2(uTrail[i*2], uTrail[i*2+1]) * aspect;
+            vec2 dir = uv - tPos;
+            float dist = length(dir);
+            float weight = float(16 - i) / 16.0; // Fade out older positions
+            
+            // A sharp, ripple-like falloff
+            float ripple = exp(-dist * 15.0);
+            distortion += dir * ripple * weight * 0.2;
+            intensity += ripple * weight;
+          }
+          
+          // Apply distortion to base UVs
+          vec2 finalUV = vUv + distortion;
+          
+          // Base pattern: a very fine, elegant dot grid
+          vec2 grid = fract(finalUV * 100.0 * vec2(uRes.x/uRes.y, 1.0)) - 0.5;
+          float dot = smoothstep(0.15, 0.1, length(grid));
+          
+          // Add subtle chromatic aberration on the distortion edges
+          float r = smoothstep(0.15, 0.1, length(fract((finalUV + distortion*0.1) * 100.0 * aspect) - 0.5));
+          float b = smoothstep(0.15, 0.1, length(fract((finalUV - distortion*0.1) * 100.0 * aspect) - 0.5));
+          
+          vec3 baseBg = vec3(0.08); // Cod gray
+          vec3 dotColor = vec3(0.15); // Slightly lighter
+          vec3 highlight = vec3(0.73, 0.20, 0.18); // Tomato jam glass edge
+          
+          vec3 finalColor = mix(baseBg, vec3(r*0.15, dot*0.15, b*0.15), dot);
+          
+          // Add a specular highlight where the liquid is thickest
+          finalColor += highlight * smoothstep(0.2, 0.8, intensity) * 0.4;
+          
+          gl_FragColor = vec4(finalColor, 1.0);
+        }
+      `
+    });
+    scene.add(new THREE.Mesh(new THREE.PlaneGeometry(2,2), material));
+    
+    let targetM = new THREE.Vector2(0.5,0.5);
+    window.addEventListener('mousemove', e => {
+      targetM.x = e.clientX/window.innerWidth; targetM.y = 1.0 - e.clientY/window.innerHeight;
+    });
+    
+    let currentM = new THREE.Vector2(0.5,0.5);
+    
+    const clock = new THREE.Clock();
+    renderer.setAnimationLoop(() => {
+      material.uniforms.uTime.value = clock.getElapsedTime();
+      
+      // Smoothly update the head of the trail
+      currentM.lerp(targetM, 0.15);
+      
+      // Shift trail data down
+      for(let i=TRAIL_LENGTH-1; i>0; i--) {
+        trail[i*2] = trail[(i-1)*2];
+        trail[i*2+1] = trail[(i-1)*2+1];
+      }
+      trail[0] = currentM.x;
+      trail[1] = currentM.y;
+      
+      renderer.render(scene, camera);
+    });
+    window.addEventListener('resize', () => {
+      renderer.setSize(window.innerWidth, window.innerHeight);
+      material.uniforms.uRes.value.set(window.innerWidth, window.innerHeight);
+    });
+  </script>
+</body>
+</html>

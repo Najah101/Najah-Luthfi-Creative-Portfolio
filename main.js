@@ -11,6 +11,8 @@ gsap.registerPlugin(ScrollTrigger)
 import { initHero } from './sections/hero/hero.js'
 import { initVideos } from './sections/videos/videos.js'
 import { initViewAll } from './sections/videos/view-all.js'
+import { initStills } from './sections/stills/stills.js'
+import { initInteractiveBg } from './shared/effects/interactive-bg.js'
 import { initNav } from './shared/nav/nav.js'
 import { initCursor } from './shared/cursor/cursor.js'
 import './shared/components/industrial-btn.js'
@@ -37,3 +39,10 @@ initNav()
 initHero('hero', lenis);
 initVideos(lenis);
 initViewAll(lenis);
+initStills(lenis);
+initInteractiveBg();
+
+// Refresh ScrollTrigger after all DOM manipulations and pins are created
+setTimeout(() => {
+  ScrollTrigger.refresh();
+}, 100);

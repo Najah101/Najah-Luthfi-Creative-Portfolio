@@ -156,7 +156,6 @@ export function initHero(containerId, lenis) {
 
   const animQueue = [
     { el: document.querySelector('.nav-links'), start: 0, duration: 0.25, y: -100 },
-    { el: document.getElementById('main-nav'), start: 0, duration: 0.25, bgAlpha: 0, opacity: 1 },
     { el: document.querySelector('.hero-bottom-text'), start: 0, duration: 0.25, y: 150 }, // Move down instead of scale
     { el: document.querySelector('.hero-subtitle'), start: 0, duration: 0.25, y: 150 }, // Move down instead of scale
     { el: document.querySelector('.hero-bottom-gradient'), start: 0, duration: 0.25, opacity: 0 },
@@ -167,8 +166,8 @@ export function initHero(containerId, lenis) {
     { el: layers[3].el, start: 0.20, duration: 0.5, scale: 2 }, // distant (removed blur)
     { el: layers[2].el, start: 0.25, duration: 0.55, scale: 1.5 }, // moon (removed blur)
     { el: layers[1].el, start: 0.30, duration: 0.6, scale: 1.5 }, // stars (removed blur)
-    { el: layers[0].el, start: 0.60, duration: 0.4, opacity: 0 }, // bg
-    { el: document.getElementById('videos'), start: 0.60, duration: 0.4, opacity: 1 } // Fade in videos section
+    { el: document.getElementById('hero'), start: 0.60, duration: 0.4, opacity: 0, pointerEvents: 'none' }, // Fade out the entire hero section so the global interactive canvas is visible
+    { el: document.getElementById('videos'), start: 0.60, duration: 0.4, opacity: 1, pointerEvents: 'auto' } // Fade in videos section
   ];
 
   animQueue.forEach(item => {
@@ -182,6 +181,7 @@ export function initHero(containerId, lenis) {
       if (item.y !== undefined) vars.y = item.y;
       if (item.blur) vars.filter = `blur(${item.blur}px)`;
       if (item.bgAlpha !== undefined) vars['--nav-bg-alpha'] = item.bgAlpha;
+      if (item.pointerEvents !== undefined) vars.pointerEvents = item.pointerEvents;
       tl.to(item.el, vars, item.start);
     }
   });

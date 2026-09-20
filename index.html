@@ -14,6 +14,7 @@
     <link rel="stylesheet" href="./sections/hero/hero.css" />
     <link rel="stylesheet" href="./sections/videos/videos.css" />
     <link rel="stylesheet" href="./sections/videos/view-all.css" />
+    <link rel="stylesheet" href="./sections/stills/stills.css" />
     <link rel="stylesheet" href="./shared/cursor/cursor.css" />
     <link rel="stylesheet" href="./shared/components/industrial-btn.css" />
   </head>
@@ -52,6 +53,8 @@
         <feGaussianBlur class="motion-blur-fe" in="SourceGraphic" stdDeviation="0 0" />
       </filter>
     </svg>
+
+    <canvas id="global-interactive-bg"></canvas>
 
     <div id="app">
       <!-- Morphing Nav -->
@@ -141,6 +144,65 @@
           </div>
         </div>
       </div>
+
+      <!-- Stills Section (100vh Focus Pull Wall) -->
+      <section id="stills" class="stills-section">
+        <div class="stills-header">
+          <h2>Selected Stills</h2>
+          <industrial-btn id="view-all-stills-btn" href="#" data-cursor="VIEW ALL">View All</industrial-btn>
+        </div>
+        <div class="stills-grid-container">
+          <!-- 16 grid items to match the CSS nth-child layout -->
+          <div class="still-item" data-title="Still 1" data-duration="N/A" data-categories="Photography" data-cursor="VIEW">
+            <img src="reference images/stills bg references.jpg" alt="Still Placeholder">
+          </div>
+          <div class="still-item" data-title="Still 2" data-duration="N/A" data-categories="Commercial" data-cursor="VIEW">
+            <img src="reference images/stills bg references.jpg" alt="Still Placeholder">
+          </div>
+          <div class="still-item" data-title="Still 3" data-duration="N/A" data-categories="University" data-cursor="VIEW">
+            <img src="reference images/stills bg references.jpg" alt="Still Placeholder">
+          </div>
+          <div class="still-item" data-title="Still 4" data-duration="N/A" data-categories="Cafe" data-cursor="VIEW">
+            <img src="reference images/stills bg references.jpg" alt="Still Placeholder">
+          </div>
+          <div class="still-item" data-title="Still 5" data-duration="N/A" data-categories="Cinematic" data-cursor="VIEW">
+            <img src="reference images/stills bg references.jpg" alt="Still Placeholder">
+          </div>
+          <div class="still-item" data-title="Still 6" data-duration="N/A" data-categories="Photography" data-cursor="VIEW">
+            <img src="reference images/stills bg references.jpg" alt="Still Placeholder">
+          </div>
+          <div class="still-item" data-title="Still 7" data-duration="N/A" data-categories="Commercial" data-cursor="VIEW">
+            <img src="reference images/stills bg references.jpg" alt="Still Placeholder">
+          </div>
+          <div class="still-item" data-title="Still 8" data-duration="N/A" data-categories="University" data-cursor="VIEW">
+            <img src="reference images/stills bg references.jpg" alt="Still Placeholder">
+          </div>
+          <div class="still-item" data-title="Still 9" data-duration="N/A" data-categories="Cafe" data-cursor="VIEW">
+            <img src="reference images/stills bg references.jpg" alt="Still Placeholder">
+          </div>
+          <div class="still-item" data-title="Still 10" data-duration="N/A" data-categories="Cinematic" data-cursor="VIEW">
+            <img src="reference images/stills bg references.jpg" alt="Still Placeholder">
+          </div>
+          <div class="still-item" data-title="Still 11" data-duration="N/A" data-categories="Photography" data-cursor="VIEW">
+            <img src="reference images/stills bg references.jpg" alt="Still Placeholder">
+          </div>
+          <div class="still-item" data-title="Still 12" data-duration="N/A" data-categories="Commercial" data-cursor="VIEW">
+            <img src="reference images/stills bg references.jpg" alt="Still Placeholder">
+          </div>
+          <div class="still-item" data-title="Still 13" data-duration="N/A" data-categories="University" data-cursor="VIEW">
+            <img src="reference images/stills bg references.jpg" alt="Still Placeholder">
+          </div>
+          <div class="still-item" data-title="Still 14" data-duration="N/A" data-categories="Cafe" data-cursor="VIEW">
+            <img src="reference images/stills bg references.jpg" alt="Still Placeholder">
+          </div>
+          <div class="still-item" data-title="Still 15" data-duration="N/A" data-categories="Cinematic" data-cursor="VIEW">
+            <img src="reference images/stills bg references.jpg" alt="Still Placeholder">
+          </div>
+          <div class="still-item" data-title="Still 16" data-duration="N/A" data-categories="Photography" data-cursor="VIEW">
+            <img src="reference images/stills bg references.jpg" alt="Still Placeholder">
+          </div>
+        </div>
+      </section>
 
       <!-- View All Overlay -->
       <section id="view-all-works" data-lenis-prevent>
