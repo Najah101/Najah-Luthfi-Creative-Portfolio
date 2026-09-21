@@ -66,18 +66,17 @@ export function initStills() {
     }
   });
 
-  wrapperContainer.addEventListener('mousemove', (e) => {
+  wrapperContainer.addEventListener('mousemove', () => {
     if (!isHovering) return;
     
-    const isHoveringImage = e.target.closest('.still-item');
+    if (cursorText) cursorText.textContent = 'DRAG';
     
-    if (cursorText) {
-      if (isHoveringImage && !isDragging) {
+    clearTimeout(moveTimeout);
+    moveTimeout = setTimeout(() => {
+      if (isHovering && !isDragging && cursorText) {
         cursorText.textContent = 'VIEW';
-      } else {
-        cursorText.textContent = 'DRAG';
       }
-    }
+    }, 150);
   });
 
   wrapperContainer.addEventListener('mouseleave', () => {
@@ -151,18 +150,12 @@ export function initStills() {
     
     const item = e.target.closest('.still-item');
     if (item) {
-      const img = item.querySelector('img');
-      const mockItem = document.createElement('div');
-      mockItem.dataset.title = img.alt || 'STILL';
-      mockItem.dataset.duration = 'N/A';
-      mockItem.dataset.categories = 'Stills';
-      
-      const mockImg = document.createElement('img');
-      mockImg.src = img.src;
-      mockItem.appendChild(mockImg);
+      if (!item.dataset.title) item.dataset.title = item.querySelector('img').alt || 'STILL';
+      if (!item.dataset.duration) item.dataset.duration = 'N/A';
+      if (!item.dataset.categories) item.dataset.categories = 'Stills';
 
       window.dispatchEvent(new CustomEvent('open-video-detail', { 
-        detail: { item: mockItem } 
+        detail: { item: item } 
       }));
     }
   });
