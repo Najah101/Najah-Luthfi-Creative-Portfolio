@@ -50,7 +50,7 @@
   margin: 0;
 }
 
-.stills-filters {
+#view-all-stills.active .stills-filters {
   pointer-events: auto;
 }
 
