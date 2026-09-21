@@ -31,7 +31,7 @@ Format per entry:
 - **Stills:** 
   - Preview Row: `/sections/stills/stills.js`, `/sections/stills/stills.css` → `initStills()` — BUILT. Simple native horizontal scrolling row of 3:4 images. WebGL/Canvas implementation removed in favor of basic DOM structure.
   - View All Stills: `/sections/stills/view-all-stills.js`, `/sections/stills/view-all-stills.css` → `initViewAllStills()` — BUILT. 2D infinite wrapping draggable grid of stills with momentum physics and dynamically sorted GSAP staggered open/close transitions.
-- **Contact:** `/sections/contact/` — not built, deferred per PLAN.md.
+- **Contact & Typographic Runway:** `/sections/contact/contact.js`, `/sections/contact/contact.css` → `initContact(lenis)` — BUILT. Seamless horizontal pin-scroll runway (`.horizontal-track`) transitioning from dark Selected Stills onto an expansive Alabaster Grey (`#E6E8E6`) canvas with Cod Grey (`#141414`) typography ("Got a project? Doesn't matter how small, or how big — talk to me.") moving uniformly with the camera into the Mad Libs contact form. Features single-time text mask reveals (`.mask-box` with ample descender padding for 'j'/'p'), scroll-interactive red underlines on "small,", "BIG", and "talk to me" triggered the instant the word is completely shown on screen (`.trim-line` with GPU `scaleX`), custom cursor light-theme adaptation, Lenis anchor scrolling, and a full-screen Tomato Jam radial wipe on form submit.
 - **About:** `/sections/about/` — not built, deferred per PLAN.md.
 
 ## Build / Config
