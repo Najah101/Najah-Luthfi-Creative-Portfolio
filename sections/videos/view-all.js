@@ -6,110 +6,240 @@ gsap.registerPlugin(Flip);
 export function initViewAll(lenis) {
   const viewAllBtn = document.getElementById('view-all-btn');
   const viewAllSection = document.getElementById('view-all-works');
-  
-  if (!viewAllBtn || !viewAllSection) return;
+  const gridContainer = document.querySelector('.view-all-grid');
+  const gridWrapper = document.querySelector('.view-all-grid-wrapper');
 
+  if (!viewAllBtn || !viewAllSection || !gridContainer) return;
+
+  // ── Infinite Grid Setup ──────────────────────────────────────────
+  let allTemplates = Array.from(document.querySelectorAll('.view-all-grid .grid-item'));
+  allTemplates.forEach(el => el.remove()); // Remove from DOM, keep in memory
+
+  let items = [];
+  let oldItemsForPan = [];
+
+  let itemWidth = 0;
+  let itemHeight = 0;
+  const gap = 4;
+  let colWidth = 0;
+  let rowHeight = 0;
+
+  // 8x8 grid ensures enough items to wrap completely around any screen size
+  const cols = 8;
+  const rows = 8;
+  let canvasWidth = 0;
+  let canvasHeight = 0;
+
+  // ── Drag-to-Pan State ────────────────────────────────────────────
+  let isPanActive = false;
+  let isDragging = false;
+  let isAnimatingGrid = false; // replaces isFlipping for grid transitions
+  let panX = 0, panY = 0;
+  let targetPanX = 0, targetPanY = 0;
+  let velocityX = 0, velocityY = 0;
+  let dragStartPanX = 0, dragStartPanY = 0;
+  let lastPointerX = 0, lastPointerY = 0;
+
+  function resizeGrid() {
+    itemWidth = window.innerWidth * 0.24; // 24vw
+    itemHeight = window.innerWidth * 0.135; // 13.5vw
+    colWidth = itemWidth + gap;
+    rowHeight = itemHeight + gap;
+    canvasWidth = cols * colWidth;
+    canvasHeight = rows * rowHeight;
+
+    // Center on init if closed
+    if (!isPanActive) {
+      targetPanX = -canvasWidth / 2 + window.innerWidth / 2;
+      targetPanY = -canvasHeight / 2 + window.innerHeight / 2;
+      panX = targetPanX;
+      panY = targetPanY;
+    }
+  }
+
+  window.addEventListener('resize', resizeGrid);
+  resizeGrid();
+
+  let activeFilters = new Set();
+  let activeAspect = 'default';
+  let sortState = 'none';
+
+  function buildGrid(clearDOM = true) {
+    if (clearDOM) gridContainer.innerHTML = '';
+    items = [];
+
+    // Filter
+    let filteredData = allTemplates.filter(item => {
+      const cats = item.getAttribute('data-categories')
+        ? item.getAttribute('data-categories').split(',')
+        : [];
+      const aspect = item.getAttribute('data-aspect-ratio');
+
+      const catMatch = activeFilters.size === 0 || cats.some(c => activeFilters.has(c));
+      const aspMatch = activeAspect === 'default' || aspect === activeAspect;
+      return catMatch && aspMatch;
+    });
+
+    // Sort
+    filteredData.sort((a, b) => {
+      if (sortState === 'asc') return parseInt(a.getAttribute('data-duration')) - parseInt(b.getAttribute('data-duration'));
+      if (sortState === 'desc') return parseInt(b.getAttribute('data-duration')) - parseInt(a.getAttribute('data-duration'));
+      return parseInt(a.getAttribute('data-original-index')) - parseInt(b.getAttribute('data-original-index'));
+    });
+
+    // Fallback if empty
+    if (filteredData.length === 0) filteredData = allTemplates;
+
+    let index = 0;
+    for (let r = 0; r < rows; r++) {
+      for (let c = 0; c < cols; c++) {
+        const itemClone = filteredData[index % filteredData.length].cloneNode(true);
+        itemClone.style.display = ''; // clear any hidden states
+
+        const x = c * colWidth;
+        const y = r * rowHeight;
+
+        itemClone.style.left = `${x}px`;
+        itemClone.style.top = `${y}px`;
+
+        gridContainer.appendChild(itemClone);
+
+        // Click handler to open detail overlay
+        itemClone.addEventListener('click', () => {
+          if (Math.abs(targetPanX - dragStartPanX) > 5 || Math.abs(targetPanY - dragStartPanY) > 5) return;
+          openDetailFromElement(itemClone);
+        });
+
+        items.push({ el: itemClone, x: x, y: y });
+        index++;
+      }
+    }
+  }
+
+  buildGrid(true);
+
+  // ── Open / Close ─────────────────────────────────────────────────
   function openViewAll(e) {
     if (e) e.preventDefault();
-    
-    // Lock background scroll
+
     document.body.style.overflow = 'hidden';
     if (lenis) lenis.stop();
 
-    // Notify the app that the view-all section is open
     window.dispatchEvent(new CustomEvent('viewAllStateChange', { detail: { isOpen: true } }));
 
-    // Wipe animation from bottom
+    // Reset pan to center
+    targetPanX = -canvasWidth / 2 + window.innerWidth / 2;
+    targetPanY = -canvasHeight / 2 + window.innerHeight / 2;
+    panX = targetPanX;
+    panY = targetPanY;
+    velocityX = 0; velocityY = 0;
+    
+    gridContainer.style.setProperty('--pan-x', `${panX}px`);
+    gridContainer.style.setProperty('--pan-y', `${panY}px`);
+    updatePositions(); // Apply wrap instantly
+
+    // Wipe overlay up from bottom
     gsap.to(viewAllSection, {
       y: 0,
       duration: 1.2,
-      ease: "expo.inOut"
+      ease: 'expo.inOut',
+      onComplete: () => { isPanActive = true; }
     });
+
+    // Entrance stagger — items burst from center outward
+    const els = getSortedItemEls();
+    gsap.fromTo(els,
+      { opacity: 0, scale: 0.8 },
+      {
+        opacity: 1, scale: 1,
+        duration: 1.2,
+        stagger: { from: 'center', amount: 0.7 },
+        ease: 'expo.out',
+        delay: 0.55
+      }
+    );
   }
 
-  // Attach to window so the nav logo can trigger it
-  window.closeViewAll = function(e) {
+  window.closeViewAll = function (e) {
     if (e) e.preventDefault();
-    
-    // If the project detail overlay is open, the logo acts as its close button
+
     const detailOverlay = document.querySelector('.project-detail-overlay');
     if (detailOverlay && detailOverlay.classList.contains('is-active')) {
       if (window.closeDetailOverlay) window.closeDetailOverlay();
       return;
     }
 
-    // Unlock background scroll
+    isPanActive = false;
+    isDragging = false;
+
     document.body.style.overflow = '';
     if (lenis) lenis.start();
 
-    // Notify the app that the view-all section is closed
     window.dispatchEvent(new CustomEvent('viewAllStateChange', { detail: { isOpen: false } }));
 
-    // Wipe animation back down
     gsap.to(viewAllSection, {
-      y: "100%",
+      y: '100%',
       duration: 1.2,
-      ease: "expo.inOut"
+      ease: 'expo.inOut'
     });
   };
 
   viewAllBtn.addEventListener('click', openViewAll);
 
-  // Global State for Grid
-  const gridItems = document.querySelectorAll('.view-all-grid .grid-item');
-  const filterPills = document.querySelectorAll('.filter-pill');
-  const sortToggle = document.querySelector('.sort-toggle:not(.aspect-toggle)');
-  const aspectToggle = document.querySelector('.aspect-toggle');
-  
-  if (gridItems.length === 0) return;
-
-  const gridContainer = document.querySelector('.view-all-grid');
-  let itemsArray = Array.from(gridItems);
-  
-  let activeFilters = new Set();
-  let activeAspect = 'default';
-
-  // Centralized Grid Update
-  function updateGrid(state) {
-    itemsArray.forEach(item => {
-      const itemCategories = item.getAttribute('data-categories') ? item.getAttribute('data-categories').split(',') : [];
-      const itemAspect = item.getAttribute('data-aspect-ratio');
-      
-      let categoryMatch = false;
-      if (activeFilters.size === 0) {
-        categoryMatch = true;
-      } else {
-        categoryMatch = itemCategories.some(cat => activeFilters.has(cat));
+  // ── Grid Update Animation (Out/In) ───────────────────────────────
+  const getSortedItemEls = () => {
+    // Sort items visually top-to-bottom, left-to-right based on wrapped coords
+    const sorted = [...items].sort((a, b) => {
+      let nyA = gsap.utils.wrap(-panY - rowHeight, -panY + canvasHeight - rowHeight, a.y);
+      let nyB = gsap.utils.wrap(-panY - rowHeight, -panY + canvasHeight - rowHeight, b.y);
+      if (Math.abs(nyA - nyB) < 10) {
+        let nxA = gsap.utils.wrap(-panX - colWidth, -panX + canvasWidth - colWidth, a.x);
+        let nxB = gsap.utils.wrap(-panX - colWidth, -panX + canvasWidth - colWidth, b.x);
+        return nxA - nxB;
       }
-
-      let aspectMatch = true;
-      if (activeAspect !== 'default') {
-        aspectMatch = (itemAspect === activeAspect);
-      }
-
-      if (categoryMatch && aspectMatch) {
-        item.style.display = '';
-      } else {
-        item.style.display = 'none';
-      }
+      return nyA - nyB;
     });
+    return sorted.map(i => i.el);
+  };
 
-    Flip.from(state, {
-      duration: 0.8,
+  function updateGridAnimated() {
+    if (isAnimatingGrid) return;
+    isAnimatingGrid = true;
+
+    const oldEls = getSortedItemEls();
+    oldItemsForPan = [...items]; // Keep panning old items while animating
+
+    gsap.to(oldEls, {
+      opacity: 0,
+      scale: 0.8,
+      duration: 0.6,
+      stagger: 0.01,
       ease: 'power3.inOut',
-      absolute: true, // Prevents layout jumping
-      stagger: 0.02,
-      onEnter: elements => gsap.fromTo(elements, 
-        { opacity: 0, scale: 0.8 }, 
-        { opacity: 1, scale: 1, duration: 0.8, ease: 'power3.out' }
-      ),
-      onLeave: elements => gsap.to(elements, 
-        { opacity: 0, scale: 0.8, duration: 0.8, ease: 'power3.inOut' }
-      )
+      onComplete: () => {
+        oldEls.forEach(el => el.remove());
+        oldItemsForPan = [];
+      }
     });
+
+    buildGrid(false);
+    updatePositions();
+
+    const newEls = getSortedItemEls();
+    gsap.fromTo(newEls,
+      { opacity: 0, scale: 0.8 },
+      {
+        opacity: 1, scale: 1,
+        duration: 0.8,
+        stagger: 0.01,
+        ease: 'power3.out',
+        delay: 0.3,
+        onComplete: () => { isAnimatingGrid = false; }
+      }
+    );
   }
 
-  // 1. Category Filtering
+  // ── 1. Category Filtering ────────────────────────────────────────
+  const filterPills = document.querySelectorAll('.filter-pill');
   if (filterPills.length > 0) {
     filterPills.forEach(pill => {
       const text = pill.textContent;
@@ -119,6 +249,8 @@ export function initViewAll(lenis) {
       pill.appendChild(ripple);
 
       pill.addEventListener('click', (e) => {
+        if (isAnimatingGrid) return;
+        
         const rect = pill.getBoundingClientRect();
         ripple.style.left = `${e.clientX - rect.left}px`;
         ripple.style.top = `${e.clientY - rect.top}px`;
@@ -131,72 +263,113 @@ export function initViewAll(lenis) {
           activeFilters.add(filter);
           pill.classList.add('active');
         }
-
-        const state = Flip.getState(itemsArray);
-        updateGrid(state);
+        updateGridAnimated();
       });
     });
   }
 
-  // 2. Aspect Ratio Filtering
+  // ── 2. Aspect Ratio Filtering ────────────────────────────────────
+  const aspectToggle = document.querySelector('.aspect-toggle');
   if (aspectToggle) {
     aspectToggle.addEventListener('click', () => {
-      let currentState = aspectToggle.getAttribute('data-aspect-state');
-      let nextState = 'default';
-      
-      if (currentState === 'default') {
-        nextState = '16:9';
-      } else if (currentState === '16:9') {
-        nextState = '9:16';
-      } else {
-        nextState = 'default';
-      }
-      
-      aspectToggle.setAttribute('data-aspect-state', nextState);
-      activeAspect = nextState;
-      
-      const state = Flip.getState(itemsArray);
-      updateGrid(state);
+      if (isAnimatingGrid) return;
+      const cur = aspectToggle.getAttribute('data-aspect-state');
+      const next = cur === 'default' ? '16:9' : cur === '16:9' ? '9:16' : 'default';
+
+      aspectToggle.setAttribute('data-aspect-state', next);
+      activeAspect = next;
+      updateGridAnimated();
     });
   }
 
-  // 3. Duration Sorting
+  // ── 3. Duration Sorting ──────────────────────────────────────────
+  const sortToggle = document.querySelector('.sort-toggle:not(.aspect-toggle)');
   if (sortToggle) {
     sortToggle.addEventListener('click', () => {
-      let currentState = sortToggle.getAttribute('data-sort-state');
-      let nextState = 'none';
-      
-      if (currentState === 'none') {
-        nextState = 'asc';
-      } else if (currentState === 'asc') {
-        nextState = 'desc';
-      } else if (currentState === 'desc') {
-        nextState = 'none';
-      }
+      if (isAnimatingGrid) return;
+      const cur = sortToggle.getAttribute('data-sort-state');
+      const next = cur === 'none' ? 'asc' : cur === 'asc' ? 'desc' : 'none';
 
-      sortToggle.setAttribute('data-sort-state', nextState);
-
-      const state = Flip.getState(itemsArray);
-
-      itemsArray.sort((a, b) => {
-        if (nextState === 'asc') {
-          return parseInt(a.getAttribute('data-duration')) - parseInt(b.getAttribute('data-duration'));
-        } else if (nextState === 'desc') {
-          return parseInt(b.getAttribute('data-duration')) - parseInt(a.getAttribute('data-duration'));
-        } else {
-          return parseInt(a.getAttribute('data-original-index')) - parseInt(b.getAttribute('data-original-index'));
-        }
-      });
-
-      // Physically reorder DOM nodes
-      itemsArray.forEach(item => gridContainer.appendChild(item));
-
-      // Trigger Flip
-      updateGrid(state);
+      sortToggle.setAttribute('data-sort-state', next);
+      sortState = next;
+      updateGridAnimated();
     });
   }
 
-  // 4. Project Detail Overlay Logic
+  // ── 4. Drag-to-Pan Mechanics ─────────────────────────────────────
+  if (gridWrapper) {
+    gridWrapper.addEventListener('pointerdown', (e) => {
+      if (!isPanActive) return;
+      if (e.target.closest('.view-all-header') || e.target.closest('.sort-controls')) return;
+
+      isDragging = true;
+      gridContainer.classList.add('is-dragging');
+      lastPointerX = e.clientX;
+      lastPointerY = e.clientY;
+      dragStartPanX = targetPanX;
+      dragStartPanY = targetPanY;
+      velocityX = 0;
+      velocityY = 0;
+    });
+
+    window.addEventListener('pointermove', (e) => {
+      if (!isDragging || !isPanActive) return;
+      targetPanX += e.clientX - lastPointerX;
+      targetPanY += e.clientY - lastPointerY;
+      lastPointerX = e.clientX;
+      lastPointerY = e.clientY;
+    });
+
+    window.addEventListener('pointerup', () => {
+      if (!isDragging) return;
+      isDragging = false;
+      gridContainer.classList.remove('is-dragging');
+    });
+
+    window.addEventListener('pointercancel', () => {
+      isDragging = false;
+      gridContainer.classList.remove('is-dragging');
+    });
+  }
+
+  const updatePositions = () => {
+    const applyWrap = (item) => {
+      let nx = gsap.utils.wrap(-panX - colWidth, -panX + canvasWidth - colWidth, item.x);
+      let ny = gsap.utils.wrap(-panY - rowHeight, -panY + canvasHeight - rowHeight, item.y);
+      item.el.style.left = `${nx}px`;
+      item.el.style.top = `${ny}px`;
+    };
+
+    items.forEach(applyWrap);
+    oldItemsForPan.forEach(applyWrap);
+  };
+
+  gsap.ticker.add(() => {
+    if (!isPanActive) return;
+
+    if (isDragging) {
+      // Velocity calculation based on drag movement
+      velocityX = targetPanX - panX;
+      velocityY = targetPanY - panY;
+    } else {
+      // Momentum coast
+      targetPanX += velocityX;
+      targetPanY += velocityY;
+      velocityX *= 0.92;
+      velocityY *= 0.92;
+    }
+
+    // Smooth lerp
+    panX += (targetPanX - panX) * 0.12;
+    panY += (targetPanY - panY) * 0.12;
+
+    gridContainer.style.setProperty('--pan-x', `${panX}px`);
+    gridContainer.style.setProperty('--pan-y', `${panY}px`);
+    
+    updatePositions();
+  });
+
+  // ── 5. Project Detail Overlay (GSAP Flip) ────────────────────────
   const detailOverlay = document.querySelector('.project-detail-overlay');
   const detailVideoContainer = document.querySelector('.detail-video-container');
   const detailOverlayBg = document.querySelector('.detail-overlay-bg');
@@ -211,31 +384,34 @@ export function initViewAll(lenis) {
     if (activeGridItem) return;
 
     activeGridItem = item;
-    activePlaceholder = item.querySelector('.video-placeholder') || item.querySelector('video');
+    activePlaceholder = item.querySelector('.video-placeholder') || item.querySelector('video') || item.querySelector('img');
     if (!activePlaceholder) return;
-    
-    // Populate mock data
-    detailTitle.textContent = item.getAttribute('data-title') || activePlaceholder.textContent; 
-    detailDuration.textContent = (item.getAttribute('data-duration') || '0') + 's';
+
+    detailTitle.textContent = item.getAttribute('data-title') || (activePlaceholder.textContent || 'STILL');
+    detailDuration.textContent = item.getAttribute('data-duration') === 'N/A'
+      ? 'N/A'
+      : ((item.getAttribute('data-duration') || '0') + 's');
     detailSoftware.textContent = (item.getAttribute('data-categories') || '').replace(/,/g, ', ');
-    
-    // 1. Capture original state in the grid
+
+    if (activePlaceholder.tagName === 'IMG') {
+      detailVideoContainer.style.aspectRatio = '3 / 4';
+      detailVideoContainer.style.flex = '0 0 45%';
+    } else {
+      detailVideoContainer.style.aspectRatio = '16 / 9';
+      detailVideoContainer.style.flex = '0 0 65%';
+    }
+
     const state = Flip.getState(activePlaceholder);
-    
-    // 2. Move DOM node to the overlay container
     detailVideoContainer.appendChild(activePlaceholder);
-    
-    // 3. Activate overlay (fades in bg, pointer events)
     detailOverlay.classList.add('is-active');
     window.dispatchEvent(new CustomEvent('detailStateChange', { detail: { isOpen: true } }));
-    
-    // 4. Trigger Flip animation
+
     Flip.from(state, {
       duration: 0.9,
       ease: 'power4.inOut',
       absolute: true,
-      scale: true, // Animates scale transform instead of width/height
-      zIndex: 1001, // Keep it above everything during flight
+      scale: true,
+      zIndex: 1001,
       onComplete: () => {
         if (activePlaceholder.tagName === 'VIDEO') {
           activePlaceholder.controls = true;
@@ -243,10 +419,6 @@ export function initViewAll(lenis) {
       }
     });
   }
-
-  gridItems.forEach(item => {
-    item.addEventListener('click', () => openDetailFromElement(item));
-  });
 
   window.addEventListener('open-video-detail', (e) => {
     if (e.detail && e.detail.item) {
@@ -256,25 +428,19 @@ export function initViewAll(lenis) {
 
   function closeDetail() {
     if (!activeGridItem || !activePlaceholder) return;
-    
-    // Disable video playback and controls instantly before flight
+
     if (activePlaceholder.tagName === 'VIDEO') {
       activePlaceholder.controls = false;
       activePlaceholder.pause();
     }
-    
-    // Lock the detail video container dimensions so the text doesn't violently snap 
-    // to the left when the video becomes absolute positioned for the flip flight.
-    const bounds = detailVideoContainer.getBoundingClientRect();
-    detailVideoContainer.style.width = bounds.width + 'px';
-    detailVideoContainer.style.height = bounds.height + 'px';
-    
-    // 1. Deactivate overlay (fades out bg, hides text)
+
+    const rect = detailVideoContainer.getBoundingClientRect();
+    detailVideoContainer.style.width = rect.width + 'px';
+    detailVideoContainer.style.height = rect.height + 'px';
+
     detailOverlay.classList.remove('is-active');
     window.dispatchEvent(new CustomEvent('detailStateChange', { detail: { isOpen: false } }));
-    
-    // 2. Animate the video seamlessly from its current overlay position 
-    // to exactly cover the target grid item.
+
     Flip.fit(activePlaceholder, activeGridItem, {
       duration: 0.8,
       ease: 'power3.inOut',
@@ -282,16 +448,14 @@ export function initViewAll(lenis) {
       absolute: true,
       zIndex: 1001,
       onComplete: () => {
-        // 3. Once safely landed, physically append it back to the grid DOM
         activeGridItem.appendChild(activePlaceholder);
-        
-        // Strip inline styles so CSS takes over
-        gsap.set(activePlaceholder, { clearProps: "all" });
-        
-        // Unlock container
+        gsap.set(activePlaceholder, { clearProps: 'all' });
+
         detailVideoContainer.style.width = '';
         detailVideoContainer.style.height = '';
-        
+        detailVideoContainer.style.aspectRatio = '';
+        detailVideoContainer.style.flex = '';
+
         activeGridItem = null;
         activePlaceholder = null;
       }
@@ -299,7 +463,5 @@ export function initViewAll(lenis) {
   }
 
   window.closeDetailOverlay = closeDetail;
-
   if (detailOverlayBg) detailOverlayBg.addEventListener('click', closeDetail);
-
 }
