@@ -7,3 +7,5 @@
 - [ ] Change position up to wipe up reveal
 - [ ] **Performance Optimization on View-All Grid**: Implement an IntersectionObserver to pause/unload videos when they scroll out of the viewport. This will keep the site buttery smooth (60fps) as your portfolio grows.
 - [ ] **Full-Screen About/Contact Overlays**: Instead of traditional scrolling sections for About and Contact, consider building them out as full-screen modal overlays, similar to the video details. This will maintain the immersive SPA feel and keep transitions sharp.
+- [ ] **Keyboard Accessibility for Overlays**: Add `Escape` key handling to cleanly dismiss both the Videos catalog and the Stills 2D moodboard overlays and reset custom cursor hover states.
+- [ ] **Stills View All Inertia Damping**: Tune deceleration decay for the 2D infinite moodboard on high-DPI displays to provide a smoother stop when releasing high-velocity drags.
