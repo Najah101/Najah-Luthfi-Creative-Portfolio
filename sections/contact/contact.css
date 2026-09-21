@@ -50,8 +50,10 @@
   height: 100vh;
   position: relative;
   overflow: visible;
-  background-color: #E6E8E6; /* Alabaster Grey */
-  color: #141414; /* Cod Grey */
+  background-color: #E6E8E6;
+  /* Alabaster Grey */
+  color: #141414;
+  /* Cod Grey */
 }
 
 /* Accent Curve Line through Empty Spaces */
@@ -67,7 +69,8 @@
 }
 
 .runway-curve-path {
-  stroke: #BB342F; /* Tomato Jam */
+  stroke: #BB342F;
+  /* Tomato Jam */
   stroke-width: 2.5px;
   stroke-linecap: round;
   stroke-linejoin: round;
@@ -103,9 +106,11 @@
   font-size: clamp(3.35rem, 7.1vw, 8.25rem);
   line-height: 1.08;
   letter-spacing: -0.04em;
-  color: #141414; /* Cod Grey */
+  color: #141414;
+  /* Cod Grey */
   margin: 0;
-  padding-bottom: 0.35em; /* Ample headroom so deep descenders like 'j' and 'p' never clip */
+  padding-bottom: 0.35em;
+  /* Ample headroom so deep descenders like 'j' and 'p' never clip */
   font-weight: 400;
 }
 
@@ -143,7 +148,7 @@
   width: 100%;
 }
 
-.mask-box > * {
+.mask-box>* {
   transform: translateY(125%);
   will-change: transform;
 }
@@ -161,7 +166,8 @@
   bottom: 0px;
   width: 100%;
   height: 3.5px;
-  background-color: #BB342F; /* Tomato Jam */
+  background-color: #BB342F;
+  /* Tomato Jam */
   border-radius: 2px;
   transform-origin: left center;
   transform: scaleX(0);
@@ -204,7 +210,8 @@
 
 /* Red ALL-CAPS "BIG" (25% bigger) */
 .highlight-big {
-  color: #BB342F; /* Tomato Jam */
+  color: #BB342F;
+  /* Tomato Jam */
   text-transform: uppercase;
   display: inline-block;
   font-weight: 700;
@@ -222,7 +229,8 @@
 }
 
 .runway-beat.beat-4 .runway-meta-tag {
-  color: #BB342F; /* Tomato Jam accent on tag */
+  color: #BB342F;
+  /* Tomato Jam accent on tag */
 }
 
 /* --------------------------------------------------------------------------
@@ -234,31 +242,150 @@
   display: flex;
   align-items: center;
   justify-content: center;
-  background-color: #E6E8E6; /* Alabaster Grey */
-  color: #141414; /* Cod Grey */
+  background-color: #E6E8E6;
+  /* Alabaster Grey */
+  color: #141414;
+  /* Cod Grey */
   overflow: hidden;
   z-index: 5;
 }
 
 .contact-inner {
   width: 100%;
-  max-width: 1400px;
+  max-width: 1600px;
   padding: 0 5vw;
   position: relative;
   box-sizing: border-box;
+  display: flex;
+  flex-direction: row;
+  align-items: stretch;
+  /* Stretch to equalize column heights */
+  justify-content: space-between;
+  gap: 6vw;
 }
+
+.contact-left {
+  flex: 1;
+  display: flex;
+  flex-direction: column;
+  justify-content: center;
+  z-index: 2;
+}
+
+.contact-right {
+  flex: 1;
+  display: flex;
+  flex-direction: column;
+  justify-content: center;
+  /* Vertically center the form within the stretched height */
+  position: relative;
+  z-index: 2;
+}
+
+/* Contact Info Grid (Left Side) */
+.contact-info-grid {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  grid-template-rows: 1fr 1fr;
+  width: 100%;
+  position: relative;
+  /* Horizontal borders only */
+  border-top: 1px solid rgba(20, 20, 20, 0.15);
+}
+
+.contact-info-item {
+  position: relative;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  padding: 4.5rem 2rem;
+  /* Horizontal borders only */
+  border-bottom: 1px solid rgba(20, 20, 20, 0.15);
+}
+
+/* Extended Vertical Lines */
+.grid-vertical-line {
+  position: absolute;
+  top: -100vh;
+  bottom: -100vh;
+  width: 1px;
+  background-color: rgba(20, 20, 20, 0.15);
+  z-index: 1;
+}
+
+.grid-vertical-line.left {
+  left: 0;
+}
+
+.grid-vertical-line.center {
+  left: 50%;
+  transform: translateX(-50%);
+}
+
+.grid-vertical-line.right {
+  right: 0;
+}
+
+.contact-info-item a {
+  font-family: 'Space Mono', monospace;
+  font-size: clamp(0.8rem, 1vw, 1.1rem);
+  color: #141414;
+  text-decoration: none;
+  letter-spacing: -0.01em;
+  transition: color 0.3s ease;
+  z-index: 2;
+  text-align: center;
+}
+
+.contact-info-item a:hover {
+  color: #BB342F;
+  /* Tomato Jam */
+}
+
+/* Square Markers at corners */
+.info-marker {
+  position: absolute;
+  width: 4px;
+  height: 4px;
+  background-color: #141414;
+  /* z-index slightly above the borders */
+  z-index: 3;
+}
+
+/* Place markers exactly on the border intersections */
+.info-marker.top-left {
+  top: -2px;
+  left: -2px;
+}
+
+.info-marker.top-right {
+  top: -2px;
+  right: -2px;
+}
+
+.info-marker.bottom-left {
+  bottom: -2px;
+  left: -2px;
+}
+
+.info-marker.bottom-right {
+  bottom: -2px;
+  right: -2px;
+}
+
 
 .mad-libs-form {
   position: relative;
   width: 100%;
-  z-index: 2;
 }
 
 .mad-libs-sentence {
   font-family: 'Libre Baskerville', serif;
-  font-size: clamp(2.8rem, 5.2vw, 6.2rem);
-  line-height: 1.25;
-  color: #141414; /* Cod Grey */
+  font-size: clamp(2rem, 3.5vw, 4.5rem);
+  /* Scaled down for half width */
+  line-height: 1.35;
+  color: #141414;
+  /* Cod Grey */
   margin: 0;
   font-weight: 400;
   letter-spacing: -0.03em;
@@ -266,21 +393,39 @@
 
 .inline-input {
   display: inline-block;
-  min-width: 3ch;
+  font: inherit;
+  background: transparent;
+  border: none;
   border-bottom: 2px solid rgba(20, 20, 20, 0.35);
-  color: #BB342F; /* Tomato Jam */
+  border-radius: 0;
+  color: #BB342F;
+  /* Tomato Jam */
   transition: border-color 0.3s ease, background-color 0.3s ease, color 0.3s ease;
   outline: none;
   cursor: text;
-  padding: 0 6px;
+  padding: 0;
   position: relative;
   white-space: nowrap;
+  overflow: hidden;
+  text-overflow: clip;
 }
 
-.inline-input[data-placeholder]:empty::before {
-  content: attr(data-placeholder);
+.inline-input.input-name {
+  width: 6.0ch;
+}
+
+.inline-input.input-project {
+  width: 7.0ch;
+}
+
+.inline-input.input-email {
+  width: 6.0ch;
+}
+
+.inline-input::placeholder {
   color: rgba(20, 20, 20, 0.35);
-  pointer-events: none;
+  opacity: 1;
+  /* Firefox reset */
 }
 
 .inline-input:focus {
@@ -294,9 +439,10 @@
 }
 
 .contact-footer {
+  position: absolute;
+  top: 100%;
+  right: 0;
   margin-top: 3.5rem;
-  display: flex;
-  justify-content: flex-end;
 }
 
 /* Industrial Button Adaptation on Alabaster Grey */
@@ -305,7 +451,7 @@
   border-color: rgba(20, 20, 20, 0.35);
   background-color: rgba(20, 20, 20, 0.04);
   box-shadow: 0 4px 20px rgba(0, 0, 0, 0.06);
-  background-image: 
+  background-image:
     radial-gradient(circle at 10px 10px, transparent 1.5px, #141414 1.5px, #141414 3.5px, transparent 3.5px),
     radial-gradient(circle at calc(100% - 10px) 10px, transparent 1.5px, #141414 1.5px, #141414 3.5px, transparent 3.5px),
     radial-gradient(circle at 10px calc(100% - 10px), transparent 1.5px, #141414 1.5px, #141414 3.5px, transparent 3.5px),
@@ -345,7 +491,8 @@
 .success-title {
   font-family: 'Libre Baskerville', serif;
   font-size: clamp(3rem, 5.5vw, 6.5rem);
-  color: #BB342F; /* Tomato Jam */
+  color: #BB342F;
+  /* Tomato Jam */
   margin: 0 0 1rem 0;
   letter-spacing: -0.02em;
 }
@@ -366,7 +513,8 @@
   left: 0;
   width: 100vw;
   height: 100vh;
-  background-color: #BB342F; /* Tomato Jam */
+  background-color: #BB342F;
+  /* Tomato Jam */
   z-index: 9999;
   pointer-events: none;
   mask-image: radial-gradient(circle at center, black var(--r, 0%), transparent calc(var(--r, 0%) + 8%));
