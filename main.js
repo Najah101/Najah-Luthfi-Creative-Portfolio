@@ -13,6 +13,7 @@ import { initVideos } from './sections/videos/videos.js'
 import { initViewAll } from './sections/videos/view-all.js'
 import { initStills } from './sections/stills/stills.js'
 import { initViewAllStills } from './sections/stills/view-all-stills.js'
+import { initContact } from './sections/contact/contact.js'
 import { initInteractiveBg } from './shared/effects/interactive-bg.js'
 import { initNav } from './shared/nav/nav.js'
 import { initCursor } from './shared/cursor/cursor.js'
@@ -42,6 +43,7 @@ initVideos(lenis);
 initViewAll(lenis);
 initStills(lenis);
 initViewAllStills(lenis);
+initContact(lenis);
 initInteractiveBg();
 
 // Refresh ScrollTrigger after all DOM manipulations and pins are created

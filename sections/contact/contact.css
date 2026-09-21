@@ -1,0 +1,353 @@
+/* ==========================================================================
+   Horizontal Runway & Contact Section Styles
+   ========================================================================== */
+
+#stills-contact-stack {
+  position: relative;
+  width: 100vw;
+  height: 100vh;
+  overflow: hidden;
+  background: transparent;
+  z-index: 10;
+}
+
+/* Horizontal Track pinned and translated by ScrollTrigger */
+.horizontal-track {
+  display: flex;
+  flex-direction: row;
+  align-items: stretch;
+  height: 100vh;
+  width: max-content;
+  will-change: transform;
+}
+
+/* Shared Panel Properties */
+.runway-panel {
+  position: relative;
+  height: 100vh;
+  flex-shrink: 0;
+  box-sizing: border-box;
+}
+
+/* --------------------------------------------------------------------------
+   Panel 1: Stills Section (Dark/Transparent Canvas)
+   -------------------------------------------------------------------------- */
+#stills.runway-panel {
+  width: 100vw;
+  display: flex;
+  flex-direction: column;
+  justify-content: center;
+  padding: 10vh 0;
+  overflow: hidden;
+  background-color: transparent;
+}
+
+/* --------------------------------------------------------------------------
+   Panel 2: The Typographic Runway (Alabaster Grey Background)
+   -------------------------------------------------------------------------- */
+.typographic-runway {
+  width: 290vw;
+  height: 100vh;
+  position: relative;
+  overflow: visible;
+  background-color: #E6E8E6; /* Alabaster Grey */
+  color: #141414; /* Cod Grey */
+}
+
+.runway-beat {
+  position: absolute;
+  white-space: nowrap;
+  display: flex;
+  flex-direction: column;
+  gap: 0.85rem;
+}
+
+/* Industrial Metadata Badge */
+.runway-meta-tag {
+  font-family: 'Space Mono', monospace;
+  font-size: 0.75rem;
+  letter-spacing: 0.24em;
+  text-transform: uppercase;
+  color: rgba(20, 20, 20, 0.45);
+  font-weight: 600;
+}
+
+/* Unified Typography across all runway beats (matching 'Got a project?') */
+.runway-text-serif,
+.runway-text-intimate,
+.runway-text-colossal,
+.runway-text-action {
+  font-family: 'Libre Baskerville', serif;
+  font-size: clamp(3.35rem, 7.1vw, 8.25rem);
+  line-height: 1.08;
+  letter-spacing: -0.04em;
+  color: #141414; /* Cod Grey */
+  margin: 0;
+  padding-bottom: 0.35em; /* Ample headroom so deep descenders like 'j' and 'p' never clip */
+  font-weight: 400;
+}
+
+/* Beat 1: "Got a project?" */
+.runway-beat.beat-1 {
+  top: 18vh;
+  left: 12vw;
+}
+
+/* Beat 2: "doesn't matter how small," (Same padding from bottom as Beat 1 from top) */
+.runway-beat.beat-2 {
+  bottom: 18vh;
+}
+
+.runway-beat.beat-2 .runway-text-intimate {
+  font-style: italic;
+}
+
+/* Text Box Mask Container */
+.mask-box {
+  overflow: hidden;
+  display: block;
+  width: max-content;
+  padding-bottom: 0.08em;
+  padding-top: 0.04em;
+}
+
+.contact-inner .mask-box {
+  width: 100%;
+}
+
+.mask-box > * {
+  transform: translateY(125%);
+  will-change: transform;
+}
+
+/* Underline with Animated Trim Line */
+.underlined-word {
+  position: relative;
+  display: inline-block;
+  vertical-align: baseline;
+}
+
+.trim-line {
+  position: absolute;
+  left: 0;
+  bottom: 0px;
+  width: 100%;
+  height: 3.5px;
+  background-color: #BB342F; /* Tomato Jam */
+  border-radius: 2px;
+  transform-origin: left center;
+  transform: scaleX(0);
+  will-change: transform;
+  pointer-events: none;
+}
+
+.trim-line.small-trim-line {
+  height: 2.5px;
+  bottom: 1px;
+}
+
+.trim-line.big-trim-line {
+  height: 7px;
+  bottom: -4px;
+  border-radius: 3.5px;
+}
+
+.trim-line.talk-trim-line {
+  height: 5px;
+  bottom: -3px;
+  border-radius: 2.5px;
+}
+
+/* "small" 60% smaller */
+.highlight-small {
+  font-size: 0.4em;
+  display: inline-block;
+  vertical-align: baseline;
+}
+
+/* Beat 3: "...or how BIG." */
+.runway-beat.beat-3 {
+  top: 18vh;
+}
+
+.runway-beat.beat-3 .runway-text-colossal {
+  font-weight: 700;
+}
+
+/* Red ALL-CAPS "BIG" (25% bigger) */
+.highlight-big {
+  color: #BB342F; /* Tomato Jam */
+  text-transform: uppercase;
+  display: inline-block;
+  font-weight: 700;
+  font-size: 1.25em;
+  line-height: 0.95;
+}
+
+/* Beat 4: "talk to me." */
+.runway-beat.beat-4 {
+  bottom: 18vh;
+}
+
+.runway-beat.beat-4 .talk-to-me-wrapper {
+  display: flex;
+  flex-direction: column;
+  gap: 0.85rem;
+}
+
+.runway-beat.beat-4 .runway-text-action {
+  font-weight: 700;
+}
+
+.runway-beat.beat-4 .runway-meta-tag {
+  color: #BB342F; /* Tomato Jam accent on tag */
+}
+
+/* --------------------------------------------------------------------------
+   Panel 3: Contact Section (Mad Libs Form Destination)
+   -------------------------------------------------------------------------- */
+#contact.runway-panel {
+  width: 100vw;
+  height: 100vh;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  background-color: #E6E8E6; /* Alabaster Grey */
+  color: #141414; /* Cod Grey */
+  overflow: hidden;
+  z-index: 5;
+}
+
+.contact-inner {
+  width: 100%;
+  max-width: 1400px;
+  padding: 0 5vw;
+  position: relative;
+  box-sizing: border-box;
+}
+
+.mad-libs-form {
+  position: relative;
+  width: 100%;
+  z-index: 2;
+}
+
+.mad-libs-sentence {
+  font-family: 'Libre Baskerville', serif;
+  font-size: clamp(2.8rem, 5.2vw, 6.2rem);
+  line-height: 1.25;
+  color: #141414; /* Cod Grey */
+  margin: 0;
+  font-weight: 400;
+  letter-spacing: -0.03em;
+}
+
+.inline-input {
+  display: inline-block;
+  min-width: 3ch;
+  border-bottom: 2px solid rgba(20, 20, 20, 0.35);
+  color: #BB342F; /* Tomato Jam */
+  transition: border-color 0.3s ease, background-color 0.3s ease, color 0.3s ease;
+  outline: none;
+  cursor: text;
+  padding: 0 6px;
+  position: relative;
+  white-space: nowrap;
+}
+
+.inline-input[data-placeholder]:empty::before {
+  content: attr(data-placeholder);
+  color: rgba(20, 20, 20, 0.35);
+  pointer-events: none;
+}
+
+.inline-input:focus {
+  border-bottom-color: #BB342F;
+  background-color: rgba(187, 52, 47, 0.1);
+  color: #BB342F;
+}
+
+.inline-input:hover:not(:focus) {
+  border-bottom-color: #141414;
+}
+
+.contact-footer {
+  margin-top: 3.5rem;
+  display: flex;
+  justify-content: flex-end;
+}
+
+/* Industrial Button Adaptation on Alabaster Grey */
+#contact .industrial-btn {
+  color: #141414;
+  border-color: rgba(20, 20, 20, 0.35);
+  background-color: rgba(20, 20, 20, 0.04);
+  box-shadow: 0 4px 20px rgba(0, 0, 0, 0.06);
+  background-image: 
+    radial-gradient(circle at 10px 10px, transparent 1.5px, #141414 1.5px, #141414 3.5px, transparent 3.5px),
+    radial-gradient(circle at calc(100% - 10px) 10px, transparent 1.5px, #141414 1.5px, #141414 3.5px, transparent 3.5px),
+    radial-gradient(circle at 10px calc(100% - 10px), transparent 1.5px, #141414 1.5px, #141414 3.5px, transparent 3.5px),
+    radial-gradient(circle at calc(100% - 10px) calc(100% - 10px), transparent 1.5px, #141414 1.5px, #141414 3.5px, transparent 3.5px);
+}
+
+#contact .industrial-btn:hover {
+  border-color: #141414;
+  color: #E6E8E6;
+}
+
+#contact .industrial-btn .btn-ripple {
+  background: #141414;
+}
+
+/* --------------------------------------------------------------------------
+   Contact Success State & Wipe Overlay
+   -------------------------------------------------------------------------- */
+.contact-success-state {
+  position: absolute;
+  top: 50%;
+  left: 50%;
+  transform: translate(-50%, -50%);
+  text-align: center;
+  opacity: 0;
+  pointer-events: none;
+  z-index: 1;
+  width: 90%;
+}
+
+.contact-success-state.active {
+  opacity: 1;
+  pointer-events: auto;
+  transition: opacity 0.5s ease 0.4s;
+}
+
+.success-title {
+  font-family: 'Libre Baskerville', serif;
+  font-size: clamp(3rem, 5.5vw, 6.5rem);
+  color: #BB342F; /* Tomato Jam */
+  margin: 0 0 1rem 0;
+  letter-spacing: -0.02em;
+}
+
+.success-subtitle {
+  font-family: 'Space Mono', monospace;
+  font-size: clamp(0.9rem, 1.3vw, 1.25rem);
+  color: rgba(20, 20, 20, 0.75);
+  margin: 0;
+  letter-spacing: 0.15em;
+  text-transform: uppercase;
+}
+
+/* The Wipe Overlay */
+.contact-wipe {
+  position: fixed;
+  top: 0;
+  left: 0;
+  width: 100vw;
+  height: 100vh;
+  background-color: #BB342F; /* Tomato Jam */
+  z-index: 9999;
+  pointer-events: none;
+  mask-image: radial-gradient(circle at center, black var(--r, 0%), transparent calc(var(--r, 0%) + 8%));
+  -webkit-mask-image: radial-gradient(circle at center, black var(--r, 0%), transparent calc(var(--r, 0%) + 8%));
+  opacity: 0;
+}

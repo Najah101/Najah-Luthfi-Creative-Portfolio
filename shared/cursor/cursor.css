@@ -97,3 +97,17 @@
 #custom-cursor.show-icon-right .cursor-icon-right {
   opacity: 1;
 }
+
+/* Light Background Cursor Adaptation */
+#custom-cursor.is-on-light-bg .cursor-path {
+  fill: #141414;
+}
+
+#custom-cursor.is-on-light-bg.is-hovering-btn .cursor-path {
+  fill: #A32D29;
+}
+
+#custom-cursor.is-on-light-bg.is-hovering-text .cursor-path {
+  fill: transparent;
+  stroke: #141414;
+}
