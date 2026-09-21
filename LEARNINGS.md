@@ -1,4 +1,4 @@
-# Learnings & Suggestions Log
+# Learnings & Suggestions Log
 
 Read this before starting any task. The goal: every session starts smarter than the last, not from zero.
 
@@ -86,3 +86,13 @@ Read this before starting any task. The goal: every session starts smarter than 
 2026-09-20: Updated View All Stills filter transitions to overlap old and new items with a top-to-bottom stagger. Specific thing to not do again: When building overlapping out/in grid transitions on an infinite panning canvas, do not instantly destroy the old DOM elements or remove them from the panning physics array. They must be preserved and explicitly tracked in the physics loop while they animate out, so they don't freeze in place while the user drags the new grid.
 
 2026-09-20: Fixed global cursor hover state bug when closing overlays. Specific thing to not do again: When managing a global custom cursor with DOM elements, explicitly clear the cursor state (`classList` and `textContent`) whenever an overlay is closed via `opacity: 0` or `pointer-events: none`. The browser often fails to fire `mouseleave` when an element is functionally removed from interaction, causing the cursor to remain permanently stuck in a hover state (e.g. as a red circle with specific text).
+
+2026-09-21: Fixed custom cursor disappearing on Stills View All page during drag due to global mouseout events removing the hover class. Also fixed DRAG text sticking after releasing drag by updating text on pointerup. Do not rely solely on mousemove timeouts for state resets during drag operations.
+
+2026-09-21: Fixed View All button in Stills page not being clickable and showing DRAG cursor. The .stills-row-wrapper was painting on top of the .stills-header because the header lacked position: relative, causing its z-index: 20 to be ignored. Added position: relative to establish the stacking context.
+
+2026-09-21: Implemented GSAP Flip for Stills grid. Fixed an issue where the Stills preview row attempted to animate an off-DOM mock element, causing Flip to fail silently. Generalized the overlay to handle dynamic aspect ratios and <img> elements.
+
+2026-09-21: Fixed invisible filter pills intercepting hover events near the View All button when the View All Stills overlay is closed. Specific thing to not do again: Do not apply pointer-events: auto to child elements inside an overlay without scoping it to the overlay's active state (e.g., #view-all-stills.active .stills-filters). Otherwise, children with pointer-events: auto will override the parent container's pointer-events: none and remain interactive (triggering custom cursor states and intercepting clicks) even when the overlay is visually hidden (opacity: 0).
+
+2026-09-21: Repaired LEARNINGS.md null byte corruption caused by shell redirection. Specific thing to not do again: Never use echo >> or PowerShell output redirection to append to markdown or source files on Windows. PowerShell defaults to UTF-16LE, which injects null bytes (\x00) and corrupts UTF-8 files. Always use editor file tools or proper UTF-8 streams when writing or appending to files.
