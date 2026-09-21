@@ -21,8 +21,10 @@
   display: flex;
   justify-content: space-between;
   align-items: center;
-  margin-bottom: 16px; /* Reduced to allow sort-controls to sit tightly underneath */
+  margin-bottom: 16px;
   flex-shrink: 0;
+  position: relative;
+  z-index: 10;
 }
 
 .view-all-title {
@@ -44,7 +46,9 @@
 .sort-controls {
   display: flex;
   justify-content: flex-end;
-  padding-bottom: 24px; /* Space between the sort row and the grid */
+  padding-bottom: 24px;
+  position: relative;
+  z-index: 10;
 }
 
 /* Sort Arrow SVG Animation */
@@ -132,30 +136,68 @@
   transform: translate(-50%, -50%) scale(1.5);
 }
 
-/* 4-Column Grid Layout */
-.view-all-grid {
-  display: grid;
-  grid-template-columns: repeat(4, 1fr);
-  grid-auto-rows: max-content; /* Prevents vertical stretching of rows */
-  gap: var(--space-md);
-  width: 100%;
-  flex: 1; /* Take up remaining height */
-  min-height: 0;
-  overflow-y: scroll; /* Force scrollbar track to prevent layout jumps on filter */
-  padding-bottom: 50px;
-  position: relative; /* Crucial for GSAP Flip absolute positioning */
-  -ms-overflow-style: none;
-  scrollbar-width: none;
+/* ── Grid Wrapper — clip container + vignette host ────────────────── */
+.view-all-grid-wrapper {
+  position: absolute;
+  inset: 0;
+  overflow: hidden;
+  z-index: 1;
 }
-.view-all-grid::-webkit-scrollbar {
-  display: none;
+
+/* Edge vignette — heavy darkening at periphery for cinematic depth.
+   The ellipse proportions are tuned so the center ~40% of the screen
+   is clear, then it rolls off aggressively toward the edges. */
+.view-all-grid-wrapper::after {
+  content: '';
+  position: absolute;
+  inset: 0;
+  background: radial-gradient(
+    ellipse 65% 55% at 50% 50%,
+    transparent 0%,
+    transparent 20%,
+    rgba(20, 20, 20, 0.35) 45%,
+    rgba(20, 20, 20, 0.75) 65%,
+    rgba(20, 20, 20, 0.95) 85%,
+    #141414 100%
+  );
+  pointer-events: none;
+  z-index: 5;
+}
+
+/* ── Infinite Looping Grid Container ────────── */
+.view-all-grid {
+  width: 100%;
+  height: 100%;
+  position: absolute;
+  left: 0;
+  top: 0;
+  --pan-x: 0px;
+  --pan-y: 0px;
+  transform: translate3d(var(--pan-x), var(--pan-y), 0);
+  will-change: transform;
+  cursor: grab;
+  user-select: none;
+}
+
+.view-all-grid.is-dragging {
+  cursor: grabbing;
 }
 
 .grid-item {
-  position: relative;
-  aspect-ratio: 16 / 9;
+  position: absolute;
+  width: 24vw; /* Reduced by 25% from original 32vw */
+  height: 13.5vw; /* 16:9 aspect ratio */
   background-color: #1a1a1a;
   overflow: hidden;
+  transform: translateZ(0);
+  transition: box-shadow 0.5s cubic-bezier(0.22, 1, 0.36, 1);
+}
+
+/* Hover: Tomato Jam border glow — pops the tile out visually */
+.grid-item:hover {
+  box-shadow: 0 8px 40px rgba(187, 52, 47, 0.25),
+              0 0 0 1px rgba(187, 52, 47, 0.4);
+  z-index: 3;
 }
 
 .grid-item .video-placeholder {
@@ -170,8 +212,8 @@
   font-family: 'Space Mono', monospace;
   font-size: 0.85rem;
   color: #fff;
-  border: 1px solid rgba(255, 255, 255, 0.1);
-  z-index: 2; /* Prevent disappearing behind potential overlays during animation */
+  border: 1px solid rgba(255, 255, 255, 0.08);
+  z-index: 2;
   pointer-events: none;
   transition: color 0.4s ease;
 }
