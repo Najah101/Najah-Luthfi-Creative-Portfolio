@@ -332,6 +332,8 @@ export function initViewAllStills(lenis) {
   let velocityY = 0;
   let lastTargetPanX = targetPanX;
   let lastTargetPanY = targetPanY;
+  let dragStartPanX = targetPanX;
+  let dragStartPanY = targetPanY;
 
   const updatePositions = () => {
     // Apply panning to the container
@@ -367,8 +369,25 @@ export function initViewAllStills(lenis) {
     isDragging = true;
     lastPointerX = e.clientX;
     lastPointerY = e.clientY;
+    dragStartPanX = targetPanX;
+    dragStartPanY = targetPanY;
     velocityX = 0;
     velocityY = 0;
+  });
+
+  moodboard.addEventListener('click', (e) => {
+    if (Math.abs(targetPanX - dragStartPanX) > 5 || Math.abs(targetPanY - dragStartPanY) > 5) return;
+    
+    const item = e.target.closest('.moodboard-item');
+    if (item) {
+      if (!item.dataset.title) item.dataset.title = 'STILL';
+      if (!item.dataset.duration) item.dataset.duration = 'N/A';
+      if (!item.dataset.categories) item.dataset.categories = 'Stills';
+
+      window.dispatchEvent(new CustomEvent('open-video-detail', { 
+        detail: { item: item } 
+      }));
+    }
   });
 
   window.addEventListener('pointermove', (e) => {
@@ -383,8 +402,18 @@ export function initViewAllStills(lenis) {
     lastPointerY = e.clientY;
   });
 
-  window.addEventListener('pointerup', () => { isDragging = false; });
-  window.addEventListener('pointercancel', () => { isDragging = false; });
+  window.addEventListener('pointerup', () => { 
+    isDragging = false; 
+    if (isHovering && !isHoveringPill && cursorText) {
+      cursorText.textContent = 'VIEW';
+    }
+  });
+  window.addEventListener('pointercancel', () => { 
+    isDragging = false; 
+    if (isHovering && !isHoveringPill && cursorText) {
+      cursorText.textContent = 'VIEW';
+    }
+  });
 
   // Custom Cursor Logic for Grid Hover
   const cursor = document.getElementById('custom-cursor');
@@ -413,18 +442,18 @@ export function initViewAllStills(lenis) {
     }
   });
 
-  overlay.addEventListener('mousemove', (e) => {
+  overlay.addEventListener('mousemove', () => {
     if (!isHovering || isHoveringPill) return;
     
-    const isHoveringImage = e.target.closest('.moodboard-item');
+    if (cursor) cursor.classList.add('is-hovering-btn');
+    if (cursorText) cursorText.textContent = 'DRAG';
     
-    if (cursorText) {
-      if (isHoveringImage && !isDragging) {
+    clearTimeout(moveTimeout);
+    moveTimeout = setTimeout(() => {
+      if (isHovering && !isDragging && !isHoveringPill && cursorText) {
         cursorText.textContent = 'VIEW';
-      } else {
-        cursorText.textContent = 'DRAG';
       }
-    }
+    }, 150);
   });
 
   overlay.addEventListener('mouseleave', () => {
