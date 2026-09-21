@@ -204,22 +204,64 @@
           <!-- Panel 3: Contact Form Section -->
           <section id="contact" class="contact-section runway-panel">
             <div class="contact-inner">
-              <form id="contact-form" class="mad-libs-form" autocomplete="off" onsubmit="event.preventDefault();">
-                <div class="mask-box">
-                  <p class="mad-libs-sentence">
-                    Hello Najah, I am <span class="inline-input" contenteditable="true" data-placeholder="[ Name ]"></span> 
-                    and I'd love to talk about <span class="inline-input" contenteditable="true" data-placeholder="[ Project ]"></span>. 
-                    You can reach me at <span class="inline-input" contenteditable="true" data-placeholder="[ Email ]"></span>.
-                  </p>
+              
+              <div class="contact-left">
+                <div class="contact-info-grid">
+                  <!-- Extended vertical lines -->
+                  <div class="grid-vertical-line left"></div>
+                  <div class="grid-vertical-line center"></div>
+                  <div class="grid-vertical-line right"></div>
+
+                  <div class="contact-info-item">
+                    <span class="info-marker top-left"></span>
+                    <span class="info-marker top-right"></span>
+                    <span class="info-marker bottom-left"></span>
+                    <span class="info-marker bottom-right"></span>
+                    <a href="mailto:work@najahluthfi.com" data-cursor="EMAIL">work@najahluthfi.com &rarr;</a>
+                  </div>
+                  <div class="contact-info-item">
+                    <span class="info-marker top-left"></span>
+                    <span class="info-marker top-right"></span>
+                    <span class="info-marker bottom-left"></span>
+                    <span class="info-marker bottom-right"></span>
+                    <a href="tel:+31612345678" data-cursor="PHONE">+31 6 12 34 56 78 &rarr;</a>
+                  </div>
+                  <div class="contact-info-item">
+                    <span class="info-marker top-left"></span>
+                    <span class="info-marker top-right"></span>
+                    <span class="info-marker bottom-left"></span>
+                    <span class="info-marker bottom-right"></span>
+                    <a href="https://instagram.com" target="_blank" data-cursor="INSTA">Instagram &rarr;</a>
+                  </div>
+                  <div class="contact-info-item">
+                    <span class="info-marker top-left"></span>
+                    <span class="info-marker top-right"></span>
+                    <span class="info-marker bottom-left"></span>
+                    <span class="info-marker bottom-right"></span>
+                    <a href="https://linkedin.com" target="_blank" data-cursor="LINKEDIN">LinkedIn &rarr;</a>
+                  </div>
                 </div>
-                <div class="contact-footer">
-                  <industrial-btn type="submit" id="contact-submit-btn" data-cursor="SEND">Send Message</industrial-btn>
-                </div>
-              </form>
-              <div class="contact-success-state">
-                <h2 class="success-title">Transmission received.</h2>
-                <p class="success-subtitle">I'll be in touch soon.</p>
               </div>
+
+              <div class="contact-right">
+                <form id="contact-form" class="mad-libs-form" autocomplete="off" onsubmit="event.preventDefault();">
+                  <div class="mask-box">
+                    <p class="mad-libs-sentence">
+                      Hello Najah, I am <input type="text" class="inline-input input-name" placeholder="[ Name ]" /> 
+                      and I'd love to talk about <input type="text" class="inline-input input-project" placeholder="[ Project ]" />. 
+                      You can reach me at <input type="text" class="inline-input input-email" placeholder="[ Email ]" />.
+                    </p>
+                  </div>
+                  <div class="contact-footer">
+                    <industrial-btn type="submit" id="contact-submit-btn" data-cursor="SEND">Send Message</industrial-btn>
+                  </div>
+                </form>
+                <div class="contact-success-state">
+                  <h2 class="success-title">Transmission received.</h2>
+                  <p class="success-subtitle">I'll be in touch soon.</p>
+                </div>
+              </div>
+              
             </div>
           </section>
         </div>

@@ -334,25 +334,8 @@ export function initContact(lenis) {
   // --------------------------------------------------------------------------
   // 6. Mad Libs Input Sanitization & Interactivity
   // --------------------------------------------------------------------------
-  const inputs = document.querySelectorAll('.inline-input');
-  
-  inputs.forEach(input => {
-    // Strip rich formatting on paste
-    input.addEventListener('paste', (e) => {
-      e.preventDefault();
-      const text = (e.clipboardData || window.clipboardData).getData('text/plain') || '';
-      const cleanText = text.replace(/[\r\n\v]+/g, ' ').trim();
-      document.execCommand('insertText', false, cleanText);
-    });
-
-    // Prevent enter key from inserting newlines
-    input.addEventListener('keydown', (e) => {
-      if (e.key === 'Enter') {
-        e.preventDefault();
-        input.blur();
-      }
-    });
-  });
+  // Removed custom paste/keydown handlers since native <input type="text">
+  // naturally handles single-line constraints and strips rich-text pasting.
 
   // --------------------------------------------------------------------------
   // 7. Mock Submit Animation (Tomato Jam Radial Wipe)
