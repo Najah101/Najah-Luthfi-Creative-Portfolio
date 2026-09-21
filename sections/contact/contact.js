@@ -12,10 +12,112 @@ export function initContact(lenis) {
   if (!stack || !track || !stills || !contact) return;
 
   // --------------------------------------------------------------------------
-  // 1. Dynamic 75% Text Overlap Runway Layout
+  // --------------------------------------------------------------------------
+  // 1. Dynamic 75% Text Overlap Runway Layout & Dynamic Accent Curve
   // --------------------------------------------------------------------------
   const runway = document.querySelector('.typographic-runway');
   const beats = document.querySelectorAll('.runway-beat');
+  const curvePath = document.querySelector('.runway-curve-path');
+  let curveTotalLength = 0;
+
+  function calculateRunwayCurve() {
+    if (!runway || !curvePath || beats.length < 4) return;
+
+    const beat1 = beats[0];
+    const beat2 = beats[1];
+    const beat3 = beats[2];
+    const beat4 = beats[3];
+
+    // Measure vertical positions relative to runway
+    const H = runway.clientHeight || window.innerHeight;
+
+    // Symmetric Y heights: gentle amplitude for "little highs and lows"
+    // Center is yMid = 50vh. amp is 18vh.
+    // yTop = yMid - amp (32vh from top); yBottom = yMid + amp (32vh from bottom)
+    // Distance from screen top and bottom edges is exactly identical (32vh).
+    const yMid = H * 0.5;
+    const amp = H * 0.18;
+    const yTop = yMid - amp;
+    const yBottom = yMid + amp;
+
+    // Measure exact horizontal bounds of all 4 beats to guarantee zero text collision
+    const b1_left = beat1.offsetLeft;
+    const b1_right = b1_left + beat1.offsetWidth;
+
+    const b2_left = beat2.offsetLeft;
+    const b2_right = b2_left + beat2.offsetWidth;
+
+    const b3_left = beat3.offsetLeft;
+    const b3_right = b3_left + beat3.offsetWidth;
+
+    const b4_left = beat4.offsetLeft;
+    const b4_right = b4_left + beat4.offsetWidth;
+
+    const totalWidth = runway.offsetWidth;
+
+    // Waypoints for smooth organic wave weaving through the open clearances:
+    // x0: Left edge of Alabaster runway panel
+    // x1: Gentle glide under Beat 1 before ascending
+    // xCrest1: Cresting above Beat 2 in open top space between Beat 1 & Beat 3
+    // xTrough2: Troughing under Beat 3 in open bottom space between Beat 2 & Beat 4
+    // xCrest2: Cresting above Beat 4 in open top space after Beat 3
+    // xEnd: Smooth horizontal exit into the Contact form section at yMid
+    const x0 = 0;
+    const x1 = b1_left + beat1.offsetWidth * 0.35;
+    const xCrest1 = (b1_right + b3_left) * 0.5;
+    const xTrough2 = (b2_right + b4_left) * 0.5;
+    const xCrest2 = (b3_right + b4_right) * 0.5;
+    const xEnd = totalWidth;
+
+    // Control handle ratio for horizontal tangents at peaks/troughs (C1 smooth continuous)
+    const k = 0.44;
+
+    const d = [];
+
+    // 1. Start at (0, yBottom) and glide calmly under Beat 1
+    d.push(`M ${x0.toFixed(1)},${yBottom.toFixed(1)}`);
+    d.push(`L ${x1.toFixed(1)},${yBottom.toFixed(1)}`);
+
+    // 2. Ascend smoothly into Crest 1 above Beat 2 (horizontal tangents at both ends)
+    const dx1 = xCrest1 - x1;
+    d.push(`C ${(x1 + dx1 * k).toFixed(1)},${yBottom.toFixed(1)} ${(xCrest1 - dx1 * k).toFixed(1)},${yTop.toFixed(1)} ${xCrest1.toFixed(1)},${yTop.toFixed(1)}`);
+
+    // 3. Descend smoothly into Trough 2 under Beat 3 (horizontal tangents at both ends)
+    const dx2 = xTrough2 - xCrest1;
+    d.push(`C ${(xCrest1 + dx2 * k).toFixed(1)},${yTop.toFixed(1)} ${(xTrough2 - dx2 * k).toFixed(1)},${yBottom.toFixed(1)} ${xTrough2.toFixed(1)},${yBottom.toFixed(1)}`);
+
+    // 4. Ascend smoothly into Crest 2 above Beat 4 (horizontal tangents at both ends)
+    const dx3 = xCrest2 - xTrough2;
+    d.push(`C ${(xTrough2 + dx3 * k).toFixed(1)},${yBottom.toFixed(1)} ${(xCrest2 - dx3 * k).toFixed(1)},${yTop.toFixed(1)} ${xCrest2.toFixed(1)},${yTop.toFixed(1)}`);
+
+    // 5. Descend gracefully from Crest 2 to exit at (xEnd, yMid)
+    const dx4 = xEnd - xCrest2;
+    d.push(`C ${(xCrest2 + dx4 * k).toFixed(1)},${yTop.toFixed(1)} ${(xEnd - dx4 * k).toFixed(1)},${yMid.toFixed(1)} ${xEnd.toFixed(1)},${yMid.toFixed(1)}`);
+
+    curvePath.setAttribute('d', d.join(' '));
+
+    // Update length for scroll-driven trim animation
+    curveTotalLength = curvePath.getTotalLength();
+    curvePath.style.strokeDasharray = `${curveTotalLength}`;
+    updateRunwayCurveTrim();
+  }
+
+  function updateRunwayCurveTrim() {
+    if (!curvePath || curveTotalLength === 0 || !runway) return;
+
+    const runwayRect = runway.getBoundingClientRect();
+    const screenWidth = window.innerWidth;
+
+    // Animate the line drawing tip at 75% of screen width
+    const targetScreenX = screenWidth * 0.75;
+    const drawnDistance = targetScreenX - runwayRect.left;
+
+    let progress = drawnDistance / runway.offsetWidth;
+    progress = Math.max(0, Math.min(1, progress));
+
+    const offset = curveTotalLength * (1 - progress);
+    curvePath.style.strokeDashoffset = `${offset.toFixed(1)}px`;
+  }
 
   function layoutRunwayBeats() {
     if (!runway || beats.length === 0) return;
@@ -31,17 +133,22 @@ export function initContact(lenis) {
       const lineWidth = textEl.offsetWidth;
 
       // Next text starts at 75% along this line's length
+      // Beat 4 ("talk to me." + "[ 03 // DISCOURSE ]") starts at 90% to give clean clearance for the '[' tag
       if (index < beats.length - 1) {
-        currentX += lineWidth * 0.75;
+        const overlap = (index === 2) ? 0.90 : 0.75;
+        currentX += lineWidth * overlap;
       } else {
         currentX += lineWidth;
       }
     });
 
-    // Ensure runway width fits all beats plus breathing room before the form
-    const cushion = window.innerWidth * 0.25; // 25vw breathing room
+    // Distance between "talk to me" and the end of section (where red line stops) cut in half (0.125 * innerWidth)
+    const cushion = window.innerWidth * 0.125;
     const totalWidth = Math.ceil(currentX + cushion);
     runway.style.width = `${totalWidth}px`;
+
+    // Recalculate accent curve trajectory to match new positions
+    calculateRunwayCurve();
   }
 
   layoutRunwayBeats();
@@ -137,6 +244,7 @@ export function initContact(lenis) {
   function onScrollUpdate() {
     checkTextReveals();
     checkUnderlines();
+    updateRunwayCurveTrim();
   }
 
   // --------------------------------------------------------------------------
