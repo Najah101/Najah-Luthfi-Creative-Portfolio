@@ -29,6 +29,12 @@ Goal: every design value comes from `design-tokens.css`. The only intended visua
 - [ ] `sections/contact/contact.css` ~L453 still has `box-shadow: 0 4px 20px rgba(0,0,0,.06)` (decided: remove)
 - [ ] ~30 hardcoded `#141414` / `#E6E8E6` (and `rgba(20,20,20,…)`) in `contact.css`, `industrial-btn.css`, `cursor.css` → tokens / `color-mix`
 - [ ] Radii `2px`, `4px`, `50px` hardcoded in industrial-btn, contact, stills, view-all-stills, view-all → `--radius-*`
+- [ ] **Remove the hero title hover reveal completely** (Najah, 2026-09-26). Hovering "NAJAH LUTHFI" currently shows `obsession is going to beat talent every time.png` through a circular mask and turns the cursor into a circle. Remove:
+  - `index.html` ~L88–90: the `.hero-mask-container` div and its `.hero-image-hover` img
+  - `hero.js`: the `mouseenter`/`mouseleave` block (~L59–80, including the commented-out click handler), the `maskX`/`maskY` vars, the mask-tracking block inside `animate()` (~L102–122), and the `is-hovering`/`is-revealed`/`is-hovering-text` class handling in the ScrollTrigger `onUpdate` (~L143–151)
+  - `hero.css`: `@property --mask-radius` / `--mask-edge`, the `.hero-mask-container` and `.hero-image-hover` rules, and the `.is-hovering` / `.is-revealed` states
+  - **Keep:** the `.hero-text-hit-area` wrapper and the title `<img>` (the scroll fly-through scales the wrapper at ~L162), the shared `mousemove` listener and `mouseX`/`mouseY` (they drive the cloud parallax), and `is-hovering-text` in `cursor.css`/`cursor.js` (generic cursor state; delete it only if nothing else sets it after this change)
+  - Check afterwards: the title still scales on scroll, the clouds still follow the mouse, and the cursor stays normal over the title
 - [ ] Off-palette `#ffffff` in `nav.css` and `cursor.css`, plus the others flagged in progress.md: Najah decides per colour
 
 ## Phase 2: Structural cleanup [O] (done 2026-09-26)
