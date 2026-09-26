@@ -1,0 +1,219 @@
+<!DOCTYPE html>
+<html lang="en">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <title>Contact Page Grid & Stationary Line-Wipe Workbench — Najah Luthfi</title>
+    
+    <!-- Google Fonts -->
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Libre+Baskerville:ital,wght@0,400;0,700;1,400&family=Space+Mono:ital,wght@0,400;0,700;1,400;1,700&display=swap" rel="stylesheet">
+
+    <!-- CSS -->
+    <link rel="stylesheet" href="./design-tokens.css" />
+    <link rel="stylesheet" href="./shared/cursor/cursor.css" />
+    <link rel="stylesheet" href="./preview-contact-transitions.css" />
+  </head>
+  <body class="line-style-bg">
+    <!-- Custom Tracking Cursor -->
+    <div id="custom-cursor">
+      <div class="cursor-visual">
+        <svg viewBox="0 0 86 86" class="cursor-bg">
+          <path class="cursor-path" d="M 43,35.5 C 43,35.5 51.6,50.5 51.6,50.5 C 51.6,50.5 43,50.5 43,50.5 C 43,50.5 34.4,50.5 34.4,50.5 C 34.4,50.5 43,35.5 43,35.5 Z" />
+        </svg>
+        <span class="cursor-text"></span>
+        <svg class="cursor-icon cursor-icon-left" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+          <g transform="scale(-1, 1) translate(-24, 0)">
+            <path d="M0,12 L22,12" />
+            <path d="M22,12 L14,4" />
+            <path d="M22,12 L14,20" />
+          </g>
+        </svg>
+        <svg class="cursor-icon cursor-icon-right" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+          <path d="M0,12 L22,12" />
+          <path d="M22,12 L14,4" />
+          <path d="M22,12 L14,20" />
+        </svg>
+      </div>
+    </div>
+
+    <!-- Navigation / Workbench Header -->
+    <header class="preview-header">
+      <div class="preview-title-wrap">
+        <h1 class="preview-title">Stationary Line-Wipe Workbench</h1>
+        <span class="preview-badge">Custom Wipe & Bounce</span>
+      </div>
+
+      <!-- Live Workbench Controls -->
+      <div class="workbench-bar">
+        <!-- Wipe Direction -->
+        <div class="control-group">
+          <span class="control-label">Direction:</span>
+          <div class="btn-group">
+            <button class="group-btn dir-btn active" data-dir="top-down">Top &darr;</button>
+            <button class="group-btn dir-btn" data-dir="bottom-up">Bottom &uarr;</button>
+            <button class="group-btn dir-btn" data-dir="curtain">Curtain</button>
+            <button class="group-btn dir-btn" data-dir="left-right">Side &rarr;</button>
+          </div>
+        </div>
+
+        <!-- Line Height Slider -->
+        <div class="control-group">
+          <span class="control-label">Line Height:</span>
+          <div class="slider-wrap">
+            <input type="range" id="line-height-slider" min="1" max="30" step="1" value="6" />
+            <span class="slider-val" id="line-height-val">6px</span>
+          </div>
+        </div>
+
+
+        <!-- Bounce Presets -->
+        <div class="control-group">
+          <span class="control-label">Bounce:</span>
+          <div class="btn-group">
+            <button class="group-btn preset-btn active" data-preset="snappy">Snappy</button>
+            <button class="group-btn preset-btn" data-preset="deep">Deep</button>
+            <button class="group-btn preset-btn" data-preset="subtle">Subtle</button>
+            <button class="group-btn preset-btn" data-preset="gsap">GSAP</button>
+          </div>
+        </div>
+
+        <!-- Scale Slider -->
+        <div class="control-group">
+          <span class="control-label">Scale:</span>
+          <div class="slider-wrap">
+            <input type="range" id="scale-slider" min="0.75" max="0.95" step="0.01" value="0.88" />
+            <span class="slider-val" id="scale-val">0.88</span>
+          </div>
+        </div>
+
+        <!-- Duration Slider -->
+        <div class="control-group">
+          <span class="control-label">Speed:</span>
+          <div class="slider-wrap">
+            <input type="range" id="duration-slider" min="0.25" max="0.85" step="0.02" value="0.44" />
+            <span class="slider-val" id="duration-val">0.44s</span>
+          </div>
+        </div>
+
+        <button class="toggle-btn" id="slow-mo-btn">Slow-Mo: 25%</button>
+      </div>
+    </header>
+
+    <!-- Main Showcase Stage -->
+    <main id="preview-stage" class="preview-stage">
+      <div class="showcase-info">
+        <h2 class="showcase-name">Stationary Text Wipe with Customizable Horizontal Line</h2>
+        <p class="showcase-desc">
+          Both texts remain stationary at the exact same coordinates. A horizontal line (customizable height, matching background color or transparent) wipes across the text, revealing the contact info in place. The text simultaneously scales down with a physical bounce on hover and recovers on mouse leave.
+        </p>
+      </div>
+
+      <div class="showcase-container">
+        <!-- Left: 2x2 Contact Grid with Extended Drafting Lines -->
+        <div class="contact-left">
+          <div class="contact-info-grid">
+            <!-- Extended Drafting Lines -->
+            <div class="grid-extended-line horizontal top"></div>
+            <div class="grid-inner-horizontal-line"></div>
+            <div class="grid-extended-line horizontal bottom"></div>
+            <div class="grid-extended-line vertical left"></div>
+            <div class="grid-extended-line vertical center"></div>
+            <div class="grid-extended-line vertical right"></div>
+
+            <!-- Top-Left: Email -->
+            <a href="mailto:najahluthfi101@gmail.com" class="contact-info-item variant-wipe direction-top-down" data-cursor="SEND">
+              <span class="info-marker top-left"></span>
+              <span class="info-marker top-right"></span>
+              <span class="info-marker bottom-left"></span>
+              <span class="info-marker bottom-right"></span>
+              <div class="wipe-stage">
+                <div class="scale-wrap">
+                  <div class="text-layer layer-default">
+                    <span class="contact-text default-text">Email</span>
+                  </div>
+                  <div class="text-layer layer-hover">
+                    <span class="contact-text hover-text">najahluthfi101@gmail.com</span>
+                  </div>
+                </div>
+              </div>
+            </a>
+
+            <!-- Top-Right: Number -->
+            <a href="tel:+4407352681445" class="contact-info-item variant-wipe direction-top-down" data-cursor="CALL">
+              <span class="info-marker top-left"></span>
+              <span class="info-marker top-right"></span>
+              <span class="info-marker bottom-left"></span>
+              <span class="info-marker bottom-right"></span>
+              <div class="wipe-stage">
+                <div class="scale-wrap">
+                  <div class="text-layer layer-default">
+                    <span class="contact-text default-text">Number</span>
+                  </div>
+                  <div class="text-layer layer-hover">
+                    <span class="contact-text hover-text">+44 07352681445</span>
+                  </div>
+                </div>
+              </div>
+            </a>
+
+            <!-- Bottom-Left: Instagram -->
+            <a href="https://www.instagram.com/najaahluthfi/" target="_blank" rel="noopener noreferrer" class="contact-info-item variant-wipe direction-top-down" data-cursor="OPEN">
+              <span class="info-marker top-left"></span>
+              <span class="info-marker top-right"></span>
+              <span class="info-marker bottom-left"></span>
+              <span class="info-marker bottom-right"></span>
+              <div class="wipe-stage">
+                <div class="scale-wrap">
+                  <div class="text-layer layer-default">
+                    <span class="contact-text default-text">Instagram</span>
+                  </div>
+                  <div class="text-layer layer-hover">
+                    <span class="contact-text hover-text">instagram.com/najaahluthfi</span>
+                  </div>
+                </div>
+              </div>
+            </a>
+
+            <!-- Bottom-Right: LinkedIn -->
+            <a href="https://www.linkedin.com/in/najahluthfi" target="_blank" rel="noopener noreferrer" class="contact-info-item variant-wipe direction-top-down" data-cursor="OPEN">
+              <span class="info-marker top-left"></span>
+              <span class="info-marker top-right"></span>
+              <span class="info-marker bottom-left"></span>
+              <span class="info-marker bottom-right"></span>
+              <div class="wipe-stage">
+                <div class="scale-wrap">
+                  <div class="text-layer layer-default">
+                    <span class="contact-text default-text">Linkedin</span>
+                  </div>
+                  <div class="text-layer layer-hover">
+                    <span class="contact-text hover-text">linkedin.com/in/najahluthfi</span>
+                  </div>
+                </div>
+              </div>
+            </a>
+          </div>
+        </div>
+
+        <!-- Right Column: Framing Reference with Mad-libs form -->
+        <div class="contact-right">
+          <form class="mad-libs-form" onsubmit="event.preventDefault();">
+            <p class="mad-libs-sentence">
+              Hello Najah, I am <input type="text" class="inline-input input-name" placeholder="[ Name ]" /> 
+              and I'd love to talk about <input type="text" class="inline-input input-project" placeholder="[ Project ]" />. 
+              You can reach me at <input type="text" class="inline-input input-email" placeholder="[ Email ]" />.
+            </p>
+            <div class="contact-footer">
+              <button type="submit" class="preview-btn" data-cursor="SEND">
+                <span>Send Message</span> &mdash;
+              </button>
+            </div>
+          </form>
+        </div>
+      </div>
+    </main>
+
+    <script type="module" src="./preview-contact-transitions.js"></script>
+  </body>
+</html>

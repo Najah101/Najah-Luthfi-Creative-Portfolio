@@ -32,17 +32,17 @@ Last verified against the file tree: 2026-09-26.
 
 ## Sections
 
-- **Hero:** `/sections/hero/hero.js` → `initHero(id, lenis)`. Image layers are imported at L3–9 from `/resources/Hero BG/Layers/`, with depth config in `layerData`. Pinned fly-through parallax, mouse parallax via `gsap.set({x,y})` so it combines with the ScrollTrigger scale, and a circular mask reveal on the title. **The single `mousemove` listener drives both the parallax and the reveal**, so check both before changing it.
+- **Hero:** `/sections/hero/hero.js` → `initHero(id, lenis)`. Image layers are imported at L3–9 from `/resources/Hero BG/Layers/`, with depth config in `layerData`. Pinned fly-through parallax and mouse parallax via `gsap.set({x,y})` so it combines with the ScrollTrigger scale. The `mousemove` listener drives the cloud parallax.
 - **Videos carousel:** `/sections/videos/videos.js` → `initVideos(lenis)`. 5-item looping 3D carousel with magnetic arrows. It renders its items from `projects` (`createCarouselItem()`). Clicking the center item dispatches `open-video-detail`.
 - **Videos View All:** `/sections/videos/view-all.js` → `initViewAll(lenis)`, `openViewAll()`. Tile templates come from `projects` via `createGridTemplate()`; they're cloned into an 8×8 grid on every rebuild. Grid clicks dispatch `open-video-detail`. Infinite drag-to-pan mosaic using `gsap.utils.wrap`; filters are staggered out/in animations, not Flip.
 - **Detail overlay:** see Shared → Detail overlay.
 - **Stills row:** `/sections/stills/stills.js` → `initStills(lenis)`, renders the `featured` stills ×3 sets. Infinite auto-scroll drag row. On click it fills in default `data-*` values and dispatches `open-video-detail`.
 - **Stills View All:** `/sections/stills/view-all-stills.js` → `initViewAllStills(lenis)`, `stillsData` is a shuffled copy of `stills`. Infinite 2D inertia moodboard. Staggers are sorted by on-screen position. Uses Three.js for the `#stills-grid-bg` background shader.
-- **Contact + runway:** `/sections/contact/contact.js` → `initContact(lenis)`, form submit handler ~L355. Horizontal pin-scroll runway: mask reveals, `.trim-line` underlines, the scroll-drawn `.runway-curve-svg` wave, then the mad-libs form using fixed `ch`-width inputs. Submitting only plays the wipe; it doesn't send yet (PLAN.md Phase 3). Hash links into the pinned track must scroll through Lenis.
+- **Contact + runway:** `/sections/contact/contact.js` → `initContact(lenis)`, form submit handler ~L355. Horizontal pin-scroll runway: mask reveals, `.trim-line` underlines, the scroll-drawn `.runway-curve-svg` wave, then the mad-libs form using fixed `ch`-width inputs. The left `.contact-info-grid` features extended horizontal drafting lines, full-cell hit areas (`mailto`, `tel`, Instagram, LinkedIn), and stationary text layers with an invisible 15px top-to-bottom clipping wipe and snappy bounce. Submitting only plays the wipe; it doesn't send yet (PLAN.md Phase 3). Hash links into the pinned track must scroll through Lenis.
 - **About:** not built. It will be planned with Najah (PLAN.md).
 
 ## Assets and scratch
 
 - `/public/stills/`: still images, served from `/stills/...`. `/resources/`: logos, hero layers, brand images. `/projects/`, `/works/`: source media (`.mp4` is gitignored; production video goes to R2).
 - `/bg-previews/`: tracked standalone shader experiments that produced the live background. Not part of the site.
-- `/test-stills-bg.*`, `/editor.ps1`, `/scratch/`: local experiments.
+- `/test-stills-bg.*`, `/preview-contact-transitions.*`, `/editor.ps1`, `/scratch/`: local experiments.
