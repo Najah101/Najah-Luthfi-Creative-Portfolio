@@ -11,3 +11,4 @@
 - [ ] **Keyboard Accessibility for Overlays**: Add `Escape` key handling to cleanly dismiss both the Videos catalog and the Stills 2D moodboard overlays and reset custom cursor hover states.
 - [ ] **Stills View All Inertia Damping**: Tune deceleration decay for the 2D infinite moodboard on high-DPI displays to provide a smoother stop when releasing high-velocity drags.
 - [ ] Sound Design / Micro-audio: Introduce subtle, muted mechanical clicks when clicking into or typing in the inline Mad Libs spans and a low-frequency hum during the Tomato Jam radial wipe.
+- [ ] Contact slide have texts like if rushed im not the right choice.
