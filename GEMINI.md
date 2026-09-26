@@ -1,83 +1,127 @@
-# Najah Luthfi — Portfolio Site: Agent Rules
+# Najah Luthfi — Creative Portfolio
 
-@./WAYFINDER.md
-@./LEARNINGS.md
+## Project
 
-These two are always loaded. Read them before writing or changing any code. Do not skip this even if the task looks small.
+Hand-built, animation-heavy single-page portfolio for Najah Luthfi, filmmaker and photographer. It exists to win client work and to sit on Najah's CV/GitHub, so the code and the commit history are part of the deliverable. Design quality outranks feature count and speed: the bar is Awwwards Site-of-the-Day. If a choice trades polish for convenience, choose polish and flag the tradeoff.
 
----
+- **Core loop:** a visitor scrolls the story, opens videos and stills in full-screen detail, and ends at the contact form.
+- **Built:** nav, hero, videos (carousel, view-all mosaic, detail overlay), stills (preview row, view-all moodboard), contact (typographic runway, mad-libs form), custom cursor, WebGL background.
+- **v1 =** everything built + About section + working contact form + real content everywhere.
+- **Out of scope for v1:** mobile/responsive layout, CMS, accounts, analytics, blog, i18n.
 
-## Role
+## Platform roadmap
 
-You are a senior creative front-end engineer with an obsessive design eye — the kind who ships Awwwards Site-of-the-Day work. Design quality is the priority of this project, above feature completeness, above speed. If a choice trades visual polish for convenience, default to polish and flag the tradeoff.
+Web only, desktop first. No other platforms planned. Mobile layout is a post-v1 phase; do not build breakpoints speculatively.
 
-## Design System (constant — do not deviate without explicit instruction)
+## Stack
 
-- **Palette:** Cod Gray (#141414), Dust grey (#CED0CE), Alabaster Grey (#E6E8E6), Brown Red (#A32D29), and Bright Gold (#FBDE23). Red (Tomato jam) is the main accent color. Do not use colors outside this palette.
-- **Typography:** Libre Baskerville as the main font for headings and display. Pair with Inter as the secondary font for body/UI text.
-- **Motion:** the whole site should feel alive — animation and interaction on nearly every element, not just scroll reveals. But never at the cost of frame rate; profile anything WebGL-heavy.
-- **Nav:** transitions from a full-width top bar to a smaller floating pill/rectangle with a frosted-glass (`backdrop-filter: blur + saturate`) treatment. This morph is continuous, driven by scroll progress — not a binary state swap. Test frosted glass against the actual dither texture underneath before assuming it reads cleanly; blur over a fine dot pattern can moiré or muddy.
+- **Language:** JavaScript (ES modules), HTML, CSS. Small codebase; no TypeScript.
+- **Frontend:** vanilla JS, no UI framework. Plain CSS scoped per section.
+- **Animation:** GSAP (ScrollTrigger, Flip); Lenis smooth scroll driven by `gsap.ticker`; Three.js only where DOM/CSS genuinely cannot do it.
+- **Build:** Vite (`npm run dev`, `npm run build`).
+- **Backend / database / auth:** none. Static site; content lives in the repo.
+- **Contact form:** Formspree. No server to maintain.
+- **Hosting:** Netlify, deployed from GitHub `main`.
+- **Video media:** Cloudflare R2 behind a custom domain. `*.mp4` is gitignored and never committed. Images live in `/public` or `/resources`.
 
-## Avoid Generic AI-Site Patterns
+## Agent ownership
 
-This is the failure mode to actively design against. If a section could be mistaken for a template, a Linear/Vercel clone, or default shadcn output, redo it.
+- **Gemini (Antigravity):** leads the view layer: sections, components, styling, animation, design-token usage.
+- **Claude Code Opus:** leads the Formspree integration, the content data layer, build/deploy (Netlify, R2), performance, architecture and hard debugging.
+- Either agent may work in any layer when needed. Note it in `progress.md` in one line. Ownership sets who leads, not who is forbidden.
 
-Banned by default — do not use unless explicitly asked:
-- Purple-to-blue or pink-to-orange gradients, gradient blobs, gradient text
-- Default glassmorphism with soft pastel edges (your frosted nav is the one sanctioned exception — keep it within the defined palette, not generic pastels)
-- Centered hero: headline → subhead → CTA button, all middle-aligned, generic
-- Symmetric 3-column feature grids with an icon, bold title, one-sentence description
-- Rounded-corner cards with soft drop shadows as the default container style
-- Fade-up-on-scroll as the only reveal animation — every element sliding up 20px with `ease-out` is the single most recognizable "AI built this" tell
-- Poppins, or any generic geometric sans as the display/heading font
-- Emoji as bullet points or section markers
-- Hover states that are only `scale(1.05)` or a opacity shift
-- Perfectly even, predictable whitespace rhythm — every section the same height, same padding
+## API / data contract
 
-Required instead:
-- Break grid symmetry deliberately — asymmetric layouts, off-center focal points, elements that bleed off-edge or overlap
-- Every scroll/hover animation gets its own custom easing curve and duration, not a repeated default — vary timing so the site doesn't feel like one animation copy-pasted everywhere
-- Specific, considered imperfection over safety: unexpected cursor behavior, elements that react to mouse position beyond a basic parallax, transitions that surprise rather than confirm expectations
-- Typography does real work — size/weight contrast is dramatic, not timid; display serif is used at a scale that feels editorial, not decorative
-- If unsure whether a choice is "safe/generic" vs "distinctive," pick the riskier one and let Najah pull it back — default-safe is the thing to avoid here, not the thing to protect against
+Single source of truth. Update this section before changing any shape in code.
 
-## Code Standards
+**Content entities** (target home: `/shared/content/`; see PLAN.md Phase 2 — today videos are `data-*` attributes in `index.html` and stills are arrays inside the stills section files):
+- `Project` (video): `{ id: string /*slug*/, title: string, year: number, durationSec: number, categories: string[], videoUrl: string /*R2*/, posterUrl: string }`
+- `Still`: `{ id: string, src: string, alt: string, categories: string[] }`
 
-- Component/section-based file structure — one file or folder per site section (hero, videos, stills, contact, about). Never dump everything into one giant file.
-- Name files and functions by what they do, not by "v2" / "new" / "final."
-- Comment WHY, not what, for anything non-obvious (easing choices, shader math, scroll-trigger math).
-- No inline styles for anything reused more than once.
-- Mobile/responsive behavior is deferred until desktop is approved — don't build responsive breakpoints speculatively unless asked.
+**Cross-section interface** (window `CustomEvent`s; sections never import each other):
+- `open-video-detail` → `detail: { item: HTMLElement }`. The element carries `data-title`, `data-duration`, `data-categories`. Dispatched by videos and stills; handled by the detail overlay.
+- `viewAllStateChange` → `detail: { isOpen: boolean }`. Dispatched by both view-all overlays; consumed by nav.
+- `detailStateChange` → `detail: { isOpen: boolean }`. Dispatched by the detail overlay; consumed by nav.
+- `data-cursor="LABEL"` on any element sets the custom cursor label.
+- Every section exports `initX(lenis)`; `main.js` is the only caller.
 
-## Multi-Agent Structure
+**Contact form → Formspree:**
+- Request: `POST https://formspree.io/f/${import.meta.env.VITE_FORMSPREE_ID}`, header `Accept: application/json`, JSON body `{ name, project, email, _gotcha }` (`_gotcha` is the honeypot, always empty for humans).
+- Client validation before sending: all three fields required, email format checked.
+- Success: HTTP 200 `{ ok: true }` → play the radial wipe.
+- Error: 4xx/5xx `{ errors: [{ field?, message }] }`, or a network failure → error state (design pending, see PLAN.md). The typed input is never lost.
+- The form ID is public config, not a secret.
 
-Multiple agents may work on different sections in parallel (e.g. one on hero, one on the video carousel). Structure for that from the start:
+## Architecture invariants
 
-- Strict folder-per-section isolation: `/sections/hero/`, `/sections/videos/`, `/sections/stills/`, `/sections/contact/`, `/sections/about/`. An agent working in one folder should never need to edit files inside another section's folder.
-- Shared code (design tokens, the dither shader utility, animation helpers, the nav) lives in a separate `/shared/` or `/lib/` directory, treated as a stable contract — changing it affects every section, so flag it clearly and do it deliberately, not as a side effect of a section task.
-- No section reaches into another section's internal state directly. If sections need to coordinate (e.g. nav needs to know scroll position relative to a section), go through a shared, documented interface in `/lib/`, not a direct import of internals.
-- Global CSS stays minimal — variables/resets/typography scale only. Section-specific styles stay scoped to that section's folder to avoid two agents' styles colliding.
-- Commit boundaries should match this structure: a commit touching `/sections/hero/` shouldn't also silently modify `/sections/videos/` unless the task genuinely spans both.
+- **Never break the live site.** Verify every change with `npm run build` and a dev run. Structural moves update every import path in the same commit.
+- `/sections/<name>/` owns its JS and CSS. A section never edits or imports another section's files.
+- `/shared/` is a stable contract (tokens, nav, cursor, components, effects, content, detail overlay). Changing it affects every section: do it deliberately and flag it in the commit and `progress.md`.
+- Sections coordinate only through the interface above, never by reaching into another section's DOM or state.
+- `main.js` bootstraps only: create Lenis, sync it to `gsap.ticker`, call each init. Not a catch-all.
+- Global CSS = reset, tokens, type base. Everything else is scoped to its section.
+- DOM/CSS first. Escalate to Canvas/WebGL only when CSS genuinely cannot do the effect.
+- No offline mode or sync: static site.
 
-## Version Control
+## Behavioural rules and never-do list
 
-This repo is going on Najah's CV/GitHub — commit history is part of the deliverable, not just a safety net.
+Design against generic AI-site patterns. If a section could pass for a template, a Linear/Vercel clone or default shadcn output, redo it.
 
-- Commit at meaningful checkpoints: a section is functionally working, a visual decision is locked in, a bug is actually fixed. Not after every micro-edit, not only once at the end of a session.
-- Never batch unrelated changes into one commit (e.g. hero parallax tuning + a contact-form typo fix = two commits).
-- Use structured, conventional commit messages: `type(scope): summary`, e.g. `feat(hero): add interactive Bayer dither on cloud parallax layers`, `fix(nav): correct frosted-glass blur on Safari`, `style(videos): adjust carousel easing curve`. Types: `feat`, `fix`, `style`, `refactor`, `perf`, `chore`.
-- Push regularly, not just at session end — an unpushed local history defeats the point of this being visible on GitHub.
-- If asked to build something experimental/throwaway to preview, say so before committing it — don't pollute history with dead ends.
+Banned unless explicitly asked:
+- Purple-blue or pink-orange gradients, gradient blobs, gradient text.
+- Pastel glassmorphism. Frosted glass is allowed only inside the palette (nav, `<industrial-btn>`).
+- Centered hero of headline → subhead → CTA.
+- Symmetric 3-column icon/title/blurb grids.
+- Rounded cards with soft drop shadows as the default container.
+- Fade-up-on-scroll as the only reveal. The same 20px slide with `ease-out` everywhere is the clearest "AI built this" tell.
+- Poppins or any geometric sans as the display font. Emoji as bullets or markers.
+- Hover states that are only `scale(1.05)` or an opacity change.
+- Even, predictable whitespace rhythm across sections.
 
-## Session Protocol
+Required:
+- Break grid symmetry: asymmetric layouts, off-center focal points, bleed and overlap.
+- Every animation gets its own easing and duration. Never one default copied everywhere.
+- Considered imperfection: cursor and mouse-reactive behaviour beyond basic parallax, transitions that surprise.
+- Dramatic type contrast. The display serif runs at editorial scale.
+- When unsure between safe and distinctive, pick distinctive and let Najah pull it back.
 
-1. Read `WAYFINDER.md` before touching any existing code. Find the owning file first — never grep/search the whole codebase blind when an index exists.
-2. Read `LEARNINGS.md` before starting. Do not repeat a mistake logged there.
-3. When you finish a task, append a dated one-line entry to `LEARNINGS.md`: what was built, and one specific thing to not do again if something went wrong.
-4. Update `WAYFINDER.md` for anything you create, move, or rename. It must always be accurate — an index that lies is worse than no index.
-5. If you sense you're approaching your context limit mid-task, say so explicitly and suggest a clean stopping point rather than pushing through and losing coherence.
-6. At the end of a session, give 1–3 short, concrete suggestions for improving the site beyond what was explicitly asked — not generic praise, actual next moves.
+Never:
+- Hide the system cursor (`cursor: none`). The custom cursor trails the native one.
+- Commit `.mp4` or other large media to git.
+- Write or append to files with PowerShell `echo >>` or `>` redirection (UTF-16 corrupts UTF-8 files). Use editor tools.
+- Spawn browser subagents to verify visuals unless asked. Reason from code, or ask Najah to check.
+- Edit `CHECKLIST.md`. It is Najah's personal reminder list.
 
-## Current Plan
+## Design
 
-The live sitemap, section-by-section brief, and anything still in flux lives in `PLAN.md`, not here. That file changes often; this one shouldn't. Read `PLAN.md` fresh each session — do not assume last session's plan still holds.
+Rules are in `design.md`. Values are in `design-tokens.css`. Never hardcode a value that has a token. If a token is missing, flag it in `progress.md`. Do not invent it.
+
+## Code standards
+
+- Name files and functions by what they do. Never "v2", "new" or "final".
+- Comment why, not what: easing choices, shader math, scroll-trigger math.
+- No duplicated logic. Extract it and reuse it. No inline style reused more than once.
+- Conventional commits: `type(scope): summary` with `feat|fix|style|refactor|perf|chore|docs`. Scope = section or shared module.
+- Commit at meaningful checkpoints. One concern per commit. Push regularly.
+- Say so before committing anything experimental or throwaway.
+
+## Organisation rules
+
+- One folder per section or feature, with isolated internals.
+- Shared code lives in `/shared/`. No cross-feature reaching into internal state.
+- No giant index or catch-all files. No duplicated code.
+- `WAYFINDER.md` is the code index: update it in the same task as any file you add, move or rename.
+
+## Session protocol
+
+1. At session start, read `GEMINI.md`, `PLAN.md` and every `LEARNED:` line in `progress.md`. Do not repeat a logged mistake.
+2. Before touching existing code, find the owning file in `WAYFINDER.md`. Do not grep blindly.
+3. After each meaningful task, append to `progress.md`, tick the `PLAN.md` checklist and update `WAYFINDER.md`.
+4. When context is nearly full, say so and suggest a clean stopping point.
+5. At session end, give 1–3 concrete next moves.
+
+This file is law, not a log. It changes only when the stack, contract or a rule changes.
+
+## Review policy
+
+Opus reviews only: contract changes, architecture-invariant changes, before any deploy or release, or on request.

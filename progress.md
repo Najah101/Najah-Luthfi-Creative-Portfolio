@@ -1,0 +1,96 @@
+# Progress
+
+Append-only. Never delete or rewrite entries.
+Entry: `YYYY-MM-DD | agent | task | outcome`
+Mistakes: a line starting `LEARNED:` stating the mistake and the fix. Read every LEARNED line before starting work.
+
+---
+
+## Migrated history (from LEARNINGS.md, 2026-09-26)
+
+2026-09-16..21 | gemini | built nav, hero, videos carousel + view-all, detail overlay, stills row + view-all, contact runway + form, cursor, industrial-btn, WebGL background | done (see git log for detail)
+
+### Approach
+LEARNED: Built dither, hero parallax, halftone text and 3D stills in WebGL/Canvas first, then rewrote each in DOM/CSS → default to DOM/CSS; use Canvas/WebGL only when CSS genuinely can't do it.
+LEARNED: Tried to bend a complex architecture (a Three.js gallery) into a simpler design → when requirements get simpler, delete it and rewrite it simply.
+LEARNED: Spawned browser subagents to verify visuals → too slow; reason from code or ask Najah to check.
+
+### Cursor
+LEARNED: Hid the system cursor → never use `cursor: none`; the custom cursor trails the native one.
+LEARNED: Used a fixed lerp factor in a ticker loop → normalise it with `gsap.ticker.deltaRatio()` so lag doesn't vary with FPS.
+LEARNED: Cursor got stuck in hover state after overlays closed (no `mouseleave` fires) → clear the cursor classes and text explicitly on every overlay close.
+LEARNED: A general full-screen cursor-text listener overrode nested interactive elements → add conditional checks or separate listeners for nested controls.
+LEARNED: Relied on mousemove timeouts to reset drag state → update the cursor state on `pointerup`; don't let global `mouseout` strip the hover class mid-drag.
+
+### Layering, pointer events, stacking
+LEARNED: A transparent pinned section on top blocked clicks below → `pointer-events: none` on the root, `auto` only on its interactive children.
+LEARNED: Faded sections with opacity only → animate `pointer-events` together with opacity.
+LEARNED: Children of a hidden overlay kept `pointer-events: auto` → scope it to the active state (e.g. `#view-all-stills.active .stills-filters`).
+LEARNED: A `z-index` was ignored because the element had no positioning → add `position: relative` to create the stacking context.
+LEARNED: An element inside a transformed parent couldn't stack above outside siblings → move it out of the transformed container.
+LEARNED: A fullscreen overlay nested inside a transformed/hidden section → put it at a higher DOM level and open it through CustomEvents.
+LEARNED: Hero pinned with `pinSpacing: false` made the next section scroll underneath → wrap both sections in a relative stack and pin the stack.
+
+### CSS
+LEARNED: Radial-gradient mask shorthand gave a hard edge → use two explicit stops: `radial-gradient(circle, black var(--r), transparent calc(var(--r) + var(--blur)))`.
+LEARNED: Recomputed a radial-gradient every frame → 100% GPU; use nested translate masks (outer `overflow: hidden` moves one way, inner moves the opposite way).
+LEARNED: A sibling blur layer inherited another layer's animated mask expansion → keep each layer's mask/opacity logic independent.
+LEARNED: Absolutely positioned children were clipped by an inherited parent `max-width` → check the parent's max-width before expanding.
+LEARNED: Overlaid same-size images with absolute positioning → use `grid-area: 1 / 1`.
+LEARNED: Parallax layers showed their edges → oversize them beyond the viewport, plus `will-change: transform` and `backface-visibility: hidden`.
+LEARNED: A frosted glass surface was illegible over bright content → always test translucent layers against the real background (a darker tint fixed it).
+LEARNED: A glass button used a 0.5 dark fill that drowned out the blur → use ~0.04 background opacity plus a subtle inset edge shadow.
+LEARNED: A custom element's text wrapped and collided with nearby elements → `white-space: nowrap` on its flex content.
+LEARNED: Text rotated -90° got clipped by `overflow: hidden` before the rotation applied → use `white-space: nowrap` and visible overflow.
+LEARNED: A 2×2 bordered grid drew double borders → borders go on items' right/bottom and the container's left/top.
+LEARNED: A 3-column centered grid was skewed by flex offsets → use `grid-template-columns: 1fr auto 1fr`.
+LEARNED: GSAP morph targets kept stale hardcoded width/radius after a layout change → update the target properties whenever the layout changes.
+
+### Typography
+LEARNED: Shared clamp ratios across fonts → tune each font manually; serif and sans widths differ a lot.
+LEARNED: Tight line-height inside an `overflow: hidden` mask clipped Libre Baskerville's descenders → `line-height` 1.08+, `padding-bottom: 0.35em`, start at `translateY(125%)`.
+LEARNED: Scaling single words with `em` caused vertical jitter → keep `vertical-align: baseline`.
+LEARNED: Hardcoded vw offsets for chained text lines → measure `offsetWidth` after `document.fonts.ready`.
+LEARNED: Masked single display lines stretched to full width → `width: max-content` on single lines, `width: 100%` on wrapping paragraphs.
+LEARNED: Mixed wildly different display sizes in one continuous sentence → use one shared display clamp with alternating offsets.
+
+### GSAP, grids, drag
+LEARNED: `align-content: start` with `aspect-ratio` collapsed rows in WebKit → use `grid-auto-rows: max-content`.
+LEARNED: `width: 100%` on Flip items blew them up to the container width when made absolute → don't set width on Flip-animated grid items.
+LEARNED: `overflow: hidden` on a small target cropped a big overlay flying back into it → use `Flip.fit()` or set `overflow: visible` during the flight.
+LEARNED: Flip aimed at an off-DOM mock element failed silently → Flip only works on elements in the DOM.
+LEARNED: 3D transforms on a Flip container caused position mismatches → no 3D transforms on a Flip parent.
+LEARNED: Used Flip on an infinite wrapping grid → it conflicts with `gsap.utils.wrap`; use explicit out/in animations instead.
+LEARNED: Staggered by DOM order on a wrapping grid → sort by on-screen X/Y right before staggering.
+LEARNED: Destroyed old grid items instantly during overlapping out/in transitions → keep them in the physics loop until they finish animating out.
+LEARNED: Mouse parallax overwrote `style.transform` and broke the ScrollTrigger scale → use `gsap.set({x, y})` so GSAP blends them.
+LEARNED: Native image drag ghosted inside a drag container → `pointer-events: none` on the images.
+LEARNED: Hash links into a pinned horizontal track went to the wrong place → intercept them and scroll Lenis to the ScrollTrigger start/end.
+LEARNED: Removed a shared `mousemove` listener for one feature and broke another → check every feature that depends on a listener before removing it.
+
+### Runway and camera
+LEARNED: Added per-element parallax, fades and skews to a "camera pan" surface → lock everything 1:1 on a solid canvas; movement relative to the camera breaks the illusion.
+LEARNED: Underlines triggered on the line container → measure the target word's rect (`.underlined-word`) instead.
+LEARNED: SVG `pathLength` + `non-scaling-stroke` cut dashes short on stretched SVGs → use `transform: scaleX()` with `transform-origin: left`.
+LEARNED: Drew a scroll-trimmed path at the viewport edge → anchor the drawing tip at ~75% of screen width.
+LEARNED: The accent wave kinked or collided with text → horizontal tangents at every crest and trough, gentle amplitude, and points anchored to the gaps between text blocks.
+LEARNED: Display phrases collided on the runway → measure the combined text width before placing the next beat.
+
+### Forms
+LEARNED: `contenteditable` inputs accepted rich HTML on paste → intercept paste (the form now uses `<input type="text">`).
+LEARNED: `ch`-width inputs were sized including the bracket padding → size them to the placeholder's character count exactly.
+
+### Shaders
+LEARNED: Interpolated several colour uniforms per theme from JS → pass one `uTheme` scalar and mix colours on the GPU.
+LEARNED: Expected WebGL to blur the DOM behind it → it can't unless given the page as a texture; avoid frosted glass over WebGL canvases.
+
+### Tooling
+LEARNED: PowerShell `echo >>` / redirection corrupted markdown with UTF-16 null bytes → only write files with editor tools.
+LEARNED: Ran Vite init inside a non-empty directory → generate into a temp folder and copy over.
+
+### Open idea (from the old Standing Suggestions)
+2026-09-19 | gemini | idea: skew/stretch video items based on Lenis scroll velocity | not built
+
+---
+
+2026-09-26 | opus | project init protocol: rewrote GEMINI.md, added design.md, design-tokens.css, PLAN.md, progress.md, rewrote WAYFINDER.md, retired LEARNINGS.md | docs only, no site code touched; awaiting approval
