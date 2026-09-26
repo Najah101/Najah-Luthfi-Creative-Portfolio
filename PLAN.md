@@ -1,29 +1,35 @@
 STATUS: APPROVED FOR BUILD
 
-<!-- Najah: change the line above to "STATUS: APPROVED FOR BUILD" to unlock Phase 1. -->
-
 # Plan
 
 Most of the site is already built, so this plan covers restructuring and finishing it, not a greenfield build. Every phase must leave the site working: `npm run build` passes, the dev run is checked, and each phase is committed on its own.
 
 Legend: **[G]** Gemini leads · **[O]** Opus leads
 
-## Phase 0: Project docs restructure (done, awaiting approval)
+## Phase 0: Project docs restructure (done)
 
 - [x] Rewrite `GEMINI.md` as the constitution (stack, ownership, contract, invariants, rules)
 - [x] Add `design.md`, `design-tokens.css` (not wired yet), `progress.md`
 - [x] Migrate the `LEARNINGS.md` lessons to `LEARNED:` lines in `progress.md`; delete `LEARNINGS.md`
 - [x] Rewrite `WAYFINDER.md` against the real file tree
-- [ ] Najah reviews and approves → commit `docs: restructure agent docs around GEMINI.md constitution`
+- [x] Najah reviews and approves → commit `docs: restructure agent docs around GEMINI.md constitution`
 
 ## Phase 1: Token consolidation and recolour [G]
 
 Goal: every design value comes from `design-tokens.css`. The only intended visual change is Tomato Jam #BB342F → Brown Red #A32D29.
-- [ ] Wire `design-tokens.css` in through `global.css`. Map or remove the legacy names in `shared/styles/tokens.css` (`--color-tomato-jam`, `--color-carbon-black`, `--color-black`, `--color-white`) so nothing references a missing variable
-- [ ] Replace the hardcoded hex values in `/shared` and `/sections` with tokens. That includes `rgba(187, 52, 47, …)`, which is the old red. Flag any colour outside the palette (`#FFFFFF`, `#000000`, `#FFDE00`, `#F4F5F4`, `#1A1A1A`) in progress.md and don't guess a replacement
-- [ ] Apply the Brown Red recolour. Najah checks the red against the dark and Alabaster surfaces before it's committed
-- [ ] Replace hardcoded `font-family`, font sizes, easings and radii with tokens where an exact token exists
-- [ ] Remove Abril Fatface, Barlow Condensed and Montserrat from the Google Fonts `<link>` (checked 2026-09-26: they appear only in that link)
+- [x] Wire `design-tokens.css` in through `global.css`. Map or remove the legacy names in `shared/styles/tokens.css` (`--color-tomato-jam`, `--color-carbon-black`, `--color-black`, `--color-white`) so nothing references a missing variable
+- [~] Replace the hardcoded hex values in `/shared` and `/sections` with tokens. That includes `rgba(187, 52, 47, …)`, which is the old red. Flag any colour outside the palette (`#FFFFFF`, `#000000`, `#FFDE00`, `#F4F5F4`, `#1A1A1A`) in progress.md and don't guess a replacement
+- [x] Apply the Brown Red recolour. Najah checks the red against the dark and Alabaster surfaces before it's committed
+- [~] Replace hardcoded `font-family`, font sizes, easings and radii with tokens where an exact token exists
+- [~] Remove the soft drop shadows (`0 4px 20px rgba(0,0,0,.06)`, `0 4px 16px …`, `0 12px 32px …`) and the red glow `0 8px 40px rgba(187,52,47,.25)`. The glass edge on nav/industrial-btn (`--glass-edge`) stays
+- [x] Remove the off-token radii (`6px`, `3.5px`, `2.5px`) so those corners go square (`--radius-none`)
+- [x] Remove Abril Fatface, Barlow Condensed and Montserrat from the Google Fonts `<link>` (checked 2026-09-26: they appear only in that link)
+
+**Phase 1 leftovers (found 2026-09-26 by Opus; `[~]` = partial):**
+- [ ] `sections/contact/contact.css` ~L453 still has `box-shadow: 0 4px 20px rgba(0,0,0,.06)` (decided: remove)
+- [ ] ~30 hardcoded `#141414` / `#E6E8E6` (and `rgba(20,20,20,…)`) in `contact.css`, `industrial-btn.css`, `cursor.css` → tokens / `color-mix`
+- [ ] Radii `2px`, `4px`, `50px` hardcoded in industrial-btn, contact, stills, view-all-stills, view-all → `--radius-*`
+- [ ] Off-palette `#ffffff` in `nav.css` and `cursor.css`, plus the others flagged in progress.md: Najah decides per colour
 
 ## Phase 2: Structural cleanup [O]
 
@@ -71,12 +77,12 @@ Places where the built site conflicts with the rules. Each one needs a decision 
 1. **Nav:** the old rule described a nav that morphs into a floating pill as you scroll. The built nav is a fixed full-width frosted bar (a deliberate pivot on 2026-09-19). GEMINI.md now matches what's built.
 2. **Accent red:** the site renders #BB342F, but the chosen palette is #A32D29. Fixed in Phase 1.
 3. **Off-palette colours:** `#FFFFFF`, `#000000`, `#FFDE00`, `#F4F5F4`, `#1A1A1A` appear in the CSS. Phase 1 flags each one.
-4. **Soft drop shadows:** `0 4px 20px rgba(0,0,0,.06)`, `0 4px 16px …`, `0 12px 32px …` and a red glow `0 8px 40px rgba(187,52,47,.25)`. These are close to the banned "soft shadow card" pattern. Keep, restyle or remove?
-5. **Radii:** `6px`, `3.5px` and `2.5px` don't match any token. Snap them to the nearest token or add a token?
+4. **Soft drop shadows:** `0 4px 20px rgba(0,0,0,.06)`, `0 4px 16px …`, `0 12px 32px …` and a red glow `0 8px 40px rgba(187,52,47,.25)`. **Decided 2026-09-26: remove** (Phase 1).
+5. **Radii:** `6px`, `3.5px` and `2.5px` don't match any token. **Decided 2026-09-26: remove** (square corners, Phase 1).
 
 ## Open questions
 
 - About section: content, structure, interactions (to be planned together).
 - Formspree account and form ID.
 - R2 custom domain name (e.g. `media.najahluthfi.com`).
-- The file is named `GEMINI.md` because Gemini tools look for that exact name. `CLAUDE.md` imports `@gemini.md`. That works on Windows but would fail on a case-sensitive machine (Linux/CI). Change CLAUDE.md to `@GEMINI.md`?
+- ~~CLAUDE.md import case~~: resolved 2026-09-26, CLAUDE.md now imports `@GEMINI.md`.
