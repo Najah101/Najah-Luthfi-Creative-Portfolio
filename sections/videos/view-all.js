@@ -1,4 +1,35 @@
 import gsap from 'gsap';
+import { projects } from '../../shared/content/projects.js';
+
+// Grid tiles are cloned from these templates on every rebuild, so media
+// flags must be attributes: cloneNode copies attributes, not properties
+// (a property-only `muted` would be lost on the clones).
+function createGridTemplate(project, index) {
+  const item = document.createElement('div');
+  item.className = 'grid-item';
+  item.dataset.title = project.title;
+  item.dataset.aspectRatio = project.aspect;
+  item.dataset.originalIndex = String(index);
+  item.dataset.duration = String(project.durationSec);
+  item.dataset.categories = project.categories.join(',');
+  item.dataset.cursor = 'VIEW';
+
+  if (project.videoUrl) {
+    const video = document.createElement('video');
+    video.className = 'video-placeholder';
+    video.setAttribute('src', project.videoUrl);
+    video.setAttribute('muted', '');
+    video.setAttribute('playsinline', '');
+    video.setAttribute('preload', 'metadata');
+    item.appendChild(video);
+  } else {
+    const placeholder = document.createElement('span');
+    placeholder.className = 'video-placeholder';
+    placeholder.textContent = project.title;
+    item.appendChild(placeholder);
+  }
+  return item;
+}
 export function initViewAll(lenis) {
   const viewAllBtn = document.getElementById('view-all-btn');
   const viewAllSection = document.getElementById('view-all-works');
@@ -8,8 +39,7 @@ export function initViewAll(lenis) {
   if (!viewAllBtn || !viewAllSection || !gridContainer) return;
 
   // ── Infinite Grid Setup ──────────────────────────────────────────
-  let allTemplates = Array.from(document.querySelectorAll('.view-all-grid .grid-item'));
-  allTemplates.forEach(el => el.remove()); // Remove from DOM, keep in memory
+  let allTemplates = projects.map(createGridTemplate);
 
   let items = [];
   let oldItemsForPan = [];
