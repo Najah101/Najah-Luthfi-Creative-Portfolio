@@ -98,3 +98,8 @@ LEARNED: Ran Vite init inside a non-empty directory → generate into a temp fol
 
 ### Open items (Phase 1 flags)
 LEARNED: The following off-palette hex colors remain hardcoded in the codebase and should be addressed/approved by Najah: #FFFFFF (and #fff/white), #000000 (and #000/black), #FFDE00, #F4F5F4, #1A1A1A (and #1a1a1a).
+2026-09-26 | opus | Phase 2 structural cleanup: detail overlay → shared/detail-overlay; projects + stills → shared/content (sections render from data); HalftoneText.js deleted; package renamed | done, build passes, rendered DOM checked in headless Edge; contract updated in GEMINI.md first
+2026-09-26 | opus | restored PLAN.md after the Phase 1 commit overwrote it from a stale copy; recorded Phase 1 leftovers | done
+LEARNED: [2026-09-26] The Phase 1 commit rewrote PLAN.md from a stale in-memory copy, silently reverting Najah's decisions → re-read a doc file immediately before editing it and edit only the lines you mean to change; never write a whole doc back from memory.
+LEARNED: [2026-09-26] `cloneNode` copies attributes, not properties → any element that will be cloned (grid templates) must set `muted`, `playsinline` etc. with setAttribute, not `video.muted = true`.
+LEARNED: [2026-09-26] Shared content arrays are imported by several sections → copy before mutating (`[...stills]` before an in-place shuffle).
