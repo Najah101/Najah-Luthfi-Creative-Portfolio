@@ -62,9 +62,49 @@ Propose first, build after approval, in the same style.
 - [ ] R2 bucket + custom domain. Upload the videos and generate posters
 - [ ] Wire `videoUrl`/`posterUrl` from `/shared/content/`. Pause and unload videos when they're off-screen
 
-## Phase 6: About section [blocked: planned together with Najah]
+## Phase 6: About section "Final Cut" [G, O for content data] (planned with Najah 2026-09-26; BUILD NEXT, before any other open phase)
 
-- [ ] Planning session with Najah. No proposal or build before then
+**Concept.** The About section is the site's final edit and the last thing on the page. It's a full vertical section after the contact runway, with no horizontal scroll and no photo of Najah. It uses editing-suite language (slate, scenes, an EDL, a bin, letterbox, fade out). One device carries it from start to finish: **a travelling viewfinder frame** (four corner marks + a timecode) that stays fixed to the screen while the content scrolls 1:1 underneath, and resizes to frame each part in turn. The corner marks echo the `.info-marker` corners on the contact links.
+
+**Placement and structure**
+- `<section id="about">` goes directly after `#stills-contact-stack` in `index.html`, as a sibling. It must NOT be inside `.horizontal-track` or any transformed parent (LEARNED: fixed/stacking elements inside transformed containers). The nav's existing `#about` link targets it.
+- Files: `sections/about/about.js` (exports `initAbout(lenis)`, called from `main.js`) and `sections/about/about.css`. Content data: `shared/content/about.js` (`experience`, `skills`, shapes in GEMINI.md). Prose (intro, origin scenes, tagline) lives in the `index.html` markup like the other sections' copy.
+- About never edits contact's files or its ScrollTrigger. The hard cut has to be done entirely from About's side.
+
+**The five parts**
+1. **Slate: logo + intro.** Dark (Cod Gray) surface. `resources/Najah Luthfi Logo.svg` large and off-center, as a static SVG (no MP4). Short description beside it in body sans ("Started editing in India, came to the UK to study…", placeholder until Najah writes it). The frame and timecode first appear here.
+2. **Origin story as scenes.** 2–3 scenes, each with a mono slate label (`SC 01 — INDIA`, `SC 02 — UK`, …) and the story in the display serif at editorial scale. The scenes sit at different horizontal offsets, not in one even column.
+3. **Experience as an EDL** (edit decision list). 4 rows in mono columns: `001 · ORG · START → END/NOW · ROLE · ↗`. Semantic markup (a table or `<ol>`), rendered from `experience`. Rows with a `link` (Instagram) are `<a target="_blank" rel="noopener noreferrer">` with `data-cursor="OPEN"` and the ↗ marker. Rows without one have no arrow and no cursor label. Every row gets the same hover: red in/out bracket markers run along the row.
+4. **Skills cluster.** Square, sharp-cornered tiles in a loose, uneven cluster (not a symmetric grid). A tile shows `abbr` in mono (`Ae`, `Ps`, `Pr`…) or, for colour grading and sound design, a line-glyph icon (vectorscope circle, waveform) drawn inline as SVG in `currentColor`. No Adobe brand colours. On hover a tile expands horizontally to reveal `name` and **pushes its neighbours aside**, animated with GSAP Flip across the cluster (LEARNED: don't set a width on Flip items).
+5. **Last frame: tagline.** "obsession is going to beat talent every time" set as live text in the display serif with single words scaled for meaning ("obsession" huge, "talent" tiny; LEARNED: keep `vertical-align: baseline`). It sits inside cinema letterbox bars (2.39:1). Then `FADE OUT` in mono, and the page ends.
+
+**Transitions (each one has its own curve and duration; none are shared)**
+| From → to | Edit | Behaviour | Motion |
+|---|---|---|---|
+| Contact → 1 | Hard cut | No scroll-up wipe: the Alabaster contact frame is replaced by the black slate in one frame when `#about` enters. Suggested approach: a fixed full-screen layer (black + frame + part 1) shown with `gsap.set` when `#about`'s top enters the viewport, and handed back to the in-flow section at the same pixel position once `#about`'s top reaches the top of the viewport. `pointer-events` goes with visibility (LEARNED). | 0 ms, no tween |
+| 1 → 2 | Reframe | The frame lets go of the logo and tightens onto `SC 01`. | Scrubbed, slow ease-in-out |
+| Between scenes | Cut on action | Each scene is revealed by a mask wipe from a different direction. The slate number swaps instantly. LEARNED: Libre Baskerville descender padding in masks. | ~0.5 s, sharp ease-out |
+| 2 → 3 | Logging | The frame widens around the EDL. Each row draws a red line left to right (the scaleX technique from LEARNED, not `pathLength`), then its text fills in. Stagger by on-screen position. | Line ~0.6 s linear, text ~0.3 s |
+| 3 → 4 | Into the bin | The frame collapses around the cluster, and the tiles drop in with a light overshoot. | Fastest move in the section, back/elastic-light |
+| 4 → 5 | Letterbox → fade out | The frame's corners become letterbox bars that close in from the top and bottom until a 2.39:1 band holds the tagline. Further scroll closes them fully, then `FADE OUT`. | Scrubbed, heavy ease-in, slowest move in the section |
+
+**The frame**
+- A single fixed element owned by About, visible only while `#about` is in view. Its target rect per part is measured with `getBoundingClientRect` and re-measured after `document.fonts.ready` and on every ScrollTrigger refresh (LEARNED: measure after fonts load; update morph targets on layout change).
+- Timecode `HH:MM:SS:FF` in mono, driven by the section's scroll progress, so scrolling reads as scrubbing the edit.
+- Optional imperfection: a few px of handheld drift toward the pointer, lerp normalised with `gsap.ticker.deltaRatio()`. The content itself stays 1:1 with scroll (camera logic).
+
+**Checklist**
+- [ ] [O or G] `shared/content/about.js` with placeholder `experience` (4 rows) and `skills` following the GEMINI.md shapes
+- [ ] Markup + CSS skeleton for the five parts, dark surface, tokens only (any missing token → flag in progress.md)
+- [ ] Hard cut from the contact runway into part 1
+- [ ] Travelling frame + timecode, re-measured on refresh
+- [ ] Part transitions per the table
+- [ ] EDL hover markers and link rows; skills Flip expansion; icons for colour grading and sound design
+- [ ] Letterbox ending + `FADE OUT`
+- [ ] Nav `#about` link lands on the section; cursor state is correct across the section
+- [ ] `npm run build` passes; Najah checks it in the dev run; `WAYFINDER.md` + `progress.md` updated
+
+**Content Najah supplies** (placeholders until then): intro line, origin story split into 2–3 scenes, 4 roles (org, role, years, Instagram link where there is one), the final skills list.
 
 ## Phase 7: Real content [G + Najah]
 
@@ -88,7 +128,7 @@ Places where the built site conflicts with the rules. Each one needs a decision 
 
 ## Open questions
 
-- About section: content, structure, interactions (to be planned together).
+- About section copy: intro, origin scenes, the 4 roles and the skills list (Najah). Structure is settled in Phase 6.
 - Formspree account and form ID.
 - R2 custom domain name (e.g. `media.najahluthfi.com`).
 - ~~CLAUDE.md import case~~: resolved 2026-09-26, CLAUDE.md now imports `@GEMINI.md`.
