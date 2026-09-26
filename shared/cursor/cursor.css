@@ -32,19 +32,13 @@
   transition: all 0.4s cubic-bezier(0.25, 1, 0.5, 1);
 }
 
-#custom-cursor.is-hovering-text .cursor-path {
-  d: path("M 43,0 C 66.75,0 86,19.25 86,43 C 86,66.75 66.75,86 43,86 C 19.25,86 0,66.75 0,43 C 0,19.25 19.25,0 43,0 Z");
-  fill: transparent;
-  stroke: #ffffff;
-}
-
 #custom-cursor.is-hovering-btn {
   mix-blend-mode: normal;
 }
 
 #custom-cursor.is-hovering-btn .cursor-path {
   d: path("M 43,0 C 66.75,0 86,19.25 86,43 C 86,66.75 66.75,86 43,86 C 19.25,86 0,66.75 0,43 C 0,19.25 19.25,0 43,0 Z");
-  fill: #A32D29;
+  fill: var(--color-brown-red);
   stroke: transparent;
   transform: scale(0.935);
   transform-origin: center;
@@ -100,14 +94,9 @@
 
 /* Light Background Cursor Adaptation */
 #custom-cursor.is-on-light-bg .cursor-path {
-  fill: #141414;
+  fill: var(--color-cod-gray);
 }
 
 #custom-cursor.is-on-light-bg.is-hovering-btn .cursor-path {
-  fill: #A32D29;
-}
-
-#custom-cursor.is-on-light-bg.is-hovering-text .cursor-path {
-  fill: transparent;
-  stroke: #141414;
+  fill: var(--color-brown-red);
 }

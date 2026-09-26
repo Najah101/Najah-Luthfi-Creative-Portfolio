@@ -40,44 +40,13 @@ export function initHero(containerId, lenis) {
   let currentX = 0;
   let currentY = 0;
 
-  let rawMouseX = window.innerWidth / 2;
-  let rawMouseY = window.innerHeight / 2;
-  let maskX = rawMouseX;
-  let maskY = rawMouseY;
-
   window.addEventListener('mousemove', (e) => {
-    rawMouseX = e.clientX;
-    rawMouseY = e.clientY;
     mouseX = (e.clientX / window.innerWidth) - 0.5;
     mouseY = (e.clientY / window.innerHeight) - 0.5;
   }, { passive: true });
 
   const heroImage = document.querySelector('.hero-image-title');
-  const customCursor = document.getElementById('custom-cursor');
   const heroHitArea = document.querySelector('.hero-text-hit-area');
-  
-  if (heroHitArea && customCursor) {
-    heroHitArea.addEventListener('mouseenter', () => {
-      if (heroHitArea.classList.contains('is-scrolling')) return;
-      customCursor.classList.add('is-hovering-text');
-      heroHitArea.classList.add('is-hovering');
-    });
-    heroHitArea.addEventListener('mouseleave', () => {
-      customCursor.classList.remove('is-hovering-text');
-      heroHitArea.classList.remove('is-hovering');
-      heroHitArea.classList.remove('is-revealed');
-    });
-
-    // heroHitArea.addEventListener('click', () => {
-    //   if (heroHitArea.classList.contains('is-scrolling')) return;
-    //   const isRevealed = heroHitArea.classList.toggle('is-revealed');
-    //   if (isRevealed) {
-    //     customCursor.classList.remove('is-hovering-text');
-    //   } else {
-    //     customCursor.classList.add('is-hovering-text');
-    //   }
-    // });
-  }
 
   function updateImageHeight() {
     if (heroImage) {
@@ -99,28 +68,6 @@ export function initHero(containerId, lenis) {
     currentX += (mouseX - currentX) * 0.05;
     currentY += (mouseY - currentY) * 0.05;
 
-    if (heroHitArea) {
-      maskX += (rawMouseX - maskX) * 0.15;
-      maskY += (rawMouseY - maskY) * 0.15;
-
-      const rect = heroHitArea.getBoundingClientRect();
-      const localX = maskX - rect.left;
-      const localY = maskY - rect.top;
-      
-      const centerX = rect.width / 2;
-      const centerY = rect.height / 2;
-      const translateX = localX - centerX;
-      const translateY = localY - centerY;
-
-      const maskContainer = document.querySelector('.hero-mask-container');
-      const hoverImage = document.querySelector('.hero-image-hover');
-      
-      if (maskContainer && hoverImage) {
-        maskContainer.style.transform = `translate3d(${translateX}px, ${translateY}px, 0)`;
-        hoverImage.style.transform = `translate3d(${-translateX}px, ${-translateY}px, 0)`;
-      }
-    }
-
     layers.forEach(layer => {
       const xPos = currentX * layer.speed * -40;
       const yPos = currentY * layer.speed * -40;
@@ -137,20 +84,7 @@ export function initHero(containerId, lenis) {
       pin: true,
       scrub: 1,
       start: "top top",
-      end: "+=400%",
-      onUpdate: (self) => {
-        if (self.progress > 0.01) {
-          if (heroHitArea && !heroHitArea.classList.contains('is-scrolling')) {
-            heroHitArea.classList.add('is-scrolling');
-            heroHitArea.classList.remove('is-hovering', 'is-revealed');
-            if (customCursor) customCursor.classList.remove('is-hovering-text');
-          }
-        } else {
-          if (heroHitArea) {
-            heroHitArea.classList.remove('is-scrolling');
-          }
-        }
-      }
+      end: "+=400%"
     }
   });
 

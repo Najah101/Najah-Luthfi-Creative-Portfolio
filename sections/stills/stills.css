@@ -69,7 +69,7 @@
   border-radius: inherit;
   background: radial-gradient(
     400px circle at var(--mouse-x, 50%) var(--mouse-y, 50%),
-    rgba(230, 232, 230, 0.9), /* Bright Alabaster Grey glow */
+    color-mix(in srgb, var(--color-alabaster-grey) 90%, transparent),
     transparent 50%
   );
   z-index: 0;
@@ -90,7 +90,7 @@
   object-fit: cover;
   display: block;
   z-index: 1;
-  border-radius: 4px; /* inner radius slightly smaller */
-  background-color: #141414; /* block the glow from bleeding behind transparent parts */
+  border-radius: var(--radius-sm);
+  background-color: var(--color-cod-gray);
   pointer-events: none; 
 }
