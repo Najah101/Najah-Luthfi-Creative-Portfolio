@@ -29,7 +29,6 @@ Last verified against the file tree: 2026-09-26.
 - **Detail overlay:** `/shared/detail-overlay/detail-overlay.js` → `initDetailOverlay()`, with `openDetailFromElement()` and `closeDetail()` inside it. CSS is in `detail-overlay.css`, `<link>`ed right after `view-all.css`; markup is `.project-detail-overlay` in `index.html`. Opened only through the `open-video-detail` event (videos carousel, videos view-all grid, stills row, stills view-all). Nav and both view-all overlays close it through `window.closeDetailOverlay`. The media element is moved into the overlay and Flipped back with `Flip.fit`.
 - **Content data:** `/shared/content/projects.js` → `projects` and `/shared/content/stills.js` → `stills` (the `still()` helper builds ids). This is the only place titles, durations, categories, aspect ratios, media paths and featured flags live. Shapes are in GEMINI.md → API / data contract. `featured` decides the carousel (first 5, rotated so the first is centered) and the stills preview row.
 - **Background:** `/shared/effects/interactive-bg.js` → `initInteractiveBg()` (L71). Three.js "liquid mercury" shader on `#global-interactive-bg`. It interpolates the theme with scroll through a single `uTheme` uniform.
-- **Dead code:** `/shared/effects/HalftoneText.js`. Nothing imports it. It gets deleted in PLAN.md Phase 2.
 
 ## Sections
 
