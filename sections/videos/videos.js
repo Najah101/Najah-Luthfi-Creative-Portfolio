@@ -1,7 +1,24 @@
 import gsap from 'gsap';
 import { ScrollTrigger } from 'gsap/ScrollTrigger';
 
+import { projects } from '../../shared/content/projects.js';
+
 gsap.registerPlugin(ScrollTrigger);
+
+function createCarouselItem(project) {
+  const item = document.createElement('div');
+  item.className = 'video-item';
+  item.dataset.title = project.title;
+  item.dataset.duration = String(project.durationSec);
+  item.dataset.categories = project.categories.join(',');
+  item.dataset.cursor = 'VIEW';
+
+  const placeholder = document.createElement('span');
+  placeholder.className = 'video-placeholder';
+  placeholder.textContent = `${project.title} Video`;
+  item.appendChild(placeholder);
+  return item;
+}
 
 export function initVideos(lenis) {
   const section = document.getElementById('videos');
@@ -10,6 +27,13 @@ export function initVideos(lenis) {
   const rightZone = document.querySelector('.nav-right');
 
   if (!track || !leftZone || !rightZone) return;
+
+  // The seamless loop needs exactly 5 items. Take the first 5 featured
+  // projects and rotate them so the first one sits in the center slot
+  // (index 2), which is the only clickable one.
+  const featured = projects.filter(p => p.featured).slice(0, 5);
+  const ordered = [...featured.slice(-2), ...featured.slice(0, -2)];
+  track.replaceChildren(...ordered.map(createCarouselItem));
 
   function updateNavZones() {
     const items = track.children;

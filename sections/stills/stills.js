@@ -1,26 +1,11 @@
 import gsap from 'gsap';
+import { stills } from '../../shared/content/stills.js';
 
 export function initStills() {
   const stillsSection = document.querySelector('.stills-section');
   if (!stillsSection) return;
 
-  const imagePaths = [
-    '/stills/Generated Image (4).jpg',
-    '/stills/Generated Image (5).jpg',
-    '/stills/Generated Image (6).jpg',
-    '/stills/Generated Image (7).jpg',
-    '/stills/Generated Image (8).jpg',
-    '/stills/Generated Image (9).jpg',
-    '/stills/Generated Image (10).jpg',
-    '/stills/Generated Image (11).jpg',
-    '/stills/Generated Image (12).jpg',
-    '/stills/Generated Image (13).jpg',
-    '/stills/Pixel Stretch (1).jpg',
-    '/stills/Pixel Stretch (2).jpg',
-    '/stills/Pixel Stretch (3).jpg',
-    '/stills/Pixel Stretch (4).png',
-    '/stills/Pixel Stretch (5).png'
-  ];
+  const rowStills = stills.filter(still => still.featured);
 
   const wrapperContainer = document.createElement('div');
   wrapperContainer.className = 'stills-row-wrapper';
@@ -35,13 +20,13 @@ export function initStills() {
   let originalWidth = 0; 
 
   for (let i = 0; i < numSets; i++) {
-    imagePaths.forEach((path, idx) => {
+    rowStills.forEach((still, idx) => {
       const wrapper = document.createElement('div');
       wrapper.className = 'still-item';
       
       const img = document.createElement('img');
-      img.src = path;
-      img.alt = `STILL ${idx + 1}`;
+      img.src = still.src;
+      img.alt = still.alt || `STILL ${idx + 1}`;
       img.loading = 'lazy';
       
       wrapper.appendChild(img);
@@ -163,7 +148,7 @@ export function initStills() {
   function calculateWidth() {
     const items = rowContainer.querySelectorAll('.still-item');
     if (items.length > 0) {
-      const setLength = imagePaths.length;
+      const setLength = rowStills.length;
       const firstItem = items[0];
       const nextSetFirstItem = items[setLength];
       if (firstItem && nextSetFirstItem) {

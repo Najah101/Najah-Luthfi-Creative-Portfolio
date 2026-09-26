@@ -1,5 +1,6 @@
 import * as THREE from 'three';
 import gsap from 'gsap';
+import { stills } from '../../shared/content/stills.js';
 
 export function initViewAllStills(lenis) {
   const openBtn = document.getElementById('view-all-stills-btn');
@@ -128,43 +129,8 @@ export function initViewAllStills(lenis) {
   // --- Infinite Moodboard Logic ---
   const moodboard = overlay.querySelector('.stills-moodboard-canvas');
   
-  const stillsData = [
-    { src: '/stills/Generated Image (10).jpg', categories: ['Cafe'] },
-    { src: '/stills/Generated Image (11).jpg', categories: ['Cafe'] },
-    { src: '/stills/Generated Image (12).jpg', categories: ['Cafe'] },
-    { src: '/stills/Generated Image (13).jpg', categories: ['Cafe'] },
-    { src: '/stills/Generated Image (4).jpg', categories: ['Cafe'] },
-    { src: '/stills/Generated Image (5).jpg', categories: ['Cafe'] },
-    { src: '/stills/Generated Image (6).jpg', categories: ['Cafe'] },
-    { src: '/stills/Generated Image (7).jpg', categories: ['Cafe'] },
-    { src: '/stills/Generated Image (8).jpg', categories: ['Cafe'] },
-    { src: '/stills/Generated Image (9).jpg', categories: ['Cafe'] },
-    { src: '/stills/Pixel Stretch (1) - Copy.jpg', categories: ['Cafe'] },
-    { src: '/stills/Pixel Stretch (1).jpg', categories: ['Cafe'] },
-    { src: '/stills/Pixel Stretch (2) - Copy.jpg', categories: ['Cafe'] },
-    { src: '/stills/Pixel Stretch (2).jpg', categories: ['Cafe'] },
-    { src: '/stills/Pixel Stretch (3) - Copy.jpg', categories: ['Cafe'] },
-    { src: '/stills/Pixel Stretch (3).jpg', categories: ['Cafe'] },
-    { src: '/stills/Pixel Stretch (4) - Copy.png', categories: ['Cafe'] },
-    { src: '/stills/Pixel Stretch (4).png', categories: ['Cafe'] },
-    { src: '/stills/Pixel Stretch (5) - Copy.png', categories: ['Cafe'] },
-    { src: '/stills/Pixel Stretch (5).png', categories: ['Cafe'] },
-    { src: '/stills/clothing/IQ Poster (1).jpg', categories: ['Clothing'] },
-    { src: '/stills/clothing/IQ Poster (10).jpg', categories: ['Clothing'] },
-    { src: '/stills/clothing/IQ Poster (2).jpg', categories: ['Clothing'] },
-    { src: '/stills/clothing/IQ Poster (3).jpg', categories: ['Clothing'] },
-    { src: '/stills/clothing/IQ Poster (4).jpg', categories: ['Clothing'] },
-    { src: '/stills/clothing/IQ Poster (5).jpg', categories: ['Clothing'] },
-    { src: '/stills/clothing/IQ Poster (6).jpg', categories: ['Clothing'] },
-    { src: '/stills/clothing/IQ Poster (7).jpg', categories: ['Clothing'] },
-    { src: '/stills/clothing/IQ Poster (8).jpg', categories: ['Clothing'] },
-    { src: '/stills/travel/IMG_9527.jpeg', categories: ['Travel'] },
-    { src: '/stills/travel/IMG_9529.jpeg', categories: ['Travel'] },
-    { src: '/stills/travel/IMG_9531.jpeg', categories: ['Travel'] },
-    { src: '/stills/travel/IMG_9532.jpeg', categories: ['Travel'] },
-    { src: '/stills/travel/IMG_9533.jpeg', categories: ['Travel'] },
-    { src: '/stills/travel/IMG_9534.jpeg', categories: ['Travel'] }
-  ];
+  // Copy: the shuffle below is in place and must not reorder the shared array.
+  const stillsData = [...stills];
   
   // Shuffle the data once on load to mix categories naturally
   for (let i = stillsData.length - 1; i > 0; i--) {

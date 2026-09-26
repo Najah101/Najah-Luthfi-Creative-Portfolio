@@ -34,9 +34,10 @@ Web only, desktop first. No other platforms planned. Mobile layout is a post-v1 
 
 Single source of truth. Update this section before changing any shape in code.
 
-**Content entities** (target home: `/shared/content/`; see PLAN.md Phase 2 — today videos are `data-*` attributes in `index.html` and stills are arrays inside the stills section files):
-- `Project` (video): `{ id: string /*slug*/, title: string, year: number, durationSec: number, categories: string[], videoUrl: string /*R2*/, posterUrl: string }`
-- `Still`: `{ id: string, src: string, alt: string, categories: string[] }`
+**Content entities** (in `/shared/content/`; sections import the arrays and render their own markup):
+- `Project` (video), in `projects.js`: `{ id: string /*slug*/, title: string, year: number|null, durationSec: number, categories: string[], aspect: '16:9'|'9:16', featured: boolean, videoUrl: string|null /*R2 in production*/, posterUrl: string|null }`. Array order is the default display order. The first 5 `featured` projects fill the carousel, with the first one centered.
+- `Still`, in `stills.js`: `{ id: string, src: string, alt: string, categories: string[], featured: boolean }`. `featured` stills fill the preview row in array order; View All shows every still, shuffled.
+- `null` or `''` means "not supplied yet"; sections fall back to placeholders. Real values arrive in PLAN.md Phase 7.
 
 **Cross-section interface** (window `CustomEvent`s; sections never import each other):
 - `open-video-detail` → `detail: { item: HTMLElement }`. The element carries `data-title`, `data-duration`, `data-categories`. Dispatched by videos and stills; handled by the detail overlay.
