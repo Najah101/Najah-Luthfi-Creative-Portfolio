@@ -31,12 +31,12 @@ Goal: every design value comes from `design-tokens.css`. The only intended visua
 - [ ] Radii `2px`, `4px`, `50px` hardcoded in industrial-btn, contact, stills, view-all-stills, view-all → `--radius-*`
 - [ ] Off-palette `#ffffff` in `nav.css` and `cursor.css`, plus the others flagged in progress.md: Najah decides per colour
 
-## Phase 2: Structural cleanup [O]
+## Phase 2: Structural cleanup [O] (done 2026-09-26)
 
-- [ ] Move the detail overlay out of `sections/videos/view-all.js` into `/shared/detail-overlay/` (JS + CSS), keeping the `open-video-detail` contract identical
-- [ ] Move content into `/shared/content/` (`projects.js`, `stills.js`) using the `Project`/`Still` shapes from GEMINI.md. Sections render from that data instead of hardcoded `index.html` attributes and inline arrays
-- [ ] Delete `shared/effects/HalftoneText.js`. Check whether `view-all-stills.js` actually needs Three.js; drop it if it's unused
-- [ ] Rename the package from `temp-vite` to a real name
+- [x] Move the detail overlay out of `sections/videos/view-all.js` into `/shared/detail-overlay/` (JS + CSS), keeping the `open-video-detail` contract identical
+- [x] Move content into `/shared/content/` (`projects.js`, `stills.js`) using the `Project`/`Still` shapes from GEMINI.md. Sections render from that data instead of hardcoded `index.html` attributes and inline arrays
+- [x] Delete `shared/effects/HalftoneText.js`. Check whether `view-all-stills.js` actually needs Three.js; drop it if it's unused (it's used for the `#stills-grid-bg` shader, so it stays)
+- [x] Rename the package from `temp-vite` to a real name
 
 ## Phase 3: Contact form [O, G for states]
 
