@@ -4,7 +4,7 @@
   left: 0;
   width: 100vw;
   height: 100vh;
-  background-color: #141414; /* Cod Gray */
+  background-color: var(--color-cod-gray);
   z-index: 900; /* Behind the #main-nav which is 1000 */
   transform: translateY(100%); /* Start hidden off bottom */
   will-change: transform;
@@ -95,7 +95,7 @@
   overflow: hidden;
   background: transparent;
   border: 1px solid var(--text-primary);
-  border-radius: 50px;
+  border-radius: var(--radius-pill);
   padding: 8px 18px;
   color: var(--text-primary);
   font-family: var(--font-mono); /* Updated to match buttons */
@@ -107,7 +107,7 @@
 }
 
 .filter-pill:hover {
-  background: rgba(230, 232, 232, 0.1);
+  background: color-mix(in srgb, var(--color-alabaster-grey) 10%, transparent);
 }
 
 .filter-pill .pill-text {
@@ -125,7 +125,7 @@
   width: 150px;
   height: 150px;
   background: var(--text-primary);
-  border-radius: 50%;
+  border-radius: var(--radius-round);
   transform: translate(-50%, -50%) scale(0);
   transition: transform 0.4s cubic-bezier(0.16, 1, 0.3, 1);
   z-index: 1;
@@ -155,10 +155,10 @@
     ellipse 65% 55% at 50% 50%,
     transparent 0%,
     transparent 20%,
-    rgba(20, 20, 20, 0.35) 45%,
-    rgba(20, 20, 20, 0.75) 65%,
-    rgba(20, 20, 20, 0.95) 85%,
-    #141414 100%
+    color-mix(in srgb, var(--color-cod-gray) 35%, transparent) 45%,
+    color-mix(in srgb, var(--color-cod-gray) 75%, transparent) 65%,
+    color-mix(in srgb, var(--color-cod-gray) 95%, transparent) 85%,
+    var(--color-cod-gray) 100%
   );
   pointer-events: none;
   z-index: 5;

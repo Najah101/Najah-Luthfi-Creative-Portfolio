@@ -8,7 +8,7 @@ The source is the **built site itself**. There is no external design file. Suppo
 
 Screens and states it covers:
 - **Nav:** full-width bar with a downward-fading frosted gradient. Its logo turns into a red close button whenever an overlay is open.
-- **Hero:** pinned deep-parallax fly-through of cloud layers, mouse parallax, and a title that reveals its second line through a circular mask on hover.
+- **Hero:** pinned deep-parallax fly-through of cloud layers and mouse parallax.
 - **Videos:** 5-item looping 3D carousel with magnetic arrows.
 - **Videos View All:** full-screen infinite drag-to-pan mosaic with category filters.
 - **Detail overlay:** full-screen Flip flight from any video or still. It is shared by videos and stills.

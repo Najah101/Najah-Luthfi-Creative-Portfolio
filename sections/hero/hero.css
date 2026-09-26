@@ -15,24 +15,6 @@
   pointer-events: none; /* Let clicks pass through to sections underneath */
 }
 
-@property --mask-radius {
-  syntax: '<length>';
-  inherits: true;
-  initial-value: 0px;
-}
-
-@property --blur-radius {
-  syntax: '<length>';
-  inherits: true;
-  initial-value: 0px;
-}
-
-@property --mask-edge {
-  syntax: '<length>';
-  inherits: true;
-  initial-value: 0px;
-}
-
 .hero-layer {
   position: absolute;
   top: -2.5vh;
@@ -57,46 +39,18 @@
   z-index: 45;
   display: grid;
   will-change: transform, filter, opacity;
-  pointer-events: auto; /* Re-enable clicks for the hit area since #hero ignores them */
+  pointer-events: none;
 }
 
-.hero-image-title,
-.hero-mask-container {
+.hero-image-title {
   width: 70vw;
   max-width: 800px;
   height: auto;
   pointer-events: none;
   display: block;
   grid-area: 1 / 1;
-}
-
-.hero-image-hover {
-  width: 100%;
-  height: auto;
-  pointer-events: none;
-  display: block;
-  will-change: transform;
-}
-
-.hero-image-title {
   position: relative;
   z-index: 1;
-}
-
-.hero-mask-container {
-  --mask-radius: 0px;
-  --mask-edge: 0px;
-  position: relative;
-  z-index: 3;
-  overflow: hidden;
-  mask-image: radial-gradient(circle at center, black 0%, black var(--mask-radius), transparent calc(var(--mask-radius) + var(--mask-edge)));
-  -webkit-mask-image: radial-gradient(circle at center, black 0%, black var(--mask-radius), transparent calc(var(--mask-radius) + var(--mask-edge)));
-  mask-repeat: no-repeat;
-  mask-position: center;
-  mask-size: calc((var(--mask-radius) + var(--mask-edge)) * 2) calc((var(--mask-radius) + var(--mask-edge)) * 2);
-  -webkit-mask-size: calc((var(--mask-radius) + var(--mask-edge)) * 2) calc((var(--mask-radius) + var(--mask-edge)) * 2);
-  transition: --mask-radius 0.4s cubic-bezier(0.25, 1, 0.5, 1), --mask-edge 0.4s cubic-bezier(0.25, 1, 0.5, 1);
-  will-change: transform, mask-size;
 }
 
 .hero-subtitle {
@@ -113,21 +67,6 @@
   pointer-events: none;
   white-space: nowrap;
   will-change: transform, filter, opacity;
-}
-
-.hero-text-hit-area.is-hovering .hero-mask-container {
-  --mask-radius: 42px;
-  --mask-edge: 2px;
-}
-
-.hero-text-hit-area.is-hovering.is-revealed .hero-mask-container {
-  --mask-radius: 1500px;
-  --mask-edge: 750px;
-  transition-duration: 3s;
-}
-
-.hero-text-hit-area.is-scrolling {
-  pointer-events: none !important;
 }
 
 .hero-bottom-gradient {

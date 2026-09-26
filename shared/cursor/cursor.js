@@ -40,7 +40,7 @@ export function initCursor() {
       angle += angleDiff * (1 - Math.pow(1 - 0.2, dt));
     }
 
-    const isHovering = cursor.classList.contains('is-hovering-text') || cursor.classList.contains('is-hovering-btn');
+    const isHovering = cursor.classList.contains('is-hovering-btn');
     const targetAngleMult = isHovering ? 0 : 1;
     
     const targetOffsetX = isHovering ? -43 : -33;
