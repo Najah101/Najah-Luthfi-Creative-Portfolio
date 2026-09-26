@@ -4,7 +4,7 @@
 
 Hand-built, animation-heavy single-page portfolio for Najah Luthfi, filmmaker and photographer. It exists to win client work and to sit on Najah's CV/GitHub, so the code and the commit history are part of the deliverable. Design quality outranks feature count and speed: the bar is Awwwards Site-of-the-Day. If a choice trades polish for convenience, choose polish and flag the tradeoff.
 
-- **Core loop:** a visitor scrolls the story, opens videos and stills in full-screen detail, and ends at the contact form.
+- **Core loop:** a visitor scrolls the story, opens videos and stills in full-screen detail, reaches the contact form, and ends on the About section as the closing scene.
 - **Built:** nav, hero, videos (carousel, view-all mosaic, detail overlay), stills (preview row, view-all moodboard), contact (typographic runway, mad-libs form), custom cursor, WebGL background.
 - **v1 =** everything built + About section + working contact form + real content everywhere.
 - **Out of scope for v1:** mobile/responsive layout, CMS, accounts, analytics, blog, i18n.
@@ -37,6 +37,8 @@ Single source of truth. Update this section before changing any shape in code.
 **Content entities** (in `/shared/content/`; sections import the arrays and render their own markup):
 - `Project` (video), in `projects.js`: `{ id: string /*slug*/, title: string, year: number|null, durationSec: number, categories: string[], aspect: '16:9'|'9:16', featured: boolean, videoUrl: string|null /*R2 in production*/, posterUrl: string|null }`. Array order is the default display order. The first 5 `featured` projects fill the carousel, with the first one centered.
 - `Still`, in `stills.js`: `{ id: string, src: string, alt: string, categories: string[], featured: boolean }`. `featured` stills fill the preview row in array order; View All shows every still, shuffled.
+- `Experience`, in `about.js` (export `experience`): `{ id: string, org: string /*where*/, role: string /*what*/, start: number /*year*/, end: number|null /*null = present*/, link: string|null /*e.g. Instagram; null = row is not a link*/ }`. Array order is display order (newest first).
+- `Skill`, in `about.js` (export `skills`): `{ id: string, name: string /*full name revealed on hover*/, abbr: string|null /*'Ae', 'Pr'…*/, icon: string|null /*icon id owned by the about section, e.g. 'colour-grading'; used when abbr is null*/ }`. Array order is display order.
 - `null` or `''` means "not supplied yet"; sections fall back to placeholders. Real values arrive in PLAN.md Phase 7.
 
 **Cross-section interface** (window `CustomEvent`s; sections never import each other):
