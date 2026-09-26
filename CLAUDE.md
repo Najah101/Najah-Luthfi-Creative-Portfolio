@@ -1,1 +1,1 @@
-@gemini.md
+@GEMINI.md

@@ -1,0 +1,58 @@
+# Design
+
+Values live in `design-tokens.css`. This file only describes how to use them. The non-negotiable rules (banned patterns, required patterns) are in `GEMINI.md`.
+
+## UI source
+
+The source is the **built site itself**. There is no external design file. Supporting references: `/reference images/` and `/wireframes/`.
+
+Screens and states it covers:
+- **Nav:** full-width bar with a downward-fading frosted gradient. Its logo turns into a red close button whenever an overlay is open.
+- **Hero:** pinned deep-parallax fly-through of cloud layers, mouse parallax, and a title that reveals its second line through a circular mask on hover.
+- **Videos:** 5-item looping 3D carousel with magnetic arrows.
+- **Videos View All:** full-screen infinite drag-to-pan mosaic with category filters.
+- **Detail overlay:** full-screen Flip flight from any video or still. It is shared by videos and stills.
+- **Stills:** horizontal preview row.
+- **Stills View All:** infinite 2D draggable moodboard with inertia and filter pills.
+- **Contact runway:** horizontal pin-scroll from dark to Alabaster. Four typographic beats, a scroll-drawn accent wave, and word underlines.
+- **Contact:** split layout. On the left, a 2×2 grid of links with corner markers. On the right, the mad-libs sentence form, with a red radial wipe on submit.
+- **Custom cursor:** trails the native cursor and shows context labels (VIEW, DRAG, SEND…) and arrow states.
+- **Background:** full-screen WebGL "liquid mercury" shader behind everything.
+
+Not covered yet (see PLAN.md): the About section (to be planned with Najah), form success/error states, 404, video-load failure, and empty filter results. New states are proposed in the existing style and approved before they are built.
+
+## Layout principles
+
+- **Editorial, not app.** Pages read like a magazine spread or a film title sequence. Layouts are asymmetric, focal points sit off-center, and elements bleed off the edges or overlap.
+- **Vary the section rhythm on purpose.** Sections differ in height, density and how they enter. Pinned, horizontal and full-screen overlay sections break up the vertical scroll.
+- **Dark by default, light on purpose.** Cod Gray is the base. Alabaster is the one light surface and is used as a deliberate scene change (the contact runway), never as a random card background.
+- **Camera logic.** When the page reads as a physical surface (the runway), everything moves 1:1 with the camera. Parallax is reserved for scenes with real depth (the hero).
+- **Sharp corners.** Radii are small or zero. Round shapes are only for the cursor and small controls. Soft rounded cards are banned.
+
+## Typography
+
+- The **display serif** does the heavy lifting at editorial scale. Size contrast between display and body is dramatic. Scale single words within a line (for example a tiny "small", an oversized "BIG") to carry meaning.
+- **Body sans** is for reading text and UI copy only.
+- **Mono** is for metadata, labels, filter pills, bracketed section markers and cursor labels. Usually uppercase, with open tracking.
+- Libre Baskerville has deep descenders. Masked reveals need extra bottom padding so they don't clip.
+
+## Colour usage
+
+- The red accent is for intent and emphasis: underlines, the accent wave, hover states, the close button and the submit wipe. It is never used for large fills, except the submit wipe as a deliberate climax.
+- Gold is rare: a highlight, not a second accent.
+- Frosted glass stays within the palette and is always tested against the real content behind it.
+
+## Components
+
+- **`<industrial-btn>`** is the only button. It's a web component with frosted glass, an animated SVG and a cursor-tracking ripple. Don't build ad-hoc buttons.
+- **Custom cursor:** set labels with `data-cursor`. Any overlay that closes must reset the cursor state.
+- **Detail overlay:** the one full-screen viewer for all media. Open it with the `open-video-detail` event.
+- **Inline inputs:** fixed `ch`-width text inputs inside a sentence. The sentence layout never reflows while typing.
+
+## Interaction and motion
+
+- Nearly every element reacts: to scroll, the pointer, or both. Motion never costs frame rate. Profile anything WebGL-heavy.
+- Each animation has its own curve and duration. Curves come from the tokens (CSS) or are chosen per animation (GSAP).
+- Reveals vary: mask wipes, circular reveals, trim-path draws, Flip flights, staggered grid sweeps. Never uniform fade-ups.
+- Staggers follow on-screen position, not DOM order.
+- Overlays close with the red logo button, and later with Escape as well. Closing restores the scroll position and the cursor state.
