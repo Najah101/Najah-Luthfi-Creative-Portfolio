@@ -54,7 +54,7 @@
   flex: 0 0 auto;
   height: 60vh;
   aspect-ratio: 3 / 4;
-  border-radius: 6px;
+  border-radius: var(--radius-none);
   /* 2px outline thickness */
   padding: 2px;
   background: transparent;

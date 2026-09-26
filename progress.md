@@ -94,3 +94,7 @@ LEARNED: Ran Vite init inside a non-empty directory → generate into a temp fol
 ---
 
 2026-09-26 | opus | project init protocol: rewrote GEMINI.md, added design.md, design-tokens.css, PLAN.md, progress.md, rewrote WAYFINDER.md, retired LEARNINGS.md | docs only, no site code touched; awaiting approval
+2026-09-26 | gemini | token consolidation & recolour (Phase 1) | done. Wired design-tokens.css, replaced hardcoded values (#BB342F, fonts, radii, soft shadows) with tokens, removed tokens.css. Flagged off-palette colors.
+
+### Open items (Phase 1 flags)
+LEARNED: The following off-palette hex colors remain hardcoded in the codebase and should be addressed/approved by Najah: #FFFFFF (and #fff/white), #000000 (and #000/black), #FFDE00, #F4F5F4, #1A1A1A (and #1a1a1a).

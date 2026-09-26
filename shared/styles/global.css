@@ -3,7 +3,7 @@
 */
 
 @import './reset.css';
-@import './tokens.css';
+@import '../../design-tokens.css';
 
 html {
   font-size: 16px;
