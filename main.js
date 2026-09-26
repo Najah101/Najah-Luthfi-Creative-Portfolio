@@ -16,6 +16,7 @@ import { initViewAllStills } from './sections/stills/view-all-stills.js'
 import { initContact } from './sections/contact/contact.js'
 import { initInteractiveBg } from './shared/effects/interactive-bg.js'
 import { initNav } from './shared/nav/nav.js'
+import { initDetailOverlay } from './shared/detail-overlay/detail-overlay.js'
 import { initCursor } from './shared/cursor/cursor.js'
 import './shared/components/industrial-btn.js'
 
@@ -38,6 +39,7 @@ console.log("App initialized with GSAP and Lenis.")
 // Initialize Sections
 initCursor();
 initNav()
+initDetailOverlay();
 initHero('hero', lenis);
 initVideos(lenis);
 initViewAll(lenis);
