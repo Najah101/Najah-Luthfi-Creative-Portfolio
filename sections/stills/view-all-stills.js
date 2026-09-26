@@ -49,7 +49,7 @@ export function initViewAllStills(lenis) {
         vec3 minorLineColor = vec3(0.808, 0.816, 0.808); // #CED0CE (Dust grey)
         vec3 majorLineColor = vec3(0.70, 0.71, 0.70); // Darker shade for large squares
         vec3 crosshairBaseColor = vec3(0.60, 0.60, 0.60); // Darker base for crosshairs
-        vec3 crosshairHoverColor = vec3(0.733, 0.204, 0.184); // #BB342F (Tomato Jam)
+        vec3 crosshairHoverColor = vec3(0.639, 0.176, 0.161); // #A32D29 (Brown Red)
         
         // Draw minor grid lines
         vec2 minorUV = fract(px / smallGrid);

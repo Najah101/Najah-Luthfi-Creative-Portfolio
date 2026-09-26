@@ -56,7 +56,7 @@
   left: 50%;
   transform: translate(-50%, -50%);
   color: #fff;
-  font-family: 'Space Mono', monospace;
+  font-family: var(--font-mono);
   font-weight: 600;
   font-size: 8.4px;
   text-transform: uppercase;

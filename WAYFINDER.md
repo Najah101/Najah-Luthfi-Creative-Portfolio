@@ -10,7 +10,7 @@ Last verified against the file tree: 2026-09-26.
 
 ## Agent docs (repo root)
 
-- **Law:** `GEMINI.md` (CLAUDE.md just imports it). **Plan + approval gate:** `PLAN.md`. **Log + LEARNED lines:** `progress.md`. **Design rules:** `design.md`. **Design values:** `design-tokens.css`. That last one is not imported by the site yet; PLAN.md Phase 1 wires it in.
+- **Law:** `GEMINI.md` (CLAUDE.md just imports it). **Plan + approval gate:** `PLAN.md`. **Log + LEARNED lines:** `progress.md`. **Design rules:** `design.md`. **Design values:** `design-tokens.css`. Imported in `global.css`.
 - `CHECKLIST.md` is Najah's personal reminder list. Agents don't edit it. `Project_Overview.md` is a portfolio write-up, not an agent doc.
 
 ## Bootstrap
@@ -21,8 +21,8 @@ Last verified against the file tree: 2026-09-26.
 
 ## Shared
 
-- **Tokens (live):** `/shared/styles/tokens.css` → `:root`. The current palette uses `--color-tomato-jam` and `--color-carbon-black`. Many sections hardcode hex values instead. To be replaced by `/design-tokens.css` in PLAN.md Phase 1.
-- **Global CSS:** `/shared/styles/global.css` imports `reset.css` and `tokens.css`, sets base type, `#app { overflow: clip }` and the `#global-interactive-bg` canvas position.
+- **Tokens:** `/design-tokens.css` → `:root`. The single source of truth for the palette and type scale.
+- **Global CSS:** `/shared/styles/global.css` imports `reset.css` and `../../design-tokens.css`, sets base type, `#app { overflow: clip }` and the `#global-interactive-bg` canvas position.
 - **Nav:** `/shared/nav/nav.js` → `initNav()`. The markup is in `index.html` `#main-nav`. It listens for `viewAllStateChange` and `detailStateChange` and turns the logo into the red close button `.is-close-btn` while an overlay is open.
 - **Cursor:** `/shared/cursor/cursor.js` → `initCursor()`. Labels come from `data-cursor` attributes. The lerp is frame-rate independent (`gsap.ticker.deltaRatio()`). Overlays must clear its state when they close.
 - **Button:** `/shared/components/industrial-btn.js` → `class IndustrialButton`, registered as `<industrial-btn>` (L61). Frosted glass, animated SVG and a ripple that follows the cursor.
