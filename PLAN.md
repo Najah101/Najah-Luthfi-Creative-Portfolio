@@ -398,6 +398,17 @@ Mirror the links into an undirected edge set and ignore unknown ids. The drafts 
 
 **Content Najah supplies** (placeholders until then): intro line, origin story split into 2–3 scenes, 4 roles (org, role, years, Instagram link where there is one), the final skills list.
 
+## Phase 6b: Scroll rail "The Timeline" [O] (Najah asked 2026-09-27; prototype first)
+
+**Concept.** The native scrollbar is replaced by a vertical NLE timeline on the right edge, always visible. Track V1 shows the five main sections (Home, Works, Stills, Contact, About) as clips, with About's parts (Scenes, Experience, Skills, Tagline; About itself is the slate) as ticks inside its clip. Track V2 shows the two View All overlays as clips layered beside their parent. The red playhead hops onto V2 while an overlay is open, and leaves a tick on V1 where you were. The rail flips its ink on the Alabaster runway and contact. It opens as the pointer comes within reach of the right edge: a scrim fades in and the labels rise out of masks, staggered outward from the pointer. Simplified after Najah's first look (2026-09-27): no timecode, readout, preview text or index numbers; every clip is the same length and the About ticks are evenly spaced. Second pass: the labels are one evenly spaced list centred against the rail, not tied to clip positions, the active label turns accent red with no size change, subs are one type step smaller, and the rail has equal space above and below. Hover shows a magnetic scrub preview. Click to jump, drag to scrub, keyboard buttons, reduced motion supported.
+
+- [x] Prototype: `prototypes/scroll-rail/` (`scroll-rail.js` + `.css` written as the real module, `index.html` mock page with the real scroll shapes and a tuning panel on `S`)
+- [ ] Najah checks the prototype in the dev run and tunes it (proximity, magnet, gaps, idle dim) → COPY VALUES into `RAIL_DEFAULTS`
+- [x] Contract first (GEMINI.md): `scrollMarks` `{ owner, marks: [{ id, y }] }` after each ScrollTrigger refresh (hero: home/works; contact: stills/runway/contact; about: about + about-slate…about-tagline from `stops`); `viewAllStateChange` gains `id`; new `open-view-all` `{ id }` handled by both view-all overlays
+- [x] Port to `/shared/scroll-rail/`, init from `main.js`, CSS `<link>` in `index.html`, hide the native scrollbar in `global.css`. The light switch uses contact's measured `runway` mark instead of a tuned fraction
+- [x] Opus review (contract change: additive only; nav ignores `id`); `npm run build`; headless load has no console errors and the rail gets all marks
+- [ ] Najah checks the live rail in the dev run: surface flip on the runway, ALL WORKS / ALL STILLS from anywhere, jumps into About's stops, drag through the pins
+
 ## Phase 7: Real content [G + Najah]
 
 - [ ] Replace placeholder projects, the "Generated Image" stills and placeholder copy with final work
