@@ -251,7 +251,8 @@ export function initAbout(lenis) {
   // --------------------------------------------------------------------------
   // A shot is one place the stepper lands and what the frame hugs there. Panel shots
   // land with the panel's top at the top of the viewport; the three story paragraphs
-  // share one tall part and land with each paragraph at the vertical centre.
+  // share one tall part and land with each paragraph as close to the vertical
+  // centre as the part allows.
   // `frame` returns the content's untransformed rect in viewport coordinates: text
   // shots hug the actual glyph lines, box shots hug the listed elements.
   // Each shot's ease is the frame's move *into* that shot.
@@ -440,9 +441,19 @@ export function initAbout(lenis) {
     const H = window.innerHeight;
     const aboutTop = docTop(section);
     const rects = shots.map(shot => shot.frame());
-    stops = [aboutTop - H, ...shots.map((shot, i) => shot.centre
-      ? rects[i].top + window.scrollY + rects[i].height / 2 - H / 2
-      : docTop(shot.el))];
+    stops = [aboutTop - H, ...shots.map((shot, i) => {
+      if (!shot.centre) return docTop(shot.el);
+      // Centre the paragraph, but never let the camera leave its part, and never let
+      // the paragraph rise higher in the viewport than the first one sits naturally
+      // (below the header + the standard gap), which only bites on short viewports.
+      const part = shot.el.closest('.about-part');
+      const partTop = docTop(part);
+      const container = shot.el.parentElement;
+      const headroom = container.offsetTop + parseFloat(getComputedStyle(container).paddingTop);
+      const paraTop = rects[i].top + window.scrollY;
+      const centred = Math.min(paraTop + rects[i].height / 2 - H / 2, paraTop - headroom);
+      return Math.max(partTop, Math.min(partTop + part.offsetHeight - H, centred));
+    })];
     // Show the frame once the wipe has covered the middle of the screen, not while
     // the contact runway still fills most of it
     frameActiveY = aboutTop - H * 0.35;

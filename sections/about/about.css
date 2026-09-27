@@ -304,28 +304,20 @@
 }
 
 /* --------------------------------------------------------------------------
-   Part 2: Origin Story as Scenes. One tall part; the stepper lands with each
-   paragraph at the vertical centre. Half-viewport padding above the first and below
-   the last paragraph lets both reach the centre without the neighbouring parts
-   showing; the gap lets neighbouring paragraphs peek in at the frame edges.
+   Part 2: Origin Story as Scenes. One tall part with the same padding as every
+   other part; the stepper centres each paragraph, clamped so the camera never
+   leaves the part (so the first lands under the header, the last above the rule).
+   The gap lets neighbouring paragraphs peek in at the frame edges.
    -------------------------------------------------------------------------- */
 .about-scenes {
   height: auto;
-}
-
-/* Centring the first paragraph scrolls the part's top away, so its header rides along */
-.about-scenes .about-part-header {
-  position: sticky;
-  top: calc(var(--nav-height) + var(--space-xs));
-  z-index: 2;
-  background-color: var(--color-cod-gray);
 }
 
 .scenes-container {
   display: flex;
   flex-direction: column;
   gap: 24vh;
-  padding: 50vh 0;
+  padding-top: var(--space-lg);
 }
 
 .scene-item {
