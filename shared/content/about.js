@@ -9,7 +9,8 @@ export const experience = [
     role: 'Filmmaker & Editor',
     start: 2024,
     end: null,
-    link: 'https://www.instagram.com/najaahluthfi/'
+    link: 'https://www.instagram.com/najaahluthfi/',
+    description: 'Shooting and cutting brand films, music videos and short docs end to end, from the first call sheet to the final grade.'
   },
   {
     id: 'creative-studio',
@@ -17,7 +18,8 @@ export const experience = [
     role: 'Lead Video Editor',
     start: 2023,
     end: 2024,
-    link: null
+    link: null,
+    description: 'Led the edit on campaign spots and social cutdowns, shaping pace and structure with directors and handing off locked cuts to colour and sound.'
   },
   {
     id: 'production-house',
@@ -25,7 +27,8 @@ export const experience = [
     role: 'Director of Photography',
     start: 2022,
     end: 2023,
-    link: 'https://www.instagram.com/najaahluthfi/'
+    link: 'https://www.instagram.com/najaahluthfi/',
+    description: 'Lit and shot commercial and event work, building the look on set so the edit and grade had something to push against.'
   },
   {
     id: 'media-lab',
@@ -33,7 +36,8 @@ export const experience = [
     role: 'Assistant Editor & Colorist',
     start: 2021,
     end: 2022,
-    link: null
+    link: null,
+    description: 'Organised footage, synced dailies and prepped timelines for the lead editor, then took first passes at colour on short-form pieces.'
   }
 ];
 
