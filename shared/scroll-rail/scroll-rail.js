@@ -17,12 +17,14 @@ import gsap from 'gsap';
 // Structure and labels only; y positions arrive through `scrollMarks`.
 // A section starts at the mark with its own id and ends where the next one starts
 // (the last one at its `end` mark). `lightAt` = the mark from which the page under
-// the rail is Alabaster, until the section ends.
+// the rail is Alabaster, until the section ends. `jump` = the mark clicking the
+// section lands on, when that isn't its start.
 export const RAIL_MAP = [
   { id: 'home', label: 'Home' },
   { id: 'works', label: 'Works', overlay: { id: 'works', label: 'All Works' } },
   { id: 'stills', label: 'Stills', lightAt: 'runway', overlay: { id: 'stills', label: 'All Stills' } },
-  { id: 'contact', label: 'Contact', lightAt: 'contact' },
+  // Runs through About's wipe; clicking it lands on the form fully on screen
+  { id: 'contact', label: 'Contact', lightAt: 'contact', jump: 'contact-form' },
   {
     id: 'about', label: 'About', end: 'about-tagline',
     subs: [
@@ -41,8 +43,7 @@ export const RAIL_DEFAULTS = {
   gap: 6,               // px between clips on V1
   laneGap: 10,          // px from V1 to V2
   idleAlpha: 0.4,       // track opacity when nothing has moved for idleDelay
-  idleDelay: 1400,      // ms
-  linger: 700           // ms the open rail waits after the pointer leaves
+  idleDelay: 1400       // ms
 };
 
 const OVERLAY_CLOSERS = { works: 'closeViewAll', stills: 'closeViewAllStills' };
@@ -186,10 +187,13 @@ export function initScrollRail(lenis, { map = RAIL_MAP, settings = {} } = {}) {
       seg.p1 = cursor + len;
       cursor = seg.p1 + s.gap;
 
-      // Sub stops sit at equal steps inside the clip, clear of both ends.
-      // A sub on the clip's own start or end y replaces that end knot.
+      // Sub stops sit at equal steps inside the clip, clear of its start. When the
+      // last sub is the section's end (About's tagline) it sits on the clip's end,
+      // so the clip stops at that tick instead of running on past it.
       const subYs = seg.subs.map(sub => marks.get(sub.marks[0])).filter(y => y !== undefined);
-      const knots = subYs.map((y, k) => ({ y, p: seg.p0 + (k + 1) / (subYs.length + 1) * len }));
+      const endsOnSub = subYs.length && subYs[subYs.length - 1] >= seg.y1;
+      const steps = subYs.length + (endsOnSub ? 0 : 1);
+      const knots = subYs.map((y, k) => ({ y, p: seg.p0 + (k + 1) / steps * len }));
       if (!knots.length || knots[0].y > seg.y0) knots.unshift({ y: seg.y0, p: seg.p0 });
       if (knots[knots.length - 1].y < seg.y1) knots.push({ y: seg.y1, p: seg.p1 });
       knots.forEach(({ y, p }) => { Y.push(y); P.push(p); });
@@ -225,6 +229,7 @@ export function initScrollRail(lenis, { map = RAIL_MAP, settings = {} } = {}) {
     root.style.setProperty('--lane-gap', `${s.laneGap}px`);
     root.style.setProperty('--idle-alpha', s.idleAlpha);
     lastRendered.p = -1;
+    if (isOpen) measureLabels();
   }
 
   function yToP(y) {
@@ -282,7 +287,11 @@ export function initScrollRail(lenis, { map = RAIL_MAP, settings = {} } = {}) {
     lenis.scrollTo(y, { duration, easing: expoInOut, immediate: reduceMotion, force: true, onComplete: () => then?.() });
   }
 
-  const jumpToSection = (i) => ready && scrollToY(segs[i].y0);
+  function jumpToSection(i) {
+    if (!ready) return;
+    const seg = segs[i];
+    scrollToY(seg.jump && marks.has(seg.jump) ? marks.get(seg.jump) : seg.y0);
+  }
   const jumpToMark = (id) => ready && marks.has(id) && scrollToY(marks.get(id));
 
   function openOverlay(i) {
@@ -314,7 +323,8 @@ export function initScrollRail(lenis, { map = RAIL_MAP, settings = {} } = {}) {
   // --------------------------------------------------------------------------
   let pointer = { x: -1, y: -1, inside: false };
   let wake = 0, wakeTarget = 0;        // continuous 0..1: brightens the tracks
-  let isOpen = false, closeTimer = null;
+  let isOpen = false;
+  let labelsBox = null;                // union of the label rects, measured on reveal
   let ghostP = 0, ghostTarget = null;  // rail px, null = hidden
   let drag = null;
 
@@ -334,9 +344,11 @@ export function initScrollRail(lenis, { map = RAIL_MAP, settings = {} } = {}) {
     const inBand = pointer.inside && pointer.y >= b.top - 40 && pointer.y <= b.bottom + 40;
     wakeTarget = inBand ? gsap.utils.clamp(0, 1, (s.proximity - d) / (s.proximity * 0.6)) : 0;
 
-    // Opening needs the pointer close; staying open only needs it over the label column
-    const keep = isOpen && inBand && d < labelsEl.offsetWidth + 72;
-    if (wakeTarget > 0.5 || keep || drag || root.matches(':focus-within')) setOpen(true);
+    // Opening needs the pointer close to the edge; staying open needs it on the labels
+    // themselves (not the empty column around them), so leaving drops them at once
+    const keep = isOpen && labelsBox && pointer.inside
+      && pointer.x >= labelsBox.left && pointer.y >= labelsBox.top && pointer.y <= labelsBox.bottom;
+    if (wakeTarget > 0.5 || keep || drag || keyboardFocus()) setOpen(true);
     else setOpen(false);
 
     const overTrack = inBand && d <= hit.offsetWidth && pointer.y >= b.top && pointer.y <= b.bottom;
@@ -353,18 +365,26 @@ export function initScrollRail(lenis, { map = RAIL_MAP, settings = {} } = {}) {
   }
 
   function setOpen(open) {
-    if (open) {
-      clearTimeout(closeTimer);
-      closeTimer = null;
-      if (!isOpen) reveal();
-    } else if (isOpen && !closeTimer) {
-      closeTimer = setTimeout(() => { closeTimer = null; conceal(); }, s.linger);
-    }
+    if (open && !isOpen) reveal();
+    else if (!open && isOpen) conceal();
+  }
+
+  // The labels sit in masks, so the buttons' boxes don't move while they rise.
+  // Padded so the gap between the list and the bar's hit strip still counts.
+  function measureLabels() {
+    const rects = allLabels().map(btn => btn.getBoundingClientRect());
+    const PAD = 12;
+    labelsBox = {
+      left: Math.min(...rects.map(r => r.left)) - PAD,
+      top: Math.min(...rects.map(r => r.top)) - PAD,
+      bottom: Math.max(...rects.map(r => r.bottom)) + PAD
+    };
   }
 
   function reveal() {
     isOpen = true;
     root.classList.add('is-open');
+    measureLabels();
     // Labels rise out of their masks outward from the pointer, not in DOM order
     const byDistance = allLabels()
       .map(btn => { const r = btn.getBoundingClientRect(); return { btn, d: Math.abs(r.top + r.height / 2 - pointer.y) }; })
@@ -377,12 +397,15 @@ export function initScrollRail(lenis, { map = RAIL_MAP, settings = {} } = {}) {
   function conceal() {
     isOpen = false;
     root.classList.remove('is-open');
-    // Everything drops together: closing is a cut, opening is the reveal
-    gsap.to(allLabels().map(labelText), { yPercent: 110, duration: reduceMotion ? 0 : 0.32, ease: 'power3.in', overwrite: true });
-    gsap.to(scrim, { opacity: 0, duration: 0.32, ease: 'power3.in', overwrite: true });
+    // Everything drops together and fast: closing is a cut, opening is the reveal
+    gsap.to(allLabels().map(labelText), { yPercent: 110, duration: reduceMotion ? 0 : 0.16, ease: 'power2.in', overwrite: true });
+    gsap.to(scrim, { opacity: 0, duration: 0.2, ease: 'power2.in', overwrite: true });
   }
 
-  root.addEventListener('focusin', () => setOpen(true));
+  // Only keyboard focus holds the rail open. A mouse click also focuses the label,
+  // but :focus-visible stays off for it, so the pointer alone decides.
+  const keyboardFocus = () => !!root.querySelector(':focus-visible');
+  root.addEventListener('focusin', () => { if (keyboardFocus()) setOpen(true); });
   root.addEventListener('focusout', () => requestAnimationFrame(updateProximity));
 
   hit.addEventListener('pointerdown', (e) => {

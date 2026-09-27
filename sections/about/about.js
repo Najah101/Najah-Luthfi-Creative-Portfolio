@@ -864,7 +864,8 @@ export function initAbout(lenis) {
     }
     lightTl.progress(frameProgress);
 
-    // Scroll rail landmarks (GEMINI.md contract): About starts on the slate, one mark per shot
+    // Scroll rail landmarks (GEMINI.md contract): About starts where the wipe lands
+    // on the slate (stops[1]); the wipe itself belongs to Contact. One mark per shot
     window.dispatchEvent(new CustomEvent('scrollMarks', {
       detail: {
         owner: 'about',

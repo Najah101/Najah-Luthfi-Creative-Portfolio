@@ -213,7 +213,8 @@
       ScrollTrigger.addEventListener('refresh', () => {
         emit('hero', [{ id: 'home', y: 0 }, { id: 'works', y: hero.end }]);
         const rs = runwayTl.scrollTrigger;
-        emit('contact', [{ id: 'stills', y: rs.start }, { id: 'runway', y: rs.start + 0.35 * (rs.end - rs.start) }, { id: 'contact', y: rs.end }]);
+        // Mock track = 3 panels over a 200vw pan: stills leave the frame halfway
+        emit('contact', [{ id: 'stills', y: rs.start }, { id: 'runway', y: rs.start + 0.35 * (rs.end - rs.start) }, { id: 'contact', y: rs.start + 0.5 * (rs.end - rs.start) }, { id: 'contact-form', y: rs.end }]);
         stops = parts.map(p => p.getBoundingClientRect().top + window.scrollY);
         emit('about', [{ id: 'about', y: stops[0] }, ...parts.map((p, i) => ({ id: p.dataset.mark, y: stops[i] }))]);
       });
@@ -276,8 +277,7 @@
         { key: 'gap', min: 0, max: 20, step: 1 },
         { key: 'laneGap', min: 6, max: 24, step: 1 },
         { key: 'idleAlpha', min: 0.1, max: 1, step: 0.05 },
-        { key: 'idleDelay', min: 300, max: 5000, step: 100 },
-        { key: 'linger', min: 0, max: 2000, step: 50 }
+        { key: 'idleDelay', min: 300, max: 5000, step: 100 }
       ];
       const get = (k) => rail.settings[k];
       const toPatch = (k, v) => ({ [k]: v });
