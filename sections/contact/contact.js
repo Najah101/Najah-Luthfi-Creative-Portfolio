@@ -266,11 +266,23 @@ export function initContact(lenis) {
     }
   });
 
+  // Stills parallax: while the runway slides over it, stills is held back by this
+  // fraction of the pan, so it drifts left slower than the runway arrives. The runway
+  // is opaque and later in the DOM, so it covers what stills leaves behind. The lag
+  // is capped at one viewport of pan: by then the runway covers the whole screen.
+  const STILLS_LAG = 0.45;
+
   // Track translates uniformly — camera dolly across the world
   tl.to(track, {
     x: getScrollAmount,
     ease: 'none',
-    duration: 10
+    duration: 10,
+    onUpdate: () => {
+      const panX = -gsap.getProperty(track, 'x');
+      const lead = Math.max(0, stills.offsetWidth - window.innerWidth);
+      const overlap = gsap.utils.clamp(0, window.innerWidth, panX - lead);
+      gsap.set(stills, { x: overlap * STILLS_LAG });
+    }
   }, 0);
 
   // Initial check once DOM is ready
