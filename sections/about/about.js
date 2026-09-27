@@ -7,29 +7,6 @@ import { experience, skills } from '../../shared/content/about.js';
 
 gsap.registerPlugin(ScrollTrigger, Flip, SplitText, CustomEase);
 
-// SVG line glyphs in currentColor for skills with null abbr (GEMINI.md contract)
-const SKILL_ICONS = {
-  'colour-grading': `
-    <svg class="skill-glyph" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" aria-label="Colour Grading Vectorscope">
-      <circle cx="12" cy="12" r="9" />
-      <line x1="12" y1="3" x2="12" y2="21" stroke-dasharray="2 2" />
-      <line x1="3" y1="12" x2="21" y2="12" stroke-dasharray="2 2" />
-      <rect x="9.5" y="9.5" width="5" height="5" transform="rotate(45 12 12)" />
-    </svg>
-  `,
-  'sound-design': `
-    <svg class="skill-glyph" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" aria-label="Sound Design Waveform">
-      <line x1="3" y1="12" x2="3" y2="12" stroke-width="2" />
-      <line x1="6" y1="8" x2="6" y2="16" />
-      <line x1="9" y1="5" x2="9" y2="19" />
-      <line x1="12" y1="2" x2="12" y2="22" />
-      <line x1="15" y1="6" x2="15" y2="18" />
-      <line x1="18" y1="9" x2="18" y2="15" />
-      <line x1="21" y1="12" x2="21" y2="12" stroke-width="2" />
-    </svg>
-  `
-};
-
 export function initAbout(lenis) {
   const section = document.getElementById('about');
   if (!section) return;
@@ -479,53 +456,107 @@ export function initAbout(lenis) {
   }
 
   // --------------------------------------------------------------------------
-  // 2. Populate Skills Cluster from skills data (with GSAP Flip hover)
+  // 2. Populate Skills Cubes in 3 Rows (AI / Core / Craft) with GSAP Flip Hover (Revision 5)
   // --------------------------------------------------------------------------
   if (skillsCluster) {
-    skillsCluster.innerHTML = '';
+    skillsCluster.innerHTML = `
+      <div class="skill-row skill-row-ai" data-group="ai"></div>
+      <div class="skill-row skill-row-core" data-group="core"></div>
+      <div class="skill-row skill-row-craft" data-group="craft"></div>
+    `;
+
+    const aiRowEl = skillsCluster.querySelector('.skill-row-ai');
+    const coreRowEl = skillsCluster.querySelector('.skill-row-core');
+    const craftRowEl = skillsCluster.querySelector('.skill-row-craft');
+
+    const rowMap = {
+      ai: aiRowEl,
+      core: coreRowEl,
+      craft: craftRowEl
+    };
+
     skills.forEach((skill) => {
-      const tile = document.createElement('div');
-      tile.className = 'skill-tile';
-      tile.dataset.skillId = skill.id;
+      const targetRow = rowMap[skill.group] || coreRowEl;
+      const cube = document.createElement('div');
+      cube.className = 'skill-cube';
+      cube.dataset.skillId = skill.id;
 
       let visualHtml = '';
-      if (skill.abbr) {
-        visualHtml = `<span class="skill-abbr">${skill.abbr}</span>`;
-      } else if (skill.icon && SKILL_ICONS[skill.icon]) {
-        visualHtml = SKILL_ICONS[skill.icon];
+      if (skill.icon) {
+        visualHtml = `<span class="skill-icon" style="-webkit-mask-image: url('${skill.icon}'); mask-image: url('${skill.icon}');"></span>`;
+      } else {
+        visualHtml = `<span class="skill-abbr">${skill.abbr || ''}</span>`;
       }
 
-      tile.innerHTML = `
-        <div class="skill-tile-content">
-          <div class="skill-visual">${visualHtml}</div>
-          <span class="skill-name">${skill.name}</span>
+      cube.innerHTML = `
+        <div class="skill-cube-inner">
+          <div class="skill-cube-content">
+            <div class="skill-visual">${visualHtml}</div>
+            <span class="skill-name">${skill.name}</span>
+          </div>
         </div>
       `;
 
-      // Flip expansion on hover pushing neighbours aside (LEARNED: don't set width on Flip items)
-      tile.addEventListener('mouseenter', () => {
-        const allTiles = skillsCluster.querySelectorAll('.skill-tile');
-        const state = Flip.getState(allTiles);
-        tile.classList.add('is-expanded');
-        Flip.from(state, {
-          duration: 0.38,
-          ease: 'power3.out',
-          absolute: false
+      targetRow.appendChild(cube);
+    });
+
+    // Row-scoped Flip hover that kills the previous Flip to eliminate any glitching/looping
+    const activeRowFlips = new Map();
+    const allRows = [aiRowEl, coreRowEl, craftRowEl].filter(Boolean);
+
+    allRows.forEach((rowEl) => {
+      const cubesInRow = rowEl.querySelectorAll('.skill-cube');
+
+      cubesInRow.forEach((cube) => {
+        cube.addEventListener('mouseenter', () => {
+          const state = Flip.getState(cubesInRow);
+
+          const runningTween = activeRowFlips.get(rowEl);
+          if (runningTween) {
+            runningTween.kill();
+          }
+
+          cubesInRow.forEach(c => {
+            if (c !== cube) c.classList.remove('is-expanded');
+          });
+          cube.classList.add('is-expanded');
+
+          const tween = Flip.from(state, {
+            duration: 0.38,
+            ease: 'power3.out',
+            absolute: false,
+            onComplete: () => {
+              if (activeRowFlips.get(rowEl) === tween) {
+                activeRowFlips.delete(rowEl);
+              }
+            }
+          });
+          activeRowFlips.set(rowEl, tween);
+        });
+
+        cube.addEventListener('mouseleave', () => {
+          const state = Flip.getState(cubesInRow);
+
+          const runningTween = activeRowFlips.get(rowEl);
+          if (runningTween) {
+            runningTween.kill();
+          }
+
+          cube.classList.remove('is-expanded');
+
+          const tween = Flip.from(state, {
+            duration: 0.3,
+            ease: 'power2.inOut',
+            absolute: false,
+            onComplete: () => {
+              if (activeRowFlips.get(rowEl) === tween) {
+                activeRowFlips.delete(rowEl);
+              }
+            }
+          });
+          activeRowFlips.set(rowEl, tween);
         });
       });
-
-      tile.addEventListener('mouseleave', () => {
-        const allTiles = skillsCluster.querySelectorAll('.skill-tile');
-        const state = Flip.getState(allTiles);
-        tile.classList.remove('is-expanded');
-        Flip.from(state, {
-          duration: 0.32,
-          ease: 'power3.out',
-          absolute: false
-        });
-      });
-
-      skillsCluster.appendChild(tile);
     });
   }
 
@@ -657,7 +688,7 @@ export function initAbout(lenis) {
     { el: q('.scene-2'), centre: true, frame: textOf('.scene-2'), label: 'SC 02 // UK', ease: 'power3.out' },       // cut on action
     { el: q('.scene-3'), centre: true, frame: textOf('.scene-3'), label: 'SC 03 // THE CUT', ease: 'expo.out' },
     { el: q('#about-edl'), frame: () => boxBounds([q('.edl-table-wrap')]), label: `EXPERIENCE // ${String(experience.length).padStart(2, '0')} ENTRIES`, ease: 'power2.inOut' },  // logging
-    { el: q('#about-skills'), frame: () => boxBounds(section.querySelectorAll('.skill-tile')), label: 'BIN // TOOLKIT', ease: 'back.out(1.2)' },  // into the bin
+    { el: q('#about-skills'), frame: () => boxBounds([q('.skills-cluster')]), label: 'BIN // TOOLKIT', ease: 'back.out(1.2)' },  // into the bin
     { el: q('#about-tagline'), frame: textOf('.tagline-editorial'), label: 'MASTER // 2.39:1', ease: 'power3.in' }  // letterbox
   ];
 
@@ -974,27 +1005,67 @@ export function initAbout(lenis) {
   }
 
   // --------------------------------------------------------------------------
-  // 7. 3 → 4 Into the Bin: Skills Cluster Slide Up
+  // 7. 3 → 4 Into the Bin: Skills Cubes Centre-Out Drop-In (Revision 5)
   // --------------------------------------------------------------------------
-  const skillTiles = skillsCluster ? skillsCluster.querySelectorAll('.skill-tile') : [];
-  if (skillTiles.length > 0 && skillsCluster) {
+  const skillCubes = skillsCluster ? [...skillsCluster.querySelectorAll('.skill-cube')] : [];
+  if (skillCubes.length > 0 && skillsCluster) {
+    const innerWrappers = skillCubes.map(c => c.querySelector('.skill-cube-inner')).filter(Boolean);
+    gsap.set(innerWrappers, { y: -36, opacity: 0, scale: 0.85 });
+
     ScrollTrigger.create({
-      trigger: skillsCluster,
+      trigger: section.querySelector('#about-skills'),
       start: 'top 75%',
+      once: true,
       onEnter: () => {
-        gsap.fromTo(skillTiles,
-          { y: 32, opacity: 0 },
-          {
+        const coreRow = skillsCluster.querySelector('.skill-row-core');
+        const aiRow = skillsCluster.querySelector('.skill-row-ai');
+        const craftRow = skillsCluster.querySelector('.skill-row-craft');
+
+        const coreInners = coreRow ? [...coreRow.querySelectorAll('.skill-cube-inner')] : [];
+        const aiInners = aiRow ? [...aiRow.querySelectorAll('.skill-cube-inner')] : [];
+        const craftInners = craftRow ? [...craftRow.querySelectorAll('.skill-cube-inner')] : [];
+
+        const tl = gsap.timeline();
+
+        // 1. Core row first, from middle cube outward
+        coreInners.forEach((inner, i) => {
+          const dist = Math.abs(i - (coreInners.length - 1) / 2);
+          const delay = dist * 0.055;
+          tl.to(inner, {
             y: 0,
             opacity: 1,
-            duration: 0.75,
-            ease: 'power3.out',
-            stagger: 0.04,
-            overwrite: 'auto'
-          }
-        );
+            scale: 1,
+            duration: 0.52,
+            ease: 'back.out(1.5)'
+          }, delay);
+        });
+
+        // 2. AI and Craft rows together, staggered from center outward
+        const outerStart = 0.12;
+        aiInners.forEach((inner, i) => {
+          const dist = Math.abs(i - (aiInners.length - 1) / 2);
+          const delay = outerStart + dist * 0.045;
+          tl.to(inner, {
+            y: 0,
+            opacity: 1,
+            scale: 1,
+            duration: 0.5,
+            ease: 'back.out(1.4)'
+          }, delay);
+        });
+
+        craftInners.forEach((inner, i) => {
+          const dist = Math.abs(i - (craftInners.length - 1) / 2);
+          const delay = outerStart + dist * 0.045;
+          tl.to(inner, {
+            y: 0,
+            opacity: 1,
+            scale: 1,
+            duration: 0.5,
+            ease: 'back.out(1.4)'
+          }, delay);
+        });
       }
-      // Stays revealed; no onLeaveBack cutting opacity to 0
     });
   }
 
