@@ -1,7 +1,14 @@
 /* ==========================================================================
    About Section ("Final Cut") Styles
-   Phase 6: Static layout & typography
    ========================================================================== */
+
+/* One gutter for every stop so the header rules, content edges and frame line up.
+   The fixed wipe copy lives outside the section, so it declares it too.
+   No spacing token covers a fluid page gutter (flagged in progress.md). */
+.about-section,
+.about-cut-slate {
+  --about-gutter: clamp(2.5rem, 6vw, 7rem);
+}
 
 .about-section {
   position: relative;
@@ -13,25 +20,38 @@
   z-index: 5;
 }
 
-/* Fixed Transition Slate Layer for Hard Cut (0ms instant cut from Contact) */
-.about-cut-slate {
+/* Fixed copy of the slate revealed by the angled wipe from the contact runway.
+   about.js drives clip-path from scroll progress; display/pointer-events follow it. */
+.about-cut-slate,
+.about-wipe-edge {
   position: fixed;
-  top: 0;
-  left: 0;
-  width: 100vw;
-  height: 100vh;
+  inset: 0;
+  visibility: hidden;
+  pointer-events: none;
+  will-change: clip-path;
+}
+
+.about-cut-slate {
+  z-index: 50;
   background-color: var(--color-cod-gray);
   color: var(--color-alabaster-grey);
-  z-index: 50;
-  display: none;
-  pointer-events: none;
-  box-sizing: border-box;
   overflow: hidden;
 }
 
-.about-cut-slate .about-slate {
-  width: 100vw;
-  height: 100vh;
+/* Text boxes on the wipe copy rise out of these masks (about.js wraps them) */
+.about-reveal-mask {
+  display: block;
+  overflow: hidden;
+}
+
+.about-reveal-mask > * {
+  display: block;
+}
+
+/* A red splice line that rides just ahead of the wipe front (same polygon, lifted a few px) */
+.about-wipe-edge {
+  z-index: 49;
+  background-color: var(--color-brown-red);
 }
 
 /* --------------------------------------------------------------------------
@@ -186,13 +206,17 @@
   user-select: none;
 }
 
-/* Shared Container for About Parts - Full Viewport */
+/* --------------------------------------------------------------------------
+   Stops: every part is exactly one viewport so the stepper lands on it cleanly.
+   Same padding everywhere: nav clearance on top (LEARNED), gutter on the sides.
+   -------------------------------------------------------------------------- */
 .about-part {
   position: relative;
   width: 100vw;
-  max-width: 100vw;
-  margin: 0;
-  padding: calc(var(--nav-height) + var(--space-xs)) clamp(2.5rem, 6vw, 7rem) var(--space-lg);
+  height: 100vh;
+  display: flex;
+  flex-direction: column;
+  padding: calc(var(--nav-height) + var(--space-xs)) var(--about-gutter) var(--space-lg);
   box-sizing: border-box;
   border-bottom: 1px solid color-mix(in srgb, var(--color-alabaster-grey) 12%, transparent);
 }
@@ -201,37 +225,22 @@
   border-bottom: none;
 }
 
-/* --------------------------------------------------------------------------
-   Part 1: Slate (Logo + Intro) - 1.0 Viewport
-   -------------------------------------------------------------------------- */
-.about-slate {
-  width: 100vw;
-  height: 100vh;
-  min-height: 100vh;
-  display: flex;
-  flex-direction: column;
-  padding-top: calc(var(--nav-height) + var(--space-xs));
-  padding-bottom: var(--space-lg);
-  padding-left: clamp(2.5rem, 6vw, 7rem);
-  padding-right: clamp(2.5rem, 6vw, 7rem);
-  box-sizing: border-box;
-  position: relative;
-}
-
-.slate-meta-bar {
+.about-part-header {
   display: flex;
   justify-content: space-between;
   align-items: center;
+  flex-shrink: 0;
   font-family: var(--font-mono);
   font-size: var(--text-label);
   letter-spacing: var(--tracking-label-wide);
   color: var(--color-dust-grey);
   border-bottom: 1px solid color-mix(in srgb, var(--color-alabaster-grey) 10%, transparent);
   padding-bottom: var(--space-sm);
-  margin-bottom: 0;
-  width: 100%;
 }
 
+/* --------------------------------------------------------------------------
+   Part 1: Slate (Logo + Intro)
+   -------------------------------------------------------------------------- */
 .slate-tc {
   color: var(--color-brown-red);
   font-variant-numeric: tabular-nums;
@@ -242,8 +251,7 @@
   grid-template-columns: 1.15fr 1fr;
   gap: clamp(2rem, 6vw, 6rem);
   align-items: center;
-  width: 100%;
-  margin: auto 0; /* Vertically centered in the 100vh frame! */
+  margin: auto 0;
 }
 
 .slate-logo-col {
@@ -265,22 +273,24 @@
   line-height: 1.6;
   color: var(--color-dust-grey);
   max-width: 46ch;
-  margin-bottom: var(--space-lg);
+  margin-bottom: var(--space-md);
 }
 
+/* fit-content keeps the rule above the specs inside the frame, which hugs the text */
 .slate-specs {
+  width: fit-content;
   display: flex;
   gap: var(--space-lg);
   font-family: var(--font-mono);
   font-size: var(--text-label);
   border-top: 1px solid color-mix(in srgb, var(--color-alabaster-grey) 8%, transparent);
-  padding-top: var(--space-md);
+  padding-top: var(--space-sm);
 }
 
 .spec-item {
   display: flex;
   flex-direction: column;
-  gap: 4px;
+  gap: var(--space-xs);
 }
 
 .spec-label {
@@ -294,37 +304,28 @@
 }
 
 /* --------------------------------------------------------------------------
-   Part 2: Origin Story as Scenes (Scene Chronology) - 1.5 Viewport Height
+   Part 2: Origin Story as Scenes. One tall part; the stepper lands with each
+   paragraph at the vertical centre. Half-viewport padding above the first and below
+   the last paragraph lets both reach the centre without the neighbouring parts
+   showing; the gap lets neighbouring paragraphs peek in at the frame edges.
    -------------------------------------------------------------------------- */
 .about-scenes {
-  width: 100vw;
-  height: 150vh;
-  min-height: 150vh;
-  display: flex;
-  flex-direction: column;
-  justify-content: space-between;
-  padding-top: calc(var(--nav-height) + var(--space-xs));
-  padding-bottom: var(--space-lg);
-  box-sizing: border-box;
+  height: auto;
 }
 
-.scenes-meta-bar {
-  font-family: var(--font-mono);
-  font-size: var(--text-label);
-  letter-spacing: var(--tracking-label-wide);
-  color: var(--color-dust-grey);
-  border-bottom: 1px solid color-mix(in srgb, var(--color-alabaster-grey) 10%, transparent);
-  padding-bottom: var(--space-sm);
-  margin-bottom: var(--space-xl);
-  width: 100%;
+/* Centring the first paragraph scrolls the part's top away, so its header rides along */
+.about-scenes .about-part-header {
+  position: sticky;
+  top: calc(var(--nav-height) + var(--space-xs));
+  z-index: 2;
+  background-color: var(--color-cod-gray);
 }
 
 .scenes-container {
   display: flex;
   flex-direction: column;
-  justify-content: space-around;
-  flex: 1;
-  width: 100%;
+  gap: 24vh;
+  padding: 50vh 0;
 }
 
 .scene-item {
@@ -343,7 +344,14 @@
   will-change: transform;
 }
 
-/* Asymmetric Offsets per Scene */
+/* SplitText line masks: extra room below each line for Libre Baskerville descenders
+   (LEARNED), cancelled by the negative margin so line spacing is unchanged */
+.scene-serif-text > * {
+  padding-bottom: 0.2em;
+  margin-bottom: -0.2em;
+}
+
+/* Asymmetric offsets per scene */
 .scene-1 {
   align-self: flex-start;
   max-width: 64ch;
@@ -385,39 +393,17 @@
   color: var(--color-alabaster-grey);
 }
 
+/* Motion blur while stepping between stops: about.js sets the filter only for the
+   duration of a step, so there's no filter cost at rest. */
+.about-part.is-stepping {
+  filter: url(#about-motion-blur);
+}
+
 /* --------------------------------------------------------------------------
-   Part 3: Experience as an EDL (Edit Decision List) - 1.0 Viewport
+   Part 3: Experience as an EDL (Edit Decision List)
    -------------------------------------------------------------------------- */
-.about-edl {
-  width: 100vw;
-  height: 100vh;
-  min-height: 100vh;
-  display: flex;
-  flex-direction: column;
-  justify-content: space-between;
-  padding-top: calc(var(--nav-height) + var(--space-xs));
-  padding-bottom: var(--space-lg);
-  box-sizing: border-box;
-}
-
-.edl-header-bar {
-  display: flex;
-  justify-content: space-between;
-  align-items: center;
-  font-family: var(--font-mono);
-  font-size: var(--text-label);
-  letter-spacing: var(--tracking-label-wide);
-  color: var(--color-dust-grey);
-  border-bottom: 1px solid color-mix(in srgb, var(--color-alabaster-grey) 10%, transparent);
-  padding-bottom: var(--space-sm);
-  margin-bottom: var(--space-lg);
-  width: 100%;
-}
-
 .edl-table-wrap {
-  width: 100%;
-  max-width: 1300px;
-  margin: auto auto;
+  margin: auto 0;
 }
 
 .edl-col-headers {
@@ -547,49 +533,17 @@
 }
 
 /* --------------------------------------------------------------------------
-   Part 4: Skills Cluster (Flip Animated) - 1.0 Viewport, Large Tactile Tiles
+   Part 4: Skills Cluster (Flip Animated)
    -------------------------------------------------------------------------- */
-.about-skills {
-  width: 100vw;
-  height: 100vh;
-  min-height: 100vh;
-  display: flex;
-  flex-direction: column;
-  justify-content: space-between;
-  padding-top: calc(var(--nav-height) + var(--space-xs));
-  padding-bottom: var(--space-lg);
-  box-sizing: border-box;
-}
-
-.skills-header-bar {
-  display: flex;
-  justify-content: space-between;
-  align-items: center;
-  font-family: var(--font-mono);
-  font-size: var(--text-label);
-  letter-spacing: var(--tracking-label-wide);
-  color: var(--color-dust-grey);
-  border-bottom: 1px solid color-mix(in srgb, var(--color-alabaster-grey) 10%, transparent);
-  padding-bottom: var(--space-sm);
-  margin-bottom: var(--space-xl);
-  width: 100%;
-}
-
-.skills-cluster-wrap {
-  width: 100%;
-  max-width: 1360px;
-  margin: auto auto;
-  display: flex;
-  justify-content: center;
-}
-
+/* Left-weighted cluster that starts on the gutter; tiles wrap raggedly on the right */
 .skills-cluster {
   display: flex;
   flex-wrap: wrap;
   gap: clamp(1.5rem, 2.5vw, 2.5rem);
   align-items: center;
-  justify-content: center;
-  width: 100%;
+  justify-content: flex-start;
+  max-width: 82%;
+  margin: auto 0;
 }
 
 /* Square, sharp-cornered tactile tiles. No fixed width (LEARNED: don't set width on Flip items) */
@@ -680,23 +634,16 @@
 }
 
 /* --------------------------------------------------------------------------
-   Part 5: Last Frame (Tagline + Cinema Letterbox) - 1.0 Viewport
+   Part 5: Last Frame (Tagline + Cinema Letterbox)
    -------------------------------------------------------------------------- */
 .about-tagline {
-  width: 100vw;
-  height: 100vh;
-  min-height: 100vh;
   padding: 0;
-  margin: 0;
-  position: relative;
   overflow: hidden;
-  box-sizing: border-box;
 }
 
 .cinema-letterbox {
   width: 100vw;
-  height: 100vh;
-  min-height: 100vh;
+  height: 100%;
   position: relative;
   display: flex;
   flex-direction: column;
@@ -732,7 +679,7 @@
   display: flex;
   align-items: center;
   justify-content: center;
-  padding: var(--space-xl) clamp(2.5rem, 6vw, 7rem);
+  padding: var(--space-xl) var(--about-gutter);
   box-sizing: border-box;
   position: relative;
   z-index: 5;
@@ -782,7 +729,7 @@
   align-items: center;
   justify-content: center;
   gap: var(--space-sm);
-  padding: var(--space-lg) 0 calc(var(--space-xl) * 1.2);
+  padding: var(--space-lg) var(--about-gutter);
   border-top: 1px solid color-mix(in srgb, var(--color-alabaster-grey) 8%, transparent);
   background: linear-gradient(to top, rgba(5, 5, 5, 0.95), transparent);
 }
@@ -800,4 +747,12 @@
   font-size: 0.65rem;
   letter-spacing: 0.15em;
   color: color-mix(in srgb, var(--color-dust-grey) 40%, transparent);
+}
+
+/* Holds the About-owned motion blur filter; takes no space */
+.about-fx-defs {
+  position: absolute;
+  width: 0;
+  height: 0;
+  overflow: hidden;
 }
