@@ -74,7 +74,7 @@ Propose first, build after approval, in the same style.
 **The five parts**
 1. **Slate: logo + intro.** Dark (Cod Gray) surface. `resources/Najah Luthfi Logo.svg` large and off-center, as a static SVG (no MP4). Short description beside it in body sans ("Started editing in India, came to the UK to study…", placeholder until Najah writes it). The frame and timecode first appear here.
 2. **Origin story as scenes.** 2–3 scenes, each with a mono slate label (`SC 01 — INDIA`, `SC 02 — UK`, …) and the story in the display serif at editorial scale. The scenes sit at different horizontal offsets, not in one even column.
-3. **Experience as an EDL** (edit decision list). 4 rows in mono columns: `001 · ORG · START → END/NOW · ROLE · ↗`. Semantic markup (a table or `<ol>`), rendered from `experience`. Rows with a `link` (Instagram) are `<a target="_blank" rel="noopener noreferrer">` with `data-cursor="OPEN"` and the ↗ marker. Rows without one have no arrow and no cursor label. Every row gets the same hover: red in/out bracket markers run along the row.
+3. **Experience** (EDL styling). 4 rows in mono columns: `ORG · START → END/NOW · ROLE · ↗`. Semantic `<ol>`, rendered from `experience`. Clicking a row opens its description with a split wipe. See **Revision 4**, which replaces the original row spec.
 4. **Skills cluster.** Square, sharp-cornered tiles in a loose, uneven cluster (not a symmetric grid). A tile shows `abbr` in mono (`Ae`, `Ps`, `Pr`…) or, for colour grading and sound design, a line-glyph icon (vectorscope circle, waveform) drawn inline as SVG in `currentColor`. No Adobe brand colours. On hover a tile expands horizontally to reveal `name` and **pushes its neighbours aside**, animated with GSAP Flip across the cluster (LEARNED: don't set a width on Flip items).
 5. **Last frame: tagline.** "obsession is going to beat talent every time" set as live text in the display serif with single words scaled for meaning ("obsession" huge, "talent" tiny; LEARNED: keep `vertical-align: baseline`). It sits inside cinema letterbox bars (2.39:1). Then `FADE OUT` in mono, and the page ends.
 
@@ -84,7 +84,7 @@ Propose first, build after approval, in the same style.
 | Contact → 1 | Angled wipe (replaced the hard cut, Najah 2026-09-27) | A fixed copy of the slate is revealed from the bottom by a clip-path whose right end rises faster than its left, so the front rotates as it climbs and lands flat. A thin red splice line rides the front. Handed back to the in-flow slate at the same pixel position once `#about`'s top reaches the top of the viewport. | Scroll-linked, played by the stepper over 1.15 s cubic in-out |
 | 1 → 2 | Reframe | The frame lets go of the logo and tightens onto `SC 01`. | Scrubbed, slow ease-in-out |
 | Between scenes | Cut on action | Each scene is revealed by a mask wipe from a different direction. The slate number swaps instantly. LEARNED: Libre Baskerville descender padding in masks. | ~0.5 s, sharp ease-out |
-| 2 → 3 | Logging | The frame widens around the EDL. Each row draws a red line left to right (the scaleX technique from LEARNED, not `pathLength`), then its text fills in. Stagger by on-screen position. | Line ~0.6 s linear, text ~0.3 s |
+| 2 → 3 | Logging | The frame widens around the list. Grey hairline dividers draw in, then each row's cells rise out of masks, staggered by row. The red line is hover-only (Revision 4). | Own curves for lines and text (see Revision 4) |
 | 3 → 4 | Into the bin | The frame collapses around the cluster, and the tiles drop in with a light overshoot. | Fastest move in the section, back/elastic-light |
 | 4 → 5 | Letterbox → fade out | The frame's corners become letterbox bars that close in from the top and bottom until a 2.39:1 band holds the tagline. Further scroll closes them fully, then `FADE OUT`. | Scrubbed, heavy ease-in, slowest move in the section |
 
@@ -122,6 +122,63 @@ Propose first, build after approval, in the same style.
 - [x] 03 frame around the EDL table · 04 around the skill tiles · 05 around the tagline
 - [x] Fixed: frame label digits were being tweened by GSAP ("SC 2.0056")
 - [ ] Najah checks revision 3 in the dev run
+
+**Revision 4 (Najah, 2026-09-27): Experience (part 03).** Everything stays inside the existing Experience rectangle. The viewfinder frame and the stepper stops don't change.
+
+*Copy and columns* (`index.html` ~L381–399, `about.js` §1 and the §4 shot label)
+- Header: `[ 03 // EXPERIENCE ]`. Right span: `ENTRIES: 04`, with the count taken from `experience.length`. Frame label: `EXPERIENCE // 04 ENTRIES`.
+- Columns: `ORGANIZATION · TIMELINE · ROLE · LINK`. The EVENT/number column is removed, so the grid in `.edl-col-headers` and the rows goes from 5 tracks to 4.
+
+*Row markup* (a button can't contain a link)
+- `li.edl-row` is the 4-track grid. Inside it:
+  - `button.edl-row-toggle` spans the org, timeline and role cells, with `aria-expanded`, `aria-controls` and `data-cursor="EXPAND"`.
+  - `a.edl-row-link` sits in the LINK cell (`↗`, `target="_blank" rel="noopener noreferrer"`, `data-cursor="OPEN"`), only when `link` is set. Otherwise the cell is empty.
+- Rows with `description: null` render as plain text: no button, no cursor label, no expand.
+
+*Hover: red trim line, hover only*
+- Delete the scroll-triggered red line in `about.js` §6.
+- Row hover: the red `.edl-draw-line` trims on from the left (scaleX 0→1, ~0.45 s power2.out).
+- Leave: it trims *off to the right* (transform-origin flips to right, scaleX 1→0, ~0.28 s power2.in), like an AE trim path. No fade.
+- The `[` `]` markers stay. The `↗` still nudges and turns red on its own hover.
+
+*Entrance on arrival* (replaces the opacity + 6px fade)
+- Grey hairline dividers draw in first, then each row's cells rise out of their own masks with an overlapping stagger by row.
+- Lines and text each get their own curve and duration. It plays once and stays revealed (LEARNED).
+
+*Expand: the split wipe*
+- `.edl-expand` is an absolute panel over `.edl-list` (Cod Gray) and exactly the list's box. Layout never changes, the frame stays put and nothing re-measures.
+- Two hairlines start at the clicked row's top and bottom borders:
+  - The **top line** travels up to the top of the list, the divider directly under the column headers.
+  - The **bottom line** travels down to the last job's bottom line.
+  - They land together (~0.75 s, strong in-out such as `expo.inOut`). The top line leads by ~0.05 s.
+- The panel is revealed between the lines with `clip-path: inset(...)` on the same timeline, so it covers the other rows as the lines pass them. The first and last rows naturally have no top or bottom travel.
+- The row's org, timeline, role and link cells ride up with the top line and become the panel's top row. The link stays clickable.
+- The description rises line by line from SplitText masks after the lines land (~0.5 s power4.out, 0.08 stagger). Its size must fit the remaining height at 1280×720: body sans or serif at a moderate size, tokens only.
+- A mono `[ ESC ] CLOSE` control sits at the panel's bottom right, with `data-cursor="CLOSE"`.
+
+*Close*
+- Clicking the open row's cells, CLOSE or Esc plays the reverse:
+  - The description drops out fast (~0.18 s).
+  - The lines travel back to the row's slot (~0.45 s power3.in, a different curve from the open) and the clip closes.
+  - Focus returns to the row's button.
+- Only one row can be open at a time. While one is open, the panel covers the other rows.
+
+*Scroll while open*
+- The stepper works as normal: one gesture moves one stop (down = 04 Skills). There's no scroll lock.
+- Once the step lands on another stop, the panel snaps shut (`progress(0)`, no animation), so the list is collapsed when you come back.
+
+*Accessibility*
+- Focus moves into the panel on open. `aria-expanded` stays in sync. The panel is `role="region"`, labelled by the org.
+
+*Checklist*
+- [x] [O] Contract: `description` on Experience (GEMINI.md) + placeholder descriptions in `shared/content/about.js`
+- [ ] [G] Heading, columns and count (EVENT removed, REEL → LINK, EXPERIENCE)
+- [ ] [G] Row markup: toggle button + separate link; null-description rows are static
+- [ ] [G] Red trim line on hover only; scroll-driven red line removed
+- [ ] [G] Masked-rise entrance (grey dividers → cells)
+- [ ] [G] Split wipe expand/close, description reveal, Esc/CLOSE, focus handling
+- [ ] [G] Snap shut after stepping away
+- [ ] `npm run build` passes; Najah checks it in the dev run; `progress.md` updated
 
 **Content Najah supplies** (placeholders until then): intro line, origin story split into 2–3 scenes, 4 roles (org, role, years, Instagram link where there is one), the final skills list.
 
