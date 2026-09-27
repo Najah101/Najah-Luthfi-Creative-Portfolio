@@ -1,9 +1,11 @@
 import gsap from 'gsap';
 import { ScrollTrigger } from 'gsap/ScrollTrigger';
 import { Flip } from 'gsap/Flip';
+import { SplitText } from 'gsap/SplitText';
+import { CustomEase } from 'gsap/CustomEase';
 import { experience, skills } from '../../shared/content/about.js';
 
-gsap.registerPlugin(ScrollTrigger, Flip);
+gsap.registerPlugin(ScrollTrigger, Flip, SplitText, CustomEase);
 
 // SVG line glyphs in currentColor for skills with null abbr (GEMINI.md contract)
 const SKILL_ICONS = {
@@ -135,72 +137,141 @@ export function initAbout(lenis) {
   }
 
   // --------------------------------------------------------------------------
-  // 3. Hard Cut: Contact Runway → Part 1 Slate (0ms, no tween)
+  // 3. Angled Wipe: Contact Runway → Part 1 Slate
   // --------------------------------------------------------------------------
-  let cutSlate = null;
+  // A fixed copy of the slate is revealed from the bottom while #about's top travels
+  // from the bottom of the viewport to the top. The wipe front tilts: its right end
+  // rises faster than its left, so the edge rotates as it climbs and lands flat.
+  // Both curves stay ≥ p (the in-flow section's own progress), so the front is always
+  // at or above the real #about top and the in-flow copy is never exposed above it.
+  // At p = 1 the copy hides and the identical in-flow slate is in the same place.
+  const WIPE_EDGE_PX = 3;
+  const existingCutSlate = document.getElementById('about-cut-slate');
+  if (existingCutSlate) existingCutSlate.remove();
+  const existingWipeEdge = document.getElementById('about-wipe-edge');
+  if (existingWipeEdge) existingWipeEdge.remove();
+
+  const app = document.getElementById('app') || document.body;
+
+  const cutSlate = document.createElement('div');
+  cutSlate.id = 'about-cut-slate';
+  cutSlate.className = 'about-cut-slate';
+  cutSlate.setAttribute('aria-hidden', 'true');
+
+  const wipeEdge = document.createElement('div');
+  wipeEdge.id = 'about-wipe-edge';
+  wipeEdge.className = 'about-wipe-edge';
+  wipeEdge.setAttribute('aria-hidden', 'true');
+
+  app.appendChild(wipeEdge);
+  app.appendChild(cutSlate);
+
+  // Slate entrance, played on the copy only and scrubbed by the wipe's progress, so it
+  // reverses with the wipe and sits at rest (identical to the in-flow slate) at p = 1.
+  // Each text box rises out of its own mask, bottom of the frame first because that's
+  // what the wipe uncovers first; every group has its own curve and they overlap.
+  let slateReveal = null;
+  let wipeProgress = 0;
+
   if (aboutSlate) {
-    const existingCutSlate = document.getElementById('about-cut-slate');
-    if (existingCutSlate) existingCutSlate.remove();
-
-    cutSlate = document.createElement('div');
-    cutSlate.id = 'about-cut-slate';
-    cutSlate.className = 'about-cut-slate';
-    cutSlate.setAttribute('aria-hidden', 'true');
-
-    // Clone the in-flow slate to ensure 100% identical dimensions & sub-pixel alignment
     const slateClone = aboutSlate.cloneNode(true);
     slateClone.removeAttribute('id');
     slateClone.querySelectorAll('[id]').forEach(el => el.removeAttribute('id'));
     cutSlate.appendChild(slateClone);
 
-    const app = document.getElementById('app') || document.body;
-    app.appendChild(cutSlate);
+    const wrapInMask = (el) => {
+      const mask = document.createElement('span');
+      mask.className = 'about-reveal-mask';
+      el.replaceWith(mask);
+      mask.appendChild(el);
+      return el;
+    };
+    const headerBits = [...slateClone.querySelectorAll('.about-part-header > span')].map(wrapInMask);
+    const specBits = [...slateClone.querySelectorAll('.spec-label, .spec-val')].map(wrapInMask);
+    const logo = slateClone.querySelector('.about-logo');
+    const lead = slateClone.querySelector('.slate-lead-text');
 
-    // Hard cut ScrollTrigger:
-    // When section enters bottom of viewport ('top bottom'), cutSlate instantly replaces
-    // the Alabaster contact section. It stays fixed for 100vh until section reaches 'top top',
-    // at which point cutSlate hides and hands over seamlessly to the identical in-flow slate.
-    const cutTrigger = ScrollTrigger.create({
-      trigger: section,
-      start: 'top bottom',
-      end: 'top top',
-      invalidateOnRefresh: true,
-      onEnter: () => {
-        gsap.set(cutSlate, { display: 'flex', pointerEvents: 'auto' });
-      },
-      onLeave: () => {
-        gsap.set(cutSlate, { display: 'none', pointerEvents: 'none' });
-      },
-      onEnterBack: () => {
-        gsap.set(cutSlate, { display: 'flex', pointerEvents: 'auto' });
-      },
-      onLeaveBack: () => {
-        gsap.set(cutSlate, { display: 'none', pointerEvents: 'none' });
-      },
-      onUpdate: (self) => {
-        if (self.progress > 0 && self.progress < 1) {
-          if (cutSlate.style.display !== 'flex') {
-            gsap.set(cutSlate, { display: 'flex', pointerEvents: 'auto' });
-          }
-        } else {
-          if (cutSlate.style.display !== 'none') {
-            gsap.set(cutSlate, { display: 'none', pointerEvents: 'none' });
-          }
-        }
+    // autoSplit re-splits the lines after fonts load and on resize; returning the
+    // timeline lets SplitText kill the old one, and we restore the wipe's progress.
+    SplitText.create(lead, {
+      type: 'lines',
+      mask: 'lines',
+      autoSplit: true,
+      onSplit: (split) => {
+        const tl = gsap.timeline({ paused: true });
+        // The whole frame drifts up into place under the wipe
+        tl.fromTo(slateClone, { y: '12vh' }, { y: 0, duration: 1, ease: 'power2.out' }, 0);
+        tl.fromTo(logo,
+          { clipPath: 'inset(100% 0% 0% 0%)', yPercent: 16 },
+          { clipPath: 'inset(0% 0% 0% 0%)', yPercent: 0, duration: 0.42, ease: 'power3.out' }, 0.1);
+        tl.fromTo(split.lines, { yPercent: 110 }, { yPercent: 0, duration: 0.34, ease: 'power4.out', stagger: 0.07 }, 0.24);
+        tl.fromTo(specBits, { yPercent: 110 }, { yPercent: 0, duration: 0.3, ease: 'expo.out', stagger: 0.035 }, 0.48);
+        tl.fromTo(headerBits, { yPercent: 110 }, { yPercent: 0, duration: 0.26, ease: 'back.out(1.4)', stagger: 0.08 }, 0.66);
+        tl.progress(wipeProgress);
+        slateReveal = tl;
+        return tl;
       }
     });
-
-    // Sync initial state
-    if (cutTrigger.progress > 0 && cutTrigger.progress < 1) {
-      gsap.set(cutSlate, { display: 'flex', pointerEvents: 'auto' });
-    } else {
-      gsap.set(cutSlate, { display: 'none', pointerEvents: 'none' });
-    }
   }
 
+  function setWipe(p) {
+    wipeProgress = p;
+    if (slateReveal) slateReveal.progress(p);
+
+    // visibility (not display) so the copy keeps its layout and SplitText can measure it
+    const visible = p > 0 && p < 1;
+    const visibility = visible ? 'visible' : 'hidden';
+    if (cutSlate.style.visibility !== visibility) {
+      cutSlate.style.visibility = visibility;
+      wipeEdge.style.visibility = visibility;
+    }
+    if (!visible) return;
+
+    const left = 1 - Math.pow(1 - p, 1.3);  // trails: barely ahead of the scroll
+    const right = 1 - Math.pow(1 - p, 3.2); // leads: the gap between the two is the tilt
+    const yL = ((1 - left) * 100).toFixed(3);
+    const yR = ((1 - right) * 100).toFixed(3);
+    cutSlate.style.clipPath = `polygon(0 ${yL}%, 100% ${yR}%, 100% 100%, 0 100%)`;
+    wipeEdge.style.clipPath = `polygon(0 calc(${yL}% - ${WIPE_EDGE_PX}px), 100% calc(${yR}% - ${WIPE_EDGE_PX}px), 100% 100%, 0 100%)`;
+  }
+
+  const wipeTrigger = ScrollTrigger.create({
+    trigger: section,
+    start: 'top bottom',
+    end: 'top top',
+    onUpdate: (self) => setWipe(self.progress),
+    onRefresh: (self) => setWipe(self.progress),
+    onLeave: () => setWipe(1),
+    onLeaveBack: () => setWipe(0)
+  });
+  setWipe(wipeTrigger.progress);
+
   // --------------------------------------------------------------------------
-  // 4. Travelling Viewfinder Frame & Timecode Scrubbing
+  // 4. Shots, Stops, Travelling Viewfinder Frame & Timecode
   // --------------------------------------------------------------------------
+  // A shot is one place the stepper lands and what the frame hugs there. Panel shots
+  // land with the panel's top at the top of the viewport; the three story paragraphs
+  // share one tall part and land with each paragraph at the vertical centre.
+  // `frame` returns the content's untransformed rect in viewport coordinates: text
+  // shots hug the actual glyph lines, box shots hug the listed elements.
+  // Each shot's ease is the frame's move *into* that shot.
+  const q = (sel) => section.querySelector(sel);
+  const textOf = (sel) => () => textBounds(q(sel));
+  const shots = [
+    { el: aboutSlate, frame: textOf('.slate-intro-col'), label: 'TAKE 01 // SLATE' },
+    { el: q('.scene-1'), centre: true, frame: textOf('.scene-1'), label: 'SC 01 // INDIA', ease: 'power2.inOut' },  // reframe
+    { el: q('.scene-2'), centre: true, frame: textOf('.scene-2'), label: 'SC 02 // UK', ease: 'power3.out' },       // cut on action
+    { el: q('.scene-3'), centre: true, frame: textOf('.scene-3'), label: 'SC 03 // THE CUT', ease: 'expo.out' },
+    { el: q('#about-edl'), frame: () => boxBounds([q('.edl-table-wrap')]), label: 'EDL // 4-EVENT CMX', ease: 'power2.inOut' },  // logging
+    { el: q('#about-skills'), frame: () => boxBounds(section.querySelectorAll('.skill-tile')), label: 'BIN // TOOLKIT', ease: 'back.out(1.2)' },  // into the bin
+    { el: q('#about-tagline'), frame: textOf('.tagline-editorial'), label: 'MASTER // 2.39:1', ease: 'power3.in' }  // letterbox
+  ];
+
+  // stops[0] = where the contact runway's pin ends (#about's top at the viewport
+  // bottom, measured from About's side); stops[1..] = one per shot.
+  let stops = [];
+  let frameActiveY = Infinity;
+
   const existingVf = document.getElementById('about-viewfinder');
   if (existingVf) existingVf.remove();
 
@@ -248,12 +319,12 @@ export function initAbout(lenis) {
     </div>
   `;
 
-  const app = document.getElementById('app') || document.body;
   app.appendChild(vf);
 
   const tcVal = vf.querySelector('.tc-val');
   const targetLabelEl = vf.querySelector('.viewfinder-target-name');
   const inFlowTc = section.querySelector('.slate-tc');
+  const cutTc = cutSlate.querySelector('.slate-tc');
 
   // Timecode calculation (00:03:24:18 at 24 FPS)
   const TOTAL_FRAMES = 4914;
@@ -271,9 +342,10 @@ export function initAbout(lenis) {
 
     if (tcVal) tcVal.textContent = tcStr;
     if (inFlowTc) inFlowTc.textContent = tcStr;
-    const cutTc = document.querySelector('#about-cut-slate .slate-tc');
     if (cutTc) cutTc.textContent = tcStr;
   }
+
+  const scrollY = () => (lenis ? lenis.scroll : window.scrollY);
 
   // Handheld camera operator drift toward mouse pointer
   let mouseX = window.innerWidth * 0.5;
@@ -286,7 +358,10 @@ export function initAbout(lenis) {
     mouseY = e.clientY;
   });
 
-  const frameState = { x: 0, y: 0, w: 320, h: 240, label: 'TAKE 01 // LOGO' };
+  const frameState = { x: 0, y: 0, w: 320, h: 240, label: 'TAKE 01 // SLATE' };
+  let frameTl = null;
+  let frameProgress = 0;
+  const FRAME_PAD = 28;
 
   function applyFrame() {
     gsap.set(vf, {
@@ -300,208 +375,159 @@ export function initAbout(lenis) {
     }
   }
 
-  // Normalise lerp with deltaRatio so frame rate differences don't affect feel
+  const docTop = (el) => el.getBoundingClientRect().top + window.scrollY;
+
+  // Reveal animations hold content translated down inside masks until it's revealed;
+  // measuring must ignore that or the frame would hug where the text *will* rise from.
+  function translateYWithin(node, root) {
+    let dy = 0;
+    for (let el = node; el && el !== root.parentElement; el = el.parentElement) {
+      const t = getComputedStyle(el).transform;
+      if (t && t !== 'none') dy += new DOMMatrixReadOnly(t).m42;
+    }
+    return dy;
+  }
+
+  function unionRect(rects) {
+    if (!rects.length) return null;
+    const left = Math.min(...rects.map(r => r.left));
+    const top = Math.min(...rects.map(r => r.top));
+    const right = Math.max(...rects.map(r => r.right));
+    const bottom = Math.max(...rects.map(r => r.bottom));
+    return { left, top, width: right - left, height: bottom - top };
+  }
+
+  // Tight bounds of the rendered text lines under root (block boxes are wider than
+  // their ragged lines, so element rects would leave air on the right)
+  function textBounds(root) {
+    const rects = [];
+    const walker = document.createTreeWalker(root, NodeFilter.SHOW_TEXT);
+    const range = document.createRange();
+    for (let node = walker.nextNode(); node; node = walker.nextNode()) {
+      if (!node.textContent.trim()) continue;
+      const dy = translateYWithin(node.parentElement, root);
+      range.selectNodeContents(node);
+      for (const r of range.getClientRects()) {
+        if (r.width && r.height) rects.push({ left: r.left, right: r.right, top: r.top - dy, bottom: r.bottom - dy });
+      }
+    }
+    return unionRect(rects);
+  }
+
+  function boxBounds(els) {
+    return unionRect([...els].map((el) => {
+      const r = el.getBoundingClientRect();
+      const dy = translateYWithin(el, el);
+      return { left: r.left, right: r.right, top: r.top - dy, bottom: r.bottom - dy };
+    }));
+  }
+
+  // Frame rect around a content rect as it will sit in the viewport at stopY.
+  // Numbers only: GSAP interpolates digits inside strings, so the label is set
+  // separately from the nearest stop instead of being tweened.
+  function frameAround(rect, stopY) {
+    return {
+      x: rect.left - FRAME_PAD,
+      y: rect.top + window.scrollY - stopY - FRAME_PAD,
+      w: rect.width + FRAME_PAD * 2,
+      h: rect.height + FRAME_PAD * 2
+    };
+  }
+
+  // Runs on every ScrollTrigger refresh (load, fonts, resize), after pins are measured
+  function measureLayout() {
+    const W = window.innerWidth;
+    const H = window.innerHeight;
+    const aboutTop = docTop(section);
+    const rects = shots.map(shot => shot.frame());
+    stops = [aboutTop - H, ...shots.map((shot, i) => shot.centre
+      ? rects[i].top + window.scrollY + rects[i].height / 2 - H / 2
+      : docTop(shot.el))];
+    // Show the frame once the wipe has covered the middle of the screen, not while
+    // the contact runway still fills most of it
+    frameActiveY = aboutTop - H * 0.35;
+
+    const targets = shots.map((shot, i) => frameAround(rects[i], stops[i + 1]));
+
+    // Durations are the scroll distances between stops, so timeline progress maps
+    // linearly onto scroll and each move completes exactly as its stop lands.
+    if (frameTl) frameTl.kill();
+    Object.assign(frameState, targets[0]);
+    frameTl = gsap.timeline({ paused: true });
+    frameTl.to(frameState, { duration: stops[1] - stops[0] }); // hold on the slate while the wipe plays
+    for (let i = 1; i < shots.length; i++) {
+      frameTl.to(frameState, { ...targets[i], duration: Math.max(1, stops[i + 1] - stops[i]), ease: shots[i].ease });
+    }
+    frameTl.progress(frameProgress);
+  }
+  measureLayout();
+  ScrollTrigger.addEventListener('refresh', measureLayout);
+  if (document.fonts) document.fonts.ready.then(() => ScrollTrigger.refresh());
+
+  // Normalise lerps with deltaRatio so frame rate differences don't affect feel
   gsap.ticker.add(() => {
+    if (!stops.length) return;
+    const dt = gsap.ticker.deltaRatio();
+    const y = scrollY();
+
+    vf.classList.toggle('is-active', y >= frameActiveY);
+
+    // The frame trails the scroll slightly, like an operator catching the shot
+    const targetProgress = gsap.utils.clamp(0, 1, (y - stops[0]) / (stops[stops.length - 1] - stops[0]));
+    frameProgress += (targetProgress - frameProgress) * (1 - Math.pow(1 - 0.14, dt));
+    frameTl.progress(frameProgress);
+    updateTimecode(frameProgress);
+
+    let shotIndex = 0;
+    for (let i = 1; i < shots.length; i++) {
+      if (Math.abs(stops[i + 1] - y) < Math.abs(stops[shotIndex + 1] - y)) shotIndex = i;
+    }
+    frameState.label = shots[shotIndex].label;
+
     if (!vf.classList.contains('is-active')) return;
 
-    const targetDriftX = (mouseX / window.innerWidth - 0.5) * 12;
-    const targetDriftY = (mouseY / window.innerHeight - 0.5) * 8;
-
-    const dt = gsap.ticker.deltaRatio();
-    const factor = 1 - Math.pow(1 - 0.06, dt);
-
-    driftX += (targetDriftX - driftX) * factor;
-    driftY += (targetDriftY - driftY) * factor;
+    const targetDriftX = (mouseX / window.innerWidth - 0.5) * 5;
+    const targetDriftY = (mouseY / window.innerHeight - 0.5) * 4;
+    const driftFactor = 1 - Math.pow(1 - 0.06, dt);
+    driftX += (targetDriftX - driftX) * driftFactor;
+    driftY += (targetDriftY - driftY) * driftFactor;
 
     applyFrame();
   });
 
-  let frameTl = null;
+  // --------------------------------------------------------------------------
+  // 5. Scenes: label rises, then the paragraph line by line (overlapping)
+  // --------------------------------------------------------------------------
+  // Lines are split with SplitText masks; autoSplit re-splits after fonts load and
+  // on resize, so each re-split restores whether that scene has been revealed.
+  // Stays revealed once played, matching the runway (LEARNED).
+  section.querySelectorAll('.scene-item').forEach((item) => {
+    const label = item.querySelector('.scene-slate-header');
+    const text = item.querySelector('.scene-serif-text');
+    if (!label || !text) return;
+    let revealed = false;
+    let lines = [];
 
-  function measureAndBuildTimeline() {
-    if (frameTl) {
-      if (frameTl.scrollTrigger) frameTl.scrollTrigger.kill();
-      frameTl.kill();
-    }
-
-    const W = window.innerWidth;
-    const H = window.innerHeight;
-
-    const logoEl = section.querySelector('.about-logo');
-    const scene1El = section.querySelector('.scene-1');
-    const scene2El = section.querySelector('.scene-2');
-    const scene3El = section.querySelector('.scene-3');
-    const edlEl = section.querySelector('.edl-table-wrap');
-    const skillsEl = section.querySelector('.skills-cluster');
-
-    const getBounds = (el, fallbackW, fallbackH) => {
-      if (!el) return { left: (W - fallbackW) * 0.5, width: fallbackW, height: fallbackH };
-      const r = el.getBoundingClientRect();
-      return { left: r.left, width: r.width, height: r.height };
-    };
-
-    const logoB = getBounds(logoEl, 440, 240);
-    const s1B = getBounds(scene1El, 600, 220);
-    const s2B = getBounds(scene2El, 560, 220);
-    const s3B = getBounds(scene3El, 580, 220);
-    const edlB = getBounds(edlEl, 1080, 360);
-    const skillsB = getBounds(skillsEl, 1100, 380);
-
-    const pad = 28;
-
-    const targets = {
-      logo: {
-        x: Math.max(16, logoB.left - pad),
-        y: Math.max(16, (H - logoB.height) * 0.5),
-        w: Math.min(W - 32, logoB.width + pad * 2),
-        h: Math.min(H - 32, logoB.height + pad * 2),
-        label: 'TAKE 01 // LOGO'
-      },
-      scene1: {
-        x: Math.max(16, s1B.left - pad),
-        y: Math.max(16, (H - s1B.height) * 0.5 - 10),
-        w: Math.min(W - 32, s1B.width + pad * 2),
-        h: Math.min(H - 32, s1B.height + pad * 2),
-        label: 'SC 01 // INDIA'
-      },
-      scene2: {
-        x: Math.max(16, s2B.left - pad),
-        y: Math.max(16, (H - s2B.height) * 0.5 - 10),
-        w: Math.min(W - 32, s2B.width + pad * 2),
-        h: Math.min(H - 32, s2B.height + pad * 2),
-        label: 'SC 02 // UK'
-      },
-      scene3: {
-        x: Math.max(16, s3B.left - pad),
-        y: Math.max(16, (H - s3B.height) * 0.5 - 10),
-        w: Math.min(W - 32, s3B.width + pad * 2),
-        h: Math.min(H - 32, s3B.height + pad * 2),
-        label: 'SC 03 // THE CUT'
-      },
-      edl: {
-        x: Math.max(16, edlB.left - pad),
-        y: Math.max(16, (H - edlB.height) * 0.5 - 10),
-        w: Math.min(W - 32, edlB.width + pad * 2),
-        h: Math.min(H - 32, edlB.height + pad * 2),
-        label: 'EDL // 4-EVENT CMX'
-      },
-      skills: {
-        x: Math.max(16, skillsB.left - pad),
-        y: Math.max(16, (H - skillsB.height) * 0.5 - 10),
-        w: Math.min(W - 32, skillsB.width + pad * 2),
-        h: Math.min(H - 32, skillsB.height + pad * 2),
-        label: 'BIN // TOOLKIT'
-      },
-      letterbox: {
-        x: 32,
-        y: Math.max(16, (H - Math.min(H * 0.7, (W - 64) / 2.39)) * 0.5),
-        w: W - 64,
-        h: Math.min(H * 0.7, (W - 64) / 2.39),
-        label: 'MASTER // 2.39:1'
-      }
-    };
-
-    Object.assign(frameState, targets.logo);
-    applyFrame();
-
-    frameTl = gsap.timeline({
-      scrollTrigger: {
-        trigger: section,
-        start: 'top bottom',
-        end: 'bottom bottom',
-        scrub: 0.8,
-        invalidateOnRefresh: true,
-        onToggle: (self) => {
-          if (self.isActive) {
-            vf.classList.add('is-active');
-          } else {
-            vf.classList.remove('is-active');
-          }
-        },
-        onUpdate: (self) => {
-          updateTimecode(self.progress);
-          applyFrame();
-        }
+    SplitText.create(text, {
+      type: 'lines',
+      mask: 'lines',
+      autoSplit: true,
+      onSplit: (split) => {
+        lines = split.lines;
+        gsap.set(lines, { yPercent: revealed ? 0 : 115 });
       }
     });
-
-    // 1. Hold on Logo during slate (100vh)
-    frameTl.to(frameState, { duration: 1.4 });
-
-    // 2. 1 → 2 Reframe: lets go of logo, tightens onto SC 01 (slow ease-in-out)
-    frameTl.to(frameState, {
-      ...targets.scene1,
-      duration: 0.8,
-      ease: 'power2.inOut'
-    });
-
-    // 3. Between scenes: SC 01 → SC 02 (sharp ease-out)
-    frameTl.to(frameState, {
-      ...targets.scene2,
-      duration: 0.8,
-      ease: 'power3.out'
-    });
-
-    // 4. Between scenes: SC 02 → SC 03 (sharp ease-out)
-    frameTl.to(frameState, {
-      ...targets.scene3,
-      duration: 0.8,
-      ease: 'power3.out'
-    });
-
-    // 5. 2 → 3 Logging: widens around EDL (100vh)
-    frameTl.to(frameState, {
-      ...targets.edl,
-      duration: 1.6,
-      ease: 'power2.inOut'
-    });
-
-    // 6. 3 → 4 Into the bin: collapses around cluster (100vh, light overshoot)
-    frameTl.to(frameState, {
-      ...targets.skills,
-      duration: 1.5,
-      ease: 'back.out(1.2)'
-    });
-
-    // 7. 4 → 5 Letterbox → fade out (100vh, heavy ease-in, slowest move)
-    frameTl.to(frameState, {
-      ...targets.letterbox,
-      duration: 1.6,
-      ease: 'power3.in'
-    });
-  }
-
-  measureAndBuildTimeline();
-
-  window.addEventListener('resize', measureAndBuildTimeline);
-  if (document.fonts) {
-    document.fonts.ready.then(() => {
-      measureAndBuildTimeline();
-      ScrollTrigger.refresh();
-    });
-  }
-
-  // --------------------------------------------------------------------------
-  // 5. Scene-by-Scene Mask-Box Slide Up (Standard Text Animation)
-  // --------------------------------------------------------------------------
-  const sceneItems = section.querySelectorAll('.scene-item');
-  sceneItems.forEach((item) => {
-    const maskContents = item.querySelectorAll('.mask-box > *');
-    if (!maskContents.length) return;
 
     ScrollTrigger.create({
       trigger: item,
-      start: 'top 80%',
+      start: 'top 85%',
+      once: true,
       onEnter: () => {
-        gsap.to(maskContents, {
-          y: '0%',
-          duration: 0.85,
-          stagger: 0.1,
-          ease: 'power3.out',
-          overwrite: 'auto'
-        });
+        revealed = true;
+        gsap.fromTo(label, { yPercent: 125, y: 0 }, { yPercent: 0, duration: 0.6, ease: 'power3.out' });
+        // Long, soft tail per line with a short stagger, so lines overlap heavily
+        gsap.to(lines, { yPercent: 0, duration: 1.0, ease: 'power4.out', stagger: 0.12, delay: 0.14 });
       }
-      // Stays revealed; no onLeaveBack cutting opacity to 0 on scroll up
     });
   });
 
@@ -608,13 +634,175 @@ export function initAbout(lenis) {
   }
 
   // --------------------------------------------------------------------------
-  // 9. Anchor Navigation into About Section
+  // 9. Stepped Scroll: one gesture = one stop, with vertical motion blur
+  // --------------------------------------------------------------------------
+  // Between stops[0] and the last stop, wheel/keys never scroll freely: they move to
+  // the neighbouring stop (see section 4 for how stops are measured).
+  const panels = [...section.querySelectorAll(':scope > .about-part')];
+
+  // Owned by About (videos/stills drive the shared #motion-blur filter themselves).
+  // Vertical-only stdDeviation makes it a directional blur along the scroll axis.
+  const fxDefs = document.createElementNS('http://www.w3.org/2000/svg', 'svg');
+  fxDefs.setAttribute('class', 'about-fx-defs');
+  fxDefs.setAttribute('aria-hidden', 'true');
+  fxDefs.innerHTML = `
+    <filter id="about-motion-blur" x="0" y="-10%" width="100%" height="120%" color-interpolation-filters="sRGB">
+      <feGaussianBlur in="SourceGraphic" stdDeviation="0 0" />
+    </filter>
+  `;
+  section.appendChild(fxDefs);
+  const blurFe = fxDefs.querySelector('feGaussianBlur');
+
+  // Step between shots: a snappy easy-ease. It leaves quickly, then spends the
+  // back half gliding in, so the move feels decisive without a lurch.
+  CustomEase.create('aboutStep', '0.6, 0, 0.2, 1');
+  const STEP = { duration: 1.05, easing: gsap.parseEase('aboutStep') };
+  // The wipe gets a softer cubic in-out so the rotating front and slate entrance read
+  const WIPE = { duration: 1.2, easing: gsap.parseEase('power2.inOut') };
+  // Long jumps (nav link from another section)
+  const LONG_JUMP = { duration: 1.8, easing: gsap.parseEase('expo.inOut') };
+
+  const STOP_EPS = 4;          // px tolerance for "at a stop"
+  const GESTURE_GAP_MS = 140;  // trackpad momentum keeps firing; a gap means a new gesture
+  const MAX_BLUR = 12;         // px stdDeviation at peak velocity
+  const BLUR_PER_PX = 0.22;    // blur per px/frame of scroll velocity
+
+  let stepping = false;
+  let blurring = false;
+  let overlayOpen = false;
+  let gestureSpent = false;
+  let lastWheelAt = 0;
+  let finishTimer = null;
+
+  window.addEventListener('viewAllStateChange', (e) => { overlayOpen = e.detail.isOpen; });
+  window.addEventListener('detailStateChange', (e) => { overlayOpen = e.detail.isOpen; });
+
+  const lastStop = () => stops[stops.length - 1];
+
+  function inLockZone(y, dir) {
+    if (!stops.length) return false;
+    return dir > 0
+      ? y >= stops[0] - STOP_EPS && y < lastStop() - STOP_EPS
+      : y > stops[0] + STOP_EPS && y <= lastStop() + STOP_EPS;
+  }
+
+  function neighbourStop(y, dir) {
+    if (dir > 0) return stops.findIndex(s => s > y + STOP_EPS);
+    for (let i = stops.length - 1; i >= 0; i--) {
+      if (stops[i] < y - STOP_EPS) return i;
+    }
+    return -1;
+  }
+
+  function nearestStop(y) {
+    let best = 0;
+    stops.forEach((s, i) => { if (Math.abs(s - y) < Math.abs(stops[best] - y)) best = i; });
+    return best;
+  }
+
+  function finishStep() {
+    clearTimeout(finishTimer);
+    stepping = false;
+    blurring = false;
+    blurFe.setAttribute('stdDeviation', '0 0');
+    panels.forEach(p => p.classList.remove('is-stepping'));
+  }
+
+  function goToStop(index) {
+    if (!lenis || index < 0 || index >= stops.length) return;
+    const y = scrollY();
+    const target = stops[index];
+    const from = nearestStop(y);
+
+    let move = STEP;
+    if (Math.abs(target - y) > window.innerHeight * 1.5) move = LONG_JUMP;
+    else if (index === 0 || (from === 0 && index === 1)) move = WIPE;
+
+    stepping = true;
+    // The wipe copy covers the in-flow panels during the wipe, so blur would be wasted there
+    blurring = move !== WIPE;
+    if (blurring) panels.forEach(p => p.classList.add('is-stepping'));
+
+    lenis.scrollTo(target, {
+      duration: move.duration,
+      easing: move.easing,
+      lock: true,
+      onComplete: finishStep
+    });
+    // Lenis skips onComplete when it's locked or stopped; never leave the stepper stuck
+    clearTimeout(finishTimer);
+    finishTimer = setTimeout(finishStep, move.duration * 1000 + 250);
+  }
+
+  function step(dir) {
+    goToStop(neighbourStop(scrollY(), dir));
+  }
+
+  // Capture phase on window runs before Lenis's own wheel listener, so stopping
+  // propagation here keeps Lenis from also smooth-scrolling the same gesture.
+  window.addEventListener('wheel', (e) => {
+    if (overlayOpen || e.ctrlKey) return;
+    const dir = Math.sign(e.deltaY);
+    if (!dir) return;
+
+    const now = performance.now();
+    const sinceLast = now - lastWheelAt;
+    lastWheelAt = now;
+
+    if (!stepping && !inLockZone(scrollY(), dir)) {
+      gestureSpent = false;
+      return;
+    }
+    e.preventDefault();
+    e.stopPropagation();
+
+    if (stepping || (gestureSpent && sinceLast < GESTURE_GAP_MS)) return;
+    gestureSpent = true;
+    step(dir);
+  }, { capture: true, passive: false });
+
+  const KEY_DIR = { ArrowDown: 1, PageDown: 1, ' ': 1, ArrowUp: -1, PageUp: -1 };
+  window.addEventListener('keydown', (e) => {
+    let dir = KEY_DIR[e.key];
+    if (!dir || overlayOpen || e.altKey || e.ctrlKey || e.metaKey) return;
+    if (e.target instanceof Element && e.target.closest('input, textarea, select, [contenteditable]')) return;
+    if (e.key === ' ' && e.shiftKey) dir = -1;
+
+    if (!stepping && !inLockZone(scrollY(), dir)) return;
+    e.preventDefault();
+    if (stepping || e.repeat) return;
+    step(dir);
+  });
+
+  // Anything that leaves the page parked between stops inside About (scrollbar drag,
+  // Lenis overshooting off the runway into the wipe) settles on the nearest stop.
+  ScrollTrigger.addEventListener('scrollEnd', () => {
+    if (stepping || overlayOpen || !stops.length) return;
+    const y = scrollY();
+    if (y <= stops[0] + STOP_EPS || y >= lastStop() - STOP_EPS) return;
+    const i = nearestStop(y);
+    if (Math.abs(stops[i] - y) > STOP_EPS) goToStop(i);
+  });
+
+  // Velocity-driven blur, once per tick after Lenis has moved
+  let lastY = scrollY();
+  gsap.ticker.add(() => {
+    const y = scrollY();
+    const velocity = Math.abs(y - lastY) / gsap.ticker.deltaRatio();
+    lastY = y;
+    if (!blurring) return;
+    const amount = Math.min(MAX_BLUR, velocity * BLUR_PER_PX);
+    blurFe.setAttribute('stdDeviation', `0 ${amount.toFixed(1)}`);
+  });
+
+  // --------------------------------------------------------------------------
+  // 10. Anchor Navigation into About Section
   // --------------------------------------------------------------------------
   document.querySelectorAll('a[href="#about"]').forEach(link => {
     link.addEventListener('click', (e) => {
       e.preventDefault();
       if (lenis) {
-        lenis.scrollTo(section, { duration: 1.8 });
+        goToStop(1);
       } else {
         section.scrollIntoView({ behavior: 'smooth' });
       }

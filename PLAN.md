@@ -81,7 +81,7 @@ Propose first, build after approval, in the same style.
 **Transitions (each one has its own curve and duration; none are shared)**
 | From → to | Edit | Behaviour | Motion |
 |---|---|---|---|
-| Contact → 1 | Hard cut | No scroll-up wipe: the Alabaster contact frame is replaced by the black slate in one frame when `#about` enters. Suggested approach: a fixed full-screen layer (black + frame + part 1) shown with `gsap.set` when `#about`'s top enters the viewport, and handed back to the in-flow section at the same pixel position once `#about`'s top reaches the top of the viewport. `pointer-events` goes with visibility (LEARNED). | 0 ms, no tween |
+| Contact → 1 | Angled wipe (replaced the hard cut, Najah 2026-09-27) | A fixed copy of the slate is revealed from the bottom by a clip-path whose right end rises faster than its left, so the front rotates as it climbs and lands flat. A thin red splice line rides the front. Handed back to the in-flow slate at the same pixel position once `#about`'s top reaches the top of the viewport. | Scroll-linked, played by the stepper over 1.15 s cubic in-out |
 | 1 → 2 | Reframe | The frame lets go of the logo and tightens onto `SC 01`. | Scrubbed, slow ease-in-out |
 | Between scenes | Cut on action | Each scene is revealed by a mask wipe from a different direction. The slate number swaps instantly. LEARNED: Libre Baskerville descender padding in masks. | ~0.5 s, sharp ease-out |
 | 2 → 3 | Logging | The frame widens around the EDL. Each row draws a red line left to right (the scaleX technique from LEARNED, not `pathLength`), then its text fills in. Stagger by on-screen position. | Line ~0.6 s linear, text ~0.3 s |
@@ -103,6 +103,25 @@ Propose first, build after approval, in the same style.
 - [x] Letterbox ending + `FADE OUT`
 - [x] Nav `#about` link lands on the section; cursor state is correct across the section
 - [ ] `npm run build` passes; Najah checks it in the dev run; `WAYFINDER.md` + `progress.md` updated
+
+**Revision 1 (Najah, 2026-09-27):**
+- [x] Replace the hard cut with the angled wipe (see the table)
+- [x] Stepped scroll: 7 locked stops (slate, 3 scenes, EDL, skills, tagline). One wheel gesture, ↑/↓, PgUp/PgDn or Space moves exactly one stop in a 0.72 s whip with velocity-driven vertical motion blur. The nav About link uses the same stepper
+- [x] One padding system: every stop uses nav clearance on top, one `--about-gutter` on the sides and `--space-lg` at the bottom, with one shared `.about-part-header`
+- [ ] Najah checks the wipe, the whip feel (trackpad and mouse wheel) and the padding in the dev run
+
+**Revision 2 (Najah, 2026-09-27):**
+- [x] The slate enters with the wipe: the frame drifts up and each text box rises out of its own mask, staggered and overlapping (logo, intro lines, specs, header)
+- [x] Softer steps: 1.05 s snappy easy-ease (`0.6, 0, 0.2, 1`), motion blur capped at 12px
+- [x] Scene chronology back to one part with the original paragraph styling; the stepper centres each paragraph in turn
+- [x] ~~Najah checks revision 2 in the dev run~~ → revision 3
+
+**Revision 3 (Najah, 2026-09-27):** exact shot list. The frame hugs the content (28px margin) at every stop:
+- [x] 01 slate: frame around the intro text (right column), not the logo
+- [x] 02 chronology: three stops, each paragraph at the vertical centre with the frame around it; header stays pinned while the camera moves; paragraphs reveal line by line (SplitText masks, overlapping stagger)
+- [x] 03 frame around the EDL table · 04 around the skill tiles · 05 around the tagline
+- [x] Fixed: frame label digits were being tweened by GSAP ("SC 2.0056")
+- [ ] Najah checks revision 3 in the dev run
 
 **Content Najah supplies** (placeholders until then): intro line, origin story split into 2–3 scenes, 4 roles (org, role, years, Instagram link where there is one), the final skills list.
 
