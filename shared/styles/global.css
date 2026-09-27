@@ -7,8 +7,14 @@
 
 html {
   font-size: 16px;
+  /* The scroll rail (/shared/scroll-rail/) replaces the native scrollbar */
+  scrollbar-width: none;
   background-color: transparent;
   color: var(--text-primary);
+}
+
+html::-webkit-scrollbar {
+  display: none;
 }
 
 body {

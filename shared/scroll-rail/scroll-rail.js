@@ -1,0 +1,504 @@
+import gsap from 'gsap';
+
+// ============================================================================
+// Scroll rail: "The Timeline"
+// A vertical NLE timeline on the right edge. Track V1 holds the five main
+// sections as clips; track V2 holds the View All overlays as clips layered over
+// their parent. A red playhead rides the scroll. Clips and stops are evenly spaced.
+//
+// Talks to the page only through the GEMINI.md cross-section interface:
+//   in:  scrollMarks        { owner, marks: [{ id, y }] }  (after each ST refresh)
+//        viewAllStateChange { isOpen, id: 'works'|'stills' }, detailStateChange
+//   out: open-view-all      { id }
+//   close: window.closeViewAll / closeViewAllStills / closeDetailOverlay (as nav.js)
+// Tuning tool: /prototypes/scroll-rail/ (settings panel on S).
+// ============================================================================
+
+// Structure and labels only; y positions arrive through `scrollMarks`.
+// A section starts at the mark with its own id and ends where the next one starts
+// (the last one at its `end` mark). `lightAt` = the mark from which the page under
+// the rail is Alabaster, until the section ends.
+export const RAIL_MAP = [
+  { id: 'home', label: 'Home' },
+  { id: 'works', label: 'Works', overlay: { id: 'works', label: 'All Works' } },
+  { id: 'stills', label: 'Stills', lightAt: 'runway', overlay: { id: 'stills', label: 'All Stills' } },
+  { id: 'contact', label: 'Contact', lightAt: 'contact' },
+  {
+    id: 'about', label: 'About', end: 'about-tagline',
+    subs: [
+      { label: 'Scenes', marks: ['about-scene-1'] },
+      { label: 'Experience', marks: ['about-experience'] },
+      { label: 'Skills', marks: ['about-skills'] },
+      { label: 'Tagline', marks: ['about-tagline'] }
+    ]
+  }
+];
+
+// Tuned in the prototype panel (S), then ported here by hand.
+export const RAIL_DEFAULTS = {
+  proximity: 96,        // px from the right edge where the rail starts to wake
+  magnet: 14,           // px: scrub preview and drag release snap to marks this close
+  gap: 6,               // px between clips on V1
+  laneGap: 10,          // px from V1 to V2
+  idleAlpha: 0.4,       // track opacity when nothing has moved for idleDelay
+  idleDelay: 1400,      // ms
+  linger: 700           // ms the open rail waits after the pointer leaves
+};
+
+const OVERLAY_CLOSERS = { works: 'closeViewAll', stills: 'closeViewAllStills' };
+
+export function initScrollRail(lenis, { map = RAIL_MAP, settings = {} } = {}) {
+  const s = { ...RAIL_DEFAULTS, ...settings };
+  const reduceMotion = window.matchMedia('(prefers-reduced-motion: reduce)').matches;
+  const expoInOut = gsap.parseEase('expo.inOut');
+
+  // --------------------------------------------------------------------------
+  // 1. Markup
+  // --------------------------------------------------------------------------
+  const root = document.createElement('nav');
+  root.className = 'scroll-rail';
+  root.setAttribute('aria-label', 'Page timeline');
+  root.dataset.surface = 'dark';
+  root.innerHTML = `
+    <div class="rail-scrim" aria-hidden="true"></div>
+    <div class="rail-body">
+      <div class="rail-tracks" aria-hidden="true">
+        <div class="rail-track rail-track-v1"></div>
+        <div class="rail-track rail-track-v2"></div>
+      </div>
+      <div class="rail-labels"></div>
+      <div class="rail-ghost" aria-hidden="true"></div>
+      <div class="rail-left-tick" aria-hidden="true"></div>
+      <div class="rail-playhead" aria-hidden="true"><span class="rail-playhead-tick"></span></div>
+      <div class="rail-hit" data-cursor="SCRUB"></div>
+    </div>
+  `;
+  document.body.appendChild(root);
+
+  const $ = (sel) => root.querySelector(sel);
+  const body = $('.rail-body');
+  const v1 = $('.rail-track-v1');
+  const v2 = $('.rail-track-v2');
+  const labelsEl = $('.rail-labels');
+  const playhead = $('.rail-playhead');
+  const ghost = $('.rail-ghost');
+  const leftTick = $('.rail-left-tick');
+  const hit = $('.rail-hit');
+  const scrim = $('.rail-scrim');
+
+  // One element set per section, built once; positions are set in layout()
+  const segs = map.map((sec, i) => {
+    const clip = document.createElement('div');
+    clip.className = 'rail-clip';
+    clip.innerHTML = '<span class="rail-clip-fill"></span>';
+    v1.appendChild(clip);
+
+    const label = makeLabel('main', sec.label);
+    label.addEventListener('click', () => jumpToSection(i));
+
+    const subs = (sec.subs || []).map((sub, j) => {
+      const el = makeLabel('sub', sub.label);
+      el.addEventListener('click', () => jumpToMark(sub.marks[0]));
+      const ticks = sub.marks.map((_, k) => {
+        const t = document.createElement('span');
+        t.className = 'rail-tick';
+        v1.appendChild(t);
+        return t;
+      });
+      return { ...sub, el, ticks };
+    });
+
+    let overlay = null;
+    if (sec.overlay) {
+      const oClip = document.createElement('div');
+      oClip.className = 'rail-clip rail-clip-v2';
+      v2.appendChild(oClip);
+      const el = makeLabel('sub', sec.overlay.label);
+      el.addEventListener('click', () => openOverlay(i));
+      overlay = { ...sec.overlay, clip: oClip, el };
+    }
+
+    return { ...sec, clip, fill: clip.firstElementChild, label, subs, overlay, y0: 0, y1: 0, p0: 0, p1: 0 };
+  });
+
+  function makeLabel(kind, text) {
+    const btn = document.createElement('button');
+    btn.type = 'button';
+    btn.className = `rail-label is-${kind}`;
+    btn.dataset.cursor = 'JUMP';
+    btn.innerHTML = `<span class="rail-label-mask"><span class="rail-label-text">${text}</span></span>`;
+    labelsEl.appendChild(btn);
+    return btn;
+  }
+  const allLabels = () => [...labelsEl.children];
+  const labelText = (btn) => btn.querySelector('.rail-label-text');
+  gsap.set(allLabels().map(labelText), { yPercent: 110 });
+  // GSAP owns these transforms (y per layout), so the centring on their point lives here too.
+  // Labels are a plain list in CSS and never follow the rail's geometry.
+  gsap.set([...v1.querySelectorAll('.rail-tick'), playhead, ghost, leftTick], { yPercent: -50 });
+
+  // --------------------------------------------------------------------------
+  // 2. Marks → piecewise map between scroll y and rail px
+  // --------------------------------------------------------------------------
+  // Y[] and P[] are paired knots. Each clip contributes its start, its sub stops
+  // and its end; a gap between clips is two knots with the same y, so the
+  // playhead jumps the gap at a section boundary instead of crawling through it.
+  const marks = new Map();
+  const markOwners = new Map();
+  let Y = [], P = [], snaps = [], H = 0, ready = false;
+
+  window.addEventListener('scrollMarks', (e) => {
+    const { owner, marks: list } = e.detail;
+    (markOwners.get(owner) || []).forEach(id => marks.delete(id));
+    markOwners.set(owner, list.map(m => m.id));
+    list.forEach(m => marks.set(m.id, m.y));
+    scheduleLayout();
+  });
+
+  let layoutQueued = false;
+  function scheduleLayout() {
+    if (layoutQueued) return;
+    layoutQueued = true;
+    requestAnimationFrame(() => { layoutQueued = false; layout(); });
+  }
+
+  function layout() {
+    H = body.clientHeight;
+    ready = segs.every(seg => marks.has(seg.id));
+    root.classList.toggle('is-ready', ready);
+    if (!ready) return;
+
+    const maxScroll = document.documentElement.scrollHeight - window.innerHeight;
+    segs.forEach((seg, i) => {
+      seg.y0 = marks.get(seg.id);
+      const next = segs[i + 1];
+      seg.y1 = next ? marks.get(next.id) : (seg.end && marks.has(seg.end) ? marks.get(seg.end) : maxScroll);
+      seg.y1 = Math.max(seg.y1, seg.y0 + 1);
+    });
+
+    // Every clip gets the same length, and stops inside a clip are spaced evenly
+    const len = (H - s.gap * (segs.length - 1)) / segs.length;
+    let cursor = 0;
+    Y = []; P = []; snaps = [];
+
+    segs.forEach((seg) => {
+      seg.p0 = cursor;
+      seg.p1 = cursor + len;
+      cursor = seg.p1 + s.gap;
+
+      // Sub stops sit at equal steps inside the clip, clear of both ends.
+      // A sub on the clip's own start or end y replaces that end knot.
+      const subYs = seg.subs.map(sub => marks.get(sub.marks[0])).filter(y => y !== undefined);
+      const knots = subYs.map((y, k) => ({ y, p: seg.p0 + (k + 1) / (subYs.length + 1) * len }));
+      if (!knots.length || knots[0].y > seg.y0) knots.unshift({ y: seg.y0, p: seg.p0 });
+      if (knots[knots.length - 1].y < seg.y1) knots.push({ y: seg.y1, p: seg.p1 });
+      knots.forEach(({ y, p }) => { Y.push(y); P.push(p); });
+
+      snaps.push({ p: seg.p0, y: seg.y0 });
+    });
+
+    // Place everything
+    segs.forEach((seg) => {
+      gsap.set(seg.clip, { y: seg.p0, height: seg.p1 - seg.p0 });
+
+      seg.subs.forEach((sub) => {
+        sub.marks.forEach((id, k) => {
+          const y = marks.get(id);
+          const tick = sub.ticks[k];
+          tick.hidden = y === undefined;
+          if (y === undefined) return;
+          const p = yToP(y);
+          gsap.set(tick, { y: p });
+          if (k === 0) snaps.push({ p, y });
+        });
+      });
+
+      if (seg.overlay) {
+        // The V2 clip covers the middle of its parent, like a layer cut over it
+        const len = seg.p1 - seg.p0;
+        seg.overlay.p0 = seg.p0 + len * 0.22;
+        seg.overlay.p1 = seg.p0 + len * 0.78;
+        gsap.set(seg.overlay.clip, { y: seg.overlay.p0, height: seg.overlay.p1 - seg.overlay.p0 });
+      }
+    });
+
+    root.style.setProperty('--lane-gap', `${s.laneGap}px`);
+    root.style.setProperty('--idle-alpha', s.idleAlpha);
+    lastRendered.p = -1;
+  }
+
+  function yToP(y) {
+    if (!Y.length) return 0;
+    if (y <= Y[0]) return P[0];
+    // Last knot at or below y: at a boundary that is the next clip's start
+    let k = Y.length - 1;
+    while (k > 0 && Y[k] > y) k--;
+    if (k === Y.length - 1) return P[k];
+    return P[k] + (y - Y[k]) / (Y[k + 1] - Y[k]) * (P[k + 1] - P[k]);
+  }
+
+  function pToY(p) {
+    if (!P.length) return 0;
+    if (p <= P[0]) return Y[0];
+    let k = P.length - 1;
+    while (k > 0 && P[k] > p) k--;
+    if (k === P.length - 1) return Y[k];
+    if (Y[k + 1] === Y[k]) return Y[k]; // inside a gap
+    return Y[k] + (p - P[k]) / (P[k + 1] - P[k]) * (Y[k + 1] - Y[k]);
+  }
+
+  const segIndexAt = (y) => {
+    let i = 0;
+    segs.forEach((seg, k) => { if (y >= seg.y0 - 1) i = k; });
+    return i;
+  };
+
+  function nearestSnap(p) {
+    let best = null;
+    snaps.forEach(sn => { if (Math.abs(sn.p - p) <= s.magnet && (!best || Math.abs(sn.p - p) < Math.abs(best.p - p))) best = sn; });
+    return best;
+  }
+
+
+  // --------------------------------------------------------------------------
+  // 3. Navigation
+  // --------------------------------------------------------------------------
+  let overlayId = null;
+
+  let detailOpen = false;
+  window.addEventListener('detailStateChange', (e) => { detailOpen = e.detail.isOpen; });
+
+  function closeOverlays() {
+    if (detailOpen && window.closeDetailOverlay) window.closeDetailOverlay();
+    if (overlayId && window[OVERLAY_CLOSERS[overlayId]]) window[OVERLAY_CLOSERS[overlayId]]();
+  }
+
+  function scrollToY(y, then) {
+    closeOverlays();
+    const dist = Math.abs(y - lenis.scroll);
+    if (dist < 2) { then?.(); return; }
+    // Short hops stay quick; crossing the whole site takes longer but caps at 2.2s
+    const duration = reduceMotion ? 0 : gsap.utils.clamp(1.1, 2.2, 1.1 + dist / (window.innerHeight * 6));
+    lenis.scrollTo(y, { duration, easing: expoInOut, immediate: reduceMotion, force: true, onComplete: () => then?.() });
+  }
+
+  const jumpToSection = (i) => ready && scrollToY(segs[i].y0);
+  const jumpToMark = (id) => ready && marks.has(id) && scrollToY(marks.get(id));
+
+  function openOverlay(i) {
+    const seg = segs[i];
+    if (!ready || overlayId === seg.overlay.id) return;
+    const open = () => window.dispatchEvent(new CustomEvent('open-view-all', { detail: { id: seg.overlay.id } }));
+    // Land on the parent first so closing the overlay returns to the right place
+    const here = lenis.scroll >= seg.y0 - 2 && lenis.scroll < seg.y1;
+    if (here && !overlayId) open();
+    else scrollToY(seg.y0, open);
+  }
+
+  // Overlay open → the playhead hops across to V2; closed → back to V1
+  const hop = { t: 0 };
+  window.addEventListener('viewAllStateChange', (e) => {
+    const { isOpen, id } = e.detail;
+    overlayId = isOpen ? (id ?? overlayId) : null;
+    root.classList.toggle('is-on-v2', !!overlayId);
+    segs.forEach(seg => {
+      if (!seg.overlay) return;
+      seg.overlay.clip.classList.toggle('is-live', seg.overlay.id === overlayId);
+      seg.overlay.el.classList.toggle('is-active', seg.overlay.id === overlayId);
+    });
+    gsap.to(hop, { t: overlayId ? 1 : 0, duration: reduceMotion ? 0 : 0.5, ease: 'back.out(1.6)', overwrite: true });
+  });
+
+  // --------------------------------------------------------------------------
+  // 4. Pointer: proximity wake, scrub preview, click and drag
+  // --------------------------------------------------------------------------
+  let pointer = { x: -1, y: -1, inside: false };
+  let wake = 0, wakeTarget = 0;        // continuous 0..1: brightens the tracks
+  let isOpen = false, closeTimer = null;
+  let ghostP = 0, ghostTarget = null;  // rail px, null = hidden
+  let drag = null;
+
+  window.addEventListener('pointermove', (e) => {
+    pointer = { x: e.clientX, y: e.clientY, inside: true };
+    updateProximity();
+    if (drag) onDrag(e);
+  }, { passive: true });
+  document.documentElement.addEventListener('pointerleave', () => {
+    pointer.inside = false;
+    updateProximity();
+  });
+
+  function updateProximity() {
+    const d = window.innerWidth - pointer.x;
+    const b = body.getBoundingClientRect();
+    const inBand = pointer.inside && pointer.y >= b.top - 40 && pointer.y <= b.bottom + 40;
+    wakeTarget = inBand ? gsap.utils.clamp(0, 1, (s.proximity - d) / (s.proximity * 0.6)) : 0;
+
+    // Opening needs the pointer close; staying open only needs it over the label column
+    const keep = isOpen && inBand && d < labelsEl.offsetWidth + 72;
+    if (wakeTarget > 0.5 || keep || drag || root.matches(':focus-within')) setOpen(true);
+    else setOpen(false);
+
+    const overTrack = inBand && d <= hit.offsetWidth && pointer.y >= b.top && pointer.y <= b.bottom;
+    if (overTrack || drag) {
+      const p = gsap.utils.clamp(0, H, pointer.y - b.top);
+      const snap = nearestSnap(p);
+      ghostTarget = snap ? snap.p : p;
+      if (!ghost.classList.contains('is-on')) ghostP = ghostTarget;
+      ghost.classList.add('is-on');
+    } else {
+      ghostTarget = null;
+      ghost.classList.remove('is-on');
+    }
+  }
+
+  function setOpen(open) {
+    if (open) {
+      clearTimeout(closeTimer);
+      closeTimer = null;
+      if (!isOpen) reveal();
+    } else if (isOpen && !closeTimer) {
+      closeTimer = setTimeout(() => { closeTimer = null; conceal(); }, s.linger);
+    }
+  }
+
+  function reveal() {
+    isOpen = true;
+    root.classList.add('is-open');
+    // Labels rise out of their masks outward from the pointer, not in DOM order
+    const byDistance = allLabels()
+      .map(btn => { const r = btn.getBoundingClientRect(); return { btn, d: Math.abs(r.top + r.height / 2 - pointer.y) }; })
+      .sort((a, b) => a.d - b.d)
+      .map(o => labelText(o.btn));
+    gsap.to(byDistance, { yPercent: 0, duration: reduceMotion ? 0 : 0.42, ease: 'power4.out', stagger: reduceMotion ? 0 : 0.028, overwrite: true });
+    gsap.to(scrim, { opacity: 1, duration: 0.5, ease: 'expo.out', overwrite: true });
+  }
+
+  function conceal() {
+    isOpen = false;
+    root.classList.remove('is-open');
+    // Everything drops together: closing is a cut, opening is the reveal
+    gsap.to(allLabels().map(labelText), { yPercent: 110, duration: reduceMotion ? 0 : 0.32, ease: 'power3.in', overwrite: true });
+    gsap.to(scrim, { opacity: 0, duration: 0.32, ease: 'power3.in', overwrite: true });
+  }
+
+  root.addEventListener('focusin', () => setOpen(true));
+  root.addEventListener('focusout', () => requestAnimationFrame(updateProximity));
+
+  hit.addEventListener('pointerdown', (e) => {
+    if (!ready || e.button !== 0) return;
+    e.preventDefault();
+    hit.setPointerCapture(e.pointerId);
+    drag = { startY: e.clientY, moved: false };
+    root.classList.add('is-dragging');
+  });
+
+  function onDrag(e) {
+    if (!drag.moved && Math.abs(e.clientY - drag.startY) < 4) return;
+    if (!drag.moved) { drag.moved = true; closeOverlays(); }
+    const p = gsap.utils.clamp(0, H, e.clientY - body.getBoundingClientRect().top);
+    lenis.scrollTo(pToY(p), { immediate: true, force: true });
+  }
+
+  hit.addEventListener('pointerup', (e) => {
+    if (!drag) return;
+    const p = gsap.utils.clamp(0, H, e.clientY - body.getBoundingClientRect().top);
+    const snap = nearestSnap(p);
+    if (!drag.moved) scrollToY(snap ? snap.y : pToY(p));
+    else if (snap) lenis.scrollTo(snap.y, { duration: 0.5, easing: gsap.parseEase('power3.out'), force: true });
+    drag = null;
+    root.classList.remove('is-dragging');
+    updateProximity();
+  });
+  hit.addEventListener('pointercancel', () => { drag = null; root.classList.remove('is-dragging'); });
+
+  // --------------------------------------------------------------------------
+  // 5. Frame loop
+  // --------------------------------------------------------------------------
+  const lastRendered = { p: -1, seg: -1, sub: null, surface: '' };
+  let lastMoveAt = performance.now();
+  let lastScroll = lenis.scroll;
+
+  gsap.ticker.add(() => {
+    if (!ready) return;
+    const now = performance.now();
+    // Frame-rate independent lerps (LEARNED: normalise with deltaRatio)
+    const dr = gsap.ticker.deltaRatio();
+    const ease = (k) => 1 - Math.pow(1 - k, dr);
+
+    wake += (wakeTarget - wake) * ease(0.16);
+    root.style.setProperty('--wake', wake.toFixed(3));
+
+    const y = lenis.scroll;
+    if (Math.abs(y - lastScroll) > 0.5) lastMoveAt = now;
+    lastScroll = y;
+    root.classList.toggle('is-idle', !isOpen && !drag && !overlayId && now - lastMoveAt > s.idleDelay);
+
+    const pV1 = yToP(y);
+    const segI = segIndexAt(y);
+    const seg = segs[segI];
+
+    // Playhead: V1 position, blended toward the live V2 clip by the hop
+    const live = segs.find(sg => sg.overlay?.id === overlayId)?.overlay;
+    const pV2 = live ? (live.p0 + live.p1) / 2 : pV1;
+    const ph = pV1 + (pV2 - pV1) * hop.t;
+    gsap.set(playhead, { y: ph, x: -s.laneGap * hop.t });
+    gsap.set(leftTick, { y: pV1, autoAlpha: hop.t > 0.05 ? 1 : 0 });
+
+    if (Math.abs(pV1 - lastRendered.p) > 0.2) {
+      lastRendered.p = pV1;
+      // Played portion of each clip fills in, like a render bar
+      segs.forEach(sg => {
+        const f = gsap.utils.clamp(0, 1, (pV1 - sg.p0) / (sg.p1 - sg.p0));
+        sg.fill.style.transform = `scaleY(${f})`;
+      });
+    }
+
+    // Active section and sub
+    let subI = null;
+    seg.subs.forEach((sub, k) => { if (marks.has(sub.marks[0]) && y >= marks.get(sub.marks[0]) - 2) subI = k; });
+    if (segI !== lastRendered.seg || subI !== lastRendered.sub) {
+      lastRendered.seg = segI;
+      lastRendered.sub = subI;
+      segs.forEach((sg, k) => {
+        sg.label.classList.toggle('is-active', k === segI);
+        sg.label.toggleAttribute('aria-current', false);
+        sg.clip.classList.toggle('is-active', k === segI);
+        sg.subs.forEach((sub, j) => {
+          const on = k === segI && j === subI;
+          sub.el.classList.toggle('is-active', on);
+          sub.ticks.forEach(t => t.classList.toggle('is-active', on));
+          sub.el.toggleAttribute('aria-current', false);
+        });
+      });
+      const current = subI !== null ? seg.subs[subI].el : seg.label;
+      current.setAttribute('aria-current', 'location');
+    }
+
+    // Surface under the rail: overlays are dark; otherwise the section decides
+    const surface = !overlayId && seg.lightAt && marks.has(seg.lightAt) && y >= marks.get(seg.lightAt) - 1 ? 'light' : 'dark';
+    if (surface !== lastRendered.surface) {
+      lastRendered.surface = surface;
+      root.dataset.surface = surface;
+    }
+
+    if (ghostTarget !== null) {
+      ghostP += (ghostTarget - ghostP) * ease(0.3);
+      gsap.set(ghost, { y: ghostP });
+    }
+  });
+
+  // --------------------------------------------------------------------------
+  // 6. Lifecycle
+  // --------------------------------------------------------------------------
+  window.addEventListener('resize', scheduleLayout);
+
+  return {
+    settings: s,
+    setSettings(next) {
+      Object.assign(s, next);
+      layout();
+    },
+    layout
+  };
+}

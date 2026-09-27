@@ -469,12 +469,13 @@ export function initViewAllStills(lenis) {
   });
 
   // --- Open / Close Logic ---
-  openBtn.addEventListener('click', (e) => {
-    e.preventDefault();
+  function openViewAllStills(e) {
+    if (e) e.preventDefault();
+    if (isActive) return;
     isActive = true;
     
     if (lenis) lenis.stop();
-    window.dispatchEvent(new CustomEvent('viewAllStateChange', { detail: { isOpen: true } }));
+    window.dispatchEvent(new CustomEvent('viewAllStateChange', { detail: { isOpen: true, id: 'stills' } }));
     
     overlay.classList.add('active');
     resizeGrid();
@@ -514,7 +515,10 @@ export function initViewAllStills(lenis) {
       },
       delay: 0.3 // start earlier to overlap heavily with bg
     });
-  });
+  }
+  openBtn.addEventListener('click', openViewAllStills);
+  // The scroll rail's ALL STILLS item (GEMINI.md contract)
+  window.addEventListener('open-view-all', (e) => { if (e.detail.id === 'stills') openViewAllStills(); });
 
   window.closeViewAllStills = function() {
     isHovering = false;
@@ -558,6 +562,6 @@ export function initViewAllStills(lenis) {
         if (lenis) lenis.start();
       }
     });
-    window.dispatchEvent(new CustomEvent('viewAllStateChange', { detail: { isOpen: false } }));
+    window.dispatchEvent(new CustomEvent('viewAllStateChange', { detail: { isOpen: false, id: 'stills' } }));
   };
 }

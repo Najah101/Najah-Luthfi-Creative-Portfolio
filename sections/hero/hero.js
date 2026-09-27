@@ -136,4 +136,12 @@ export function initHero(containerId, lenis) {
   if (scrollIndicator) scrollIndicator.addEventListener('click', scrollToVideos);
   if (exploreWorksBtn) exploreWorksBtn.addEventListener('click', scrollToVideos);
   if (navWorksBtn) navWorksBtn.addEventListener('click', scrollToVideos);
+
+  // Scroll rail landmarks (GEMINI.md contract): Works starts where the fly-through ends
+  ScrollTrigger.addEventListener('refresh', () => {
+    if (!tl.scrollTrigger) return;
+    window.dispatchEvent(new CustomEvent('scrollMarks', {
+      detail: { owner: 'hero', marks: [{ id: 'home', y: 0 }, { id: 'works', y: tl.scrollTrigger.end }] }
+    }));
+  });
 }
