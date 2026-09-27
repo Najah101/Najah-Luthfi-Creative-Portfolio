@@ -1,0 +1,1405 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <title>Skills Graph</title>
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600&family=Libre+Baskerville:ital,wght@0,400;0,700;1,400&family=Space+Mono:ital,wght@0,400;0,700;1,400;1,700&display=swap" rel="stylesheet">
+    <link rel="stylesheet" href="/shared/styles/global.css" />
+    <style>
+      /* Prototype for PLAN.md Phase 6 → Revision 7. Standalone: nothing here ships.
+         Local values that are not tokens (28px frame pad, node radii, panel width)
+         are prototype-only and get revisited on the port. */
+      :root {
+        --about-gutter: clamp(2.5rem, 6vw, 7rem);
+        --hairline: color-mix(in srgb, var(--color-dust-grey) 22%, transparent);
+      }
+
+      html, body { height: 100%; }
+      body {
+        margin: 0;
+        overflow: hidden;
+        background-color: var(--color-cod-gray);
+        color: var(--text-primary);
+      }
+
+      /* ── The 100vh stop, same padding system as the About parts ── */
+      .stage {
+        box-sizing: border-box;
+        height: 100vh;
+        display: flex;
+        flex-direction: column;
+        padding: calc(var(--nav-height) + var(--space-xs)) var(--about-gutter) var(--space-lg);
+      }
+
+      .part-header {
+        display: flex;
+        justify-content: space-between;
+        font-family: var(--font-mono);
+        font-size: var(--text-label);
+        letter-spacing: var(--tracking-label);
+        text-transform: uppercase;
+        color: var(--text-secondary);
+      }
+
+      /* ── Viewfinder frame hugging graph + inspector ── */
+      .frame {
+        position: relative;
+        flex: 1;
+        min-height: 0;
+        margin-top: var(--space-md);
+        padding: 28px;
+        display: grid;
+        grid-template-columns: minmax(0, 1fr) clamp(260px, 25vw, 380px);
+        gap: var(--space-lg);
+      }
+
+      .frame-label {
+        position: absolute;
+        top: -1.9em;
+        left: 0;
+        right: 0;
+        display: flex;
+        justify-content: space-between;
+        font-family: var(--font-mono);
+        font-size: var(--text-label);
+        letter-spacing: var(--tracking-label);
+        text-transform: uppercase;
+        color: var(--text-secondary);
+        pointer-events: none;
+      }
+      .frame-label b { color: var(--color-brown-red); font-weight: 400; }
+
+      .corner { position: absolute; width: 20px; height: 20px; pointer-events: none; }
+      .corner.tl { top: 0; left: 0; }
+      .corner.tr { top: 0; right: 0; }
+      .corner.bl { bottom: 0; left: 0; }
+      .corner.br { bottom: 0; right: 0; }
+      .corner i { position: absolute; background: var(--color-brown-red); }
+      .corner .h { width: 18px; height: 1.5px; }
+      .corner .v { width: 1.5px; height: 18px; }
+      .corner .sq { width: 4px; height: 4px; }
+      .tl .h, .tl .v { top: 0; left: 0; }
+      .tr .h, .tr .v { top: 0; right: 0; }
+      .bl .h, .bl .v { bottom: 0; left: 0; }
+      .br .h, .br .v { bottom: 0; right: 0; }
+      .tl .sq { top: -1px; left: -1px; }
+      .tr .sq { top: -1px; right: -1px; }
+      .bl .sq { bottom: -1px; left: -1px; }
+      .br .sq { bottom: -1px; right: -1px; }
+
+      /* ── Graph field ── */
+      .graph {
+        position: relative;
+        min-height: 0;
+        --dim: 0.14;
+        --line-alpha: 0.3;
+        touch-action: none;
+      }
+      .graph svg {
+        position: absolute;
+        inset: 0;
+        width: 100%;
+        height: 100%;
+        overflow: visible;
+        pointer-events: none;
+      }
+      .nodes { position: absolute; inset: 0; }
+
+      /* Area rings: each area's territory, centred on its hub, breathing with its members */
+      .area-ring {
+        fill: none;
+        stroke: var(--color-dust-grey);
+        stroke-opacity: 0.09;
+        stroke-dasharray: 2 7;
+        transition: stroke-opacity 0.4s var(--ease-out-quart), opacity 0.6s var(--ease-out-quart);
+      }
+      .area-ring.is-lit { stroke-opacity: 0.32; }
+      .graph.no-rings .area-ring { visibility: hidden; }
+
+      /* Edges */
+      .edge {
+        fill: none;
+        stroke: var(--color-dust-grey);
+        stroke-width: 1;
+        stroke-opacity: var(--line-alpha);
+        /* Dimming out is quick, recovering is slow: attention snaps, then relaxes */
+        transition: opacity 0.6s var(--ease-out-quart), stroke-opacity 0.3s, stroke 0.3s;
+      }
+      .edge--link { stroke-opacity: calc(var(--line-alpha) * 0.6); }
+      /* Lit edges all touch the focus, so they carry the accent */
+      .edge.is-lit { stroke: var(--color-brown-red); stroke-opacity: 1; }
+      .graph.is-focusing .edge:not(.is-lit),
+      .graph.is-focusing .area-ring:not(.is-lit) { opacity: var(--dim); transition-duration: 0.28s; }
+
+      .edge.is-hidden, .edge.is-off,
+      .area-ring.is-hidden { visibility: hidden; }
+
+      /* Nodes: the button is the hit area; JS writes its transform every tick */
+      .node {
+        --r: 18px;
+        position: absolute;
+        left: 0;
+        top: 0;
+        width: calc(var(--r) * 2);
+        height: calc(var(--r) * 2);
+        padding: 0;
+        border: 0;
+        background: none;
+        color: inherit;
+        font: inherit;
+        cursor: grab;
+        touch-action: none;
+        will-change: transform;
+        transition: opacity 0.6s var(--ease-out-quart);
+      }
+      .node.is-unspawned { visibility: hidden; }
+      .node:focus-visible { outline: none; }
+      .node:focus-visible .node-disc { outline: 1px solid var(--color-highlight); outline-offset: 5px; }
+      .graph.is-focusing .node:not(.is-lit) { opacity: var(--dim); transition-duration: 0.28s; }
+      .graph.is-dragging, .graph.is-dragging .node { cursor: grabbing; }
+
+      .node-body { position: absolute; inset: 0; }
+      .node-disc {
+        position: absolute;
+        inset: 0;
+        display: grid;
+        place-items: center;
+        border-radius: var(--radius-round);
+        background: var(--color-cod-gray);
+        border: 1px solid color-mix(in srgb, var(--color-dust-grey) 45%, transparent);
+        transition: border-color 0.25s, background-color 0.3s;
+      }
+      .node-abbr {
+        font-family: var(--font-mono);
+        font-weight: 700;
+        font-size: calc(var(--r) * 0.6);
+        letter-spacing: -0.03em;
+        color: var(--text-secondary);
+        transition: color 0.25s;
+      }
+      .node-icon {
+        width: calc(var(--r) * 1.05);
+        height: calc(var(--r) * 1.05);
+        background-color: currentColor;
+        -webkit-mask: center / contain no-repeat;
+        mask: center / contain no-repeat;
+        color: var(--text-secondary);
+        transition: color 0.25s;
+      }
+      .node-ripple {
+        position: absolute;
+        inset: 0;
+        border-radius: var(--radius-round);
+        border: 1px solid var(--color-brown-red);
+        opacity: 0;
+        pointer-events: none;
+      }
+      .node-label {
+        position: absolute;
+        left: 50%;
+        top: calc(100% + 8px);
+        transform: translateX(-50%);
+        white-space: nowrap;
+        font-family: var(--font-body);
+        font-size: var(--text-label);
+        color: var(--text-secondary);
+        pointer-events: none;
+        transition: opacity 0.3s, color 0.25s;
+      }
+      .node-label-inner { display: block; }
+      .graph.hide-labels .node:not(.is-lit) .node-label { opacity: 0; }
+
+      /* Locked marker: the frame's 4px red square, pinned to the node */
+      .node-lock {
+        position: absolute;
+        top: 4%;
+        right: 4%;
+        width: 4px;
+        height: 4px;
+        background: var(--color-brown-red);
+        opacity: 0;
+      }
+      .node.is-locked .node-lock { opacity: 1; }
+
+      .node.is-lit .node-disc { border-color: color-mix(in srgb, var(--color-dust-grey) 90%, transparent); }
+      .node.is-lit .node-abbr,
+      .node.is-lit .node-icon,
+      .node.is-lit .node-label { color: var(--text-primary); }
+      .node.is-focus .node-disc { border-color: var(--color-brown-red); }
+
+      /* Dot mode: Obsidian's filled points, labels do the naming */
+      .graph.content-dot .node--skill .node-abbr,
+      .graph.content-dot .node--skill .node-icon { display: none; }
+      .graph.content-dot .node--skill .node-disc {
+        background: color-mix(in srgb, var(--color-dust-grey) 55%, var(--color-cod-gray));
+        border-color: transparent;
+      }
+      .graph.content-dot .node--skill.is-lit .node-disc { background: var(--color-dust-grey); }
+      .graph.content-dot .node--skill.is-focus .node-disc { background: var(--color-brown-red); }
+
+      /* Hubs */
+      .node--hub .node-disc {
+        background: color-mix(in srgb, var(--color-dust-grey) 6%, var(--color-cod-gray));
+        border-color: color-mix(in srgb, var(--color-dust-grey) 70%, transparent);
+      }
+      .node--hub .node-icon { color: var(--text-primary); }
+      /* The area name sits under the hub and stays visible even with labels off: it's what the graph is organised by */
+      .node--hub .node-label {
+        top: calc(100% + 10px);
+        font-family: var(--font-mono);
+        letter-spacing: var(--tracking-label);
+        text-transform: uppercase;
+        color: var(--text-primary);
+      }
+      .graph.hide-labels .node--hub .node-label { opacity: 1; }
+
+      /* ── Inspector: an NLE clip-metadata panel, parked low for an off-centre weight ── */
+      .inspector {
+        align-self: start;
+        min-width: 0;
+      }
+      .insp-head {
+        display: flex;
+        justify-content: space-between;
+        gap: var(--space-sm);
+        padding-bottom: var(--space-xs);
+        border-bottom: 1px solid var(--hairline);
+        font-family: var(--font-mono);
+        font-size: var(--text-label);
+        letter-spacing: var(--tracking-label);
+        text-transform: uppercase;
+        color: var(--text-secondary);
+      }
+      .insp-state { color: var(--color-brown-red); display: inline-flex; align-items: center; gap: 7px; }
+      .insp-state.is-locked::before { content: ''; width: 4px; height: 4px; background: var(--color-brown-red); }
+      .insp-body { padding-top: var(--space-md); }
+      .m { overflow: clip; }
+      .mi { display: block; }
+      .insp-name {
+        margin: 0;
+        padding-bottom: 0.3em;
+        font-family: var(--font-display);
+        font-weight: 400;
+        font-size: var(--text-display-md);
+        line-height: 1.1;
+        letter-spacing: var(--tracking-display);
+      }
+      .insp-name--empty { font-style: italic; color: var(--text-secondary); }
+      .insp-desc {
+        margin: 0;
+        max-width: 34ch;
+        font-size: var(--text-body-lg);
+        line-height: 1.5;
+        color: var(--text-secondary);
+      }
+      .insp-links { margin-top: var(--space-md); display: flex; flex-wrap: wrap; gap: 6px; }
+      .insp-links-label,
+      .insp-stats {
+        width: 100%;
+        font-family: var(--font-mono);
+        font-size: var(--text-label);
+        letter-spacing: var(--tracking-label);
+        text-transform: uppercase;
+        color: var(--text-secondary);
+      }
+      .insp-links-label { margin-bottom: 4px; }
+      .insp-stats { margin-top: var(--space-md); }
+      .chip {
+        display: inline-flex;
+        gap: 7px;
+        padding: 5px 9px;
+        font-family: var(--font-mono);
+        font-size: var(--text-label);
+        color: var(--text-primary);
+        background: none;
+        border: 1px solid color-mix(in srgb, var(--color-dust-grey) 28%, transparent);
+        border-radius: var(--radius-none);
+        cursor: pointer;
+        transition: border-color 0.2s;
+      }
+      .chip-abbr { color: color-mix(in srgb, var(--color-dust-grey) 55%, transparent); transition: color 0.2s; }
+      .chip:hover, .chip:focus-visible { border-color: var(--color-brown-red); outline: none; }
+      .chip:hover .chip-abbr, .chip:focus-visible .chip-abbr { color: var(--color-brown-red); }
+
+      /* ── Prototype controls ── */
+      .proto-btn {
+        position: fixed;
+        bottom: var(--space-sm);
+        z-index: 90;
+        padding: 6px 0;
+        background: none;
+        border: 0;
+        font-family: var(--font-mono);
+        font-size: var(--text-label);
+        letter-spacing: var(--tracking-label);
+        text-transform: uppercase;
+        color: var(--text-secondary);
+        cursor: pointer;
+        transition: color 0.2s;
+      }
+      .proto-btn:hover, .proto-btn:focus-visible { color: var(--color-brown-red); outline: none; }
+      .proto-btn--replay { left: var(--about-gutter); }
+      .proto-btn--settings { right: var(--about-gutter); }
+
+      .settings {
+        position: fixed;
+        top: var(--space-sm);
+        right: var(--space-sm);
+        bottom: calc(var(--space-sm) + 2.4rem);
+        z-index: 100;
+        width: 300px;
+        display: flex;
+        flex-direction: column;
+        font-family: var(--font-mono);
+        background: color-mix(in srgb, var(--color-cod-gray) 95%, transparent);
+        border: 1px solid var(--hairline);
+        transform: translateX(calc(100% + var(--space-md)));
+        transition: transform 0.55s var(--ease-out-expo);
+      }
+      .settings.is-open { transform: none; }
+      .set-head {
+        display: flex;
+        justify-content: space-between;
+        padding: 12px 14px;
+        border-bottom: 1px solid var(--hairline);
+        font-size: var(--text-label);
+        letter-spacing: var(--tracking-label);
+        text-transform: uppercase;
+      }
+      .set-head span { color: var(--text-secondary); }
+      .set-body { flex: 1; overflow-y: auto; padding: 0 14px 14px; }
+      .set-section {
+        margin: 18px 0 4px;
+        font-size: var(--text-label);
+        letter-spacing: var(--tracking-label-wide);
+        text-transform: uppercase;
+        color: var(--color-brown-red);
+      }
+      .set-row {
+        display: grid;
+        grid-template-columns: 1fr auto;
+        align-items: center;
+        gap: 4px 8px;
+        padding: 7px 0;
+        border-bottom: 1px solid color-mix(in srgb, var(--color-dust-grey) 8%, transparent);
+        font-size: var(--text-label);
+        color: var(--text-secondary);
+      }
+      .set-row output { color: var(--text-primary); }
+      .set-row input[type="range"] { grid-column: 1 / -1; }
+      .set-choice { display: flex; gap: 4px; }
+
+      /* Connections editor */
+      .link-select {
+        max-width: 170px;
+        padding: 4px 6px;
+        font-family: var(--font-mono);
+        font-size: var(--text-label);
+        color: var(--text-primary);
+        background: var(--color-cod-gray);
+        border: 1px solid var(--hairline);
+        border-radius: var(--radius-none);
+      }
+      .link-select:focus-visible { outline: 1px solid var(--color-highlight); outline-offset: 2px; }
+      .link-list {
+        display: flex;
+        flex-wrap: wrap;
+        gap: 4px;
+        padding: 8px 0 10px;
+        border-bottom: 1px solid color-mix(in srgb, var(--color-dust-grey) 8%, transparent);
+      }
+      .link-hint, .link-group {
+        width: 100%;
+        font-size: var(--text-label);
+        letter-spacing: var(--tracking-label);
+        text-transform: uppercase;
+        color: var(--text-secondary);
+      }
+      .link-group { margin-top: 8px; color: color-mix(in srgb, var(--color-dust-grey) 50%, transparent); }
+      .link-actions { display: flex; flex-wrap: wrap; gap: 4px; padding-top: 10px; }
+      .set-toggle {
+        padding: 3px 8px;
+        font-family: var(--font-mono);
+        font-size: var(--text-label);
+        color: var(--text-secondary);
+        background: none;
+        border: 1px solid var(--hairline);
+        border-radius: var(--radius-none);
+        cursor: pointer;
+      }
+      .set-toggle[aria-pressed="true"] { color: var(--text-primary); border-color: var(--color-brown-red); }
+      .set-toggle:focus-visible { outline: 1px solid var(--color-highlight); outline-offset: 2px; }
+
+      input[type="range"] {
+        -webkit-appearance: none;
+        appearance: none;
+        width: 100%;
+        height: 14px;
+        margin: 0;
+        background: transparent;
+        cursor: ew-resize;
+      }
+      input[type="range"]::-webkit-slider-runnable-track { height: 1px; background: color-mix(in srgb, var(--color-dust-grey) 35%, transparent); }
+      input[type="range"]::-webkit-slider-thumb { -webkit-appearance: none; width: 9px; height: 9px; margin-top: -4px; border: 0; border-radius: 0; background: var(--color-brown-red); }
+      input[type="range"]::-moz-range-track { height: 1px; background: color-mix(in srgb, var(--color-dust-grey) 35%, transparent); }
+      input[type="range"]::-moz-range-thumb { width: 9px; height: 9px; border: 0; border-radius: 0; background: var(--color-brown-red); }
+      input[type="range"]:focus-visible { outline: 1px solid var(--color-highlight); outline-offset: 2px; }
+
+      .set-foot {
+        display: grid;
+        grid-template-columns: 1fr 1fr;
+        gap: 1px;
+        background: var(--hairline);
+        border-top: 1px solid var(--hairline);
+      }
+      .set-btn {
+        padding: 12px;
+        font-family: var(--font-mono);
+        font-size: var(--text-label);
+        letter-spacing: var(--tracking-label);
+        text-transform: uppercase;
+        color: var(--text-primary);
+        background: var(--color-cod-gray);
+        border: 0;
+        cursor: pointer;
+        transition: color 0.2s;
+      }
+      .set-btn:hover, .set-btn:focus-visible { color: var(--color-brown-red); outline: none; }
+
+      @media (prefers-reduced-motion: reduce) {
+        .settings { transition: none; }
+      }
+    </style>
+  </head>
+  <body>
+    <main class="stage">
+      <div class="part-header">
+        <span>[ 04 // THE SUITE &amp; SYSTEM ]</span>
+        <span>HARDWARE ACCELERATED</span>
+      </div>
+
+      <div class="frame">
+        <div class="frame-label"><span><b>●</b> BIN // SKILL GRAPH</span><span id="frame-count"></span></div>
+        <div class="corner tl"><i class="h"></i><i class="v"></i><i class="sq"></i></div>
+        <div class="corner tr"><i class="h"></i><i class="v"></i><i class="sq"></i></div>
+        <div class="corner bl"><i class="h"></i><i class="v"></i><i class="sq"></i></div>
+        <div class="corner br"><i class="h"></i><i class="v"></i><i class="sq"></i></div>
+
+        <div class="graph" id="graph">
+          <svg aria-hidden="true">
+            <g class="areas"></g>
+            <g class="edges"></g>
+          </svg>
+          <div class="nodes"></div>
+        </div>
+
+        <aside class="inspector" aria-live="polite">
+          <div class="insp-head"><span class="insp-area">INSPECT // —</span><span class="insp-state"></span></div>
+          <div class="insp-body"></div>
+        </aside>
+      </div>
+    </main>
+
+    <button type="button" class="proto-btn proto-btn--replay" id="replay">[ Replay growth ]</button>
+    <button type="button" class="proto-btn proto-btn--settings" id="settings-toggle" aria-expanded="false" aria-controls="settings">[ Settings · S ]</button>
+
+    <aside class="settings" id="settings" aria-label="Graph settings">
+      <div class="set-head">Live settings <span>saved locally</span></div>
+      <div class="set-body"></div>
+      <div class="set-foot">
+        <button type="button" class="set-btn" data-action="replay">Replay</button>
+        <button type="button" class="set-btn" data-action="reheat">Shake</button>
+        <button type="button" class="set-btn" data-action="reset">Defaults</button>
+        <button type="button" class="set-btn" data-action="copy">Copy values</button>
+      </div>
+    </aside>
+
+    <script type="module">
+      import gsap from 'gsap';
+      import { skills } from '/shared/content/about.js';
+
+      const reduceMotion = matchMedia('(prefers-reduced-motion: reduce)').matches;
+      const STORE_KEY = 'skills-graph-settings';
+
+      // Growth order: the software hub seeds the graph, then AI, then craft.
+      const GROUPS = ['core', 'ai', 'craft'];
+      const GROUP_NAME = { ai: 'AI', core: 'Software', craft: 'Craft' };
+      // Prototype-only hub copy; moves into shared/content on the port.
+      const HUB_ICON = { ai: '/skills/ai.svg', core: '/skills/core.svg', craft: '/skills/craft.svg' };
+      const HUB_COPY = {
+        ai: 'Tools I direct to research, design and build faster.',
+        core: 'The suite I cut, composite, grade and design in, every day.',
+        craft: 'The disciplines the tools serve: what I actually make.'
+      };
+
+      // Najah's tuned values (2026-09-27)
+      const DEFAULTS = {
+        repulsion: 3200, spokeLength: 95, linkLength: 170, spokeStrength: 0.05, linkStrength: 0.008,
+        anchorPull: 0.025, gap: 22, friction: 0.84,
+        drift: 0.35, cursorRadius: 110, cursorPush: 0.8, growth: 1,
+        hubRadius: 30, nodeRadius: 18, lineAlpha: 0.3, dim: 0.1,
+        labels: false, crossLinks: true, rings: false, content: 'abbr',
+        // Connection overrides from the editor ({ groups, links }); null = use shared/content/about.js
+        graph: null,
+        // Area anchors as fractions of the field. Dragging a hub re-anchors its area.
+        anchors: { ai: [0.2, 0.28], core: [0.919, 0.093], craft: [0.403, 0.891] }
+      };
+
+      const CONTROLS = [
+        { section: 'Forces' },
+        { key: 'repulsion', label: 'Repulsion', min: 0, max: 12000, step: 100 },
+        { key: 'spokeLength', label: 'Spoke length', min: 30, max: 240, step: 1 },
+        { key: 'linkLength', label: 'Cross-link length', min: 60, max: 400, step: 1 },
+        { key: 'spokeStrength', label: 'Spoke stiffness', min: 0, max: 0.2, step: 0.005 },
+        { key: 'linkStrength', label: 'Cross-link pull', min: 0, max: 0.06, step: 0.001 },
+        { key: 'anchorPull', label: 'Area anchor pull', min: 0, max: 0.1, step: 0.001 },
+        { key: 'gap', label: 'Collision gap', min: 0, max: 60, step: 1 },
+        { key: 'friction', label: 'Glide (friction)', min: 0.5, max: 0.97, step: 0.01 },
+        { section: 'Life' },
+        { key: 'drift', label: 'Idle drift', min: 0, max: 1.5, step: 0.05 },
+        { key: 'cursorRadius', label: 'Cursor field radius', min: 0, max: 260, step: 5 },
+        { key: 'cursorPush', label: 'Cursor push', min: 0, max: 3, step: 0.05 },
+        { key: 'growth', label: 'Growth speed', min: 0.25, max: 3, step: 0.05 },
+        { section: 'Look' },
+        { key: 'hubRadius', label: 'Hub size', min: 24, max: 80, step: 1 },
+        { key: 'nodeRadius', label: 'Node size', min: 6, max: 32, step: 1 },
+        { key: 'lineAlpha', label: 'Line strength', min: 0.05, max: 1, step: 0.01 },
+        { key: 'dim', label: 'Unlit brightness', min: 0, max: 1, step: 0.01 },
+        { key: 'content', label: 'Node content', type: 'choice', options: ['abbr', 'dot'] },
+        { key: 'labels', label: 'Labels always on', type: 'toggle' },
+        { key: 'crossLinks', label: 'Cross-links', type: 'toggle' },
+        { key: 'rings', label: 'Area rings', type: 'toggle' }
+      ];
+
+      const clone = (o) => JSON.parse(JSON.stringify(o));
+      function loadSettings() {
+        let saved = {};
+        try { saved = JSON.parse(localStorage.getItem(STORE_KEY)) || {}; } catch { saved = {}; }
+        const d = clone(DEFAULTS);
+        return { ...d, ...saved, anchors: { ...d.anchors, ...(saved.anchors || {}) } };
+      }
+      function saveSettings() {
+        try { localStorage.setItem(STORE_KEY, JSON.stringify(S)); } catch { /* private mode: settings just don't persist */ }
+      }
+      let S = loadSettings();
+
+      // ── DOM ──
+      const graph = document.getElementById('graph');
+      const nodeLayer = graph.querySelector('.nodes');
+      const areaLayer = graph.querySelector('.areas');
+      const edgeLayer = graph.querySelector('.edges');
+      const inspArea = document.querySelector('.insp-area');
+      const inspState = document.querySelector('.insp-state');
+      const inspBody = document.querySelector('.insp-body');
+      const SVGNS = 'http://www.w3.org/2000/svg';
+      const pad2 = (n) => String(n).padStart(2, '0');
+
+      // ── Model: 3 hubs + skills; spokes (hub→skill) + cross-links (skill↔skill) ──
+      const nodes = [];
+      const byId = {};
+      const edges = [];
+      const hubs = {};
+      const members = { ai: [], core: [], craft: [] };
+
+      function makeNode(props) {
+        const n = { x: 0, y: 0, vx: 0, vy: 0, adj: [], spawned: false, pinned: false, dragging: false,
+          // Per-node drift frequencies and phases so the idle float never syncs up
+          fx: 0.18 + Math.random() * 0.22, fy: 0.15 + Math.random() * 0.2,
+          px: Math.random() * Math.PI * 2, py: Math.random() * Math.PI * 2, ...props };
+        nodes.push(n);
+        byId[n.id] = n;
+        return n;
+      }
+
+      GROUPS.forEach((g) => {
+        hubs[g] = makeNode({ id: `hub-${g}`, kind: 'hub', group: g, name: GROUP_NAME[g], abbr: GROUP_NAME[g], icon: HUB_ICON[g], mass: 4 });
+      });
+      skills.forEach((s) => {
+        const n = makeNode({ id: s.id, kind: 'skill', group: s.group, name: s.name, abbr: s.abbr, icon: s.icon,
+          description: s.description, mass: 1 });
+        (members[s.group] || members.core).push(n);
+      });
+
+      function makeEdge(a, b, kind) {
+        const line = document.createElementNS(SVGNS, 'line');
+        line.setAttribute('class', `edge edge--${kind} is-hidden`);
+        edgeLayer.appendChild(line);
+        const e = { a, b, kind, line, off: false };
+        edges.push(e);
+        a.adj.push({ node: b, edge: e });
+        b.adj.push({ node: a, edge: e });
+        return e;
+      }
+
+      const skillNodes = nodes.filter((n) => n.kind === 'skill');
+      skillNodes.forEach((n) => { n.spoke = makeEdge(hubs[n.group], n, 'spoke'); });
+      const linkEdges = () => edges.filter((e) => e.kind === 'link');
+
+      // ── Connections: content is the default; the settings editor can override areas and links ──
+      const contentGroup = Object.fromEntries(skills.map((s) => [s.id, s.group]));
+      const contentPairs = () => skills.flatMap((s) => (s.links || []).map((l) => [s.id, l]));
+      const findLink = (a, b) => edges.find((e) => e.kind === 'link' && ((e.a === a && e.b === b) || (e.a === b && e.b === a)));
+
+      function addLink(a, b) {
+        const e = makeEdge(a, b, 'link');
+        e.off = !S.crossLinks;
+        e.line.classList.toggle('is-off', e.off);
+        return e;
+      }
+      function removeEdge(e) {
+        gsap.killTweensOf(e.line);
+        e.line.remove();
+        edges.splice(edges.indexOf(e), 1);
+        e.a.adj = e.a.adj.filter((x) => x.edge !== e);
+        e.b.adj = e.b.adj.filter((x) => x.edge !== e);
+      }
+      // Re-parent a skill: its spoke swings to the new hub and the spring pulls it across
+      function setGroup(n, g) {
+        if (!GROUP_NAME[g] || n.group === g) return;
+        const list = members[n.group];
+        list.splice(list.indexOf(n), 1);
+        members[g].push(n);
+        const e = n.spoke;
+        e.a.adj = e.a.adj.filter((x) => x.edge !== e);
+        e.a = hubs[g];
+        hubs[g].adj.push({ node: n, edge: e });
+        n.adj.find((x) => x.edge === e).node = hubs[g];
+        n.group = g;
+        n.el?.setAttribute('aria-label', `${n.name}, ${GROUP_NAME[g]}`);
+      }
+      function updateCounts() {
+        document.getElementById('frame-count').textContent =
+          `HUBS 03 · SKILLS ${pad2(skillNodes.length)} · LINKS ${pad2(linkEdges().length)}`;
+      }
+      // ov = saved overrides ({ groups, links }) or null for the content file. Unknown ids are ignored.
+      function applyConnections(ov) {
+        skillNodes.forEach((n) => setGroup(n, ov?.groups?.[n.id] ?? contentGroup[n.id]));
+        linkEdges().forEach(removeEdge);
+        const seen = new Set();
+        (ov?.links ?? contentPairs()).forEach(([a, b]) => {
+          const key = [a, b].sort().join('|');
+          if (a === b || seen.has(key) || byId[a]?.kind !== 'skill' || byId[b]?.kind !== 'skill') return;
+          seen.add(key);
+          const e = addLink(byId[a], byId[b]);
+          if (e.a.spawned && e.b.spawned) e.line.classList.remove('is-hidden');
+        });
+        updateCounts();
+      }
+      function saveConnections() {
+        S.graph = {
+          groups: Object.fromEntries(skillNodes.map((n) => [n.id, n.group])),
+          links: linkEdges().map((e) => [e.a.id, e.b.id])
+        };
+        saveSettings();
+      }
+      // Export in about.js shape: each pair declared once, on whichever skill comes first in the content file
+      function connectionsExport() {
+        const order = skills.map((s) => s.id);
+        const out = Object.fromEntries(order.map((id) => [id, { group: byId[id].group, links: [] }]));
+        linkEdges().forEach(({ a, b }) => {
+          const [first, second] = order.indexOf(a.id) <= order.indexOf(b.id) ? [a, b] : [b, a];
+          out[first.id].links.push(second.id);
+        });
+        return JSON.stringify(out, null, 2);
+      }
+      applyConnections(S.graph);
+
+      // Area rings
+      GROUPS.forEach((g) => {
+        const c = document.createElementNS(SVGNS, 'circle');
+        c.setAttribute('class', 'area-ring is-hidden');
+        areaLayer.appendChild(c);
+        hubs[g].ring = c;
+        hubs[g].ringR = 0;
+      });
+
+      // Node elements
+      nodes.forEach((n) => {
+        const el = document.createElement('button');
+        el.type = 'button';
+        el.className = `node node--${n.kind} is-unspawned`;
+        el.dataset.cursor = 'INSPECT';
+        el.setAttribute('aria-label', n.kind === 'hub'
+          ? `${n.name} area, ${members[n.group].length} skills`
+          : `${n.name}, ${GROUP_NAME[n.group]}`);
+        const visual = n.icon
+          ? `<span class="node-icon" style="-webkit-mask-image:url('${n.icon}');mask-image:url('${n.icon}')"></span>`
+          : `<span class="node-abbr">${n.abbr || ''}</span>`;
+        el.innerHTML = `
+          <span class="node-body">
+            <span class="node-disc">${visual}</span>
+            <span class="node-ripple"></span>
+          </span>
+          <span class="node-label"><span class="node-label-inner">${n.name}</span></span>
+          <span class="node-lock"></span>`;
+        n.el = el;
+        n.body = el.querySelector('.node-body');
+        n.ripple = el.querySelector('.node-ripple');
+        n.labelInner = el.querySelector('.node-label-inner');
+        nodeLayer.appendChild(el);
+      });
+
+      // ── Field size. Lengths and repulsion scale with it so 1280×720 and 1920×1080 read the same ──
+      let W = 1, H = 1;
+      const unit = () => Math.min(W, H) / 480;
+      function measure() {
+        const r = graph.getBoundingClientRect();
+        const sx = W > 1 ? r.width / W : 1;
+        const sy = H > 1 ? r.height / H : 1;
+        nodes.forEach((n) => { n.x *= sx; n.y *= sy; });
+        W = r.width;
+        H = r.height;
+      }
+      measure();
+      new ResizeObserver(measure).observe(graph);
+
+      // ── Physics: hand-rolled, stepped on gsap.ticker ──
+      const isFixed = (n) => n.dragging || n.pinned;
+      let pointer = null;
+      let hoverId = null;
+      let lockedId = null;
+      let drag = null;
+
+      function step(dt, t) {
+        const u = unit();
+        const live = nodes.filter((n) => n.spawned);
+        const rep = S.repulsion * u * u;
+
+        // Repulsion + collision (O(n²) is nothing at 20 nodes)
+        for (let i = 0; i < live.length; i++) {
+          const p = live[i];
+          for (let j = i + 1; j < live.length; j++) {
+            const q = live[j];
+            let dx = q.x - p.x, dy = q.y - p.y;
+            let d2 = dx * dx + dy * dy;
+            if (d2 < 0.01) { dx = Math.random() - 0.5; dy = Math.random() - 0.5; d2 = dx * dx + dy * dy; }
+            const d = Math.sqrt(d2);
+            const ux = dx / d, uy = dy / d;
+            // Floor on d² keeps near-overlaps from exploding; collision handles those instead
+            const f = (rep / Math.max(d2, 900)) * dt;
+            p.vx -= (ux * f) / p.mass; p.vy -= (uy * f) / p.mass;
+            q.vx += (ux * f) / q.mass; q.vy += (uy * f) / q.mass;
+
+            const min = p.r + q.r + S.gap;
+            if (d < min) {
+              const pf = isFixed(p), qf = isFixed(q);
+              if (pf && qf) continue;
+              const wp = pf ? 0 : qf ? 1 : q.mass / (p.mass + q.mass);
+              const wq = qf ? 0 : pf ? 1 : p.mass / (p.mass + q.mass);
+              const c = (min - d) * 0.5;
+              p.x -= ux * c * wp; p.y -= uy * c * wp;
+              q.x += ux * c * wq; q.y += uy * c * wq;
+            }
+          }
+        }
+
+        // Springs. Rest length is measured rim to rim, so bigger hubs don't swallow their spokes.
+        for (const e of edges) {
+          const { a, b } = e;
+          if (e.off || !a.spawned || !b.spawned) continue;
+          const dx = b.x - a.x, dy = b.y - a.y;
+          const d = Math.sqrt(dx * dx + dy * dy) || 0.01;
+          const spoke = e.kind === 'spoke';
+          const L = (spoke ? S.spokeLength : S.linkLength) * u + a.r + b.r;
+          const f = (d - L) * (spoke ? S.spokeStrength : S.linkStrength) * dt;
+          const ux = dx / d, uy = dy / d;
+          const wa = b.mass / (a.mass + b.mass), wb = a.mass / (a.mass + b.mass);
+          a.vx += ux * f * wa; a.vy += uy * f * wa;
+          b.vx -= ux * f * wb; b.vy -= uy * f * wb;
+        }
+
+        const driftOn = !reduceMotion && S.drift > 0;
+        const cursorOn = pointer && !hoverId && !drag && S.cursorPush > 0 && S.cursorRadius > 0;
+        for (const n of live) {
+          // Hubs are held to their area anchor; skills only feel a faint pull so cross-links can bend clusters
+          const [ax, ay] = S.anchors[n.group];
+          const k = (n.kind === 'hub' ? S.anchorPull : S.anchorPull * 0.12) * dt;
+          n.vx += (ax * W - n.x) * k;
+          n.vy += (ay * H - n.y) * k;
+
+          if (driftOn) {
+            const a = (S.drift * 0.04 * dt) / n.mass;
+            n.vx += Math.sin(t * n.fx + n.px) * a;
+            n.vy += Math.cos(t * n.fy + n.py) * a;
+          }
+
+          if (cursorOn) {
+            const dx = n.x - pointer.x, dy = n.y - pointer.y;
+            const d = Math.sqrt(dx * dx + dy * dy) || 0.01;
+            if (d < S.cursorRadius) {
+              // Quadratic falloff: a lean, not a shove
+              const f = ((1 - d / S.cursorRadius) ** 2 * S.cursorPush * 0.6 * dt) / n.mass;
+              n.vx += (dx / d) * f;
+              n.vy += (dy / d) * f;
+            }
+          }
+        }
+
+        // Integrate. Friction is per 60fps frame, so raise it to dt to keep glide FPS-independent.
+        const fr = Math.pow(S.friction, dt);
+        for (const n of live) {
+          if (isFixed(n)) { n.vx = 0; n.vy = 0; continue; }
+          n.vx *= fr; n.vy *= fr;
+          const sp = Math.hypot(n.vx, n.vy);
+          if (sp > 18) { n.vx *= 18 / sp; n.vy *= 18 / sp; }
+          n.x += n.vx * dt;
+          n.y += n.vy * dt;
+          const m = n.r + 6;
+          const mb = n.r + 30; // room for the label under every node
+          if (n.x < m) { n.x = m; n.vx = Math.abs(n.vx) * 0.3; }
+          if (n.x > W - m) { n.x = W - m; n.vx = -Math.abs(n.vx) * 0.3; }
+          if (n.y < m) { n.y = m; n.vy = Math.abs(n.vy) * 0.3; }
+          if (n.y > H - mb) { n.y = H - mb; n.vy = -Math.abs(n.vy) * 0.3; }
+        }
+      }
+
+      const f1 = (v) => v.toFixed(1);
+      function render() {
+        for (const n of nodes) {
+          if (!n.spawned) continue;
+          n.el.style.transform = `translate3d(${f1(n.x - n.r)}px, ${f1(n.y - n.r)}px, 0)`;
+        }
+        for (const e of edges) {
+          e.line.setAttribute('x1', f1(e.a.x)); e.line.setAttribute('y1', f1(e.a.y));
+          e.line.setAttribute('x2', f1(e.b.x)); e.line.setAttribute('y2', f1(e.b.y));
+        }
+        // Area ring: hugs the hub's furthest member, eased so it breathes instead of snapping
+        for (const g of GROUPS) {
+          const h = hubs[g];
+          if (!h.spawned) continue;
+          let far = h.r + 12;
+          for (const m of members[g]) {
+            if (!m.spawned) continue;
+            far = Math.max(far, Math.hypot(m.x - h.x, m.y - h.y) + m.r + 16);
+          }
+          h.ringR += (far - h.ringR) * 0.08;
+          h.ring.setAttribute('cx', f1(h.x));
+          h.ring.setAttribute('cy', f1(h.y));
+          h.ring.setAttribute('r', f1(h.ringR));
+        }
+      }
+
+      gsap.ticker.add((time) => {
+        // deltaRatio normalises every force to 60fps so lag doesn't change the feel (LEARNED)
+        const dt = Math.min(gsap.ticker.deltaRatio(60), 3);
+        step(dt, time);
+        render();
+      });
+
+      // ── Look settings ──
+      function applyLook() {
+        graph.style.setProperty('--dim', S.dim);
+        graph.style.setProperty('--line-alpha', S.lineAlpha);
+        graph.classList.toggle('hide-labels', !S.labels);
+        graph.classList.toggle('no-rings', !S.rings);
+        graph.classList.toggle('content-dot', S.content === 'dot');
+        nodes.forEach((n) => {
+          n.r = n.kind === 'hub' ? S.hubRadius : S.nodeRadius;
+          n.el.style.setProperty('--r', `${n.r}px`);
+        });
+        linkEdges().forEach((e) => {
+          e.off = !S.crossLinks;
+          e.line.classList.toggle('is-off', e.off);
+        });
+      }
+      applyLook();
+
+      // ── Highlight: focus + neighbours lit, everything else darkens ──
+      function applyHighlight(id) {
+        graph.classList.toggle('is-focusing', !!id);
+        nodes.forEach((n) => n.el.classList.remove('is-lit', 'is-focus'));
+        edges.forEach((e) => e.line.classList.remove('is-lit'));
+        GROUPS.forEach((g) => hubs[g].ring.classList.remove('is-lit'));
+        if (!id) return;
+        const n = byId[id];
+        n.el.classList.add('is-lit', 'is-focus');
+        hubs[n.group].ring.classList.add('is-lit');
+        n.adj.forEach(({ node, edge }) => {
+          if (edge.off || !node.spawned) return;
+          node.el.classList.add('is-lit');
+          edge.line.classList.add('is-lit');
+        });
+      }
+
+      function ripple(n, strength = 1) {
+        if (reduceMotion || !n.ripple) return;
+        gsap.fromTo(n.ripple, { scale: 1, opacity: 0.55 },
+          { scale: 1 + 0.8 * strength, opacity: 0, duration: 0.85, ease: 'expo.out', overwrite: true });
+      }
+
+      // ── Inspector ──
+      const visibleAdj = (n) => n.adj.filter(({ edge, node }) => !edge.off && node.spawned).map(({ node }) => node);
+
+      function chipHTML(m) {
+        const abbr = m.kind === 'hub' ? 'AREA' : m.abbr;
+        return `<button type="button" class="chip" data-id="${m.id}" data-cursor="INSPECT"><span class="chip-abbr">${abbr}</span>${m.name}</button>`;
+      }
+
+      function inspectorHTML(id) {
+        if (!id) {
+          return `
+            <div class="m"><div class="mi insp-name insp-name--empty">Hover a node</div></div>
+            <div class="m"><p class="mi insp-desc">Three areas, one practice. Lines show which skills feed each other. Click a node to pin it, drag to rearrange.</p></div>
+            <div class="m"><div class="mi insp-stats">${document.getElementById('frame-count').textContent}</div></div>`;
+        }
+        const n = byId[id];
+        const hub = n.kind === 'hub';
+        // Hub first among a skill's links, so the area always reads first
+        const linked = visibleAdj(n).sort((a, b) => (b.kind === 'hub') - (a.kind === 'hub'));
+        const desc = hub ? HUB_COPY[n.group] : n.description;
+        return `
+          <div class="m"><h3 class="mi insp-name">${n.name}</h3></div>
+          ${desc ? `<div class="m"><p class="mi insp-desc">${desc}</p></div>` : ''}
+          <div class="m"><div class="mi insp-links">
+            <span class="insp-links-label">${hub ? 'Members' : 'Linked'} · ${pad2(linked.length)}</span>
+            ${linked.map(chipHTML).join('')}
+          </div></div>`;
+      }
+
+      let shownId;
+      let inspTl;
+      function showInspector(id) {
+        const n = id && byId[id];
+        inspArea.textContent = !n ? 'INSPECT // —' : `${n.kind === 'hub' ? 'AREA' : 'INSPECT'} // ${GROUP_NAME[n.group]}`;
+        const locked = !!id && id === lockedId;
+        inspState.textContent = locked ? 'Locked · Esc' : id ? 'Preview' : '';
+        inspState.classList.toggle('is-locked', locked);
+        if (id === shownId) return;
+        shownId = id;
+
+        if (reduceMotion) { inspBody.innerHTML = inspectorHTML(id); return; }
+        inspTl?.kill();
+        const old = inspBody.querySelectorAll('.mi');
+        gsap.killTweensOf(old);
+        inspTl = gsap.timeline();
+        // Out is short and falls away upward; in rises slower on a heavier curve
+        if (old.length) inspTl.to(old, { yPercent: -105, duration: 0.16, ease: 'power2.in', stagger: 0.012 });
+        inspTl.add(() => {
+          inspBody.innerHTML = inspectorHTML(id);
+          gsap.fromTo(inspBody.querySelectorAll('.mi'), { yPercent: 110 },
+            { yPercent: 0, duration: 0.62, ease: 'power4.out', stagger: 0.05 });
+        });
+      }
+
+      function refresh() {
+        const id = hoverId ?? lockedId;
+        applyHighlight(id);
+        nodes.forEach((n) => n.el.classList.toggle('is-locked', n.id === lockedId));
+        showInspector(id);
+        // Locking a skill in the graph also picks it in the connections editor
+        if (lockedId && byId[lockedId].kind === 'skill' && lockedId !== editId) {
+          editId = lockedId;
+          renderLinkEditor();
+        }
+      }
+
+      // Chips only preview in the graph. Swapping the inspector under the pointer would recreate the Rev 5 hover loop.
+      inspBody.addEventListener('pointerover', (e) => {
+        const chip = e.target.closest('.chip');
+        if (chip) applyHighlight(chip.dataset.id);
+      });
+      inspBody.addEventListener('pointerout', (e) => {
+        const chip = e.target.closest('.chip');
+        // Moving between a chip and its own abbr span also fires pointerout; ignore that
+        if (chip && e.relatedTarget?.closest?.('.chip') !== chip) applyHighlight(hoverId ?? lockedId);
+      });
+      inspBody.addEventListener('click', (e) => {
+        const chip = e.target.closest('.chip');
+        if (!chip) return;
+        lockedId = chip.dataset.id;
+        hoverId = null;
+        ripple(byId[lockedId], 1.2);
+        refresh();
+      });
+
+      // ── Node interaction: hover pins, click locks, drag rearranges ──
+      function hover(n) {
+        if (drag) return;
+        if (hoverId && hoverId !== n.id) byId[hoverId].pinned = false;
+        hoverId = n.id;
+        // Pinned while hovered, so drift and repulsion can't slide it out from under the cursor
+        n.pinned = true;
+        ripple(n);
+        refresh();
+      }
+      function unhover(n) {
+        n.pinned = false;
+        if (hoverId === n.id) { hoverId = null; refresh(); }
+      }
+      function toggleLock(n) {
+        lockedId = lockedId === n.id ? null : n.id;
+        if (lockedId) ripple(n, 1.3);
+        refresh();
+      }
+      function localPoint(e) {
+        const r = graph.getBoundingClientRect();
+        return { x: e.clientX - r.left, y: e.clientY - r.top };
+      }
+
+      nodes.forEach((n) => {
+        const el = n.el;
+        el.addEventListener('pointerenter', () => hover(n));
+        el.addEventListener('pointerleave', () => { if (drag?.n !== n) unhover(n); });
+        el.addEventListener('focus', () => { if (el.matches(':focus-visible')) hover(n); });
+        el.addEventListener('blur', () => unhover(n));
+        // Keyboard activation (click with detail 0); pointer clicks are resolved in pointerup
+        el.addEventListener('click', (e) => { if (e.detail === 0) toggleLock(n); });
+
+        el.addEventListener('pointerdown', (e) => {
+          if (e.button !== 0) return;
+          el.setPointerCapture(e.pointerId);
+          const p = localPoint(e);
+          drag = { n, sx: e.clientX, sy: e.clientY, ox: p.x - n.x, oy: p.y - n.y, moved: false };
+        });
+        el.addEventListener('pointermove', (e) => {
+          if (drag?.n !== n) return;
+          if (!drag.moved && Math.hypot(e.clientX - drag.sx, e.clientY - drag.sy) > 4) {
+            drag.moved = true;
+            n.dragging = true;
+            graph.classList.add('is-dragging');
+            graph.dataset.cursor = 'DRAG';
+          }
+          if (drag.moved) {
+            const p = localPoint(e);
+            n.x = Math.max(n.r, Math.min(W - n.r, p.x - drag.ox));
+            n.y = Math.max(n.r, Math.min(H - n.r, p.y - drag.oy));
+          }
+        });
+        const endDrag = (e) => {
+          if (drag?.n !== n) return;
+          const moved = drag.moved;
+          drag = null;
+          n.dragging = false;
+          graph.classList.remove('is-dragging');
+          delete graph.dataset.cursor;
+          if (el.hasPointerCapture(e.pointerId)) el.releasePointerCapture(e.pointerId);
+          if (moved && n.kind === 'hub') {
+            // Dropping a hub moves its whole area: the anchor follows and is saved
+            S.anchors[n.group] = [+(n.x / W).toFixed(3), +(n.y / H).toFixed(3)];
+            saveSettings();
+          }
+          if (!moved && e.type === 'pointerup') toggleLock(n);
+          // Settle the cursor state on release: no leave event fires while captured (LEARNED)
+          const over = document.elementFromPoint(e.clientX, e.clientY)?.closest('.node');
+          if (over !== el) unhover(n);
+        };
+        el.addEventListener('pointerup', endDrag);
+        el.addEventListener('pointercancel', endDrag);
+      });
+
+      graph.addEventListener('pointermove', (e) => { pointer = localPoint(e); });
+      graph.addEventListener('pointerleave', () => { pointer = null; });
+      graph.addEventListener('pointerdown', (e) => {
+        if (!e.target.closest('.node') && lockedId) { lockedId = null; refresh(); }
+      });
+
+      // ── Growth: hubs seed, skills burst out along their spokes, cross-links draw last ──
+      let growthTl;
+
+      function drawEdge(e, dur, ease) {
+        e.line.classList.remove('is-hidden');
+        if (reduceMotion) return;
+        // pathLength=1 turns the dash into a 0→1 draw regardless of the line's live length
+        e.line.setAttribute('pathLength', '1');
+        gsap.fromTo(e.line, { attr: { 'stroke-dasharray': '1 1', 'stroke-dashoffset': 1 } }, {
+          attr: { 'stroke-dashoffset': 0 }, duration: dur, ease,
+          onComplete: () => ['pathLength', 'stroke-dasharray', 'stroke-dashoffset'].forEach((a) => e.line.removeAttribute(a))
+        });
+      }
+
+      function spawnHub(h) {
+        const [ax, ay] = S.anchors[h.group];
+        h.x = ax * W; h.y = ay * H; h.vx = 0; h.vy = 0;
+        h.ringR = h.r;
+        h.spawned = true;
+        h.el.classList.remove('is-unspawned');
+        h.ring.classList.remove('is-hidden');
+        const g = S.growth;
+        // The hub lands hard and fast, before its skills bud off it
+        gsap.fromTo(h.body, { scale: 0 }, { scale: 1, duration: 1.1 / g, ease: 'expo.out' });
+        // The area name settles in after the circle has landed
+        gsap.fromTo(h.labelInner, { opacity: 0, y: -4 }, { opacity: 1, y: 0, duration: 0.7 / g, delay: 0.3 / g, ease: 'power3.out' });
+        ripple(h, 1.6);
+      }
+
+      function spawnSkill(n, i, count) {
+        const h = hubs[n.group];
+        // Burst outward, fanned evenly, starting from the direction that points away from the field centre
+        const away = Math.atan2(h.y - H / 2, h.x - W / 2);
+        const ang = away + (i / count) * Math.PI * 2 + (Math.random() - 0.5) * 0.3;
+        const cx = Math.cos(ang), cy = Math.sin(ang);
+        n.x = h.x + cx * h.r * 0.7;
+        n.y = h.y + cy * h.r * 0.7;
+        n.vx = cx * 7; n.vy = cy * 7;
+        n.spawned = true;
+        n.el.classList.remove('is-unspawned');
+        const g = S.growth;
+        drawEdge(n.spoke, 0.6 / g, 'power3.out');
+        // Elastic so each bud visibly pops; the label trails so the dot reads first
+        gsap.fromTo(n.body, { scale: 0.15 }, { scale: 1, duration: 0.95 / g, ease: 'elastic.out(1, 0.55)' });
+        gsap.fromTo(n.labelInner, { opacity: 0, y: 6 }, { opacity: 1, y: 0, duration: 0.5 / g, delay: 0.14 / g, ease: 'power2.out' });
+      }
+
+      function resetGraph() {
+        growthTl?.kill();
+        nodes.forEach((n) => {
+          gsap.killTweensOf([n.body, n.labelInner, n.ripple].filter(Boolean));
+          gsap.set(n.body, { scale: 1 });
+          n.spawned = false;
+          n.pinned = false;
+          n.el.classList.add('is-unspawned');
+        });
+        edges.forEach((e) => {
+          gsap.killTweensOf(e.line);
+          ['pathLength', 'stroke-dasharray', 'stroke-dashoffset'].forEach((a) => e.line.removeAttribute(a));
+          e.line.classList.add('is-hidden');
+        });
+        GROUPS.forEach((g) => hubs[g].ring.classList.add('is-hidden'));
+        hoverId = null;
+        lockedId = null;
+        refresh();
+      }
+
+      function settleInstantly() {
+        GROUPS.forEach((g) => {
+          spawnHubStatic(hubs[g]);
+          members[g].forEach((m, i) => {
+            const a = (i / members[g].length) * Math.PI * 2;
+            m.x = hubs[g].x + Math.cos(a) * 60; m.y = hubs[g].y + Math.sin(a) * 60;
+            m.spawned = true;
+            m.el.classList.remove('is-unspawned');
+          });
+        });
+        edges.forEach((e) => e.line.classList.remove('is-hidden'));
+        for (let i = 0; i < 500; i++) step(1, 0);
+        GROUPS.forEach((g) => { hubs[g].ringR = 0; });
+        render();
+      }
+      function spawnHubStatic(h) {
+        const [ax, ay] = S.anchors[h.group];
+        h.x = ax * W; h.y = ay * H;
+        h.spawned = true;
+        h.el.classList.remove('is-unspawned');
+        h.ring.classList.remove('is-hidden');
+      }
+
+      function playGrowth() {
+        resetGraph();
+        measure();
+        if (reduceMotion) { settleInstantly(); return; }
+        const tl = gsap.timeline();
+        GROUPS.forEach((g, i) => tl.call(spawnHub, [hubs[g]], i * 0.26));
+        let last = 0;
+        GROUPS.forEach((g, i) => members[g].forEach((m, j, arr) => {
+          const at = 0.6 + i * 0.24 + j * 0.09;
+          last = Math.max(last, at);
+          tl.call(spawnSkill, [m, j, arr.length], at);
+        }));
+        // Cross-links wait until every bud is out, then stitch the areas together
+        linkEdges().forEach((e, i) => tl.call(drawEdge, [e, 1.0 / S.growth, 'power2.inOut'], last + 0.35 + i * 0.04));
+        tl.timeScale(S.growth);
+        growthTl = tl;
+      }
+
+      // ── Settings panel ──
+      const panel = document.getElementById('settings');
+      const panelToggle = document.getElementById('settings-toggle');
+      const setBody = panel.querySelector('.set-body');
+      const decimals = (step) => (String(step).split('.')[1] || '').length;
+      const LOOK_KEYS = new Set(['hubRadius', 'nodeRadius', 'lineAlpha', 'dim', 'labels', 'crossLinks', 'rings', 'content']);
+
+      function buildSettings() {
+        setBody.innerHTML = CONTROLS.map((c) => {
+          if (c.section) return `<div class="set-section">${c.section}</div>`;
+          if (c.type === 'toggle') {
+            return `<div class="set-row"><span>${c.label}</span><button type="button" class="set-toggle" data-key="${c.key}"></button></div>`;
+          }
+          if (c.type === 'choice') {
+            return `<div class="set-row"><span>${c.label}</span><span class="set-choice">${c.options
+              .map((o) => `<button type="button" class="set-toggle" data-key="${c.key}" data-value="${o}">${o.toUpperCase()}</button>`).join('')}</span></div>`;
+          }
+          return `<label class="set-row"><span>${c.label}</span><output data-out="${c.key}"></output>
+            <input type="range" data-key="${c.key}" min="${c.min}" max="${c.max}" step="${c.step}"></label>`;
+        }).join('') + '<div class="set-section">Connections</div><div class="set-links"></div>';
+        syncControls();
+        renderLinkEditor();
+      }
+
+      // ── Connections editor: pick a node, set its area, toggle its links ──
+      let editId = skillNodes[0].id;
+
+      function renderLinkEditor() {
+        const box = setBody.querySelector('.set-links');
+        if (!box) return;
+        const hadFocus = box.contains(document.activeElement) && document.activeElement.matches('.link-select');
+        const n = byId[editId];
+        const linked = new Set(n.adj.filter((x) => x.edge.kind === 'link').map((x) => x.node.id));
+        const options = GROUPS.map((g) => `<optgroup label="${GROUP_NAME[g]}">${members[g]
+          .map((m) => `<option value="${m.id}"${m.id === editId ? ' selected' : ''}>${m.name}</option>`).join('')}</optgroup>`).join('');
+        const list = GROUPS.map((g) => {
+          const others = members[g].filter((m) => m !== n);
+          if (!others.length) return '';
+          return `<span class="link-group">${GROUP_NAME[g]}</span>` + others
+            .map((m) => `<button type="button" class="set-toggle" data-link="${m.id}" aria-pressed="${linked.has(m.id)}">${m.name}</button>`).join('');
+        }).join('');
+        box.innerHTML = `
+          <div class="set-row"><span>Node</span><select class="link-select" aria-label="Node to edit">${options}</select></div>
+          <div class="set-row"><span>Area</span><span class="set-choice">${GROUPS
+            .map((g) => `<button type="button" class="set-toggle" data-area="${g}" aria-pressed="${n.group === g}">${GROUP_NAME[g].toUpperCase()}</button>`).join('')}</span></div>
+          <div class="link-list"><span class="link-hint">Linked to · ${pad2(linked.size)}</span>${list}</div>
+          <div class="link-actions">
+            <button type="button" class="set-toggle" data-conn="copy">Copy connections</button>
+            <button type="button" class="set-toggle" data-conn="reset">Reset to content</button>
+          </div>`;
+        if (hadFocus) box.querySelector('.link-select').focus();
+      }
+
+      // Editing locks the node in the graph, so every toggle shows its effect immediately
+      function selectEditNode(id) {
+        editId = id;
+        lockedId = id;
+        hoverId = null;
+        ripple(byId[id], 1.2);
+        refresh();
+        renderLinkEditor();
+      }
+
+      function connectionsChanged() {
+        saveConnections();
+        updateCounts();
+        shownId = undefined; // the inspector's linked chips changed, so force a re-render
+        refresh();
+        renderLinkEditor();
+      }
+
+      setBody.addEventListener('change', (e) => {
+        if (e.target.matches('.link-select')) selectEditNode(e.target.value);
+      });
+      setBody.addEventListener('click', (e) => {
+        const b = e.target.closest('[data-link], [data-area], [data-conn]');
+        if (!b) return;
+        const n = byId[editId];
+        if (b.dataset.link) {
+          const other = byId[b.dataset.link];
+          const existing = findLink(n, other);
+          if (existing) {
+            removeEdge(existing);
+          } else {
+            const added = addLink(n, other);
+            if (n.spawned && other.spawned) drawEdge(added, 0.6, 'power3.out');
+          }
+          connectionsChanged();
+        } else if (b.dataset.area) {
+          setGroup(n, b.dataset.area);
+          connectionsChanged();
+        } else if (b.dataset.conn === 'copy') {
+          copyText(connectionsExport(), b);
+        } else if (b.dataset.conn === 'reset') {
+          S.graph = null;
+          saveSettings();
+          applyConnections(null);
+          shownId = undefined;
+          refresh();
+          renderLinkEditor();
+        }
+      });
+
+      function syncControls() {
+        CONTROLS.forEach((c) => {
+          if (c.section) return;
+          if (c.type === 'toggle') {
+            const b = setBody.querySelector(`.set-toggle[data-key="${c.key}"]`);
+            b.setAttribute('aria-pressed', String(!!S[c.key]));
+            b.textContent = S[c.key] ? 'ON' : 'OFF';
+          } else if (c.type === 'choice') {
+            setBody.querySelectorAll(`.set-toggle[data-key="${c.key}"]`).forEach((b) =>
+              b.setAttribute('aria-pressed', String(b.dataset.value === S[c.key])));
+          } else {
+            setBody.querySelector(`input[data-key="${c.key}"]`).value = S[c.key];
+            setBody.querySelector(`output[data-out="${c.key}"]`).textContent = Number(S[c.key]).toFixed(decimals(c.step));
+          }
+        });
+      }
+
+      function onSettingChange(key) {
+        saveSettings();
+        syncControls();
+        if (LOOK_KEYS.has(key)) { applyLook(); refresh(); }
+      }
+
+      setBody.addEventListener('input', (e) => {
+        const key = e.target.dataset.key;
+        if (!key) return;
+        S[key] = parseFloat(e.target.value);
+        onSettingChange(key);
+      });
+      setBody.addEventListener('click', (e) => {
+        const b = e.target.closest('.set-toggle');
+        if (!b?.dataset.key) return;
+        const key = b.dataset.key;
+        S[key] = b.dataset.value ?? !S[key];
+        onSettingChange(key);
+      });
+
+      function shake() {
+        nodes.forEach((n) => { if (n.spawned && !isFixed(n)) { n.vx += (Math.random() - 0.5) * 16; n.vy += (Math.random() - 0.5) * 16; } });
+      }
+
+      async function copyText(text, btn) {
+        const label = btn.textContent;
+        try {
+          await navigator.clipboard.writeText(text);
+        } catch {
+          const ta = document.createElement('textarea');
+          ta.value = text;
+          document.body.appendChild(ta);
+          ta.select();
+          document.execCommand('copy');
+          ta.remove();
+        }
+        btn.textContent = 'Copied';
+        setTimeout(() => { btn.textContent = label; }, 1400);
+      }
+
+      panel.querySelector('.set-foot').addEventListener('click', (e) => {
+        const action = e.target.closest('[data-action]')?.dataset.action;
+        if (action === 'replay') playGrowth();
+        if (action === 'reheat') shake();
+        if (action === 'copy') copyText(JSON.stringify(S, null, 2), e.target.closest('button'));
+        if (action === 'reset') {
+          S = clone(DEFAULTS);
+          saveSettings();
+          applyConnections(null);
+          syncControls();
+          applyLook();
+          shownId = undefined;
+          refresh();
+          renderLinkEditor();
+        }
+      });
+
+      function setPanel(open) {
+        panel.classList.toggle('is-open', open);
+        panelToggle.setAttribute('aria-expanded', String(open));
+      }
+      panelToggle.addEventListener('click', () => setPanel(!panel.classList.contains('is-open')));
+      document.getElementById('replay').addEventListener('click', playGrowth);
+
+      document.addEventListener('keydown', (e) => {
+        if (e.target.matches('input, textarea')) return;
+        if (e.key === 's' || e.key === 'S') setPanel(!panel.classList.contains('is-open'));
+        if (e.key === 'Escape') {
+          if (panel.classList.contains('is-open')) { setPanel(false); return; }
+          lockedId = null;
+          refresh();
+        }
+      });
+
+      buildSettings();
+      document.fonts.ready.then(playGrowth);
+    </script>
+  </body>
+</html>
