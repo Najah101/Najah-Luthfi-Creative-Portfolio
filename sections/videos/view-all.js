@@ -151,7 +151,7 @@ export function initViewAll(lenis) {
     document.body.style.overflow = 'hidden';
     if (lenis) lenis.stop();
 
-    window.dispatchEvent(new CustomEvent('viewAllStateChange', { detail: { isOpen: true } }));
+    window.dispatchEvent(new CustomEvent('viewAllStateChange', { detail: { isOpen: true, id: 'works' } }));
 
     // Reset pan to center
     targetPanX = -canvasWidth / 2 + window.innerWidth / 2;
@@ -201,7 +201,7 @@ export function initViewAll(lenis) {
     document.body.style.overflow = '';
     if (lenis) lenis.start();
 
-    window.dispatchEvent(new CustomEvent('viewAllStateChange', { detail: { isOpen: false } }));
+    window.dispatchEvent(new CustomEvent('viewAllStateChange', { detail: { isOpen: false, id: 'works' } }));
 
     gsap.to(viewAllSection, {
       y: '100%',
@@ -211,6 +211,8 @@ export function initViewAll(lenis) {
   };
 
   viewAllBtn.addEventListener('click', openViewAll);
+  // The scroll rail's ALL WORKS item (GEMINI.md contract)
+  window.addEventListener('open-view-all', (e) => { if (e.detail.id === 'works') openViewAll(); });
 
   // ── Grid Update Animation (Out/In) ───────────────────────────────
   const getSortedItemEls = () => {

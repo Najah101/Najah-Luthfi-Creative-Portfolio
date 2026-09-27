@@ -44,8 +44,10 @@ Single source of truth. Update this section before changing any shape in code.
 
 **Cross-section interface** (window `CustomEvent`s; sections never import each other):
 - `open-video-detail` → `detail: { item: HTMLElement }`. The element carries `data-title`, `data-duration`, `data-categories`. Dispatched by videos and stills; handled by the detail overlay.
-- `viewAllStateChange` → `detail: { isOpen: boolean }`. Dispatched by both view-all overlays; consumed by nav.
-- `detailStateChange` → `detail: { isOpen: boolean }`. Dispatched by the detail overlay; consumed by nav.
+- `viewAllStateChange` → `detail: { isOpen: boolean, id: 'works'|'stills' }`. Dispatched by both view-all overlays; consumed by nav, About's stepper and the scroll rail.
+- `detailStateChange` → `detail: { isOpen: boolean }`. Dispatched by the detail overlay; consumed by nav and the scroll rail.
+- `open-view-all` → `detail: { id: 'works'|'stills' }`. Dispatched by the scroll rail; handled by the matching view-all overlay (ignored if it's already open).
+- `scrollMarks` → `detail: { owner: string, marks: [{ id: string, y: number /*document scroll px*/ }] }`. Dispatched after every ScrollTrigger refresh; each owner's latest list replaces its previous one. Consumed by the scroll rail. Owners and ids: hero `home`, `works`; contact `stills`, `runway` (where the Alabaster surface reaches the rail), `contact`; about `about`, `about-slate`, `about-scene-1`…`3`, `about-experience`, `about-skills`, `about-tagline`.
 - `data-cursor="LABEL"` on any element sets the custom cursor label.
 - Every section exports `initX(lenis)`; `main.js` is the only caller.
 

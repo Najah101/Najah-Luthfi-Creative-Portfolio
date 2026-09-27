@@ -1,0 +1,245 @@
+/* Scroll rail: "The Timeline" (PLAN.md Phase 6b). Tokens for colour, type and easing.
+   The px geometry (track inset, tick sizes, scrim width) and the sub label size have
+   no tokens; flagged in progress.md. */
+
+/* Registered so the ink and scrim crossfade when the surface flips.
+   initial-value can't reference a token; these mirror --color-alabaster-grey / --color-cod-gray. */
+@property --rail-ink {
+  syntax: '<color>';
+  inherits: true;
+  initial-value: #E6E8E6;
+}
+@property --rail-scrim {
+  syntax: '<color>';
+  inherits: true;
+  initial-value: #141414;
+}
+
+.scroll-rail {
+  --rail-ink: var(--color-alabaster-grey);
+  --rail-scrim: var(--color-cod-gray);
+  --rail-dim: color-mix(in srgb, var(--rail-ink) 22%, transparent);
+  --rail-mid: color-mix(in srgb, var(--rail-ink) 62%, transparent);
+  --rail-inset: 18px;                /* V1's distance from the right edge; contact.js RAIL_INSET approximates it */
+  --lane-gap: 10px;                  /* set from settings */
+  --label-edge: calc(var(--rail-inset) + var(--lane-gap) + 16px);
+  --wake: 0;                         /* 0..1 pointer proximity, set per frame */
+  --idle-alpha: 0.4;
+
+  position: fixed;
+  inset: 0;
+  z-index: 999; /* above the overlays (900/950), under the nav (1000) so the scrim never hides the logo */
+  pointer-events: none;
+  transition: --rail-ink 0.4s var(--ease-out-quart), --rail-scrim 0.4s var(--ease-out-quart);
+}
+
+.scroll-rail[data-surface="light"] {
+  --rail-ink: var(--color-cod-gray);
+  --rail-scrim: var(--color-alabaster-grey);
+}
+
+.scroll-rail:not(.is-ready) { visibility: hidden; }
+
+/* ── Scrim: only while open, so labels stay legible over any content ── */
+.rail-scrim {
+  position: absolute;
+  top: 0;
+  right: 0;
+  width: min(440px, 40vw);
+  height: 100%;
+  opacity: 0;
+  background: linear-gradient(to left,
+    var(--rail-scrim) 0%,
+    color-mix(in srgb, var(--rail-scrim) 82%, transparent) 35%,
+    transparent 100%);
+}
+
+.rail-body {
+  position: absolute;
+  /* Same space above and below, so the rail sits in the vertical centre */
+  top: calc(var(--nav-height) + var(--space-xs));
+  bottom: calc(var(--nav-height) + var(--space-xs));
+  right: 0;
+  width: min(440px, 40vw);
+}
+
+/* ── Tracks ── */
+.rail-tracks {
+  position: absolute;
+  inset: 0;
+  opacity: calc(0.72 + 0.28 * var(--wake));
+  transition: opacity 0.9s var(--ease-out-quart);
+}
+.scroll-rail.is-idle .rail-tracks,
+.scroll-rail.is-idle .rail-playhead {
+  opacity: var(--idle-alpha);
+}
+
+.rail-track {
+  position: absolute;
+  top: 0;
+  bottom: 0;
+  width: 2px;
+}
+.rail-track-v1 { right: var(--rail-inset); }
+.rail-track-v2 { right: calc(var(--rail-inset) + var(--lane-gap)); }
+
+/* Clips: y and height set by layout(); the fill is the played portion */
+.rail-clip {
+  position: absolute;
+  top: 0;
+  left: 0;
+  width: 100%;
+  background: var(--rail-dim);
+  overflow: hidden;
+}
+.rail-clip-fill {
+  position: absolute;
+  inset: 0;
+  background: var(--rail-mid);
+  transform: scaleY(0);
+  transform-origin: top;
+}
+.rail-clip.is-active .rail-clip-fill { background: var(--rail-ink); }
+
+/* V2: a hairline layer beside its parent; red while that overlay is up */
+.rail-clip-v2 {
+  left: 50%;
+  width: 1px;
+  background: var(--rail-mid);
+  transition: background-color 0.3s var(--ease-out-quint), width 0.3s var(--ease-out-quint), left 0.3s var(--ease-out-quint);
+}
+.rail-clip-v2.is-live {
+  left: 0;
+  width: 2px;
+  background: var(--color-accent);
+}
+
+/* Sub-stop ticks cross V1 */
+.rail-tick {
+  position: absolute;
+  top: 0;
+  left: 50%;
+  width: 8px;
+  height: 1px;
+  margin-left: -4px;
+  background: var(--rail-mid);
+}
+.rail-tick.is-active { background: var(--color-accent); }
+
+/* ── Playhead ── */
+.rail-playhead {
+  position: absolute;
+  top: 0;
+  right: calc(var(--rail-inset) - 6px);
+  width: 14px;
+  height: 2px;
+  transition: opacity 0.9s var(--ease-out-quart);
+}
+.rail-playhead-tick {
+  position: absolute;
+  inset: 0;
+  background: var(--color-accent);
+}
+
+/* Where you left V1 while the playhead is over on V2 */
+.rail-left-tick {
+  position: absolute;
+  top: 0;
+  right: calc(var(--rail-inset) - 3px);
+  width: 8px;
+  height: 1px;
+  background: var(--rail-ink);
+  opacity: 0;
+}
+
+/* ── Scrub preview ── */
+.rail-ghost {
+  position: absolute;
+  top: 0;
+  right: calc(var(--rail-inset) - 8px);
+  width: calc(var(--lane-gap) + 18px);
+  height: 1px;
+  background: var(--rail-ink);
+  opacity: 0;
+  transition: opacity 0.18s var(--ease-out-quart);
+}
+.rail-ghost.is-on { opacity: 1; }
+
+/* ── Hit strip: the only always-interactive part ── */
+.rail-hit {
+  position: absolute;
+  top: -8px;
+  bottom: -8px;
+  right: 0;
+  width: calc(var(--rail-inset) + var(--lane-gap) + 14px);
+  pointer-events: auto;
+  cursor: pointer;
+  touch-action: none;
+}
+.scroll-rail.is-dragging .rail-hit { cursor: grabbing; }
+.scroll-rail.is-dragging { user-select: none; }
+
+/* ── Labels ── */
+.rail-labels {
+  position: absolute;
+  inset: 0 var(--label-edge) 0 0;
+  /* One list, equal spacing, centred against the rail */
+  display: flex;
+  flex-direction: column;
+  justify-content: center;
+  align-items: flex-end;
+  gap: var(--space-sm);
+}
+
+.rail-label {
+  padding: 0;
+  border: 0;
+  background: none;
+  color: var(--rail-mid);
+  font: inherit;
+  text-align: right;
+  white-space: nowrap;
+  cursor: pointer;
+  pointer-events: none;
+}
+/* LEARNED: interactive children scoped to the active state */
+.scroll-rail.is-open .rail-label { pointer-events: auto; }
+
+.rail-label:focus-visible {
+  outline: 1px solid var(--color-accent);
+  outline-offset: 4px;
+}
+
+.rail-label-mask {
+  display: block;
+  overflow: hidden;
+}
+.rail-label-text {
+  display: block;
+  font-family: var(--font-mono);
+  text-transform: uppercase;
+  line-height: 1.4;
+}
+
+/* Main sections one step up from sub sections; same weight, no size change when active */
+.rail-label.is-main .rail-label-text {
+  font-size: var(--text-small);
+  font-weight: 700;
+  letter-spacing: var(--tracking-label-wide);
+}
+.rail-label.is-sub .rail-label-text {
+  /* Below the smallest token (--text-label 0.75rem); missing token flagged in progress.md */
+  font-size: 0.65rem;
+  letter-spacing: var(--tracking-label);
+}
+
+.rail-label.is-active { color: var(--color-accent); }
+
+@media (hover: hover) {
+  .rail-label:not(.is-active):hover { color: var(--rail-ink); }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .scroll-rail, .rail-tracks, .rail-clip-v2 { transition: none; }
+}
