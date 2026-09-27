@@ -18,6 +18,7 @@
     <link rel="stylesheet" href="./sections/stills/stills.css" />
     <link rel="stylesheet" href="./sections/stills/view-all-stills.css" />
     <link rel="stylesheet" href="./sections/contact/contact.css" />
+    <link rel="stylesheet" href="./sections/about/about.css" />
     <link rel="stylesheet" href="./shared/cursor/cursor.css" />
     <link rel="stylesheet" href="./shared/components/industrial-btn.css" />
   </head>
@@ -307,6 +308,132 @@
           </section>
         </div>
       </div>
+
+      <!-- About Section ("Final Cut") -->
+      <section id="about" class="about-section">
+        <!-- Part 1: Slate (Logo + Intro) -->
+        <div class="about-part about-slate" id="about-slate">
+          <div class="slate-meta-bar">
+            <span class="slate-tag">[ ROLL 01 // PRODUCTION SLATE ]</span>
+            <span class="slate-tc">00:00:00:00</span>
+          </div>
+          <div class="slate-grid">
+            <div class="slate-logo-col">
+              <img src="./resources/Najah Luthfi Logo.svg" alt="Najah Luthfi Logo" class="about-logo" />
+            </div>
+            <div class="slate-intro-col">
+              <p class="slate-lead-text">
+                Started editing in India, came to the UK to study filmmaking and visual storytelling. Obsessed with rhythm, pacing, and the precision of the cut.
+              </p>
+              <div class="slate-specs">
+                <div class="spec-item"><span class="spec-label">DIRECTOR / EDITOR</span><span class="spec-val">NL</span></div>
+                <div class="spec-item"><span class="spec-label">FRAME RATE</span><span class="spec-val">24 FPS</span></div>
+                <div class="spec-item"><span class="spec-label">ASPECT</span><span class="spec-val">2.39 : 1</span></div>
+              </div>
+            </div>
+          </div>
+        </div>
+
+        <!-- Part 2: Origin Story as Scenes -->
+        <div class="about-part about-scenes" id="about-scenes">
+          <div class="scenes-meta-bar">
+            <span class="scenes-tag">[ 02 // SCENE CHRONOLOGY ]</span>
+          </div>
+          <div class="scenes-container">
+            <article class="scene-item scene-1">
+              <div class="mask-box">
+                <div class="scene-slate-header">
+                  <span class="scene-slate-num">SC 01 — INDIA</span>
+                  <span class="scene-take">TK 01</span>
+                </div>
+              </div>
+              <div class="mask-box">
+                <p class="scene-serif-text">
+                  Discovered the cut in bedroom timelines. Splicing raw frames until sunrise, learning the weight of a single frame and how pacing commands breath.
+                </p>
+              </div>
+            </article>
+
+            <article class="scene-item scene-2">
+              <div class="mask-box">
+                <div class="scene-slate-header">
+                  <span class="scene-slate-num">SC 02 — UNITED KINGDOM</span>
+                  <span class="scene-take">TK 01</span>
+                </div>
+              </div>
+              <div class="mask-box">
+                <p class="scene-serif-text">
+                  Crossed oceans to master narrative weight. Translating raw kinetic impulse into deliberate editorial structure, commercial precision, and cinematic rhythm.
+                </p>
+              </div>
+            </article>
+
+            <article class="scene-item scene-3">
+              <div class="mask-box">
+                <div class="scene-slate-header">
+                  <span class="scene-slate-num">SC 03 — THE CUT</span>
+                  <span class="scene-take">TK 01</span>
+                </div>
+              </div>
+              <div class="mask-box">
+                <p class="scene-serif-text">
+                  Operating between the camera and the timeline. Every cut must earn its existence, leaving space for the unspoken to reverberate.
+                </p>
+              </div>
+            </article>
+          </div>
+        </div>
+
+        <!-- Part 3: Experience as an EDL -->
+        <div class="about-part about-edl" id="about-edl">
+          <div class="edl-header-bar">
+            <span class="edl-tag">[ 03 // EDIT DECISION LIST ]</span>
+            <span class="edl-spec-meta">FORMAT: 4-EVENT CMX 3600</span>
+          </div>
+          <div class="edl-table-wrap">
+            <div class="edl-col-headers">
+              <span class="edl-col-head col-num">EVENT</span>
+              <span class="edl-col-head col-org">ORGANIZATION</span>
+              <span class="edl-col-head col-time">TIMELINE</span>
+              <span class="edl-col-head col-role">ROLE</span>
+              <span class="edl-col-head col-action">REEL</span>
+            </div>
+            <ol class="edl-list">
+              <!-- Rendered dynamically from shared/content/about.js -->
+            </ol>
+          </div>
+        </div>
+
+        <!-- Part 4: Skills Cluster -->
+        <div class="about-part about-skills" id="about-skills">
+          <div class="skills-header-bar">
+            <span class="skills-tag">[ 04 // THE SUITE & SYSTEM ]</span>
+            <span class="skills-spec-meta">HARDWARE ACCELERATED</span>
+          </div>
+          <div class="skills-cluster-wrap">
+            <div class="skills-cluster">
+              <!-- Rendered dynamically from shared/content/about.js -->
+            </div>
+          </div>
+        </div>
+
+        <!-- Part 5: Last Frame (Tagline + Fade Out) -->
+        <div class="about-part about-tagline" id="about-tagline">
+          <div class="cinema-letterbox">
+            <div class="letterbox-bar bar-top"></div>
+            <div class="letterbox-stage">
+              <h2 class="tagline-editorial">
+                <span class="tagline-word word-obsession">obsession</span> is going to beat <span class="tagline-word word-talent">talent</span> every time
+              </h2>
+            </div>
+            <div class="letterbox-bar bar-bottom"></div>
+          </div>
+          <div class="about-fadeout-footer">
+            <span class="fadeout-cue">FADE OUT.</span>
+            <span class="fadeout-copyright">© 2026 NAJAH LUTHFI · ALL RIGHTS RESERVED</span>
+          </div>
+        </div>
+      </section>
 
       <!-- View All Stills Overlay -->
       <section id="view-all-stills" data-lenis-prevent>

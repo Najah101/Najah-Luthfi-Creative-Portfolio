@@ -1,0 +1,803 @@
+/* ==========================================================================
+   About Section ("Final Cut") Styles
+   Phase 6: Static layout & typography
+   ========================================================================== */
+
+.about-section {
+  position: relative;
+  width: 100vw;
+  max-width: 100vw;
+  background-color: var(--color-cod-gray);
+  color: var(--color-alabaster-grey);
+  overflow: hidden;
+  z-index: 5;
+}
+
+/* Fixed Transition Slate Layer for Hard Cut (0ms instant cut from Contact) */
+.about-cut-slate {
+  position: fixed;
+  top: 0;
+  left: 0;
+  width: 100vw;
+  height: 100vh;
+  background-color: var(--color-cod-gray);
+  color: var(--color-alabaster-grey);
+  z-index: 50;
+  display: none;
+  pointer-events: none;
+  box-sizing: border-box;
+  overflow: hidden;
+}
+
+.about-cut-slate .about-slate {
+  width: 100vw;
+  height: 100vh;
+}
+
+/* --------------------------------------------------------------------------
+   Travelling Viewfinder Frame & Timecode
+   -------------------------------------------------------------------------- */
+.about-viewfinder {
+  position: fixed;
+  top: 0;
+  left: 0;
+  width: 320px;
+  height: 240px;
+  pointer-events: none;
+  z-index: 60;
+  opacity: 0;
+  visibility: hidden;
+  box-sizing: border-box;
+  will-change: transform, width, height, opacity;
+  transition: opacity 0.25s ease, visibility 0.25s ease;
+}
+
+.about-viewfinder.is-active {
+  opacity: 1;
+  visibility: visible;
+}
+
+/* 4 Corner Marks */
+.viewfinder-corner {
+  position: absolute;
+  width: 20px;
+  height: 20px;
+}
+
+.viewfinder-corner.top-left {
+  top: 0;
+  left: 0;
+}
+
+.viewfinder-corner.top-right {
+  top: 0;
+  right: 0;
+}
+
+.viewfinder-corner.bottom-left {
+  bottom: 0;
+  left: 0;
+}
+
+.viewfinder-corner.bottom-right {
+  bottom: 0;
+  right: 0;
+}
+
+.corner-tick {
+  position: absolute;
+  background-color: var(--color-brown-red);
+}
+
+.corner-tick.tick-h {
+  width: 18px;
+  height: 1.5px;
+}
+
+.corner-tick.tick-v {
+  width: 1.5px;
+  height: 18px;
+}
+
+.top-left .tick-h { top: 0; left: 0; }
+.top-left .tick-v { top: 0; left: 0; }
+
+.top-right .tick-h { top: 0; right: 0; }
+.top-right .tick-v { top: 0; right: 0; }
+
+.bottom-left .tick-h { bottom: 0; left: 0; }
+.bottom-left .tick-v { bottom: 0; left: 0; }
+
+.bottom-right .tick-h { bottom: 0; right: 0; }
+.bottom-right .tick-v { bottom: 0; right: 0; }
+
+/* 4px Square Marker at border intersections (echoing contact .info-marker) */
+.corner-square {
+  position: absolute;
+  width: 4px;
+  height: 4px;
+  background-color: var(--color-brown-red);
+}
+
+.top-left .corner-square { top: -1px; left: -1px; }
+.top-right .corner-square { top: -1px; right: -1px; }
+.bottom-left .corner-square { bottom: -1px; left: -1px; }
+.bottom-right .corner-square { bottom: -1px; right: -1px; }
+
+/* Viewfinder Header (Timecode & Status) */
+.viewfinder-header {
+  position: absolute;
+  top: -26px;
+  left: 0;
+  right: 0;
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  font-family: var(--font-mono);
+  font-size: var(--text-label);
+  letter-spacing: var(--tracking-label-wide);
+  color: var(--color-dust-grey);
+  user-select: none;
+}
+
+.viewfinder-status {
+  display: flex;
+  align-items: center;
+  gap: 6px;
+}
+
+.viewfinder-rec-dot {
+  width: 6px;
+  height: 6px;
+  border-radius: var(--radius-round);
+  background-color: var(--color-brown-red);
+}
+
+.viewfinder-rec-text {
+  color: var(--color-brown-red);
+  font-weight: 700;
+  font-size: 0.7rem;
+}
+
+.viewfinder-timecode .tc-val {
+  color: var(--color-alabaster-grey);
+  font-variant-numeric: tabular-nums;
+  font-weight: 700;
+}
+
+.viewfinder-fps {
+  font-size: 0.65rem;
+  color: color-mix(in srgb, var(--color-dust-grey) 50%, transparent);
+}
+
+/* Viewfinder Footer (Aspect & Target label) */
+.viewfinder-footer {
+  position: absolute;
+  bottom: -22px;
+  left: 0;
+  right: 0;
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  font-family: var(--font-mono);
+  font-size: 0.65rem;
+  letter-spacing: var(--tracking-label-wide);
+  color: color-mix(in srgb, var(--color-dust-grey) 50%, transparent);
+  user-select: none;
+}
+
+/* Shared Container for About Parts - Full Viewport */
+.about-part {
+  position: relative;
+  width: 100vw;
+  max-width: 100vw;
+  margin: 0;
+  padding: calc(var(--nav-height) + var(--space-xs)) clamp(2.5rem, 6vw, 7rem) var(--space-lg);
+  box-sizing: border-box;
+  border-bottom: 1px solid color-mix(in srgb, var(--color-alabaster-grey) 12%, transparent);
+}
+
+.about-part:last-child {
+  border-bottom: none;
+}
+
+/* --------------------------------------------------------------------------
+   Part 1: Slate (Logo + Intro) - 1.0 Viewport
+   -------------------------------------------------------------------------- */
+.about-slate {
+  width: 100vw;
+  height: 100vh;
+  min-height: 100vh;
+  display: flex;
+  flex-direction: column;
+  padding-top: calc(var(--nav-height) + var(--space-xs));
+  padding-bottom: var(--space-lg);
+  padding-left: clamp(2.5rem, 6vw, 7rem);
+  padding-right: clamp(2.5rem, 6vw, 7rem);
+  box-sizing: border-box;
+  position: relative;
+}
+
+.slate-meta-bar {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  font-family: var(--font-mono);
+  font-size: var(--text-label);
+  letter-spacing: var(--tracking-label-wide);
+  color: var(--color-dust-grey);
+  border-bottom: 1px solid color-mix(in srgb, var(--color-alabaster-grey) 10%, transparent);
+  padding-bottom: var(--space-sm);
+  margin-bottom: 0;
+  width: 100%;
+}
+
+.slate-tc {
+  color: var(--color-brown-red);
+  font-variant-numeric: tabular-nums;
+}
+
+.slate-grid {
+  display: grid;
+  grid-template-columns: 1.15fr 1fr;
+  gap: clamp(2rem, 6vw, 6rem);
+  align-items: center;
+  width: 100%;
+  margin: auto 0; /* Vertically centered in the 100vh frame! */
+}
+
+.slate-logo-col {
+  display: flex;
+  align-items: center;
+}
+
+.about-logo {
+  width: 100%;
+  max-width: 440px;
+  height: auto;
+  display: block;
+  filter: brightness(0.95);
+}
+
+.slate-lead-text {
+  font-family: var(--font-body);
+  font-size: var(--text-body-lg);
+  line-height: 1.6;
+  color: var(--color-dust-grey);
+  max-width: 46ch;
+  margin-bottom: var(--space-lg);
+}
+
+.slate-specs {
+  display: flex;
+  gap: var(--space-lg);
+  font-family: var(--font-mono);
+  font-size: var(--text-label);
+  border-top: 1px solid color-mix(in srgb, var(--color-alabaster-grey) 8%, transparent);
+  padding-top: var(--space-md);
+}
+
+.spec-item {
+  display: flex;
+  flex-direction: column;
+  gap: 4px;
+}
+
+.spec-label {
+  color: color-mix(in srgb, var(--color-dust-grey) 50%, transparent);
+  letter-spacing: var(--tracking-label);
+}
+
+.spec-val {
+  color: var(--color-alabaster-grey);
+  font-weight: 700;
+}
+
+/* --------------------------------------------------------------------------
+   Part 2: Origin Story as Scenes (Scene Chronology) - 1.5 Viewport Height
+   -------------------------------------------------------------------------- */
+.about-scenes {
+  width: 100vw;
+  height: 150vh;
+  min-height: 150vh;
+  display: flex;
+  flex-direction: column;
+  justify-content: space-between;
+  padding-top: calc(var(--nav-height) + var(--space-xs));
+  padding-bottom: var(--space-lg);
+  box-sizing: border-box;
+}
+
+.scenes-meta-bar {
+  font-family: var(--font-mono);
+  font-size: var(--text-label);
+  letter-spacing: var(--tracking-label-wide);
+  color: var(--color-dust-grey);
+  border-bottom: 1px solid color-mix(in srgb, var(--color-alabaster-grey) 10%, transparent);
+  padding-bottom: var(--space-sm);
+  margin-bottom: var(--space-xl);
+  width: 100%;
+}
+
+.scenes-container {
+  display: flex;
+  flex-direction: column;
+  justify-content: space-around;
+  flex: 1;
+  width: 100%;
+}
+
+.scene-item {
+  position: relative;
+}
+
+.scene-item .mask-box {
+  overflow: hidden;
+  display: block;
+  width: 100%;
+  padding-bottom: 0.35em; /* LEARNED: descender padding for Libre Baskerville */
+}
+
+.scene-item .mask-box > * {
+  transform: translateY(125%);
+  will-change: transform;
+}
+
+/* Asymmetric Offsets per Scene */
+.scene-1 {
+  align-self: flex-start;
+  max-width: 64ch;
+  margin-left: 3vw;
+}
+
+.scene-2 {
+  align-self: flex-end;
+  max-width: 58ch;
+  margin-right: 5vw;
+}
+
+.scene-3 {
+  align-self: flex-start;
+  max-width: 60ch;
+  margin-left: 14vw;
+}
+
+.scene-slate-header {
+  display: flex;
+  align-items: center;
+  gap: var(--space-md);
+  font-family: var(--font-mono);
+  font-size: var(--text-label);
+  letter-spacing: var(--tracking-label-wide);
+  color: var(--color-brown-red);
+  margin-bottom: var(--space-xs);
+}
+
+.scene-take {
+  color: color-mix(in srgb, var(--color-dust-grey) 50%, transparent);
+}
+
+.scene-serif-text {
+  font-family: var(--font-display);
+  font-size: clamp(2rem, 2.7vw, 3.2rem);
+  line-height: 1.25;
+  letter-spacing: var(--tracking-display);
+  color: var(--color-alabaster-grey);
+}
+
+/* --------------------------------------------------------------------------
+   Part 3: Experience as an EDL (Edit Decision List) - 1.0 Viewport
+   -------------------------------------------------------------------------- */
+.about-edl {
+  width: 100vw;
+  height: 100vh;
+  min-height: 100vh;
+  display: flex;
+  flex-direction: column;
+  justify-content: space-between;
+  padding-top: calc(var(--nav-height) + var(--space-xs));
+  padding-bottom: var(--space-lg);
+  box-sizing: border-box;
+}
+
+.edl-header-bar {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  font-family: var(--font-mono);
+  font-size: var(--text-label);
+  letter-spacing: var(--tracking-label-wide);
+  color: var(--color-dust-grey);
+  border-bottom: 1px solid color-mix(in srgb, var(--color-alabaster-grey) 10%, transparent);
+  padding-bottom: var(--space-sm);
+  margin-bottom: var(--space-lg);
+  width: 100%;
+}
+
+.edl-table-wrap {
+  width: 100%;
+  max-width: 1300px;
+  margin: auto auto;
+}
+
+.edl-col-headers {
+  display: grid;
+  grid-template-columns: 100px 1.5fr 1.2fr 1.5fr 40px;
+  gap: var(--space-md);
+  padding: var(--space-sm) var(--space-md);
+  font-family: var(--font-mono);
+  font-size: var(--text-label);
+  letter-spacing: var(--tracking-label-wide);
+  color: color-mix(in srgb, var(--color-dust-grey) 50%, transparent);
+  border-bottom: 1px solid color-mix(in srgb, var(--color-alabaster-grey) 8%, transparent);
+  text-transform: uppercase;
+}
+
+.edl-list {
+  list-style: none;
+  margin: 0;
+  padding: 0;
+}
+
+.edl-row {
+  position: relative;
+  border-bottom: 1px solid color-mix(in srgb, var(--color-alabaster-grey) 6%, transparent);
+  overflow: hidden;
+}
+
+/* Red left-to-right draw line for EDL logging animation (scaleX per LEARNED) */
+.edl-draw-line {
+  position: absolute;
+  bottom: 0;
+  left: 0;
+  width: 100%;
+  height: 1.5px;
+  background-color: var(--color-brown-red);
+  transform: scaleX(0);
+  transform-origin: left center;
+  pointer-events: none;
+  z-index: 2;
+  will-change: transform;
+}
+
+.edl-row-inner {
+  display: grid;
+  grid-template-columns: 100px 1.5fr 1.2fr 1.5fr 40px;
+  gap: var(--space-md);
+  align-items: center;
+  padding: clamp(1rem, 1.8vh, 1.6rem) var(--space-md);
+  position: relative;
+  text-decoration: none;
+  color: inherit;
+  font-family: var(--font-mono);
+  font-size: clamp(0.95rem, 1.1vw, 1.15rem);
+  letter-spacing: var(--tracking-label);
+  opacity: 0;
+  transform: translateY(6px);
+  transition: background-color 0.2s ease;
+  will-change: opacity, transform;
+}
+
+.edl-marker {
+  color: var(--color-brown-red);
+  font-family: var(--font-mono);
+  font-weight: 700;
+  opacity: 0;
+  transition: opacity 0.2s ease, transform 0.2s ease;
+  user-select: none;
+  position: absolute;
+}
+
+.edl-marker-in {
+  left: 2px;
+  transform: translateX(-4px);
+}
+
+.edl-marker-out {
+  right: 2px;
+  transform: translateX(4px);
+}
+
+.edl-row-inner:hover {
+  background-color: color-mix(in srgb, var(--color-alabaster-grey) 3%, transparent);
+}
+
+.edl-row-inner:hover .edl-marker {
+  opacity: 1;
+  transform: translateX(0);
+}
+
+.edl-col.col-num {
+  color: color-mix(in srgb, var(--color-dust-grey) 60%, transparent);
+}
+
+.edl-col.col-org {
+  color: var(--color-dust-grey);
+  font-weight: 700;
+  transition: color 0.2s ease;
+}
+
+.edl-col.col-time {
+  color: color-mix(in srgb, var(--color-dust-grey) 70%, transparent);
+}
+
+.edl-col.col-role {
+  color: var(--color-alabaster-grey);
+  transition: color 0.2s ease;
+}
+
+.edl-col.col-action {
+  color: color-mix(in srgb, var(--color-dust-grey) 40%, transparent);
+  font-size: 1rem;
+  transition: color 0.2s ease, transform 0.2s ease;
+}
+
+.edl-row-inner:hover .col-org,
+.edl-row-inner:hover .col-role {
+  color: var(--color-alabaster-grey);
+}
+
+.edl-row-link {
+  cursor: pointer;
+}
+
+.edl-row-link:hover .col-action {
+  color: var(--color-brown-red);
+  transform: translate(2px, -2px);
+}
+
+/* --------------------------------------------------------------------------
+   Part 4: Skills Cluster (Flip Animated) - 1.0 Viewport, Large Tactile Tiles
+   -------------------------------------------------------------------------- */
+.about-skills {
+  width: 100vw;
+  height: 100vh;
+  min-height: 100vh;
+  display: flex;
+  flex-direction: column;
+  justify-content: space-between;
+  padding-top: calc(var(--nav-height) + var(--space-xs));
+  padding-bottom: var(--space-lg);
+  box-sizing: border-box;
+}
+
+.skills-header-bar {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  font-family: var(--font-mono);
+  font-size: var(--text-label);
+  letter-spacing: var(--tracking-label-wide);
+  color: var(--color-dust-grey);
+  border-bottom: 1px solid color-mix(in srgb, var(--color-alabaster-grey) 10%, transparent);
+  padding-bottom: var(--space-sm);
+  margin-bottom: var(--space-xl);
+  width: 100%;
+}
+
+.skills-cluster-wrap {
+  width: 100%;
+  max-width: 1360px;
+  margin: auto auto;
+  display: flex;
+  justify-content: center;
+}
+
+.skills-cluster {
+  display: flex;
+  flex-wrap: wrap;
+  gap: clamp(1.5rem, 2.5vw, 2.5rem);
+  align-items: center;
+  justify-content: center;
+  width: 100%;
+}
+
+/* Square, sharp-cornered tactile tiles. No fixed width (LEARNED: don't set width on Flip items) */
+.skill-tile {
+  display: inline-flex;
+  align-items: center;
+  border: 1.5px solid color-mix(in srgb, var(--color-alabaster-grey) 15%, transparent);
+  background-color: color-mix(in srgb, var(--color-alabaster-grey) 4%, transparent);
+  border-radius: var(--radius-none);
+  padding: clamp(1.4rem, 2.5vh, 2.2rem) clamp(2rem, 3vw, 3.2rem);
+  min-height: clamp(86px, 11vh, 115px);
+  cursor: pointer;
+  transition: border-color 0.2s ease, background-color 0.2s ease;
+  user-select: none;
+  box-sizing: border-box;
+  will-change: transform;
+}
+
+.skill-tile:hover,
+.skill-tile.is-expanded {
+  border-color: var(--color-brown-red);
+  background-color: color-mix(in srgb, var(--color-alabaster-grey) 8%, transparent);
+}
+
+.skill-tile-content {
+  display: flex;
+  align-items: center;
+  gap: var(--space-md);
+  white-space: nowrap;
+}
+
+.skill-visual {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  min-width: 52px;
+  height: 52px;
+  color: var(--color-alabaster-grey);
+  transition: transform 0.25s cubic-bezier(0.25, 1, 0.5, 1), color 0.25s ease;
+}
+
+.skill-tile:hover .skill-visual,
+.skill-tile.is-expanded .skill-visual {
+  color: var(--color-brown-red);
+  transform: scale(1.08);
+}
+
+.skill-abbr {
+  font-family: var(--font-mono);
+  font-size: clamp(2.2rem, 3.2vw, 3.5rem);
+  font-weight: 700;
+  letter-spacing: 0.04em;
+  color: var(--color-alabaster-grey);
+  line-height: 1;
+}
+
+.skill-glyph {
+  width: 46px;
+  height: 46px;
+  transition: transform 0.3s ease;
+}
+
+.skill-tile:hover .skill-glyph {
+  transform: rotate(5deg);
+}
+
+/* Collapsed by default; expands horizontally on hover pushing neighbours aside via Flip */
+.skill-name {
+  font-family: var(--font-body);
+  font-size: clamp(1.2rem, 1.5vw, 1.7rem);
+  font-weight: 500;
+  color: var(--color-alabaster-grey);
+  letter-spacing: 0.02em;
+  max-width: 0;
+  opacity: 0;
+  overflow: hidden;
+  white-space: nowrap;
+  display: inline-block;
+  pointer-events: none;
+  margin-left: 0;
+  transition: opacity 0.2s ease;
+}
+
+.skill-tile.is-expanded .skill-name {
+  max-width: 400px;
+  opacity: 1;
+  margin-left: var(--space-md);
+}
+
+/* --------------------------------------------------------------------------
+   Part 5: Last Frame (Tagline + Cinema Letterbox) - 1.0 Viewport
+   -------------------------------------------------------------------------- */
+.about-tagline {
+  width: 100vw;
+  height: 100vh;
+  min-height: 100vh;
+  padding: 0;
+  margin: 0;
+  position: relative;
+  overflow: hidden;
+  box-sizing: border-box;
+}
+
+.cinema-letterbox {
+  width: 100vw;
+  height: 100vh;
+  min-height: 100vh;
+  position: relative;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  overflow: hidden;
+  background-color: var(--color-cod-gray);
+}
+
+.letterbox-bar {
+  width: 100vw;
+  height: 0;
+  background-color: #050505;
+  flex-shrink: 0;
+  position: absolute;
+  left: 0;
+  z-index: 10;
+  pointer-events: none;
+  will-change: height;
+}
+
+.letterbox-bar.bar-top {
+  top: 0;
+}
+
+.letterbox-bar.bar-bottom {
+  bottom: 0;
+}
+
+.letterbox-stage {
+  width: 100%;
+  height: 100%;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  padding: var(--space-xl) clamp(2.5rem, 6vw, 7rem);
+  box-sizing: border-box;
+  position: relative;
+  z-index: 5;
+}
+
+.tagline-editorial {
+  font-family: var(--font-display);
+  font-size: clamp(2.6rem, 5vw, 5.5rem);
+  color: var(--color-alabaster-grey);
+  text-align: center;
+  line-height: 1.2;
+  letter-spacing: var(--tracking-display);
+  max-width: 24ch;
+  margin: 0 auto;
+}
+
+.tagline-word {
+  display: inline-block;
+  vertical-align: baseline; /* LEARNED: keep vertical-align: baseline */
+}
+
+.word-obsession {
+  font-size: 1.85em;
+  font-style: italic;
+  font-weight: 700;
+  color: var(--color-alabaster-grey);
+}
+
+.word-talent {
+  font-size: 0.45em;
+  font-family: var(--font-mono);
+  letter-spacing: var(--tracking-label-wide);
+  text-transform: uppercase;
+  color: var(--color-dust-grey);
+  border-bottom: 1.5px solid var(--color-brown-red);
+  padding: 0 0.25em;
+}
+
+.about-fadeout-footer {
+  position: absolute;
+  bottom: 0;
+  left: 0;
+  width: 100vw;
+  z-index: 20;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  gap: var(--space-sm);
+  padding: var(--space-lg) 0 calc(var(--space-xl) * 1.2);
+  border-top: 1px solid color-mix(in srgb, var(--color-alabaster-grey) 8%, transparent);
+  background: linear-gradient(to top, rgba(5, 5, 5, 0.95), transparent);
+}
+
+.fadeout-cue {
+  font-family: var(--font-mono);
+  font-size: var(--text-label);
+  letter-spacing: var(--tracking-label-wide);
+  color: var(--color-dust-grey);
+  opacity: 0.7;
+}
+
+.fadeout-copyright {
+  font-family: var(--font-mono);
+  font-size: 0.65rem;
+  letter-spacing: 0.15em;
+  color: color-mix(in srgb, var(--color-dust-grey) 40%, transparent);
+}
