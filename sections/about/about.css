@@ -964,151 +964,282 @@
 }
 
 /* --------------------------------------------------------------------------
-   Part 4: Skills as Skill Cubes (Revision 5, Flip Animated)
+   Part 4: Skills as a Knowledge Graph (Revision 7, sections/about/skills-graph.js)
+   Graph field on the left, inspector on the right pinned under the part header.
+   Radii and the 28px frame pad are graph-local values, not tokens.
    -------------------------------------------------------------------------- */
 .about-skills {
-  --cube: 40px;
-  position: relative;
+  --skills-hairline: color-mix(in srgb, var(--color-dust-grey) 22%, transparent);
+  /* Brightness of everything outside the hovered node's neighbourhood */
+  --skills-dim: 0.1;
+  --skills-line-alpha: 0.3;
 }
 
-/* Centred on the 100vh part horizontally and vertically */
-.skills-stage {
+.skills-graph-stage {
+  flex: 1;
+  min-height: 0;
+  margin-top: var(--space-lg);
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) clamp(260px, 25vw, 380px);
+  gap: var(--space-lg);
+}
+
+.skills-graph {
+  position: relative;
+  min-height: 0;
+  touch-action: none;
+  user-select: none;
+}
+
+.skills-edges {
   position: absolute;
   inset: 0;
-  display: flex;
-  align-items: center;
-  justify-content: center;
+  width: 100%;
+  height: 100%;
+  overflow: visible;
   pointer-events: none;
 }
 
-.skills-cluster {
+.skills-nodes {
+  position: absolute;
+  inset: 0;
+}
+
+/* Lines: lit ones all touch the focus, so they carry the accent */
+.skills-edge {
+  fill: none;
+  stroke: var(--color-dust-grey);
+  stroke-width: 1;
+  stroke-opacity: var(--skills-line-alpha);
+  /* Dimming out is quick, recovering is slow: attention snaps, then relaxes */
+  transition: opacity 0.6s var(--ease-out-quart), stroke-opacity 0.3s, stroke 0.3s;
+}
+.skills-edge--link { stroke-opacity: calc(var(--skills-line-alpha) * 0.6); }
+.skills-edge.is-lit { stroke: var(--color-brown-red); stroke-opacity: 1; }
+.skills-edge.is-hidden { visibility: hidden; }
+.skills-graph.is-focusing .skills-edge:not(.is-lit) { opacity: var(--skills-dim); transition-duration: 0.28s; }
+
+/* Nodes: the button is the hit area; skills-graph.js writes its transform every tick */
+.skills-node {
+  --r: 18px;
+  position: absolute;
+  left: 0;
+  top: 0;
+  width: calc(var(--r) * 2);
+  height: calc(var(--r) * 2);
+  padding: 0;
+  border: 0;
+  background: none;
+  color: inherit;
+  font: inherit;
+  cursor: grab;
+  touch-action: none;
+  will-change: transform;
+  transition: opacity 0.6s var(--ease-out-quart);
+}
+.skills-node.is-unspawned { visibility: hidden; }
+.skills-node:focus-visible { outline: none; }
+.skills-node:focus-visible .skills-node-disc { outline: 1px solid var(--color-highlight); outline-offset: 5px; }
+.skills-graph.is-focusing .skills-node:not(.is-lit) { opacity: var(--skills-dim); transition-duration: 0.28s; }
+.skills-graph.is-dragging,
+.skills-graph.is-dragging .skills-node { cursor: grabbing; }
+
+.skills-node-body { position: absolute; inset: 0; }
+
+.skills-node-disc {
+  position: absolute;
+  inset: 0;
+  display: grid;
+  place-items: center;
+  border-radius: var(--radius-round);
+  background: var(--color-cod-gray);
+  border: 1px solid color-mix(in srgb, var(--color-dust-grey) 45%, transparent);
+  transition: border-color 0.25s;
+}
+
+.skills-node-abbr {
+  font-family: var(--font-mono);
+  font-weight: 700;
+  font-size: calc(var(--r) * 0.6);
+  letter-spacing: -0.03em;
+  color: var(--text-secondary);
+  transition: color 0.25s;
+}
+
+/* Najah's single-colour SVGs, tinted through a mask */
+.skills-node-icon {
+  width: calc(var(--r) * 1.05);
+  height: calc(var(--r) * 1.05);
+  background-color: currentColor;
+  -webkit-mask: center / contain no-repeat;
+  mask: center / contain no-repeat;
+  color: var(--text-secondary);
+  transition: color 0.25s;
+}
+
+.skills-node-ripple {
+  position: absolute;
+  inset: 0;
+  border-radius: var(--radius-round);
+  border: 1px solid var(--color-brown-red);
+  opacity: 0;
+  pointer-events: none;
+}
+
+/* Skill names show only while lit; hub names always (they name the areas) */
+.skills-node-label {
+  position: absolute;
+  left: 50%;
+  top: calc(100% + 8px);
+  transform: translateX(-50%);
+  white-space: nowrap;
+  font-family: var(--font-body);
+  font-size: var(--text-label);
+  color: var(--text-secondary);
+  pointer-events: none;
+  opacity: 0;
+  transition: opacity 0.3s, color 0.25s;
+}
+.skills-node-label-inner { display: block; }
+.skills-node.is-lit .skills-node-label { opacity: 1; }
+
+/* Locked marker: the frame's 4px red square, pinned to the node */
+.skills-node-lock {
+  position: absolute;
+  top: 4%;
+  right: 4%;
+  width: 4px;
+  height: 4px;
+  background: var(--color-brown-red);
+  opacity: 0;
+}
+.skills-node.is-locked .skills-node-lock { opacity: 1; }
+
+.skills-node.is-lit .skills-node-disc { border-color: color-mix(in srgb, var(--color-dust-grey) 90%, transparent); }
+.skills-node.is-lit .skills-node-abbr,
+.skills-node.is-lit .skills-node-icon,
+.skills-node.is-lit .skills-node-label { color: var(--text-primary); }
+.skills-node.is-focus .skills-node-disc { border-color: var(--color-brown-red); }
+
+/* Hubs */
+.skills-node--hub .skills-node-disc {
+  background: color-mix(in srgb, var(--color-dust-grey) 6%, var(--color-cod-gray));
+  border-color: color-mix(in srgb, var(--color-dust-grey) 70%, transparent);
+}
+.skills-node--hub .skills-node-icon { color: var(--text-primary); }
+.skills-node--hub .skills-node-label {
+  top: calc(100% + 10px);
+  opacity: 1;
+  font-family: var(--font-mono);
+  letter-spacing: var(--tracking-label);
+  text-transform: uppercase;
+  color: var(--text-primary);
+}
+
+/* Inspector: an NLE clip-metadata panel, pinned to the top of the stage (just under
+   the part header) so longer entries grow downward and the head rule never moves */
+.skills-inspector {
+  align-self: start;
+  min-width: 0;
+}
+
+.skills-insp-head {
   display: flex;
-  flex-direction: column;
+  justify-content: space-between;
+  gap: var(--space-sm);
+  padding-bottom: var(--space-xs);
+  border-bottom: 1px solid var(--skills-hairline);
+  font-family: var(--font-mono);
+  font-size: var(--text-label);
+  letter-spacing: var(--tracking-label);
+  text-transform: uppercase;
+  color: var(--text-secondary);
+}
+
+.skills-insp-state {
+  display: inline-flex;
   align-items: center;
-  gap: var(--space-xs);
-  width: max-content;
-  pointer-events: auto;
-  user-select: none;
-}
-
-/* Three centered rows with brick pattern offset */
-.skill-row {
-  display: flex;
-  flex-wrap: nowrap;
-  justify-content: center;
-  align-items: center;
-  gap: var(--space-xs);
-}
-
-.skill-row-ai {
-  transform: translateX(-24px); /* Half-cube offset left */
-}
-
-.skill-row-core {
-  transform: none;
-}
-
-.skill-row-craft {
-  transform: translateX(24px); /* Half-cube offset right */
-}
-
-/* 40px square tactile cubes at rest; no fixed width (LEARNED: don't set width on Flip items) */
-.skill-cube {
-  display: flex;
-  align-items: center;
-  justify-content: center;
-  height: var(--cube);
-  min-width: var(--cube);
-  border: 1px solid color-mix(in srgb, var(--color-alabaster-grey) 15%, transparent);
-  background-color: color-mix(in srgb, var(--color-alabaster-grey) 4%, transparent);
-  border-radius: var(--radius-none);
-  cursor: pointer;
-  box-sizing: border-box;
-  color: var(--color-dust-grey);
-  transition: border-color 0.2s ease, background-color 0.2s ease, color 0.2s ease;
-  user-select: none;
-}
-
-.skill-cube:hover,
-.skill-cube.is-expanded {
-  border-color: var(--color-brown-red);
-  background-color: color-mix(in srgb, var(--color-alabaster-grey) 8%, transparent);
+  gap: 7px;
   color: var(--color-brown-red);
 }
+.skills-insp-state.is-locked::before {
+  content: '';
+  width: 4px;
+  height: 4px;
+  background: var(--color-brown-red);
+}
 
-/* Inner wrapper for centre-out entrance drop, completely separate from Flip transforms */
-.skill-cube-inner {
+.skills-insp-body {
+  padding-top: var(--space-md);
+}
+
+.skills-mask { overflow: clip; }
+.skills-mask-inner { display: block; }
+
+/* LEARNED: Libre Baskerville descenders need padding inside a mask */
+.skills-insp-name {
+  margin: 0;
+  padding-bottom: 0.3em;
+  font-family: var(--font-display);
+  font-weight: 400;
+  font-size: var(--text-display-md);
+  line-height: 1.1;
+  letter-spacing: var(--tracking-display);
+  color: var(--text-primary);
+}
+.skills-insp-name--empty {
+  font-style: italic;
+  color: var(--text-secondary);
+}
+
+.skills-insp-desc {
+  margin: 0;
+  max-width: 34ch;
+  font-size: var(--text-body-lg);
+  line-height: 1.5;
+  color: var(--text-secondary);
+}
+
+.skills-insp-links {
+  margin-top: var(--space-md);
   display: flex;
-  align-items: center;
-  justify-content: center;
-  height: 100%;
+  flex-wrap: wrap;
+  gap: 6px;
+}
+
+.skills-insp-links-label,
+.skills-insp-stats {
   width: 100%;
-  will-change: transform, opacity;
-}
-
-.skill-cube-content {
-  display: flex;
-  align-items: center;
-  height: 100%;
-  white-space: nowrap;
-}
-
-.skill-visual {
-  display: flex;
-  align-items: center;
-  justify-content: center;
-  width: var(--cube);
-  height: var(--cube);
-  flex-shrink: 0;
-}
-
-.skill-abbr {
   font-family: var(--font-mono);
-  font-size: 0.85rem;
-  font-weight: 700;
-  line-height: 1;
-  letter-spacing: 0;
-  color: currentColor;
+  font-size: var(--text-label);
+  letter-spacing: var(--tracking-label);
+  text-transform: uppercase;
+  color: var(--text-secondary);
 }
+.skills-insp-links-label { margin-bottom: 4px; }
+.skills-insp-stats { margin-top: var(--space-md); }
 
-.skill-icon {
-  display: block;
-  width: 18px;
-  height: 18px;
-  background-color: currentColor;
-  -webkit-mask-size: contain;
-  mask-size: contain;
-  -webkit-mask-repeat: no-repeat;
-  mask-repeat: no-repeat;
-  -webkit-mask-position: center;
-  mask-position: center;
+.skills-chip {
+  display: inline-flex;
+  gap: 7px;
+  padding: 5px 9px;
+  font-family: var(--font-mono);
+  font-size: var(--text-label);
+  color: var(--text-primary);
+  background: none;
+  border: 1px solid color-mix(in srgb, var(--color-dust-grey) 28%, transparent);
+  border-radius: var(--radius-none);
+  cursor: pointer;
+  transition: border-color 0.2s;
 }
-
-/* Collapsed by default; expands horizontally on hover pushing row neighbours aside via Flip.
-   LEARNED: No CSS transition on max-width, margin, padding or width so Flip measures true layout without delay. */
-.skill-name {
-  font-family: var(--font-body);
-  font-size: 0.8rem;
-  font-weight: 500;
-  letter-spacing: 0.02em;
-  color: currentColor;
-  max-width: 0;
-  opacity: 0;
-  overflow: hidden;
-  white-space: nowrap;
-  display: inline-block;
-  pointer-events: none;
-  margin-left: 0;
-  padding-right: 0;
-  transition: opacity 0.2s ease;
+.skills-chip-abbr {
+  color: color-mix(in srgb, var(--color-dust-grey) 55%, transparent);
+  transition: color 0.2s;
 }
-
-.skill-cube.is-expanded .skill-name {
-  max-width: 320px;
-  opacity: 1;
-  margin-left: 2px;
-  padding-right: var(--space-xs);
-}
+.skills-chip:hover,
+.skills-chip:focus-visible { border-color: var(--color-brown-red); outline: none; }
+.skills-chip:hover .skills-chip-abbr,
+.skills-chip:focus-visible .skills-chip-abbr { color: var(--color-brown-red); }
 
 /* --------------------------------------------------------------------------
    Part 5: Last Frame (Tagline + Cinema Letterbox)
