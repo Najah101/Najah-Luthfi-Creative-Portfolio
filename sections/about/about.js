@@ -590,6 +590,14 @@ export function initAbout(lenis) {
   app.appendChild(wipeEdge);
   app.appendChild(cutSlate);
 
+  // Created before the first setWipe() call, which drives their clips (see section 11).
+  // .has-backdrop drops the flat Cod Gray so the lit backdrop shows through; without
+  // JS the flat surface stays as the fallback.
+  const filmstock = createFilmstock(app);
+  const backdrop = createBackdrop(app);
+  section.classList.add('has-backdrop');
+  cutSlate.classList.add('has-backdrop');
+
   // Slate entrance, played on the copy only and scrubbed by the wipe's progress, so it
   // reverses with the wipe and sits at rest (identical to the in-flow slate) at p = 1.
   // Each text box rises out of its own mask, bottom of the frame first because that's
@@ -649,13 +657,22 @@ export function initAbout(lenis) {
       cutSlate.style.visibility = visibility;
       wipeEdge.style.visibility = visibility;
     }
-    if (!visible) return;
+    // The light and flicker belong to About's footage: they ride in under the same
+    // front and then stay for the whole section, never lying over the light runway.
+    filmstock.setActive(p > 0);
+    if (!visible) {
+      filmstock.setClip('none');
+      backdrop.setWipe(p, 'none');
+      return;
+    }
 
     const left = 1 - Math.pow(1 - p, 1.3);  // trails: barely ahead of the scroll
     const right = 1 - Math.pow(1 - p, 3.2); // leads: the gap between the two is the tilt
     const yL = ((1 - left) * 100).toFixed(3);
     const yR = ((1 - right) * 100).toFixed(3);
     cutSlate.style.clipPath = `polygon(0 ${yL}%, 100% ${yR}%, 100% 100%, 0 100%)`;
+    filmstock.setClip(cutSlate.style.clipPath);
+    backdrop.setWipe(p, cutSlate.style.clipPath);
     wipeEdge.style.clipPath = `polygon(0 calc(${yL}% - ${WIPE_EDGE_PX}px), 100% calc(${yR}% - ${WIPE_EDGE_PX}px), 100% 100%, 0 100%)`;
   }
 
@@ -680,16 +697,34 @@ export function initAbout(lenis) {
   // `frame` returns the content's untransformed rect in viewport coordinates: text
   // shots hug the actual glyph lines, box shots hug the listed elements.
   // Each shot's ease is the frame's move *into* that shot.
+  // `light` is the backdrop's lighting setup at that shot (section 11): per light
+  // [x, y, scale, opacity], x/y as fractions of the viewport (centre of the light).
+  // `lightEase` is the relight *into* that shot; default is a lamp being walked over.
   const q = (sel) => section.querySelector(sel);
   const textOf = (sel) => () => textBounds(q(sel));
   const shots = [
-    { el: aboutSlate, frame: textOf('.slate-intro-col'), label: 'TAKE 01 // SLATE' },
-    { el: q('.scene-1'), centre: true, frame: textOf('.scene-1'), label: 'SC 01 // INDIA', ease: 'power2.inOut' },  // reframe
-    { el: q('.scene-2'), centre: true, frame: textOf('.scene-2'), label: 'SC 02 // UK', ease: 'power3.out' },       // cut on action
-    { el: q('.scene-3'), centre: true, frame: textOf('.scene-3'), label: 'SC 03 // THE CUT', ease: 'expo.out' },
-    { el: q('#about-edl'), frame: () => boxBounds([q('.edl-table-wrap')]), label: `EXPERIENCE // ${String(experience.length).padStart(2, '0')} ENTRIES`, ease: 'power2.inOut' },  // logging
-    { el: q('#about-skills'), frame: () => boxBounds([q('.skills-cluster')]), label: 'BIN // TOOLKIT', ease: 'back.out(1.2)' },  // into the bin
-    { el: q('#about-tagline'), frame: textOf('.tagline-editorial'), label: 'MASTER // 2.39:1', ease: 'power3.in' }  // letterbox
+    { el: aboutSlate, frame: textOf('.slate-intro-col'), label: 'TAKE 01 // SLATE',
+      // key high behind the logo, ember banked low right, all a touch dim
+      light: { key: [0.2, 0.18, 1, 0.8], ember: [0.88, 0.95, 0.8, 0.5], fill: [0.62, 0.08, 0.8, 0.3] } },
+    { el: q('.scene-1'), centre: true, frame: textOf('.scene-1'), label: 'SC 01 // INDIA', ease: 'power2.inOut',  // reframe
+      // warm: the ember swells up into the frame
+      light: { key: [0.08, 0.1, 0.9, 0.45], ember: [0.7, 0.62, 1.25, 1], fill: [0.35, 0.92, 0.8, 0.25] } },
+    { el: q('.scene-2'), centre: true, frame: textOf('.scene-2'), label: 'SC 02 // UK', ease: 'power3.out',  // cut on action
+      // cool: the ember sinks out, the grey key takes over
+      light: { key: [0.76, 0.3, 1.15, 1], ember: [1.05, 1.05, 0.7, 0.3], fill: [0.2, 0.7, 0.9, 0.4] } },
+    { el: q('.scene-3'), centre: true, frame: textOf('.scene-3'), label: 'SC 03 // THE CUT', ease: 'expo.out',
+      // both lights meet behind the text
+      light: { key: [0.44, 0.36, 1, 0.8], ember: [0.58, 0.62, 1, 0.8], fill: [0.5, 0.08, 0.7, 0.3] } },
+    { el: q('#about-edl'), frame: () => boxBounds([q('.edl-table-wrap')]), label: `EXPERIENCE // ${String(experience.length).padStart(2, '0')} ENTRIES`, ease: 'power2.inOut',  // logging
+      // pulled back and low so the mono columns read cleanly
+      light: { key: [0.5, 1.08, 1.2, 0.45], ember: [0.08, 1.1, 0.9, 0.35], fill: [0.92, -0.05, 0.8, 0.2] } },
+    { el: q('#about-skills'), frame: () => boxBounds([q('.skills-cluster')]), label: 'BIN // TOOLKIT', ease: 'back.out(1.2)',  // into the bin
+      // one soft pool under the cluster
+      light: { key: [0.5, 0.52, 0.7, 0.7], ember: [0.5, 0.6, 0.55, 0.6], fill: [0.5, 0.45, 0.5, 0.2] } },
+    { el: q('#about-tagline'), frame: textOf('.tagline-editorial'), label: 'MASTER // 2.39:1', ease: 'power3.in',  // letterbox
+      // fading out with the picture; a heavy ease-in like the letterbox itself
+      lightEase: 'power3.in',
+      light: { key: [0.5, 0.5, 0.6, 0.1], ember: [0.5, 0.55, 0.5, 0.18], fill: [0.5, 0.5, 0.4, 0] } }
   ];
 
   // stops[0] = where the contact runway's pin ends (#about's top at the viewport
@@ -785,7 +820,17 @@ export function initAbout(lenis) {
 
   const frameState = { x: 0, y: 0, w: 320, h: 240, label: 'TAKE 01 // SLATE' };
   let frameTl = null;
+  let lightTl = null;
   let frameProgress = 0;
+
+  // Backdrop pointer lean (percent of each light's own size), set once per tick
+  const reduceMotion = prefersReducedMotion();
+  let leanX = 0;
+  let leanY = 0;
+  const setKeyLeanX = gsap.quickSetter(backdrop.lights.key, 'xPercent');
+  const setKeyLeanY = gsap.quickSetter(backdrop.lights.key, 'yPercent');
+  const setEmberLeanX = gsap.quickSetter(backdrop.lights.ember, 'xPercent');
+  const setEmberLeanY = gsap.quickSetter(backdrop.lights.ember, 'yPercent');
   const FRAME_PAD = 28;
 
   function applyFrame() {
@@ -895,6 +940,25 @@ export function initAbout(lenis) {
       frameTl.to(frameState, { ...targets[i], duration: Math.max(1, stops[i + 1] - stops[i]), ease: shots[i].ease });
     }
     frameTl.progress(frameProgress);
+
+    // The backdrop relights on the same clock: same hold, same durations, so each
+    // setup lands as its stop lands. fromTo (not to) so a rebuild never records a
+    // half-moved light as a start value. Setups are px, recomputed on every resize.
+    const setups = shots.map(shot => lightVars(shot.light, W, H));
+    if (lightTl) lightTl.kill();
+    lightTl = gsap.timeline({ paused: true });
+    for (const name of LIGHT_NAMES) lightTl.set(backdrop.lights[name], setups[0][name], 0);
+    lightTl.to({}, { duration: stops[1] - stops[0] });
+    for (let i = 1; i < shots.length; i++) {
+      const at = lightTl.duration();
+      const duration = Math.max(1, stops[i + 1] - stops[i]);
+      const ease = shots[i].lightEase || 'sine.inOut';
+      for (const name of LIGHT_NAMES) {
+        lightTl.fromTo(backdrop.lights[name], setups[i - 1][name],
+          { ...setups[i][name], duration, ease, immediateRender: false }, at);
+      }
+    }
+    lightTl.progress(frameProgress);
   }
   measureLayout();
   ScrollTrigger.addEventListener('refresh', measureLayout);
@@ -912,7 +976,21 @@ export function initAbout(lenis) {
     const targetProgress = gsap.utils.clamp(0, 1, (y - stops[0]) / (stops[stops.length - 1] - stops[0]));
     frameProgress += (targetProgress - frameProgress) * (1 - Math.pow(1 - 0.14, dt));
     frameTl.progress(frameProgress);
+    lightTl.progress(frameProgress);
     updateTimecode(frameProgress);
+
+    // The key leans toward the pointer and the ember away from it, like two lamps
+    // at different depths. Slower than the frame's drift: lights are heavier than
+    // a handheld camera. xPercent composes with the setup's x, so they never fight.
+    if (!reduceMotion) {
+      const lean = 1 - Math.pow(1 - 0.025, dt);
+      leanX += ((mouseX / window.innerWidth - 0.5) - leanX) * lean;
+      leanY += ((mouseY / window.innerHeight - 0.5) - leanY) * lean;
+      setKeyLeanX(leanX * 6);
+      setKeyLeanY(leanY * 5);
+      setEmberLeanX(leanX * -3);
+      setEmberLeanY(leanY * -2.5);
+    }
 
     let shotIndex = 0;
     for (let i = 1; i < shots.length; i++) {
@@ -1293,4 +1371,120 @@ export function initAbout(lenis) {
       }
     });
   });
+}
+
+// --------------------------------------------------------------------------
+// 11. Film Light: out-of-focus practicals behind the story, plus the flicker
+// --------------------------------------------------------------------------
+// The backdrop is three huge soft lights (key, ember, fill) on Cod Gray with a fine
+// static grain, sitting *behind* the text. Each shot has its own lighting setup
+// (see `light` on the shots in section 4), scrubbed by the same smoothed progress as
+// the frame. The flicker is a separate veil *over* the picture, like uneven exposure.
+// Only transform and opacity animate on either layer, so both stay on the compositor.
+const GRAIN_TILE_PX = 256;
+
+// One tile of black/white specks with random alpha; the layer's own opacity sets the
+// strength. Mixed signs keep it neutral: it breaks up banding in the gradient
+// without washing it grey.
+function grainTileURL() {
+  const canvas = document.createElement('canvas');
+  canvas.width = canvas.height = GRAIN_TILE_PX;
+  const ctx = canvas.getContext('2d');
+  const img = ctx.createImageData(GRAIN_TILE_PX, GRAIN_TILE_PX);
+  for (let i = 0; i < img.data.length; i += 4) {
+    const v = Math.random();
+    const c = v > 0.5 ? 255 : 0;
+    img.data[i] = img.data[i + 1] = img.data[i + 2] = c;
+    img.data[i + 3] = Math.abs(v - 0.5) * 2 * 255;
+  }
+  ctx.putImageData(img, 0, 0);
+  return canvas.toDataURL('image/png');
+}
+
+const prefersReducedMotion = () => window.matchMedia('(prefers-reduced-motion: reduce)').matches;
+
+// Fixed layer created by JS (appended outside the section, like the wipe copy).
+// If one already exists from a previous init, replace it.
+function fixedLayer(parent, id, html) {
+  document.getElementById(id)?.remove();
+  const layer = document.createElement('div');
+  layer.id = id;
+  layer.className = id;
+  layer.setAttribute('aria-hidden', 'true');
+  layer.innerHTML = html;
+  parent.appendChild(layer);
+  return layer;
+}
+
+function createFilmstock(parent) {
+  const layer = fixedLayer(parent, 'about-filmstock', '<div class="filmstock-flicker"></div>');
+  return {
+    setActive(on) {
+      layer.classList.toggle('is-active', on);
+    },
+    setClip(clipPath) {
+      if (layer.style.clipPath !== clipPath) layer.style.clipPath = clipPath;
+    }
+  };
+}
+
+const LIGHT_NAMES = ['key', 'ember', 'fill'];
+
+// Each light breathes on its own long loop. The periods share no common factor, so
+// the three never line up into a visible cycle; the drift lives on an inner element
+// so it adds to the per-shot setup instead of fighting it for `transform`.
+const LIGHT_DRIFT = {
+  key: { x: '6vw', y: '-4vh', scale: 1.06, duration: 23 },
+  ember: { x: '-5vw', y: '5vh', scale: 0.94, duration: 31 },
+  fill: { x: '4vw', y: '6vh', scale: 1.08, duration: 37 }
+};
+
+// setup = { key: [x, y, scale, opacity], … } with x/y as fractions of the viewport
+function lightVars(setup, W, H) {
+  const out = {};
+  for (const name of LIGHT_NAMES) {
+    const [fx, fy, scale, opacity] = setup[name];
+    out[name] = { x: fx * W, y: fy * H, scale, opacity };
+  }
+  return out;
+}
+
+function createBackdrop(parent) {
+  const layer = fixedLayer(parent, 'about-backdrop', `
+    ${LIGHT_NAMES.map(n => `<div class="backdrop-light is-${n}"><div class="backdrop-glow"></div></div>`).join('')}
+    <div class="backdrop-grain"></div>
+  `);
+  layer.style.setProperty('--grain-tile', `url(${grainTileURL()})`);
+
+  const lights = {};
+  const drift = [];
+  for (const name of LIGHT_NAMES) {
+    lights[name] = layer.querySelector(`.is-${name}`);
+    const { duration, ...to } = LIGHT_DRIFT[name];
+    drift.push(gsap.to(lights[name].firstElementChild, {
+      ...to, duration, ease: 'sine.inOut', yoyo: true, repeat: -1, paused: true
+    }));
+  }
+
+  let active = false;
+
+  return {
+    lights,
+
+    // Rides in under the wipe copy with the same clip, then drops behind the in-flow
+    // section once the wipe lands (the copy and the in-flow slate are pixel-identical
+    // at p = 1, so the swap can't be seen).
+    setWipe(p, clipPath) {
+      const on = p > 0;
+      if (on !== active) {
+        active = on;
+        layer.classList.toggle('is-active', on);
+        drift.forEach(t => (on && !prefersReducedMotion() ? t.play() : t.pause()));
+      }
+      const wiping = on && p < 1;
+      layer.classList.toggle('is-wiping', wiping);
+      const clip = wiping ? clipPath : 'none';
+      if (layer.style.clipPath !== clip) layer.style.clipPath = clip;
+    }
+  };
 }

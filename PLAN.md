@@ -102,6 +102,8 @@ Propose first, build after approval, in the same style.
 - [x] EDL hover markers and link rows; skills Flip expansion; icons for colour grading and sound design
 - [x] Letterbox ending + `FADE OUT`
 - [x] Nav `#about` link lands on the section; cursor state is correct across the section
+- [x] Background (Najah, 2026-09-27; the first film-stock pass had grain that was too strong, so only its flicker was kept): `#about-backdrop` holds three soft in-palette lights (Dust Grey key, Brown Red ember, Alabaster fill) plus fine static grain, *behind* the text. Each shot has its own lighting setup (`light` on `shots`), scrubbed with the frame's progress; slow per-light drift; the key leans toward the pointer and the ember away. It enters under the wipe's clip. The `#about-filmstock` exposure flicker stays over the picture
+- [ ] Najah tunes the lighting in the dev run: light alphas, grain (0.035), setup positions per shot; check the EDL expand panel's flat Cod Gray against the lit backdrop
 - [ ] `npm run build` passes; Najah checks it in the dev run; `WAYFINDER.md` + `progress.md` updated
 
 **Revision 1 (Najah, 2026-09-27):**
