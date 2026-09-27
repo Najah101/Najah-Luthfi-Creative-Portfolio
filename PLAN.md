@@ -75,7 +75,7 @@ Propose first, build after approval, in the same style.
 1. **Slate: logo + intro.** Dark (Cod Gray) surface. `resources/Najah Luthfi Logo.svg` large and off-center, as a static SVG (no MP4). Short description beside it in body sans ("Started editing in India, came to the UK to study…", placeholder until Najah writes it). The frame and timecode first appear here.
 2. **Origin story as scenes.** 2–3 scenes, each with a mono slate label (`SC 01 — INDIA`, `SC 02 — UK`, …) and the story in the display serif at editorial scale. The scenes sit at different horizontal offsets, not in one even column.
 3. **Experience** (EDL styling). 4 rows in mono columns: `ORG · START → END/NOW · ROLE · ↗`. Semantic `<ol>`, rendered from `experience`. Clicking a row opens its description with a split wipe. See **Revision 4**, which replaces the original row spec.
-4. **Skills as skill cubes.** Small square cubes in three centred rows (AI tools above, the core five in the centre, craft below). On hover a cube expands outwards to reveal its name. See **Revision 5**, which replaces the original cluster spec.
+4. **Skills.** Three prototypes are waiting on Najah's choice: NLE timeline, editing keyboard and vectorscope. See **Revision 6**. The Revision 5 skill cubes stay live until one is chosen.
 5. **Last frame: tagline.** "obsession is going to beat talent every time" set as live text in the display serif with single words scaled for meaning ("obsession" huge, "talent" tiny; LEARNED: keep `vertical-align: baseline`). It sits inside cinema letterbox bars (2.39:1). Then `FADE OUT` in mono, and the page ends.
 
 **Transitions (each one has its own curve and duration; none are shared)**
@@ -229,6 +229,77 @@ Propose first, build after approval, in the same style.
 - [x] [G] Frame targets the cluster wrapper
 - [ ] [Najah] Icons in `public/skills/` (single colour, transparent background); set each `icon` path
 - [ ] `npm run build` passes; Najah checks hover in the dev run (slow and fast sweeps, row ends, hover during the entrance, 1280×720 and 1920×1080); `progress.md` updated
+
+**Revision 6 (Najah, 2026-09-27): Skills (part 04), three prototypes.** The cubes missed on four counts:
+- too small for a 100vh stop
+- they look like a generic tools strip
+- the hover is fiddly
+- they're off-concept for the editing-suite story
+
+Gemini builds three standalone prototypes. Najah picks one, which is then specced as Revision 7 and replaces the cubes in `#about-skills`. Nothing in the live section changes until then.
+
+*Shared rules for all three*
+- **Files.** `prototypes/skills/timeline.html`, `keyboard.html` and `vectorscope.html`, plus an `index.html` that links all three.
+  - Each is self-contained: its own `<style>` and `<script type="module">`, and no imports from `sections/`.
+  - Each imports `skills` from `/shared/content/about.js`, loads `/shared/styles/global.css` (tokens) and uses the same Google Fonts as the site. Tokens only.
+- **Build.** Vite has no config, so `npm run build` bundles only the root `index.html` and the prototypes never ship. View them with `npm run dev` → `/prototypes/skills/`.
+- **Context.** Each page is one 100vh Cod Gray stop that copies the real part: the `[ 04 // … ]` header, the viewfinder corner frame hugging the content with a 28px pad, and nav clearance. Add a small mono "REPLAY" control at the bottom left that reruns the entrance.
+- **Fix all four complaints.**
+  - The content fills the stop: at least 60% of the viewport width at 1280×720, at editorial scale.
+  - Names are readable without hunting.
+  - Editing-suite language throughout.
+- **Hover.** It never moves the hovered element out from under the cursor (the Rev 5 enter/leave loop). No CSS transitions on anything GSAP measures (LEARNED). Each animation gets its own easing and duration.
+- **Reduced motion.** Show the final state, with no loops.
+- **Extra data.** Anything the prototype needs beyond the contract (years, proficiency) lives in a local mock map inside the prototype, keyed by skill `id`. The `Skill` contract doesn't change until Najah picks one.
+- **Cursor.** The custom cursor isn't loaded in the prototypes. Still put `data-cursor` attributes on interactive elements, ready for the real build.
+
+*A. NLE timeline* (`timeline.html`)
+- **Tracks.** Three tracks with mono labels on the left: `V2 · AI`, `V1 · CORE`, `A1 · CRAFT`. A1 is styled as an audio track with a waveform.
+  - Each skill is a clip that starts at the year it was first used and runs to `NOW`.
+  - Overlapping clips stack as sub-lanes inside their track.
+  - A year ruler runs along the bottom, with a timecode at the top right.
+- **Clip.** A hairline box with the name in body sans, always visible. The group tint sits only on the clip's top edge. Brown Red is reserved for the playhead.
+- **Entrance.** Clips ripple-insert left to right, each wiping open from its in-point with clip-path. Then the red playhead sweeps from the start to `NOW`, and each clip lights up as the playhead passes.
+- **Hover.**
+  - The playhead scrubs to the cursor's x position (lerp normalised with `gsap.ticker.deltaRatio()`). The clips under it light up and the timecode follows.
+  - Hovering a clip shows a mono readout: `IN 2019 · OUT NOW · 6Y`.
+  - Clips never resize.
+- **Mock data:** `{ [id]: { since: year } }`.
+
+*B. Editing keyboard* (`keyboard.html`)
+- **Keycaps.** About 88–96px. Set the size locally, and flag it in `progress.md` if it should become a token.
+  - Staggered like real key rows: ai on top, core in the middle, craft at the bottom.
+  - A group colour strip along each keycap's top edge, like a colour-coded editing keyboard.
+  - The abbr is large in mono. Use the icon mask when `icon` is set.
+- **Readout.** A mono bar above the board types the full name on hover, character by character (`> PREMIERE PRO_` with a blinking caret), and keeps the last name shown.
+- **Press.**
+  - On hover or keyboard focus, the inner cap travels down with translateY and an edge/shadow change. The key's own box never moves, so the hit area stays put.
+  - The cap face tints Brown Red.
+  - On leave it springs back up on a different curve.
+- **Entrance.** Keys drop onto the board row by row and land with a mechanical settle: a hard stop plus a 1–2px bounce. Don't reuse Rev 5's `back.out`.
+
+*C. Vectorscope* (`vectorscope.html`)
+- **Graticule.** A large circular graticule (about 70vh) in hairline grey, with rings, the six colour-target boxes (R Mg B Cy G Yl) and the skin-tone line.
+  - Each of the three groups sits in its own sector.
+  - Distance from the centre shows proficiency (0–100).
+- **Points.** Each skill is a glowing trace point with a short tail. A small mono label next to each point is always visible.
+  - Draw the graticule and labels in SVG.
+  - Use Canvas only if CSS or SVG filters can't do the glow or the trace (LEARNED).
+- **Entrance.** The graticule draws in first. Then the trace blooms out from the centre: points overshoot slightly along their angle and settle.
+- **Hover.**
+  - The cursor snaps to the nearest point within a generous radius, so small targets aren't fiddly.
+  - A crosshair locks onto that point, the point turns Brown Red and the other points dim slightly.
+  - A mono readout shows `LOCK: DAVINCI RESOLVE · 92 IRE`.
+- **Mock data:** `{ [id]: { level: 0–100 } }`.
+
+*Checklist*
+- [ ] [G] `prototypes/skills/index.html` linking all three; `WAYFINDER.md` updated
+- [ ] [G] A. NLE timeline prototype
+- [ ] [G] B. Editing keyboard prototype
+- [ ] [G] C. Vectorscope prototype
+- [ ] `npm run build` passes and `dist/` contains no prototype files
+- [ ] [Najah] Compare at 1280×720 and 1920×1080 → pick one (or combine parts)
+- [ ] [O] Spec the chosen one as Revision 7, with a contract change if it needs `since` or `level`. Gemini ports it into `#about-skills` and deletes `prototypes/skills/` in the same commit.
 
 **Content Najah supplies** (placeholders until then): intro line, origin story split into 2–3 scenes, 4 roles (org, role, years, Instagram link where there is one), the final skills list.
 
