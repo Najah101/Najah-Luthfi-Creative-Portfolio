@@ -1,0 +1,323 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <title>Scroll Rail</title>
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600&family=Libre+Baskerville:ital,wght@0,400;0,700;1,400&family=Space+Mono:ital,wght@0,400;0,700;1,400;1,700&display=swap" rel="stylesheet">
+    <link rel="stylesheet" href="/shared/styles/global.css" />
+    <link rel="stylesheet" href="/shared/scroll-rail/scroll-rail.css" />
+    <style>
+      /* Tuning tool for the live /shared/scroll-rail/ module (PLAN.md Phase 6b). The mock page only reproduces the real scroll
+         shapes (hero pin, horizontal runway pin, About stepper, two overlays).
+         Nothing in this <style> ships. */
+
+      body { background: var(--color-cod-gray); }
+
+      .mock-label {
+        font-family: var(--font-mono);
+        font-size: var(--text-label);
+        letter-spacing: var(--tracking-label-wide);
+        text-transform: uppercase;
+        color: var(--text-secondary);
+      }
+      .mock-title {
+        font-family: var(--font-display);
+        font-size: var(--text-display-xl);
+        letter-spacing: var(--tracking-display);
+        line-height: 1.08;
+      }
+      .mock-btn {
+        margin-top: var(--space-md);
+        padding: var(--space-xs) var(--space-sm);
+        border: 1px solid currentColor;
+        background: none;
+        color: inherit;
+        font-family: var(--font-mono);
+        font-size: var(--text-label);
+        letter-spacing: var(--tracking-label);
+        text-transform: uppercase;
+        cursor: pointer;
+      }
+
+      .mock-fake-nav {
+        position: fixed;
+        top: 0; left: 0; right: 0;
+        height: var(--nav-height);
+        display: flex;
+        align-items: center;
+        padding: 0 2vw;
+        z-index: 1000;
+        pointer-events: none;
+      }
+
+      .mock-panel {
+        height: 100vh;
+        display: flex;
+        flex-direction: column;
+        justify-content: flex-end;
+        padding: var(--space-lg) var(--space-xl) var(--space-xl) 6vw;
+      }
+
+      .mock-hero { background: var(--color-cod-gray); }
+      .mock-works { border-top: 1px solid color-mix(in srgb, var(--color-dust-grey) 20%, transparent); }
+
+      /* Horizontal pin: stills (dark) → runway (dark to Alabaster) → contact (Alabaster) */
+      .mock-runway { height: 100vh; overflow: clip; }
+      .mock-runway-track { display: flex; width: 300vw; height: 100%; }
+      .mock-runway-track > * { width: 100vw; flex: none; }
+      .mock-runway-mid { background: linear-gradient(to right, var(--color-cod-gray) 0%, var(--bg-light) 45%); color: var(--text-on-light); }
+      .mock-contact { background: var(--bg-light); color: var(--text-on-light); }
+
+      .mock-about .mock-panel { border-top: 1px solid color-mix(in srgb, var(--color-dust-grey) 12%, transparent); }
+
+      /* Overlays */
+      .mock-overlay {
+        position: fixed;
+        inset: 0;
+        z-index: 900;
+        background: var(--color-cod-gray);
+        padding: calc(var(--nav-height) + var(--space-md)) 6vw var(--space-lg);
+        display: grid;
+        grid-template-rows: auto 1fr;
+        gap: var(--space-md);
+      }
+      .mock-overlay-grid {
+        display: grid;
+        grid-template-columns: repeat(6, 1fr);
+        gap: 1px;
+        background: color-mix(in srgb, var(--color-dust-grey) 14%, transparent);
+      }
+      .mock-overlay-grid span { background: var(--color-cod-gray); }
+
+      /* Tuning panel (S) */
+      .tuning {
+        position: fixed;
+        left: var(--space-sm);
+        bottom: var(--space-sm);
+        z-index: 2000;
+        width: 280px;
+        padding: var(--space-sm);
+        background: var(--color-cod-gray);
+        border: 1px solid color-mix(in srgb, var(--color-dust-grey) 25%, transparent);
+        font-family: var(--font-mono);
+        font-size: var(--text-label);
+        color: var(--text-secondary);
+        display: none;
+      }
+      .tuning.is-on { display: grid; gap: 6px; }
+      .tuning label { display: grid; grid-template-columns: 1fr 120px 36px; align-items: center; gap: 6px; }
+      .tuning output { text-align: right; color: var(--text-primary); }
+      .tuning .row { display: flex; gap: 6px; margin-top: 6px; }
+      .tuning button { flex: 1; }
+      .tuning-hint {
+        position: fixed; left: var(--space-sm); bottom: var(--space-sm); z-index: 1999;
+      }
+    </style>
+  </head>
+  <body>
+    <div class="mock-fake-nav mock-label">Najah Luthfi · mock nav</div>
+
+    <section class="mock-hero" id="m-hero">
+      <div class="mock-panel">
+        <p class="mock-label">[ 00 // HERO · PINNED ]</p>
+        <h1 class="mock-title">Najah Luthfi</h1>
+      </div>
+    </section>
+
+    <section class="mock-works" id="m-works">
+      <div class="mock-panel">
+        <p class="mock-label">[ 01 // SELECTED WORKS ]</p>
+        <h2 class="mock-title">Selected Works</h2>
+        <div><button class="mock-btn" data-open="works">View All</button></div>
+      </div>
+    </section>
+
+    <section class="mock-runway" id="m-runway">
+      <div class="mock-runway-track">
+        <div class="mock-panel">
+          <p class="mock-label">[ 02 // STILLS ]</p>
+          <h2 class="mock-title">Stills</h2>
+          <div><button class="mock-btn" data-open="stills">View All</button></div>
+        </div>
+        <div class="mock-panel mock-runway-mid">
+          <p class="mock-label">[ RUNWAY ]</p>
+          <h2 class="mock-title">Let's make something</h2>
+        </div>
+        <div class="mock-panel mock-contact">
+          <p class="mock-label">[ 03 // CONTACT ]</p>
+          <h2 class="mock-title">Say hello</h2>
+        </div>
+      </div>
+    </section>
+
+    <section class="mock-about" id="m-about">
+      <div class="mock-panel" data-mark="about-slate"><p class="mock-label">[ 01 // SLATE ]</p><h2 class="mock-title">About</h2></div>
+      <div class="mock-panel" data-mark="about-scene-1"><p class="mock-label">[ 02 // SC 01 — INDIA ]</p><h2 class="mock-title">Scene one</h2></div>
+      <div class="mock-panel" data-mark="about-scene-2"><p class="mock-label">[ 02 // SC 02 — UK ]</p><h2 class="mock-title">Scene two</h2></div>
+      <div class="mock-panel" data-mark="about-scene-3"><p class="mock-label">[ 02 // SC 03 — THE CUT ]</p><h2 class="mock-title">Scene three</h2></div>
+      <div class="mock-panel" data-mark="about-experience"><p class="mock-label">[ 03 // EXPERIENCE ]</p><h2 class="mock-title">Experience</h2></div>
+      <div class="mock-panel" data-mark="about-skills"><p class="mock-label">[ 04 // SKILLS ]</p><h2 class="mock-title">Skills</h2></div>
+      <div class="mock-panel" data-mark="about-tagline"><p class="mock-label">[ 05 // TAGLINE ]</p><h2 class="mock-title">obsession</h2></div>
+    </section>
+
+    <div class="mock-overlay" id="ov-works" data-lenis-prevent>
+      <div><p class="mock-label">[ ALL WORKS ]</p><button class="mock-btn" data-close>Close</button></div>
+      <div class="mock-overlay-grid"></div>
+    </div>
+    <div class="mock-overlay" id="ov-stills" data-lenis-prevent>
+      <div><p class="mock-label">[ ALL STILLS ]</p><button class="mock-btn" data-close>Close</button></div>
+      <div class="mock-overlay-grid"></div>
+    </div>
+
+    <p class="tuning-hint mock-label">S · tune</p>
+    <aside class="tuning" aria-label="Rail tuning"></aside>
+
+    <script type="module">
+      import gsap from 'gsap';
+      import { ScrollTrigger } from 'gsap/ScrollTrigger';
+      import Lenis from 'lenis';
+      import { initScrollRail, RAIL_DEFAULTS } from '/shared/scroll-rail/scroll-rail.js';
+
+      gsap.registerPlugin(ScrollTrigger);
+
+      const lenis = new Lenis({ lerp: 0.1, smoothWheel: true });
+      lenis.on('scroll', ScrollTrigger.update);
+      gsap.ticker.add((t) => lenis.raf(t * 1000));
+      gsap.ticker.lagSmoothing(0);
+
+      // ── Tuning state (before the rail, so it boots with saved values) ──
+      const STORE = 'scroll-rail-settings';
+      let saved = {};
+      try { saved = JSON.parse(localStorage.getItem(STORE)) || {}; } catch { saved = {}; }
+
+      // Drop keys from older tuning sessions that no longer exist
+      Object.keys(saved).forEach(k => { if (!(k in RAIL_DEFAULTS)) delete saved[k]; });
+      const rail = initScrollRail(lenis, { settings: saved });
+      const emit = (owner, marks) => window.dispatchEvent(new CustomEvent('scrollMarks', { detail: { owner, marks } }));
+
+      // ── Hero pin, like hero.js: Works starts where the fly-through ends ──
+      const hero = ScrollTrigger.create({ trigger: '#m-hero', start: 'top top', end: '+=200%', pin: true });
+
+      // ── Runway pin, like contact.js: Stills = pin start, Contact = pin end ──
+      const runwayTl = gsap.timeline({
+        scrollTrigger: { trigger: '#m-runway', start: 'top top', end: '+=300%', pin: true, scrub: true }
+      }).to('.mock-runway-track', { xPercent: -66.667, ease: 'none' });
+
+      // ── About stops, like about.js measureLayout() ──
+      const parts = [...document.querySelectorAll('[data-mark]')];
+      let stops = [];
+
+      ScrollTrigger.addEventListener('refresh', () => {
+        emit('hero', [{ id: 'home', y: 0 }, { id: 'works', y: hero.end }]);
+        const rs = runwayTl.scrollTrigger;
+        emit('contact', [{ id: 'stills', y: rs.start }, { id: 'runway', y: rs.start + 0.35 * (rs.end - rs.start) }, { id: 'contact', y: rs.end }]);
+        stops = parts.map(p => p.getBoundingClientRect().top + window.scrollY);
+        emit('about', [{ id: 'about', y: stops[0] }, ...parts.map((p, i) => ({ id: p.dataset.mark, y: stops[i] }))]);
+      });
+
+      // ── Mini stepper: one wheel gesture = one stop inside About ──
+      let stepping = false, overlayOpen = false;
+      window.addEventListener('wheel', (e) => {
+        if (overlayOpen || !stops.length) return;
+        const y = lenis.scroll, dir = Math.sign(e.deltaY);
+        const inZone = dir > 0 ? y >= stops[0] - 4 && y < stops.at(-1) - 4 : y > stops[0] + 4 && y <= stops.at(-1) + 4;
+        if (!inZone && !stepping) return;
+        e.preventDefault(); e.stopPropagation();
+        if (stepping) return;
+        const target = dir > 0 ? stops.find(s => s > y + 4) : [...stops].reverse().find(s => s < y - 4);
+        if (target === undefined) return;
+        stepping = true;
+        lenis.scrollTo(target, { duration: 1.05, easing: gsap.parseEase('power3.inOut'), lock: true });
+        // Lenis can skip onComplete while locked, so release on a timer like about.js does
+        setTimeout(() => { stepping = false; }, 1170);
+      }, { capture: true, passive: false });
+      ScrollTrigger.addEventListener('scrollEnd', () => {
+        if (stepping || overlayOpen || !stops.length) return;
+        const y = lenis.scroll;
+        if (y <= stops[0] + 4 || y >= stops.at(-1) - 4) return;
+        const near = stops.reduce((a, b) => Math.abs(b - y) < Math.abs(a - y) ? b : a);
+        if (Math.abs(near - y) > 4) lenis.scrollTo(near, { duration: 0.6 });
+      });
+
+      // ── Overlays, like view-all.js / view-all-stills.js with the planned contract ──
+      document.querySelectorAll('.mock-overlay-grid').forEach(g => { g.innerHTML = '<span></span>'.repeat(24); });
+      const overlays = { works: document.getElementById('ov-works'), stills: document.getElementById('ov-stills') };
+      let openId = null;
+      function openView(id) {
+        if (openId) return;
+        openId = id; overlayOpen = true;
+        lenis.stop();
+        window.dispatchEvent(new CustomEvent('viewAllStateChange', { detail: { isOpen: true, id } }));
+        gsap.to(overlays[id], { yPercent: 0, duration: 1.2, ease: 'expo.inOut' });
+      }
+      function closeView(id) {
+        if (openId !== id) return;
+        openId = null; overlayOpen = false;
+        lenis.start();
+        window.dispatchEvent(new CustomEvent('viewAllStateChange', { detail: { isOpen: false, id } }));
+        gsap.to(overlays[id], { yPercent: 100, duration: 1.2, ease: 'expo.inOut' });
+      }
+      gsap.set(Object.values(overlays), { yPercent: 100 });
+      window.closeViewAll = () => closeView('works');
+      window.closeViewAllStills = () => closeView('stills');
+      window.addEventListener('open-view-all', (e) => openView(e.detail.id));
+      document.querySelectorAll('[data-open]').forEach(b => b.addEventListener('click', () => openView(b.dataset.open)));
+      document.querySelectorAll('[data-close]').forEach(b => b.addEventListener('click', () => closeView(openId)));
+      window.addEventListener('keydown', (e) => { if (e.key === 'Escape' && openId) closeView(openId); });
+
+      // ── Tuning panel ──
+      const panel = document.querySelector('.tuning');
+      const SLIDERS = [
+        { key: 'proximity', min: 40, max: 240, step: 2 },
+        { key: 'magnet', min: 0, max: 40, step: 1 },
+        { key: 'gap', min: 0, max: 20, step: 1 },
+        { key: 'laneGap', min: 6, max: 24, step: 1 },
+        { key: 'idleAlpha', min: 0.1, max: 1, step: 0.05 },
+        { key: 'idleDelay', min: 300, max: 5000, step: 100 },
+        { key: 'linger', min: 0, max: 2000, step: 50 }
+      ];
+      const get = (k) => rail.settings[k];
+      const toPatch = (k, v) => ({ [k]: v });
+      function save() {
+        try { localStorage.setItem(STORE, JSON.stringify(rail.settings)); } catch { /* private mode: tuning just won't persist */ }
+      }
+
+      SLIDERS.forEach(({ key, label, min, max, step }) => {
+        const row = document.createElement('label');
+        row.innerHTML = `<span>${label || key}</span><input type="range" min="${min}" max="${max}" step="${step}" value="${get(key)}"><output>${get(key)}</output>`;
+        const input = row.querySelector('input'), out = row.querySelector('output');
+        input.addEventListener('input', () => {
+          const v = parseFloat(input.value);
+          out.textContent = v;
+          rail.setSettings(toPatch(key, v));
+          save();
+        });
+        panel.appendChild(row);
+      });
+
+      const actions = document.createElement('div');
+      actions.className = 'row';
+      actions.innerHTML = `<button class="mock-btn" data-copy>Copy values</button><button class="mock-btn" data-reset>Reset</button>`;
+      actions.querySelector('[data-copy]').addEventListener('click', async (e) => {
+        const text = `export const RAIL_DEFAULTS = ${JSON.stringify(rail.settings, null, 2)};`;
+        try { await navigator.clipboard.writeText(text); e.target.textContent = 'Copied'; }
+        catch { console.log(text); e.target.textContent = 'See console'; }
+        setTimeout(() => { e.target.textContent = 'Copy values'; }, 1200);
+      });
+      actions.querySelector('[data-reset]').addEventListener('click', () => {
+        try { localStorage.removeItem(STORE); } catch { /* ignore */ }
+        location.reload();
+      });
+      panel.appendChild(actions);
+
+      window.addEventListener('keydown', (e) => {
+        if (e.key.toLowerCase() === 's' && !e.target.closest?.('input, select, textarea')) panel.classList.toggle('is-on');
+      });
+
+      ScrollTrigger.refresh();
+    </script>
+  </body>
+</html>
