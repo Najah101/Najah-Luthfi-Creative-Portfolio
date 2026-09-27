@@ -75,7 +75,7 @@ Propose first, build after approval, in the same style.
 1. **Slate: logo + intro.** Dark (Cod Gray) surface. `resources/Najah Luthfi Logo.svg` large and off-center, as a static SVG (no MP4). Short description beside it in body sans ("Started editing in India, came to the UK to study…", placeholder until Najah writes it). The frame and timecode first appear here.
 2. **Origin story as scenes.** 2–3 scenes, each with a mono slate label (`SC 01 — INDIA`, `SC 02 — UK`, …) and the story in the display serif at editorial scale. The scenes sit at different horizontal offsets, not in one even column.
 3. **Experience** (EDL styling). 4 rows in mono columns: `ORG · START → END/NOW · ROLE · ↗`. Semantic `<ol>`, rendered from `experience`. Clicking a row opens its description with a split wipe. See **Revision 4**, which replaces the original row spec.
-4. **Skills cluster.** Square, sharp-cornered tiles in a loose, uneven cluster (not a symmetric grid). A tile shows `abbr` in mono (`Ae`, `Ps`, `Pr`…) or, for colour grading and sound design, a line-glyph icon (vectorscope circle, waveform) drawn inline as SVG in `currentColor`. No Adobe brand colours. On hover a tile expands horizontally to reveal `name` and **pushes its neighbours aside**, animated with GSAP Flip across the cluster (LEARNED: don't set a width on Flip items).
+4. **Skills as skill cubes.** Small square cubes in three centred rows (AI tools above, the core five in the centre, craft below). On hover a cube expands outwards to reveal its name. See **Revision 5**, which replaces the original cluster spec.
 5. **Last frame: tagline.** "obsession is going to beat talent every time" set as live text in the display serif with single words scaled for meaning ("obsession" huge, "talent" tiny; LEARNED: keep `vertical-align: baseline`). It sits inside cinema letterbox bars (2.39:1). Then `FADE OUT` in mono, and the page ends.
 
 **Transitions (each one has its own curve and duration; none are shared)**
@@ -85,7 +85,7 @@ Propose first, build after approval, in the same style.
 | 1 → 2 | Reframe | The frame lets go of the logo and tightens onto `SC 01`. | Scrubbed, slow ease-in-out |
 | Between scenes | Cut on action | Each scene is revealed by a mask wipe from a different direction. The slate number swaps instantly. LEARNED: Libre Baskerville descender padding in masks. | ~0.5 s, sharp ease-out |
 | 2 → 3 | Logging | The frame widens around the list. Grey hairline dividers draw in, then each row's cells rise out of masks, staggered by row. The red line is hover-only (Revision 4). | Own curves for lines and text (see Revision 4) |
-| 3 → 4 | Into the bin | The frame collapses around the cluster, and the tiles drop in with a light overshoot. | Fastest move in the section, back/elastic-light |
+| 3 → 4 | Into the bin | The frame collapses around the cluster, and the cubes drop in from the centre outwards with a light overshoot (Revision 5). | Fastest move in the section, back/elastic-light |
 | 4 → 5 | Letterbox → fade out | The frame's corners become letterbox bars that close in from the top and bottom until a 2.39:1 band holds the tagline. Further scroll closes them fully, then `FADE OUT`. | Scrubbed, heavy ease-in, slowest move in the section |
 
 **The frame**
@@ -179,6 +179,54 @@ Propose first, build after approval, in the same style.
 - [ ] [G] Split wipe expand/close, description reveal, Esc/CLOSE, focus handling
 - [ ] [G] Snap shut after stepping away
 - [ ] `npm run build` passes; Najah checks it in the dev run; `progress.md` updated
+
+**Revision 5 (Najah, 2026-09-27): Skills (part 04).** The tiles become **skill cubes**, and the hover glitch gets fixed.
+
+*Why it glitches today* (this is what the build must fix, not the frame)
+1. `.skills-cluster` is a wrapping flexbox (`about.css` ~L804), so a widening tile makes tiles jump lines.
+2. The hovered tile slides out from under the cursor, so `mouseleave` collapses it, it slides back, and `mouseenter` fires again in a loop.
+3. The entrance tween (`about.js` §7, `y` + opacity, `overwrite: 'auto'`) and the Flip hover (§2) both animate `transform` on the same `.skill-tile`, and a running Flip is never killed before the next starts.
+
+*Layout*
+- Three rows rendered from `group`: `ai` on top (7), `core` in the centre (5), `craft` at the bottom (5). Each row is its own `display: flex; flex-wrap: nowrap; justify-content: center`.
+- The outer rows are offset by half a cube in opposite directions (top left, bottom right), so it reads as a brick pattern, not a flat grid.
+- The cluster is centred on the **part** (the 100vh stop), horizontally and vertically, not in the space under the header. For example, position it absolutely at 50%/50% inside `#about-skills`.
+- Tight gaps between cubes (spacing tokens only).
+
+*Cube*
+- Section-local `--cube: 40px` (30% of the old tile). `height: var(--cube)`, `min-width: var(--cube)`, no set `width` (LEARNED: Flip). At rest it's a perfect square.
+- Content is ~16px: `abbr` in mono. When `icon` is set, it's a `span.skill-icon` with `mask: url(icon) center / contain no-repeat` and `background-color: currentColor`, so the icon can tint red.
+- Delete `SKILL_ICONS` and the inline SVGs in `about.js`. No hand-drawn SVG: Najah supplies the icons.
+- Sharp corners, hairline border, tokens only. Classes are renamed `skill-cube*`.
+
+*Hover: expand outwards, glitch-free*
+- The hovered cube grows horizontally to reveal `name` (small body sans).
+  - Its row is centred and never wraps, so the cube grows equally to both sides and pushes its neighbours outward on both sides.
+  - The cursor stays inside the cube, so the enter/leave loop can't happen.
+- Only the cubes of the hovered row go to Flip. The other rows never move.
+- Keep a reference to the running Flip. On every enter or leave: `getState` first, then kill the old Flip, then toggle the class, then `Flip.from`.
+- Enter ~0.38 s `power3.out`. Leave ~0.3 s `power2.inOut`.
+- No CSS `transition` on anything Flip measures (the name's width, margin and padding) (LEARNED). Colour and border transitions are fine.
+- The hovered cube's border and content turn Brown Red.
+
+*Entrance* ("into the bin", the fastest move in the section)
+- Cubes drop in from the centre outwards: the core row first, from its middle cube, then the ai and craft rows together, staggered by distance from the centre. Light overshoot (`back.out`).
+- Animate an inner wrapper (`.skill-cube-inner`) or clip-path, **never** the cube's own transform, so it can't fight Flip. It plays once and stays revealed.
+
+*Frame*
+- The skills shot's frame hugs the cluster's rest bounds (the three rows, measured with hover off) plus the standard 28px pad.
+- It doesn't follow hover expansion. An expanded row may poke past it (Najah: fine).
+- In `about.js` §4, change the target from `.skill-tile` to the cluster wrapper.
+
+*Checklist*
+- [x] [O] Contract: Skill gains `group`, `icon` becomes a file path in `/public/skills/`; the real skills list is in `shared/content/about.js` with placeholder abbreviations
+- [ ] [G] Three centred rows (ai / core / craft) with brick offset, centred on the part
+- [ ] [G] 40px square cubes; abbr or mask-image icon; `SKILL_ICONS` removed
+- [ ] [G] Row-scoped Flip hover that kills the previous Flip; no transitions on measured properties
+- [ ] [G] Centre-out entrance on an inner wrapper
+- [ ] [G] Frame targets the cluster wrapper
+- [ ] [Najah] Icons in `public/skills/` (single colour, transparent background); set each `icon` path
+- [ ] `npm run build` passes; Najah checks hover in the dev run (slow and fast sweeps, row ends, hover during the entrance, 1280×720 and 1920×1080); `progress.md` updated
 
 **Content Najah supplies** (placeholders until then): intro line, origin story split into 2–3 scenes, 4 roles (org, role, years, Instagram link where there is one), the final skills list.
 
