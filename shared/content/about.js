@@ -41,13 +41,28 @@ export const experience = [
   }
 ];
 
+// icon: null until Najah supplies the files in /public/skills/; abbr is the placeholder.
 export const skills = [
-  { id: 'premiere', name: 'Premiere Pro', abbr: 'Pr', icon: null },
-  { id: 'after-effects', name: 'After Effects', abbr: 'Ae', icon: null },
-  { id: 'davinci', name: 'DaVinci Resolve', abbr: 'Dr', icon: null },
-  { id: 'colour-grading', name: 'Colour Grading', abbr: null, icon: 'colour-grading' },
-  { id: 'sound-design', name: 'Sound Design', abbr: null, icon: 'sound-design' },
-  { id: 'photoshop', name: 'Photoshop', abbr: 'Ps', icon: null },
-  { id: 'illustrator', name: 'Illustrator', abbr: 'Ai', icon: null },
-  { id: 'cinematography', name: 'Cinematography', abbr: 'Cin', icon: null }
+  // core: centre row
+  { id: 'after-effects', name: 'After Effects', abbr: 'Ae', icon: null, group: 'core' },
+  { id: 'premiere-pro', name: 'Premiere Pro', abbr: 'Pr', icon: null, group: 'core' },
+  { id: 'photoshop', name: 'Photoshop', abbr: 'Ps', icon: null, group: 'core' },
+  { id: 'illustrator', name: 'Illustrator', abbr: 'Ai', icon: null, group: 'core' },
+  { id: 'davinci-resolve', name: 'DaVinci Resolve', abbr: 'Da', icon: null, group: 'core' },
+
+  // ai: row above
+  { id: 'claude-code', name: 'Claude Code', abbr: 'CC', icon: null, group: 'ai' },
+  { id: 'antigravity', name: 'Antigravity', abbr: 'AG', icon: null, group: 'ai' },
+  { id: 'claude-design', name: 'Claude Design', abbr: 'CD', icon: null, group: 'ai' },
+  { id: 'google-stitch', name: 'Google Stitch', abbr: 'GS', icon: null, group: 'ai' },
+  { id: 'notebooklm', name: 'NotebookLM', abbr: 'NL', icon: null, group: 'ai' },
+  { id: 'google-ai-studio', name: 'Google AI Studio', abbr: 'AS', icon: null, group: 'ai' },
+  { id: 'ai', name: 'Artificial Intelligence', abbr: 'AI', icon: null, group: 'ai' },
+
+  // craft: row below
+  { id: 'video-editing', name: 'Video Editing', abbr: 'VE', icon: null, group: 'craft' },
+  { id: 'photo-editing', name: 'Photo Editing', abbr: 'PE', icon: null, group: 'craft' },
+  { id: 'photography', name: 'Photography', abbr: 'PH', icon: null, group: 'craft' },
+  { id: 'cinematography', name: 'Cinematography', abbr: 'CI', icon: null, group: 'craft' },
+  { id: 'social-media-management', name: 'Social Media Management', abbr: 'SM', icon: null, group: 'craft' }
 ];
