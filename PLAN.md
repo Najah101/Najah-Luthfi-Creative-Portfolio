@@ -94,14 +94,14 @@ Propose first, build after approval, in the same style.
 - Optional imperfection: a few px of handheld drift toward the pointer, lerp normalised with `gsap.ticker.deltaRatio()`. The content itself stays 1:1 with scroll (camera logic).
 
 **Checklist**
-- [ ] [O or G] `shared/content/about.js` with placeholder `experience` (4 rows) and `skills` following the GEMINI.md shapes
-- [ ] Markup + CSS skeleton for the five parts, dark surface, tokens only (any missing token → flag in progress.md)
-- [ ] Hard cut from the contact runway into part 1
-- [ ] Travelling frame + timecode, re-measured on refresh
-- [ ] Part transitions per the table
-- [ ] EDL hover markers and link rows; skills Flip expansion; icons for colour grading and sound design
-- [ ] Letterbox ending + `FADE OUT`
-- [ ] Nav `#about` link lands on the section; cursor state is correct across the section
+- [x] [O or G] `shared/content/about.js` with placeholder `experience` (4 rows) and `skills` following the GEMINI.md shapes
+- [x] Markup + CSS skeleton for the five parts, dark surface, tokens only (any missing token → flag in progress.md)
+- [x] Hard cut from the contact runway into part 1
+- [x] Travelling frame + timecode, re-measured on refresh
+- [x] Part transitions per the table
+- [x] EDL hover markers and link rows; skills Flip expansion; icons for colour grading and sound design
+- [x] Letterbox ending + `FADE OUT`
+- [x] Nav `#about` link lands on the section; cursor state is correct across the section
 - [ ] `npm run build` passes; Najah checks it in the dev run; `WAYFINDER.md` + `progress.md` updated
 
 **Content Najah supplies** (placeholders until then): intro line, origin story split into 2–3 scenes, 4 roles (org, role, years, Instagram link where there is one), the final skills list.
