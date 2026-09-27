@@ -54,6 +54,21 @@
   color: var(--color-cod-gray);
 }
 
+/* Red splice line on the runway's leading edge. It sits inside the panel, so it's
+   off screen on the stills page and only arrives with the runway (3px, matching
+   About's wipe edge). Above the curve (z 1) and beats (z 2) where they meet it. */
+.typographic-runway::before {
+  content: '';
+  position: absolute;
+  top: 0;
+  left: 0;
+  width: 3px;
+  height: 100%;
+  z-index: 3;
+  background-color: var(--color-brown-red);
+  pointer-events: none;
+}
+
 /* Accent Curve Line through Empty Spaces */
 .runway-curve-svg {
   position: absolute;
