@@ -75,7 +75,7 @@ Propose first, build after approval, in the same style.
 1. **Slate: logo + intro.** Dark (Cod Gray) surface. `resources/Najah Luthfi Logo.svg` large and off-center, as a static SVG (no MP4). Short description beside it in body sans ("Started editing in India, came to the UK to study…", placeholder until Najah writes it). The frame and timecode first appear here.
 2. **Origin story as scenes.** 2–3 scenes, each with a mono slate label (`SC 01 — INDIA`, `SC 02 — UK`, …) and the story in the display serif at editorial scale. The scenes sit at different horizontal offsets, not in one even column.
 3. **Experience** (EDL styling). 4 rows in mono columns: `ORG · START → END/NOW · ROLE · ↗`. Semantic `<ol>`, rendered from `experience`. Clicking a row opens its description with a split wipe. See **Revision 4**, which replaces the original row spec.
-4. **Skills.** Three prototypes are waiting on Najah's choice: NLE timeline, editing keyboard and vectorscope. See **Revision 6**. The Revision 5 skill cubes stay live until one is chosen.
+4. **Skills as a knowledge graph.** Related skills connect in an Obsidian-style graph with three areas. It grows in on arrival, and an inspector panel shows what Najah can do with each skill. See **Revision 7**, which replaces Revisions 5 and 6. Live on the site since 2026-09-27.
 5. **Last frame: tagline.** "obsession is going to beat talent every time" set as live text in the display serif with single words scaled for meaning ("obsession" huge, "talent" tiny; LEARNED: keep `vertical-align: baseline`). It sits inside cinema letterbox bars (2.39:1). Then `FADE OUT` in mono, and the page ends.
 
 **Transitions (each one has its own curve and duration; none are shared)**
@@ -230,7 +230,7 @@ Propose first, build after approval, in the same style.
 - [ ] [Najah] Icons in `public/skills/` (single colour, transparent background); set each `icon` path
 - [ ] `npm run build` passes; Najah checks hover in the dev run (slow and fast sweeps, row ends, hover during the entrance, 1280×720 and 1920×1080); `progress.md` updated
 
-**Revision 6 (Najah, 2026-09-27): Skills (part 04), three prototypes.** The cubes missed on four counts:
+**Revision 6 (Najah, 2026-09-27): Skills (part 04), three prototypes.** *Resolved: Najah saw all three and chose none. The knowledge graph in Revision 7 replaces them.* The cubes missed on four counts:
 - too small for a 100vh stop
 - they look like a generic tools strip
 - the hover is fiddly
@@ -293,13 +293,108 @@ Gemini builds three standalone prototypes. Najah picks one, which is then specce
 - **Mock data:** `{ [id]: { level: 0–100 } }`.
 
 *Checklist*
-- [ ] [G] `prototypes/skills/index.html` linking all three; `WAYFINDER.md` updated
-- [ ] [G] A. NLE timeline prototype
-- [ ] [G] B. Editing keyboard prototype
-- [ ] [G] C. Vectorscope prototype
-- [ ] `npm run build` passes and `dist/` contains no prototype files
-- [ ] [Najah] Compare at 1280×720 and 1920×1080 → pick one (or combine parts)
-- [ ] [O] Spec the chosen one as Revision 7, with a contract change if it needs `since` or `level`. Gemini ports it into `#about-skills` and deletes `prototypes/skills/` in the same commit.
+- [x] [G] `prototypes/skills/index.html` linking all three; `WAYFINDER.md` updated
+- [x] [G] A. NLE timeline prototype
+- [x] [G] B. Editing keyboard prototype
+- [x] [G] C. Vectorscope prototype
+- [x] `npm run build` passes and `dist/` contains no prototype files
+- [x] [Najah] Compare at 1280×720 and 1920×1080 → none chosen; new direction in Revision 7
+- [x] [O] Spec Revision 7
+
+**Revision 7 (Najah, 2026-09-27): Skills (part 04) as a growing knowledge graph.** This works like Obsidian's graph view:
+- related skills are connected
+- the graph grows in when you arrive
+- it clusters into three areas (ai / core / craft)
+- hovering or clicking a skill shows what Najah can do with it
+
+Najah's decisions:
+- **Prototype first.** Build it as `prototypes/skills/graph.html`, tune it there, then port it.
+- **The description sits in a side inspector panel.**
+- **The content is Opus's drafts.** Najah will rewrite them.
+
+The Rev 6 shared rules still apply (self-contained file, tokens only, 100vh Cod Gray stop, header, corner frame, REPLAY, `data-cursor`, reduced motion), except the local mock data rule: this one reads real contract fields.
+
+*Data* (contract updated in GEMINI.md). Each `Skill` now has:
+- `description`: the capability line shown in the inspector.
+- `links`: the ids of related skills, declared once per pair.
+
+Mirror the links into an undirected edge set and ignore unknown ids. The drafts in `shared/content/about.js` give 27 edges and 17 nodes, with no isolated nodes. The cross-area bridges (Ps↔Photo Editing, Illustrator↔Claude Design, NotebookLM↔Social, AI↔Photo Editing, Pr↔Video Editing …) make it read as one connected brain, not three islands.
+
+*File.* `prototypes/skills/graph.html`. Reuse the Rev 6 scaffold from `vectorscope.html`: the stop, the header, the frame, REPLAY, and the gsap + `skills` imports. Add a link to it in `prototypes/skills/index.html`.
+
+*Layout.* Asymmetric, never centred:
+- The graph field is about 65% of the width, on the left.
+- The inspector is about 28%, on the right.
+- The frame hugs both.
+- **Area anchors.** Each area is pulled toward its own off-centre anchor: ai upper-left, core centre-right, craft lower-middle.
+- **Area labels.** Each area has a faint mono label (`AREA // AI`, …) that drifts with its cluster's centroid.
+
+*Rendering.* DOM + SVG, with no Canvas and no library:
+- **Edges.** `<line>`s in one SVG.
+- **Nodes.** `<button>`s: a dot plus an always-visible mono label, so there's no hunting.
+- **Node size.** Dot radius scales with degree (Obsidian's hubs), and core tools get an extra size step. The draft degrees are fairly flat (2–4), so that step is what makes the hubs read.
+- **Per tick.** Write the transform on each node and x1/y1/x2/y2 on each line.
+
+*Physics.* Hand-rolled, about 100 lines, no d3 dependency.
+- **Forces:**
+  - O(n²) repulsion between nodes.
+  - A spring on every edge.
+  - A weak pull toward each node's area anchor.
+- **Stepping.** Damp velocities and step in `gsap.ticker`, normalised with `deltaRatio()` (LEARNED).
+- **Settling.** Alpha cools so the graph settles. After that, a very low idle drift keeps it alive.
+- **Cursor field.** Nodes within ~80px lean gently away from the pointer. This is off while a node is hovered, so the target never escapes (the Rev 5 lesson).
+
+*Grows* (the entrance).
+- **Order.** Breadth-first from the seed `video-editing`, Najah's core craft.
+- **Each child** spawns at its parent's position while the sim is hot. Its edge draws out (stroke-dashoffset or a growing endpoint) as the node springs outward.
+- **Stagger.** Waves go by BFS depth, so it reads as branching growth, not a fade-in.
+- **Area labels** come in last.
+- **Timing** is its own. Reuse nothing from the other entrances.
+
+*Interaction* (Obsidian behaviour).
+- **Hover or focus.**
+  - The node, its neighbours and its edges go to full strength.
+  - The hovered node and its edges turn Brown Red.
+  - Everything else dims to ~0.15.
+  - The inspector previews the skill.
+- **Click.** Locks the selection, so the inspector stays. A click on empty field or Esc unlocks it.
+- **Drag.** Pointer-drag a node. The sim reheats and the neighbours follow on their springs. On release the node floats back. Update the cursor state on `pointerup` (LEARNED).
+- **Hit area.** Snap to the nearest node within a generous radius. Reuse the nearest-point logic from `vectorscope.html` `updateHover`.
+- **Cursor labels.** `data-cursor="INSPECT"` on nodes, and `DRAG` while dragging.
+
+*Inspector panel.* Styled like an NLE clip-metadata inspector.
+- **Empty state:** `INSPECT // —`, `17 NODES · 27 LINKS` (counted from the data) and a mono hint.
+- **Filled:**
+  - The area in mono (`INSPECT // CORE`).
+  - The name in the display serif at large scale.
+  - The `description` in body sans.
+  - `LINKED`, then clickable chips for the neighbours. Clicking a chip selects that node, so you can walk the graph from the panel.
+- **Change.** The old text drops out and the new text rises out of masks, on different in and out curves. Keep enough line-height for Libre Baskerville's descenders (LEARNED).
+- **Accessibility.** `aria-live="polite"`.
+
+*Reduced motion.* Pre-run about 300 ticks and render the settled layout, with no growth and no drift. Hover and the inspector still work.
+
+*Port notes* (for the later port, not the prototype):
+- Pointer drag must not trigger the About stepper.
+- There's no wheel zoom, so the wheel stays with the stepper.
+- The frame hugs the stage box, not the live node bounds.
+
+*Checklist*
+- [x] [O] Contract: `description` + `links` on Skill (GEMINI.md); drafts in `shared/content/about.js`
+- [x] [G] First graph prototype (`prototypes/skills/index.html`); Najah wasn't happy with it
+- [x] [O] Opus rebuild at `prototypes/skills/graph.html` to Najah's direction:
+  - Three big hub circles (AI / Software / Craft) with smaller skill circles spoked to them, plus cross-links.
+  - Obsidian hover: the connected graph lights up and the rest darkens.
+  - Inspector panel.
+  - A live settings panel (saved locally, with COPY VALUES).
+- [x] [Najah] Tuned in the prototype (values baked into `skills-graph.js`); connections set with the editor (17 skills, 39 links)
+- [x] [O] Ported into `#about-skills`:
+  - `sections/about/skills-graph.js`, built in about.js §2, grown in by §7, sim active only while the part is on screen.
+  - Rev 5 cube JS, CSS and the Flip import removed.
+  - CONTRACT: `skillAreas` (hub name, icon, description) added to `shared/content/about.js`.
+  - `npm run build` passes; loads with no console errors.
+- [ ] [Najah] Check it on the live About section (growth on arrival, hover, drag, inspector; 1280×720 and 1920×1080); rewrite the draft descriptions
+- [x] Gemini's prototype files removed; `prototypes/skills/graph.html` stays as the tuning tool (Najah)
 
 **Content Najah supplies** (placeholders until then): intro line, origin story split into 2–3 scenes, 4 roles (org, role, years, Instagram link where there is one), the final skills list.
 
