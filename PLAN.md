@@ -220,11 +220,11 @@ Propose first, build after approval, in the same style.
 
 *Checklist*
 - [x] [O] Contract: Skill gains `group`, `icon` becomes a file path in `/public/skills/`; the real skills list is in `shared/content/about.js` with placeholder abbreviations
-- [ ] [G] Three centred rows (ai / core / craft) with brick offset, centred on the part
-- [ ] [G] 40px square cubes; abbr or mask-image icon; `SKILL_ICONS` removed
-- [ ] [G] Row-scoped Flip hover that kills the previous Flip; no transitions on measured properties
-- [ ] [G] Centre-out entrance on an inner wrapper
-- [ ] [G] Frame targets the cluster wrapper
+- [x] [G] Three centred rows (ai / core / craft) with brick offset, centred on the part
+- [x] [G] 40px square cubes; abbr or mask-image icon; `SKILL_ICONS` removed
+- [x] [G] Row-scoped Flip hover that kills the previous Flip; no transitions on measured properties
+- [x] [G] Centre-out entrance on an inner wrapper
+- [x] [G] Frame targets the cluster wrapper
 - [ ] [Najah] Icons in `public/skills/` (single colour, transparent background); set each `icon` path
 - [ ] `npm run build` passes; Najah checks hover in the dev run (slow and fast sweeps, row ends, hover during the entrance, 1280×720 and 1920×1080); `progress.md` updated
 

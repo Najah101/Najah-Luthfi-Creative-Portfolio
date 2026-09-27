@@ -817,45 +817,92 @@
 }
 
 /* --------------------------------------------------------------------------
-   Part 4: Skills Cluster (Flip Animated)
+   Part 4: Skills as Skill Cubes (Revision 5, Flip Animated)
    -------------------------------------------------------------------------- */
-/* Left-weighted cluster that starts on the gutter; tiles wrap raggedly on the right */
+.about-skills {
+  --cube: 40px;
+  position: relative;
+}
+
+/* Centred on the 100vh part horizontally and vertically */
+.skills-stage {
+  position: absolute;
+  inset: 0;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  pointer-events: none;
+}
+
 .skills-cluster {
   display: flex;
-  flex-wrap: wrap;
-  gap: clamp(1.5rem, 2.5vw, 2.5rem);
+  flex-direction: column;
   align-items: center;
-  justify-content: flex-start;
-  max-width: 82%;
-  margin: auto 0;
-}
-
-/* Square, sharp-cornered tactile tiles. No fixed width (LEARNED: don't set width on Flip items) */
-.skill-tile {
-  display: inline-flex;
-  align-items: center;
-  border: 1.5px solid color-mix(in srgb, var(--color-alabaster-grey) 15%, transparent);
-  background-color: color-mix(in srgb, var(--color-alabaster-grey) 4%, transparent);
-  border-radius: var(--radius-none);
-  padding: clamp(1.4rem, 2.5vh, 2.2rem) clamp(2rem, 3vw, 3.2rem);
-  min-height: clamp(86px, 11vh, 115px);
-  cursor: pointer;
-  transition: border-color 0.2s ease, background-color 0.2s ease;
+  gap: var(--space-xs);
+  width: max-content;
+  pointer-events: auto;
   user-select: none;
-  box-sizing: border-box;
-  will-change: transform;
 }
 
-.skill-tile:hover,
-.skill-tile.is-expanded {
-  border-color: var(--color-brown-red);
-  background-color: color-mix(in srgb, var(--color-alabaster-grey) 8%, transparent);
+/* Three centered rows with brick pattern offset */
+.skill-row {
+  display: flex;
+  flex-wrap: nowrap;
+  justify-content: center;
+  align-items: center;
+  gap: var(--space-xs);
 }
 
-.skill-tile-content {
+.skill-row-ai {
+  transform: translateX(-24px); /* Half-cube offset left */
+}
+
+.skill-row-core {
+  transform: none;
+}
+
+.skill-row-craft {
+  transform: translateX(24px); /* Half-cube offset right */
+}
+
+/* 40px square tactile cubes at rest; no fixed width (LEARNED: don't set width on Flip items) */
+.skill-cube {
   display: flex;
   align-items: center;
-  gap: var(--space-md);
+  justify-content: center;
+  height: var(--cube);
+  min-width: var(--cube);
+  border: 1px solid color-mix(in srgb, var(--color-alabaster-grey) 15%, transparent);
+  background-color: color-mix(in srgb, var(--color-alabaster-grey) 4%, transparent);
+  border-radius: var(--radius-none);
+  cursor: pointer;
+  box-sizing: border-box;
+  color: var(--color-dust-grey);
+  transition: border-color 0.2s ease, background-color 0.2s ease, color 0.2s ease;
+  user-select: none;
+}
+
+.skill-cube:hover,
+.skill-cube.is-expanded {
+  border-color: var(--color-brown-red);
+  background-color: color-mix(in srgb, var(--color-alabaster-grey) 8%, transparent);
+  color: var(--color-brown-red);
+}
+
+/* Inner wrapper for centre-out entrance drop, completely separate from Flip transforms */
+.skill-cube-inner {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  height: 100%;
+  width: 100%;
+  will-change: transform, opacity;
+}
+
+.skill-cube-content {
+  display: flex;
+  align-items: center;
+  height: 100%;
   white-space: nowrap;
 }
 
@@ -863,44 +910,41 @@
   display: flex;
   align-items: center;
   justify-content: center;
-  min-width: 52px;
-  height: 52px;
-  color: var(--color-alabaster-grey);
-  transition: transform 0.25s cubic-bezier(0.25, 1, 0.5, 1), color 0.25s ease;
-}
-
-.skill-tile:hover .skill-visual,
-.skill-tile.is-expanded .skill-visual {
-  color: var(--color-brown-red);
-  transform: scale(1.08);
+  width: var(--cube);
+  height: var(--cube);
+  flex-shrink: 0;
 }
 
 .skill-abbr {
   font-family: var(--font-mono);
-  font-size: clamp(2.2rem, 3.2vw, 3.5rem);
+  font-size: 0.85rem;
   font-weight: 700;
-  letter-spacing: 0.04em;
-  color: var(--color-alabaster-grey);
   line-height: 1;
+  letter-spacing: 0;
+  color: currentColor;
 }
 
-.skill-glyph {
-  width: 46px;
-  height: 46px;
-  transition: transform 0.3s ease;
+.skill-icon {
+  display: block;
+  width: 18px;
+  height: 18px;
+  background-color: currentColor;
+  -webkit-mask-size: contain;
+  mask-size: contain;
+  -webkit-mask-repeat: no-repeat;
+  mask-repeat: no-repeat;
+  -webkit-mask-position: center;
+  mask-position: center;
 }
 
-.skill-tile:hover .skill-glyph {
-  transform: rotate(5deg);
-}
-
-/* Collapsed by default; expands horizontally on hover pushing neighbours aside via Flip */
+/* Collapsed by default; expands horizontally on hover pushing row neighbours aside via Flip.
+   LEARNED: No CSS transition on max-width, margin, padding or width so Flip measures true layout without delay. */
 .skill-name {
   font-family: var(--font-body);
-  font-size: clamp(1.2rem, 1.5vw, 1.7rem);
+  font-size: 0.8rem;
   font-weight: 500;
-  color: var(--color-alabaster-grey);
   letter-spacing: 0.02em;
+  color: currentColor;
   max-width: 0;
   opacity: 0;
   overflow: hidden;
@@ -908,13 +952,15 @@
   display: inline-block;
   pointer-events: none;
   margin-left: 0;
+  padding-right: 0;
   transition: opacity 0.2s ease;
 }
 
-.skill-tile.is-expanded .skill-name {
-  max-width: 400px;
+.skill-cube.is-expanded .skill-name {
+  max-width: 320px;
   opacity: 1;
-  margin-left: var(--space-md);
+  margin-left: 2px;
+  padding-right: var(--space-xs);
 }
 
 /* --------------------------------------------------------------------------
