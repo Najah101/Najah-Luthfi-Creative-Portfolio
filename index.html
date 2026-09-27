@@ -405,16 +405,22 @@
           </div>
         </div>
 
-        <!-- Part 4: Skills Cluster -->
+        <!-- Part 4: Skills Knowledge Graph -->
         <div class="about-part about-skills" id="about-skills">
           <div class="about-part-header">
             <span>[ 04 // THE SUITE & SYSTEM ]</span>
-            <span>HARDWARE ACCELERATED</span>
+            <span class="skills-count"></span>
           </div>
-          <div class="skills-stage">
-            <div class="skills-cluster">
-              <!-- Rendered dynamically from shared/content/about.js -->
+          <div class="skills-graph-stage">
+            <div class="skills-graph">
+              <!-- Nodes and lines rendered by sections/about/skills-graph.js from shared/content/about.js -->
+              <svg class="skills-edges" aria-hidden="true"></svg>
+              <div class="skills-nodes"></div>
             </div>
+            <aside class="skills-inspector" aria-live="polite">
+              <div class="skills-insp-head"><span class="skills-insp-area">INSPECT // —</span><span class="skills-insp-state"></span></div>
+              <div class="skills-insp-body"></div>
+            </aside>
           </div>
         </div>
 

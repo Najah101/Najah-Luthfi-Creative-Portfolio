@@ -1,11 +1,11 @@
 import gsap from 'gsap';
 import { ScrollTrigger } from 'gsap/ScrollTrigger';
-import { Flip } from 'gsap/Flip';
 import { SplitText } from 'gsap/SplitText';
 import { CustomEase } from 'gsap/CustomEase';
-import { experience, skills } from '../../shared/content/about.js';
+import { experience, skills, skillAreas } from '../../shared/content/about.js';
+import { createSkillsGraph } from './skills-graph.js';
 
-gsap.registerPlugin(ScrollTrigger, Flip, SplitText, CustomEase);
+gsap.registerPlugin(ScrollTrigger, SplitText, CustomEase);
 
 export function initAbout(lenis) {
   const section = document.getElementById('about');
@@ -13,7 +13,7 @@ export function initAbout(lenis) {
 
   const aboutSlate = section.querySelector('#about-slate');
   const edlList = section.querySelector('.edl-list');
-  const skillsCluster = section.querySelector('.skills-cluster');
+  const skillsStage = section.querySelector('.skills-graph-stage');
 
   // --------------------------------------------------------------------------
   // 1. Populate EDL (Experience) & Split-Wipe Expand Panel (Revision 4)
@@ -456,109 +456,13 @@ export function initAbout(lenis) {
   }
 
   // --------------------------------------------------------------------------
-  // 2. Populate Skills Cubes in 3 Rows (AI / Core / Craft) with GSAP Flip Hover (Revision 5)
+  // 2. Skills Knowledge Graph (Revision 7): built here, grown in by section 7
   // --------------------------------------------------------------------------
-  if (skillsCluster) {
-    skillsCluster.innerHTML = `
-      <div class="skill-row skill-row-ai" data-group="ai"></div>
-      <div class="skill-row skill-row-core" data-group="core"></div>
-      <div class="skill-row skill-row-craft" data-group="craft"></div>
-    `;
-
-    const aiRowEl = skillsCluster.querySelector('.skill-row-ai');
-    const coreRowEl = skillsCluster.querySelector('.skill-row-core');
-    const craftRowEl = skillsCluster.querySelector('.skill-row-craft');
-
-    const rowMap = {
-      ai: aiRowEl,
-      core: coreRowEl,
-      craft: craftRowEl
-    };
-
-    skills.forEach((skill) => {
-      const targetRow = rowMap[skill.group] || coreRowEl;
-      const cube = document.createElement('div');
-      cube.className = 'skill-cube';
-      cube.dataset.skillId = skill.id;
-
-      let visualHtml = '';
-      if (skill.icon) {
-        visualHtml = `<span class="skill-icon" style="-webkit-mask-image: url('${skill.icon}'); mask-image: url('${skill.icon}');"></span>`;
-      } else {
-        visualHtml = `<span class="skill-abbr">${skill.abbr || ''}</span>`;
-      }
-
-      cube.innerHTML = `
-        <div class="skill-cube-inner">
-          <div class="skill-cube-content">
-            <div class="skill-visual">${visualHtml}</div>
-            <span class="skill-name">${skill.name}</span>
-          </div>
-        </div>
-      `;
-
-      targetRow.appendChild(cube);
-    });
-
-    // Row-scoped Flip hover that kills the previous Flip to eliminate any glitching/looping
-    const activeRowFlips = new Map();
-    const allRows = [aiRowEl, coreRowEl, craftRowEl].filter(Boolean);
-
-    allRows.forEach((rowEl) => {
-      const cubesInRow = rowEl.querySelectorAll('.skill-cube');
-
-      cubesInRow.forEach((cube) => {
-        cube.addEventListener('mouseenter', () => {
-          const state = Flip.getState(cubesInRow);
-
-          const runningTween = activeRowFlips.get(rowEl);
-          if (runningTween) {
-            runningTween.kill();
-          }
-
-          cubesInRow.forEach(c => {
-            if (c !== cube) c.classList.remove('is-expanded');
-          });
-          cube.classList.add('is-expanded');
-
-          const tween = Flip.from(state, {
-            duration: 0.38,
-            ease: 'power3.out',
-            absolute: false,
-            onComplete: () => {
-              if (activeRowFlips.get(rowEl) === tween) {
-                activeRowFlips.delete(rowEl);
-              }
-            }
-          });
-          activeRowFlips.set(rowEl, tween);
-        });
-
-        cube.addEventListener('mouseleave', () => {
-          const state = Flip.getState(cubesInRow);
-
-          const runningTween = activeRowFlips.get(rowEl);
-          if (runningTween) {
-            runningTween.kill();
-          }
-
-          cube.classList.remove('is-expanded');
-
-          const tween = Flip.from(state, {
-            duration: 0.3,
-            ease: 'power2.inOut',
-            absolute: false,
-            onComplete: () => {
-              if (activeRowFlips.get(rowEl) === tween) {
-                activeRowFlips.delete(rowEl);
-              }
-            }
-          });
-          activeRowFlips.set(rowEl, tween);
-        });
-      });
-    });
-  }
+  const skillsGraph = skillsStage
+    ? createSkillsGraph(skillsStage, { skills, areas: skillAreas, reduceMotion: prefersReducedMotion() })
+    : null;
+  const skillsCount = section.querySelector('.skills-count');
+  if (skillsGraph && skillsCount) skillsCount.textContent = skillsGraph.countText;
 
   // --------------------------------------------------------------------------
   // 3. Angled Wipe: Contact Runway → Part 1 Slate
@@ -718,8 +622,8 @@ export function initAbout(lenis) {
     { el: q('#about-edl'), frame: () => boxBounds([q('.edl-table-wrap')]), label: `EXPERIENCE // ${String(experience.length).padStart(2, '0')} ENTRIES`, ease: 'power2.inOut',  // logging
       // pulled back and low so the mono columns read cleanly
       light: { key: [0.5, 1.08, 1.2, 0.45], ember: [0.08, 1.1, 0.9, 0.35], fill: [0.92, -0.05, 0.8, 0.2] } },
-    { el: q('#about-skills'), frame: () => boxBounds([q('.skills-cluster')]), label: 'BIN // TOOLKIT', ease: 'back.out(1.2)',  // into the bin
-      // one soft pool under the cluster
+    { el: q('#about-skills'), frame: () => boxBounds([q('.skills-graph-stage')]), label: 'BIN // SKILL GRAPH', ease: 'back.out(1.2)',  // into the bin
+      // one soft pool under the graph
       light: { key: [0.5, 0.52, 0.7, 0.7], ember: [0.5, 0.6, 0.55, 0.6], fill: [0.5, 0.45, 0.5, 0.2] } },
     { el: q('#about-tagline'), frame: textOf('.tagline-editorial'), label: 'MASTER // 2.39:1', ease: 'power3.in',  // letterbox
       // fading out with the picture; a heavy ease-in like the letterbox itself
@@ -1083,67 +987,24 @@ export function initAbout(lenis) {
   }
 
   // --------------------------------------------------------------------------
-  // 7. 3 → 4 Into the Bin: Skills Cubes Centre-Out Drop-In (Revision 5)
+  // 7. 3 → 4 Into the Bin: the Skills Graph Grows In (Revision 7)
   // --------------------------------------------------------------------------
-  const skillCubes = skillsCluster ? [...skillsCluster.querySelectorAll('.skill-cube')] : [];
-  if (skillCubes.length > 0 && skillsCluster) {
-    const innerWrappers = skillCubes.map(c => c.querySelector('.skill-cube-inner')).filter(Boolean);
-    gsap.set(innerWrappers, { y: -36, opacity: 0, scale: 0.85 });
-
+  if (skillsGraph) {
+    const skillsPart = q('#about-skills');
+    // The force sim only ticks while any of the part is on screen
     ScrollTrigger.create({
-      trigger: section.querySelector('#about-skills'),
-      start: 'top 75%',
+      trigger: skillsPart,
+      start: 'top bottom',
+      end: 'bottom top',
+      onToggle: (self) => skillsGraph.setActive(self.isActive)
+    });
+    // Grow once, as the step onto this stop is landing (the part's top passing 60%),
+    // so the hubs seed just as the frame settles around the stage
+    ScrollTrigger.create({
+      trigger: skillsPart,
+      start: 'top 60%',
       once: true,
-      onEnter: () => {
-        const coreRow = skillsCluster.querySelector('.skill-row-core');
-        const aiRow = skillsCluster.querySelector('.skill-row-ai');
-        const craftRow = skillsCluster.querySelector('.skill-row-craft');
-
-        const coreInners = coreRow ? [...coreRow.querySelectorAll('.skill-cube-inner')] : [];
-        const aiInners = aiRow ? [...aiRow.querySelectorAll('.skill-cube-inner')] : [];
-        const craftInners = craftRow ? [...craftRow.querySelectorAll('.skill-cube-inner')] : [];
-
-        const tl = gsap.timeline();
-
-        // 1. Core row first, from middle cube outward
-        coreInners.forEach((inner, i) => {
-          const dist = Math.abs(i - (coreInners.length - 1) / 2);
-          const delay = dist * 0.055;
-          tl.to(inner, {
-            y: 0,
-            opacity: 1,
-            scale: 1,
-            duration: 0.52,
-            ease: 'back.out(1.5)'
-          }, delay);
-        });
-
-        // 2. AI and Craft rows together, staggered from center outward
-        const outerStart = 0.12;
-        aiInners.forEach((inner, i) => {
-          const dist = Math.abs(i - (aiInners.length - 1) / 2);
-          const delay = outerStart + dist * 0.045;
-          tl.to(inner, {
-            y: 0,
-            opacity: 1,
-            scale: 1,
-            duration: 0.5,
-            ease: 'back.out(1.4)'
-          }, delay);
-        });
-
-        craftInners.forEach((inner, i) => {
-          const dist = Math.abs(i - (craftInners.length - 1) / 2);
-          const delay = outerStart + dist * 0.045;
-          tl.to(inner, {
-            y: 0,
-            opacity: 1,
-            scale: 1,
-            duration: 0.5,
-            ease: 'back.out(1.4)'
-          }, delay);
-        });
-      }
+      onEnter: () => skillsGraph.play()
     });
   }
 
