@@ -381,20 +381,27 @@
         <!-- Part 3: Experience as an EDL -->
         <div class="about-part about-edl" id="about-edl">
           <div class="about-part-header">
-            <span>[ 03 // EDIT DECISION LIST ]</span>
-            <span>FORMAT: 4-EVENT CMX 3600</span>
+            <span>[ 03 // EXPERIENCE ]</span>
+            <span class="edl-entry-count">ENTRIES: 04</span>
           </div>
           <div class="edl-table-wrap">
             <div class="edl-col-headers">
-              <span class="edl-col-head col-num">EVENT</span>
               <span class="edl-col-head col-org">ORGANIZATION</span>
               <span class="edl-col-head col-time">TIMELINE</span>
               <span class="edl-col-head col-role">ROLE</span>
-              <span class="edl-col-head col-action">REEL</span>
+              <span class="edl-col-head col-link">LINK</span>
             </div>
-            <ol class="edl-list">
-              <!-- Rendered dynamically from shared/content/about.js -->
-            </ol>
+            <div class="edl-hairline edl-header-hairline" aria-hidden="true"></div>
+            <div class="edl-list-container">
+              <div class="edl-split-line line-top" aria-hidden="true"></div>
+              <div class="edl-split-line line-bottom" aria-hidden="true"></div>
+              <ol class="edl-list">
+                <!-- Rendered dynamically from shared/content/about.js -->
+              </ol>
+              <div class="edl-expand" id="edl-expand-panel" role="region" aria-label="Experience details" aria-hidden="true" tabindex="-1">
+                <!-- Populated dynamically when a row is expanded -->
+              </div>
+            </div>
           </div>
         </div>
 

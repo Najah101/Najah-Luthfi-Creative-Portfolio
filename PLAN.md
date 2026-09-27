@@ -172,12 +172,12 @@ Propose first, build after approval, in the same style.
 
 *Checklist*
 - [x] [O] Contract: `description` on Experience (GEMINI.md) + placeholder descriptions in `shared/content/about.js`
-- [ ] [G] Heading, columns and count (EVENT removed, REEL → LINK, EXPERIENCE)
-- [ ] [G] Row markup: toggle button + separate link; null-description rows are static
-- [ ] [G] Red trim line on hover only; scroll-driven red line removed
-- [ ] [G] Masked-rise entrance (grey dividers → cells)
-- [ ] [G] Split wipe expand/close, description reveal, Esc/CLOSE, focus handling
-- [ ] [G] Snap shut after stepping away
+- [x] [G] Heading, columns and count (EVENT removed, REEL → LINK, EXPERIENCE)
+- [x] [G] Row markup: toggle button + separate link; null-description rows are static
+- [x] [G] Red trim line on hover only; scroll-driven red line removed
+- [x] [G] Masked-rise entrance (grey dividers → cells)
+- [x] [G] Split wipe expand/close, description reveal, Esc/CLOSE, focus handling
+- [x] [G] Snap shut after stepping away
 - [ ] `npm run build` passes; Najah checks it in the dev run; `progress.md` updated
 
 **Revision 5 (Najah, 2026-09-27): Skills (part 04).** The tiles become **skill cubes**, and the hover glitch gets fixed.

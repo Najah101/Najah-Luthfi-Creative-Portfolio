@@ -39,47 +39,440 @@ export function initAbout(lenis) {
   const skillsCluster = section.querySelector('.skills-cluster');
 
   // --------------------------------------------------------------------------
-  // 1. Populate EDL (Edit Decision List) from experience data
+  // 1. Populate EDL (Experience) & Split-Wipe Expand Panel (Revision 4)
   // --------------------------------------------------------------------------
+  const listContainer = section.querySelector('.edl-list-container');
+  const expandPanel = section.querySelector('#edl-expand-panel');
+  const topLine = section.querySelector('.edl-split-line.line-top');
+  const bottomLine = section.querySelector('.edl-split-line.line-bottom');
+  const countEl = section.querySelector('.edl-entry-count');
+
+  if (countEl) {
+    countEl.textContent = `ENTRIES: ${String(experience.length).padStart(2, '0')}`;
+  }
+
+  let isPanelOpen = false;
+  let isAnimating = false;
+  let activeRowIndex = -1;
+  let activeToggleBtn = null;
+  let openTl = null;
+  let closeTl = null;
+  let activeSplit = null;
+
+  function snapClose() {
+    if (!isPanelOpen) return;
+    isPanelOpen = false;
+    isAnimating = false;
+    if (openTl) openTl.kill();
+    if (closeTl) closeTl.kill();
+    if (activeSplit) {
+      activeSplit.revert();
+      activeSplit = null;
+    }
+    if (expandPanel) {
+      expandPanel.style.visibility = 'hidden';
+      expandPanel.setAttribute('aria-hidden', 'true');
+      expandPanel.style.clipPath = 'none';
+    }
+    if (topLine) gsap.set(topLine, { opacity: 0, y: 0, height: 1, backgroundColor: 'rgba(230, 232, 230, 0.24)' });
+    if (bottomLine) gsap.set(bottomLine, { opacity: 0, y: 0, height: 1, backgroundColor: 'rgba(230, 232, 230, 0.24)' });
+
+    if (activeToggleBtn) {
+      activeToggleBtn.setAttribute('aria-expanded', 'false');
+      activeToggleBtn = null;
+    }
+    activeRowIndex = -1;
+
+    // Reset cursor state per LEARNED
+    const cursor = document.getElementById('custom-cursor');
+    if (cursor) {
+      cursor.hoverTarget = null;
+      cursor.classList.remove('is-hovering-btn');
+    }
+  }
+
+  function closeExpand() {
+    if (!isPanelOpen || isAnimating) return;
+    isAnimating = true;
+    if (openTl) openTl.kill();
+
+    const row = edlList ? edlList.children[activeRowIndex] : null;
+    if (!row || !listContainer || !expandPanel) {
+      snapClose();
+      return;
+    }
+
+    const cRect = listContainer.getBoundingClientRect();
+    const rRect = row.getBoundingClientRect();
+    const rowTop = Math.round(rRect.top - cRect.top);
+    const rowHeight = Math.round(rRect.height);
+    const rowBottom = rowTop + rowHeight;
+    const H = Math.round(cRect.height);
+
+    const expandHeader = expandPanel.querySelector('.edl-expand-header');
+    const closeInner = expandPanel.querySelector('.edl-close-inner');
+    const lines = activeSplit ? activeSplit.lines : [];
+
+    const clipState = {
+      top: 0,
+      bottom: 0
+    };
+    const applyClip = () => {
+      expandPanel.style.clipPath = `inset(${clipState.top.toFixed(2)}px 0px ${clipState.bottom.toFixed(2)}px 0px)`;
+    };
+
+    if (closeTl) closeTl.kill();
+    closeTl = gsap.timeline({
+      onComplete: () => {
+        isPanelOpen = false;
+        isAnimating = false;
+        expandPanel.style.visibility = 'hidden';
+        expandPanel.setAttribute('aria-hidden', 'true');
+        expandPanel.style.clipPath = 'none';
+        gsap.set([topLine, bottomLine], { opacity: 0, height: 1, backgroundColor: 'rgba(230, 232, 230, 0.24)' });
+
+        if (activeToggleBtn) {
+          activeToggleBtn.setAttribute('aria-expanded', 'false');
+          activeToggleBtn.focus();
+          activeToggleBtn = null;
+        }
+        activeRowIndex = -1;
+        if (activeSplit) {
+          activeSplit.revert();
+          activeSplit = null;
+        }
+
+        const cursor = document.getElementById('custom-cursor');
+        if (cursor) {
+          cursor.hoverTarget = null;
+          cursor.classList.remove('is-hovering-btn');
+        }
+      }
+    });
+
+    // 1. Description and ESC CLOSE drop down out of masks (~0.32s)
+    if (lines.length) {
+      closeTl.to(lines, {
+        yPercent: 120,
+        duration: 0.32,
+        ease: 'power3.in',
+        stagger: 0.03
+      }, 0);
+    }
+    if (closeInner) {
+      closeTl.to(closeInner, {
+        yPercent: 120,
+        duration: 0.32,
+        ease: 'power3.in'
+      }, 0);
+    }
+
+    // 2. Lines travel back with heavy overlap starting at 0.1s (while description is still dropping)
+    const travelStart = 0.1;
+    const travelDur = 0.72;
+
+    if (rowTop > 0) {
+      closeTl.to(topLine, { y: rowTop, duration: travelDur, ease: 'power3.inOut' }, travelStart);
+      if (expandHeader) closeTl.to(expandHeader, { y: rowTop, duration: travelDur, ease: 'power3.inOut' }, travelStart);
+      closeTl.to(clipState, { top: rowTop, duration: travelDur, ease: 'power3.inOut', onUpdate: applyClip }, travelStart);
+    }
+
+    if (rowBottom < H) {
+      closeTl.to(bottomLine, { y: rowBottom - 1, duration: travelDur, ease: 'power3.inOut' }, travelStart);
+      closeTl.to(clipState, { bottom: H - rowBottom, duration: travelDur, ease: 'power3.inOut', onUpdate: applyClip }, travelStart);
+    }
+  }
+
+  function openExpand(item, index, row) {
+    if (isPanelOpen || isAnimating || !listContainer || !expandPanel) return;
+    isAnimating = true;
+    isPanelOpen = true;
+    activeRowIndex = index;
+    activeToggleBtn = row.querySelector('.edl-row-toggle');
+    if (activeToggleBtn) activeToggleBtn.setAttribute('aria-expanded', 'true');
+
+    const cRect = listContainer.getBoundingClientRect();
+    const rRect = row.getBoundingClientRect();
+    const rowTop = Math.round(rRect.top - cRect.top);
+    const rowHeight = Math.round(rRect.height);
+    const rowBottom = rowTop + rowHeight;
+    const H = Math.round(cRect.height);
+
+    const timeStr = `${item.start} → ${item.end ? item.end : 'NOW'}`;
+
+    expandPanel.innerHTML = `
+      <div class="edl-expand-inner">
+        <div class="edl-expand-header" role="button" tabindex="0" aria-label="Close ${item.org} details">
+          <span class="edl-marker edl-marker-in" aria-hidden="true">[</span>
+          <div class="edl-expand-header-cells" data-cursor="CLOSE">
+            <span class="col-org">${item.org}</span>
+            <span class="col-time">${timeStr}</span>
+            <span class="col-role">${item.role}</span>
+          </div>
+          ${item.link ? `
+            <a class="edl-expand-link" 
+               href="${item.link}" 
+               target="_blank" 
+               rel="noopener noreferrer" 
+               data-cursor="OPEN" 
+               aria-label="${item.org} link">
+              <span>↗</span>
+            </a>
+          ` : `
+            <span class="edl-row-empty" aria-hidden="true"></span>
+          `}
+          <span class="edl-marker edl-marker-out" aria-hidden="true">]</span>
+        </div>
+        <div class="edl-expand-body">
+          <div class="edl-expand-desc-wrap">
+            <p class="edl-expand-desc">${item.description}</p>
+          </div>
+          <button class="edl-expand-close" data-cursor="CLOSE" type="button" aria-label="Close experience details">
+            <span class="edl-close-mask">
+              <span class="edl-close-inner">
+                <span class="edl-close-bracket">[</span> ESC <span class="edl-close-bracket">]</span> CLOSE
+              </span>
+            </span>
+          </button>
+        </div>
+      </div>
+    `;
+
+    const expandHeader = expandPanel.querySelector('.edl-expand-header');
+    const headerCells = expandPanel.querySelector('.edl-expand-header-cells');
+    const expandLink = expandPanel.querySelector('.edl-expand-link');
+    const expandBody = expandPanel.querySelector('.edl-expand-body');
+    const closeBtn = expandPanel.querySelector('.edl-expand-close');
+    const descEl = expandPanel.querySelector('.edl-expand-desc');
+
+    if (expandHeader) expandHeader.style.height = `${rowHeight}px`;
+    if (expandBody) expandBody.style.top = `${rowHeight}px`;
+
+    headerCells.addEventListener('click', () => closeExpand());
+    headerCells.addEventListener('keydown', (e) => {
+      if (e.key === 'Enter' || e.key === ' ') {
+        e.preventDefault();
+        closeExpand();
+      }
+    });
+
+    if (expandLink) {
+      expandLink.addEventListener('click', (e) => e.stopPropagation());
+    }
+
+    if (closeBtn) {
+      closeBtn.addEventListener('click', () => closeExpand());
+    }
+
+    expandPanel.setAttribute('aria-label', `${item.org} experience details`);
+    expandPanel.setAttribute('aria-hidden', 'false');
+    expandPanel.style.visibility = 'visible';
+
+    // Top line starts at rowTop as 1px hairline
+    gsap.set(topLine, { y: rowTop, opacity: 1, height: 1, backgroundColor: 'rgba(230, 232, 230, 0.24)' });
+
+    // Bottom line takes over from row's red trim line at (rowBottom - 1.5px) with 1.5px height and #A32D29 red
+    // It sits at z-index: 10 directly over the row's bottom hairline and red trim line with zero visual jump
+    gsap.set(bottomLine, {
+      y: rowBottom - 1.5,
+      opacity: 1,
+      height: 1.5,
+      backgroundColor: '#A32D29'
+    });
+    if (expandHeader) gsap.set(expandHeader, { y: rowTop });
+
+    // Seamless handover: clear row's red trim line now that bottomLine covers it
+    const rowDrawLine = row.querySelector('.edl-draw-line');
+    if (rowDrawLine) gsap.set(rowDrawLine, { scaleX: 0 });
+
+    const clipState = {
+      top: rowTop,
+      bottom: H - rowBottom
+    };
+    const applyClip = () => {
+      expandPanel.style.clipPath = `inset(${clipState.top.toFixed(2)}px 0px ${clipState.bottom.toFixed(2)}px 0px)`;
+    };
+    applyClip();
+
+    if (openTl) openTl.kill();
+    openTl = gsap.timeline({
+      onComplete: () => {
+        isAnimating = false;
+        if (closeBtn) closeBtn.focus();
+      }
+    });
+
+    const hasTopTravel = rowTop > 0;
+    const topDur = hasTopTravel ? 1.05 : 0;
+    const hasBottomTravel = rowBottom < H;
+    const bottomDur = hasBottomTravel ? 0.98 : 0;
+    const bottomDelay = hasTopTravel && hasBottomTravel ? 0.05 : 0;
+    const wipeDur = Math.max(topDur, bottomDelay + bottomDur);
+
+    if (hasTopTravel) {
+      openTl.to(topLine, { y: 0, duration: topDur, ease: 'power3.inOut' }, 0);
+      if (expandHeader) openTl.to(expandHeader, { y: 0, duration: topDur, ease: 'power3.inOut' }, 0);
+      openTl.to(clipState, { top: 0, duration: topDur, ease: 'power3.inOut', onUpdate: applyClip }, 0);
+    } else {
+      gsap.set(topLine, { y: 0 });
+      if (expandHeader) gsap.set(expandHeader, { y: 0 });
+      clipState.top = 0;
+      applyClip();
+    }
+
+    if (hasBottomTravel) {
+      // Bottom line moves down to H - 1
+      openTl.to(bottomLine, { y: H - 1, duration: bottomDur, ease: 'power3.inOut' }, bottomDelay);
+      // While moving, thickness morphs from 1.5px back to 1px
+      openTl.to(bottomLine, { height: 1, duration: bottomDur, ease: 'power2.inOut' }, bottomDelay);
+      // While moving, color stays rich red early and smoothly shifts to grey as it approaches the bottom
+      openTl.to(bottomLine, {
+        backgroundColor: 'rgba(230, 232, 230, 0.24)',
+        duration: bottomDur,
+        ease: 'power2.in'
+      }, bottomDelay);
+      openTl.to(clipState, { bottom: 0, duration: bottomDur, ease: 'power3.inOut', onUpdate: applyClip }, bottomDelay);
+    } else {
+      gsap.set(bottomLine, { y: H - 1 });
+      openTl.to(bottomLine, {
+        backgroundColor: 'rgba(230, 232, 230, 0.24)',
+        height: 1,
+        duration: 0.6,
+        ease: 'power2.out'
+      }, 0);
+      clipState.bottom = 0;
+      applyClip();
+    }
+
+    // Description starts rising after the row has moved up (if applicable)
+    // For row 0 (no top travel), it can start early.
+    const descStartTime = hasTopTravel ? topDur * 0.8 : (wipeDur > 0 ? wipeDur * 0.26 : 0);
+
+    if (descEl) {
+      if (activeSplit) activeSplit.revert();
+      activeSplit = SplitText.create(descEl, {
+        type: 'lines',
+        mask: 'lines'
+      });
+      activeSplit.lines.forEach(l => {
+        l.style.paddingBottom = '0.25em';
+        l.style.marginBottom = '-0.25em';
+      });
+      gsap.set(activeSplit.lines, { yPercent: 120 });
+      openTl.to(activeSplit.lines, {
+        yPercent: 0,
+        duration: 0.54,
+        ease: 'power4.out',
+        stagger: 0.05
+      }, descStartTime);
+    }
+
+    // ESC CLOSE rises out of its mask with the exact same animation as the rest of the text
+    const closeInner = expandPanel.querySelector('.edl-close-inner');
+    if (closeInner) {
+      const lineCount = activeSplit ? activeSplit.lines.length : 1;
+      const closeStartTime = descStartTime + lineCount * 0.05;
+      gsap.set(closeInner, { yPercent: 120 });
+      openTl.to(closeInner, {
+        yPercent: 0,
+        duration: 0.54,
+        ease: 'power4.out'
+      }, closeStartTime);
+    }
+  }
+
+  window.addEventListener('keydown', (e) => {
+    if (e.key === 'Escape' && isPanelOpen) {
+      e.preventDefault();
+      closeExpand();
+    }
+  });
+
   if (edlList) {
     edlList.innerHTML = '';
     experience.forEach((item, index) => {
       const row = document.createElement('li');
       row.className = 'edl-row';
+      row.dataset.id = item.id;
 
-      const eventNum = String(index + 1).padStart(3, '0');
       const timeStr = `${item.start} → ${item.end ? item.end : 'NOW'}`;
+      const hasDescription = Boolean(item.description);
 
-      const innerContent = `
-        <span class="edl-marker edl-marker-in" aria-hidden="true">[</span>
-        <span class="edl-col col-num">${eventNum}</span>
-        <span class="edl-col col-org">${item.org}</span>
-        <span class="edl-col col-time">${timeStr}</span>
-        <span class="edl-col col-role">${item.role}</span>
-        <span class="edl-col col-action">${item.link ? '↗' : ''}</span>
-        <span class="edl-marker edl-marker-out" aria-hidden="true">]</span>
+      const cellsHtml = `
+        <span class="edl-cell-mask col-org">
+          <span class="edl-cell-inner">${item.org}</span>
+        </span>
+        <span class="edl-cell-mask col-time">
+          <span class="edl-cell-inner">${timeStr}</span>
+        </span>
+        <span class="edl-cell-mask col-role">
+          <span class="edl-cell-inner">${item.role}</span>
+        </span>
       `;
 
+      let actionHtml = '';
       if (item.link) {
-        const link = document.createElement('a');
-        link.className = 'edl-row-inner edl-row-link';
-        link.href = item.link;
-        link.target = '_blank';
-        link.rel = 'noopener noreferrer';
-        link.dataset.cursor = 'OPEN';
-        link.innerHTML = innerContent;
-        row.appendChild(link);
+        actionHtml = `
+          <a class="edl-row-link" 
+             href="${item.link}" 
+             target="_blank" 
+             rel="noopener noreferrer" 
+             data-cursor="OPEN" 
+             aria-label="${item.org} link">
+            <span class="edl-cell-mask col-link">
+              <span class="edl-cell-inner">↗</span>
+            </span>
+          </a>
+        `;
       } else {
-        const div = document.createElement('div');
-        div.className = 'edl-row-inner';
-        div.innerHTML = innerContent;
-        row.appendChild(div);
+        actionHtml = `<span class="edl-row-empty" aria-hidden="true"></span>`;
       }
 
-      // Red draw line for logging animation (scaleX per LEARNED)
-      const drawLine = document.createElement('div');
-      drawLine.className = 'edl-draw-line';
-      row.appendChild(drawLine);
+      row.innerHTML = `
+        <span class="edl-marker edl-marker-in" aria-hidden="true">[</span>
+        ${hasDescription ? `
+          <button class="edl-row-toggle" 
+                  aria-expanded="false" 
+                  aria-controls="edl-expand-panel" 
+                  data-cursor="EXPAND" 
+                  type="button">
+            ${cellsHtml}
+          </button>
+        ` : `
+          <div class="edl-row-static">
+            ${cellsHtml}
+          </div>
+        `}
+        ${actionHtml}
+        <span class="edl-marker edl-marker-out" aria-hidden="true">]</span>
+        <div class="edl-draw-line" aria-hidden="true"></div>
+        <div class="edl-hairline edl-row-hairline" aria-hidden="true"></div>
+      `;
+
+      // Red draw line hover animation (AE trim path: enter from left, exit to right)
+      const drawLine = row.querySelector('.edl-draw-line');
+      row.addEventListener('mouseenter', () => {
+        if (isPanelOpen) return;
+        gsap.killTweensOf(drawLine);
+        gsap.set(drawLine, { transformOrigin: 'left center' });
+        gsap.to(drawLine, { scaleX: 1, duration: 0.58, ease: 'power3.out', overwrite: 'auto' });
+      });
+
+      row.addEventListener('mouseleave', () => {
+        if (isPanelOpen) return;
+        gsap.killTweensOf(drawLine);
+        gsap.set(drawLine, { transformOrigin: 'right center' });
+        gsap.to(drawLine, { scaleX: 0, duration: 0.38, ease: 'power3.out', overwrite: 'auto' });
+      });
+
+      if (hasDescription) {
+        const toggleBtn = row.querySelector('.edl-row-toggle');
+        if (toggleBtn) {
+          toggleBtn.addEventListener('click', () => {
+            openExpand(item, index, row);
+          });
+        }
+      }
 
       edlList.appendChild(row);
     });
@@ -263,7 +656,7 @@ export function initAbout(lenis) {
     { el: q('.scene-1'), centre: true, frame: textOf('.scene-1'), label: 'SC 01 // INDIA', ease: 'power2.inOut' },  // reframe
     { el: q('.scene-2'), centre: true, frame: textOf('.scene-2'), label: 'SC 02 // UK', ease: 'power3.out' },       // cut on action
     { el: q('.scene-3'), centre: true, frame: textOf('.scene-3'), label: 'SC 03 // THE CUT', ease: 'expo.out' },
-    { el: q('#about-edl'), frame: () => boxBounds([q('.edl-table-wrap')]), label: 'EDL // 4-EVENT CMX', ease: 'power2.inOut' },  // logging
+    { el: q('#about-edl'), frame: () => boxBounds([q('.edl-table-wrap')]), label: `EXPERIENCE // ${String(experience.length).padStart(2, '0')} ENTRIES`, ease: 'power2.inOut' },  // logging
     { el: q('#about-skills'), frame: () => boxBounds(section.querySelectorAll('.skill-tile')), label: 'BIN // TOOLKIT', ease: 'back.out(1.2)' },  // into the bin
     { el: q('#about-tagline'), frame: textOf('.tagline-editorial'), label: 'MASTER // 2.39:1', ease: 'power3.in' }  // letterbox
   ];
@@ -437,6 +830,7 @@ export function initAbout(lenis) {
 
   // Runs on every ScrollTrigger refresh (load, fonts, resize), after pins are measured
   function measureLayout() {
+    snapClose();
     const W = window.innerWidth;
     const H = window.innerHeight;
     const aboutTop = docTop(section);
@@ -543,42 +937,37 @@ export function initAbout(lenis) {
   });
 
   // --------------------------------------------------------------------------
-  // 6. 2 → 3 Logging: EDL Red Draw Lines and Text Reveal
+  // 6. 2 → 3 Logging: EDL Hairline Dividers & Masked Cell Rise (Revision 4)
   // --------------------------------------------------------------------------
   const edlRows = edlList ? edlList.querySelectorAll('.edl-row') : [];
-  if (edlRows.length > 0 && edlList) {
+  const edlHairlines = section.querySelectorAll('.edl-hairline');
+  if (edlList && edlHairlines.length > 0) {
     ScrollTrigger.create({
       trigger: edlList,
       start: 'top 75%',
+      once: true,
       onEnter: () => {
-        edlRows.forEach((row, i) => {
-          const line = row.querySelector('.edl-draw-line');
-          const inner = row.querySelector('.edl-row-inner');
-          const delay = i * 0.16;
-
-          // Line ~0.6 s linear (PLAN.md)
-          if (line) {
-            gsap.fromTo(line,
-              { scaleX: 0 },
-              { scaleX: 1, duration: 0.6, ease: 'none', delay, overwrite: 'auto' }
-            );
-          }
-
-          // Text ~0.3 s (PLAN.md)
-          if (inner) {
-            gsap.fromTo(inner,
-              { opacity: 0, y: 6 },
-              { opacity: 1, y: 0, duration: 0.3, ease: 'power2.out', delay: delay + 0.35, overwrite: 'auto' }
-            );
-          }
+        // Grey hairline dividers draw in smoothly with a generous curve
+        gsap.to(edlHairlines, {
+          scaleX: 1,
+          duration: 1.05,
+          ease: 'power3.out',
+          stagger: 0.08,
+          overwrite: 'auto'
         });
-      },
-      onLeaveBack: () => {
-        edlRows.forEach((row) => {
-          const line = row.querySelector('.edl-draw-line');
-          const inner = row.querySelector('.edl-row-inner');
-          if (line) gsap.set(line, { scaleX: 0 });
-          if (inner) gsap.set(inner, { opacity: 0, y: 6 });
+
+        // Each row's cells rise out of their masks heavily overlapping with the hairlines and each other
+        edlRows.forEach((row, rowIndex) => {
+          const cells = row.querySelectorAll('.edl-cell-inner');
+          gsap.to(cells, {
+            y: 0,
+            yPercent: 0,
+            duration: 0.95,
+            ease: 'power4.out',
+            stagger: 0.04,
+            delay: 0.12 + rowIndex * 0.07,
+            overwrite: 'auto'
+          });
         });
       }
     });
@@ -717,6 +1106,13 @@ export function initAbout(lenis) {
     blurring = false;
     blurFe.setAttribute('stdDeviation', '0 0');
     panels.forEach(p => p.classList.remove('is-stepping'));
+
+    // Snap expand panel shut if we stepped away from EDL stop (Revision 4)
+    const edlShotIdx = shots.findIndex(s => s.el === q('#about-edl'));
+    const edlStopIndex = edlShotIdx >= 0 ? edlShotIdx + 1 : -1;
+    if (nearestStop(scrollY()) !== edlStopIndex) {
+      snapClose();
+    }
   }
 
   function goToStop(index) {
@@ -793,6 +1189,13 @@ export function initAbout(lenis) {
     if (y <= stops[0] + STOP_EPS || y >= lastStop() - STOP_EPS) return;
     const i = nearestStop(y);
     if (Math.abs(stops[i] - y) > STOP_EPS) goToStop(i);
+
+    // Snap expand panel shut if away from EDL stop
+    const edlShotIdx = shots.findIndex(s => s.el === q('#about-edl'));
+    const edlStopIndex = edlShotIdx >= 0 ? edlShotIdx + 1 : -1;
+    if (i !== edlStopIndex) {
+      snapClose();
+    }
   });
 
   // Velocity-driven blur, once per tick after Lenis has moved
