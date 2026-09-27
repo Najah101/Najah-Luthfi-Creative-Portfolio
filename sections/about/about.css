@@ -396,34 +396,78 @@
    -------------------------------------------------------------------------- */
 .edl-table-wrap {
   margin: auto 0;
+  position: relative;
+  width: 100%;
 }
 
 .edl-col-headers {
   display: grid;
-  grid-template-columns: 100px 1.5fr 1.2fr 1.5fr 40px;
+  grid-template-columns: 1.6fr 1.2fr 1.6fr 48px;
   gap: var(--space-md);
   padding: var(--space-sm) var(--space-md);
   font-family: var(--font-mono);
   font-size: var(--text-label);
   letter-spacing: var(--tracking-label-wide);
   color: color-mix(in srgb, var(--color-dust-grey) 50%, transparent);
-  border-bottom: 1px solid color-mix(in srgb, var(--color-alabaster-grey) 8%, transparent);
   text-transform: uppercase;
+}
+
+.edl-col-head.col-link {
+  text-align: center;
+}
+
+/* Grey hairline dividers (header and row dividers) */
+.edl-hairline {
+  width: 100%;
+  height: 1px;
+  background-color: color-mix(in srgb, var(--color-alabaster-grey) 8%, transparent);
+  transform: scaleX(0);
+  transform-origin: left center;
+  pointer-events: none;
+  will-change: transform;
+}
+
+.edl-header-hairline {
+  position: relative;
+  z-index: 1;
+}
+
+.edl-row-hairline {
+  position: absolute;
+  bottom: 0;
+  left: 0;
+  z-index: 1;
+}
+
+/* Container holding list and absolute split-wipe expand panel */
+.edl-list-container {
+  position: relative;
+  width: 100%;
 }
 
 .edl-list {
   list-style: none;
   margin: 0;
   padding: 0;
+  position: relative;
 }
 
 .edl-row {
   position: relative;
-  border-bottom: 1px solid color-mix(in srgb, var(--color-alabaster-grey) 6%, transparent);
-  overflow: hidden;
+  display: grid;
+  grid-template-columns: 1.6fr 1.2fr 1.6fr 48px;
+  gap: var(--space-md);
+  align-items: center;
+  padding: 0 var(--space-md);
+  transition: background-color 0.35s ease;
+  box-sizing: border-box;
 }
 
-/* Red left-to-right draw line for EDL logging animation (scaleX per LEARNED) */
+.edl-row:hover {
+  background-color: color-mix(in srgb, var(--color-alabaster-grey) 3%, transparent);
+}
+
+/* Red trim line for hover only (AE trim path: scaleX 0→1 from left, 1→0 to right) */
 .edl-draw-line {
   position: absolute;
   bottom: 0;
@@ -434,94 +478,342 @@
   transform: scaleX(0);
   transform-origin: left center;
   pointer-events: none;
-  z-index: 2;
+  z-index: 3;
   will-change: transform;
 }
 
-.edl-row-inner {
-  display: grid;
-  grid-template-columns: 100px 1.5fr 1.2fr 1.5fr 40px;
-  gap: var(--space-md);
-  align-items: center;
-  padding: clamp(1rem, 1.8vh, 1.6rem) var(--space-md);
-  position: relative;
-  text-decoration: none;
-  color: inherit;
-  font-family: var(--font-mono);
-  font-size: clamp(0.95rem, 1.1vw, 1.15rem);
-  letter-spacing: var(--tracking-label);
-  opacity: 0;
-  transform: translateY(6px);
-  transition: background-color 0.2s ease;
-  will-change: opacity, transform;
-}
-
+/* Brackets [ and ] on row hover */
 .edl-marker {
   color: var(--color-brown-red);
   font-family: var(--font-mono);
   font-weight: 700;
   opacity: 0;
-  transition: opacity 0.2s ease, transform 0.2s ease;
+  transition: opacity 0.35s ease, transform 0.35s cubic-bezier(0.25, 1, 0.5, 1);
   user-select: none;
   position: absolute;
+  top: 50%;
+  pointer-events: none;
+  z-index: 4;
 }
 
 .edl-marker-in {
-  left: 2px;
-  transform: translateX(-4px);
+  left: 6px;
+  transform: translateY(-50%) translateX(-4px);
 }
 
 .edl-marker-out {
-  right: 2px;
-  transform: translateX(4px);
+  right: 6px;
+  transform: translateY(-50%) translateX(4px);
 }
 
-.edl-row-inner:hover {
-  background-color: color-mix(in srgb, var(--color-alabaster-grey) 3%, transparent);
-}
-
-.edl-row-inner:hover .edl-marker {
+.edl-row:hover .edl-marker-in {
   opacity: 1;
-  transform: translateX(0);
+  transform: translateY(-50%) translateX(0);
 }
 
-.edl-col.col-num {
-  color: color-mix(in srgb, var(--color-dust-grey) 60%, transparent);
+.edl-row:hover .edl-marker-out {
+  opacity: 1;
+  transform: translateY(-50%) translateX(0);
 }
 
-.edl-col.col-org {
+/* Toggle button spanning org, timeline, role */
+.edl-row-toggle {
+  grid-column: 1 / 4;
+  display: grid;
+  grid-template-columns: 1.6fr 1.2fr 1.6fr;
+  gap: var(--space-md);
+  align-items: center;
+  background: none;
+  border: none;
+  padding: clamp(1.1rem, 2vh, 1.7rem) 0;
+  margin: 0;
+  color: inherit;
+  font-family: var(--font-mono);
+  font-size: clamp(0.95rem, 1.1vw, 1.15rem);
+  letter-spacing: var(--tracking-label);
+  text-align: left;
+  cursor: pointer;
+  position: relative;
+  width: 100%;
+}
+
+.edl-row-toggle:focus-visible {
+  outline: 1px solid var(--color-brown-red);
+  outline-offset: 2px;
+}
+
+/* Static row fallback when description is null */
+.edl-row-static {
+  grid-column: 1 / 4;
+  display: grid;
+  grid-template-columns: 1.6fr 1.2fr 1.6fr;
+  gap: var(--space-md);
+  align-items: center;
+  padding: clamp(1.1rem, 2vh, 1.7rem) 0;
+  font-family: var(--font-mono);
+  font-size: clamp(0.95rem, 1.1vw, 1.15rem);
+  letter-spacing: var(--tracking-label);
+}
+
+/* Cell mask and rising text for entrance */
+.edl-cell-mask {
+  display: block;
+  overflow: hidden;
+  padding-bottom: 0.15em;
+  margin-bottom: -0.15em;
+}
+
+.edl-cell-inner {
+  display: block;
+  transform: translateY(115%);
+  will-change: transform;
+}
+
+.col-org {
   color: var(--color-dust-grey);
   font-weight: 700;
-  transition: color 0.2s ease;
+  transition: color 0.3s ease;
 }
 
-.edl-col.col-time {
+.col-time {
   color: color-mix(in srgb, var(--color-dust-grey) 70%, transparent);
 }
 
-.edl-col.col-role {
+.col-role {
   color: var(--color-alabaster-grey);
-  transition: color 0.2s ease;
+  transition: color 0.3s ease;
 }
 
-.edl-col.col-action {
-  color: color-mix(in srgb, var(--color-dust-grey) 40%, transparent);
-  font-size: 1rem;
-  transition: color 0.2s ease, transform 0.2s ease;
-}
-
-.edl-row-inner:hover .col-org,
-.edl-row-inner:hover .col-role {
+.edl-row:hover .col-org,
+.edl-row:hover .col-role {
   color: var(--color-alabaster-grey);
 }
 
+/* Link in column 4 */
 .edl-row-link {
+  grid-column: 4 / 5;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  text-decoration: none;
+  color: color-mix(in srgb, var(--color-dust-grey) 40%, transparent);
+  font-size: 1.15rem;
+  padding: clamp(1.1rem, 2vh, 1.7rem) 0;
+  transition: color 0.3s ease, transform 0.35s cubic-bezier(0.25, 1, 0.5, 1);
   cursor: pointer;
+  position: relative;
+  z-index: 5;
 }
 
-.edl-row-link:hover .col-action {
+.edl-row-link .edl-cell-inner {
+  transition: color 0.3s ease, transform 0.35s cubic-bezier(0.25, 1, 0.5, 1);
+}
+
+.edl-row-link:hover .edl-cell-inner {
   color: var(--color-brown-red);
   transform: translate(2px, -2px);
+}
+
+.edl-row-link:focus-visible {
+  outline: 1px solid var(--color-brown-red);
+  outline-offset: 2px;
+}
+
+.edl-row-empty {
+  grid-column: 4 / 5;
+  display: block;
+}
+
+/* --------------------------------------------------------------------------
+   Split Wipe Expand Panel (.edl-expand)
+   -------------------------------------------------------------------------- */
+.edl-split-line {
+  position: absolute;
+  top: 0;
+  left: 0;
+  width: 100%;
+  height: 1px;
+  background-color: color-mix(in srgb, var(--color-alabaster-grey) 24%, transparent);
+  pointer-events: none;
+  z-index: 10;
+  opacity: 0;
+  will-change: transform, opacity, background-color, height;
+}
+
+.edl-expand {
+  position: absolute;
+  inset: 0;
+  background-color: var(--color-cod-gray);
+  z-index: 8;
+  visibility: hidden;
+  overflow: hidden;
+  box-sizing: border-box;
+  will-change: clip-path;
+}
+
+.edl-expand:focus {
+  outline: none;
+}
+
+.edl-expand-inner {
+  position: relative;
+  width: 100%;
+  height: 100%;
+}
+
+/* Header in expand panel (riding up with the top line) */
+.edl-expand-header {
+  position: absolute;
+  top: 0;
+  left: 0;
+  width: 100%;
+  display: grid;
+  grid-template-columns: 1.6fr 1.2fr 1.6fr 48px;
+  gap: var(--space-md);
+  align-items: center;
+  padding: 0 var(--space-md);
+  box-sizing: border-box;
+  border-bottom: 1px solid color-mix(in srgb, var(--color-alabaster-grey) 8%, transparent);
+  cursor: pointer;
+  user-select: none;
+  background-color: color-mix(in srgb, var(--color-alabaster-grey) 3%, transparent);
+  will-change: transform;
+  z-index: 2;
+}
+
+.edl-expand-header-cells {
+  grid-column: 1 / 4;
+  display: grid;
+  grid-template-columns: 1.6fr 1.2fr 1.6fr;
+  gap: var(--space-md);
+  align-items: center;
+  padding: clamp(1.1rem, 2vh, 1.7rem) 0;
+  font-family: var(--font-mono);
+  font-size: clamp(0.95rem, 1.1vw, 1.15rem);
+  letter-spacing: var(--tracking-label);
+}
+
+.edl-expand-header-cells .col-org {
+  color: var(--color-alabaster-grey);
+  font-weight: 700;
+}
+
+.edl-expand-header-cells .col-time {
+  color: color-mix(in srgb, var(--color-dust-grey) 70%, transparent);
+}
+
+.edl-expand-header-cells .col-role {
+  color: var(--color-alabaster-grey);
+}
+
+.edl-expand-header:hover .edl-marker-in {
+  opacity: 1;
+  transform: translateY(-50%) translateX(0);
+}
+
+.edl-expand-header:hover .edl-marker-out {
+  opacity: 1;
+  transform: translateY(-50%) translateX(0);
+}
+
+.edl-expand-link {
+  grid-column: 4 / 5;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  text-decoration: none;
+  color: color-mix(in srgb, var(--color-dust-grey) 40%, transparent);
+  font-size: 1.15rem;
+  padding: clamp(1.1rem, 2vh, 1.7rem) 0;
+  transition: color 0.2s ease, transform 0.2s ease;
+  cursor: pointer;
+  z-index: 3;
+}
+
+.edl-expand-link:hover {
+  color: var(--color-brown-red);
+  transform: translate(2px, -2px);
+}
+
+.edl-expand-link:focus-visible {
+  outline: 1px solid var(--color-brown-red);
+  outline-offset: 2px;
+}
+
+/* Expand body: description + close button */
+.edl-expand-body {
+  position: absolute;
+  left: 0;
+  right: 0;
+  bottom: 0;
+  display: flex;
+  flex-direction: column;
+  justify-content: space-between;
+  padding: clamp(1.4rem, 2.4vh, 2.2rem) var(--space-md) var(--space-md);
+  box-sizing: border-box;
+  overflow: hidden;
+}
+
+.edl-expand-desc-wrap {
+  max-width: 60ch;
+}
+
+.edl-expand-desc {
+  font-family: var(--font-body);
+  font-size: clamp(1.05rem, 1.25vw, 1.35rem);
+  line-height: 1.6;
+  color: var(--color-alabaster-grey);
+  margin: 0;
+}
+
+.edl-expand-desc > * {
+  padding-bottom: 0.2em;
+  margin-bottom: -0.2em;
+}
+
+.edl-expand-close {
+  align-self: flex-end;
+  background: none;
+  border: none;
+  padding: var(--space-xs) 0;
+  margin: 0;
+  font-family: var(--font-mono);
+  font-size: var(--text-label);
+  letter-spacing: var(--tracking-label-wide);
+  color: var(--color-dust-grey);
+  cursor: pointer;
+  transition: color 0.2s ease;
+  display: inline-flex;
+  align-items: center;
+}
+
+.edl-close-mask {
+  display: inline-block;
+  overflow: hidden;
+  vertical-align: bottom;
+  padding-bottom: 0.15em;
+  margin-bottom: -0.15em;
+}
+
+.edl-close-inner {
+  display: inline-flex;
+  align-items: center;
+  gap: 4px;
+  will-change: transform;
+}
+
+.edl-expand-close:hover {
+  color: var(--color-alabaster-grey);
+}
+
+.edl-expand-close:focus-visible {
+  outline: 1px solid var(--color-brown-red);
+  outline-offset: 2px;
+}
+
+.edl-expand-close .edl-close-bracket {
+  color: var(--color-brown-red);
+  font-weight: 700;
 }
 
 /* --------------------------------------------------------------------------
