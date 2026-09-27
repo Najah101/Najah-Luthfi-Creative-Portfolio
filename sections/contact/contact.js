@@ -344,22 +344,25 @@ export function initContact(lenis) {
   });
 
   // Scroll rail landmarks (GEMINI.md contract). The track pans linearly over the pin,
-  // so `runway` is the scroll y where the Alabaster runway's left edge reaches the
-  // rail at the right edge of the screen: the rail switches to dark ink there.
+  // so a track offset converts straight to scroll y. `runway`: the Alabaster runway's
+  // left edge reaches the rail at the right edge (the rail switches to dark ink).
+  // `contact`: the stills section has fully left the frame. `contact-form`: the pin's
+  // end, form fully on screen (where the rail's Contact item lands).
   const RAIL_INSET = 24;
   ScrollTrigger.addEventListener('refresh', () => {
     const st = tl.scrollTrigger;
     const stills = document.getElementById('stills');
     if (!st || !stills) return;
     const pan = track.scrollWidth - window.innerWidth;
-    const runwayFrac = pan > 0 ? gsap.utils.clamp(0, 1, (stills.offsetWidth - window.innerWidth + RAIL_INSET) / pan) : 0;
+    const toY = (offset) => st.start + (pan > 0 ? gsap.utils.clamp(0, 1, offset / pan) : 0) * (st.end - st.start);
     window.dispatchEvent(new CustomEvent('scrollMarks', {
       detail: {
         owner: 'contact',
         marks: [
           { id: 'stills', y: st.start },
-          { id: 'runway', y: st.start + runwayFrac * (st.end - st.start) },
-          { id: 'contact', y: st.end }
+          { id: 'runway', y: toY(stills.offsetWidth - window.innerWidth + RAIL_INSET) },
+          { id: 'contact', y: toY(stills.offsetWidth) },
+          { id: 'contact-form', y: st.end }
         ]
       }
     }));
