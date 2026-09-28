@@ -166,7 +166,7 @@ The most complex single section — a **horizontal pin-scroll runway** that tran
 - **Mask Reveals**: Each text block wrapped in `.mask-box` with `overflow: hidden` + `translateY(125%)`, animated once on scroll entry. Extra padding for descenders ('j', 'p')
 - **Scroll-Interactive Underlines**: Red `scaleX()` trim-lines on specific words ("small,", "BIG", "talk to me") triggered when the word's bounding rect fully enters the viewport
 - **Dynamic Accent Curve**: A scroll-scrubbed cubic Bézier SVG path in Tomato Jam that weaves through the empty spaces between text beats with real-time `strokeDashoffset` trim animation, drawing tip pinned at 75% screen width
-- **Mad Libs Form**: 50/50 split layout — 2×2 contact link grid (left) + inline typographic form with `ch`-unit-sized `<input>` fields (right). Full-screen Tomato Jam radial wipe on submit
+- **Mad Libs Form**: 50/50 split layout — 2×2 contact link grid (left) + inline typographic form with `ch`-unit-sized `<input>` fields (right). on success the sentence swaps in place to the confirmation, with a Send Another button
 
 ### 5. Navigation — [`nav.js`](file:///c:/Coding/Najah Luthfi Creative Portfolio/shared/nav/nav.js)
 

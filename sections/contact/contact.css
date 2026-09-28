@@ -550,6 +550,106 @@
   border-bottom-color: var(--color-cod-gray);
 }
 
+/* --------------------------------------------------------------------------
+   Form states: validation, sending, error (success = the wipe below)
+   -------------------------------------------------------------------------- */
+
+/* Invalid field: a red trim line draws over the underline, left to right like the
+   runway's .trim-line. Inputs can't take pseudo-elements, so the line is a
+   background gradient whose width animates; border-box origin lays it over the border. */
+.inline-input {
+  background-image: linear-gradient(var(--color-accent), var(--color-accent));
+  background-repeat: no-repeat;
+  background-origin: border-box;
+  background-position: left bottom;
+  background-size: 0% 2px;
+}
+
+.inline-input.is-invalid {
+  background-size: 100% 2px;
+  /* Draws fast and lands soft, quicker than the runway's scroll-drawn lines: it's a correction, not a reveal */
+  transition: background-size 0.45s var(--ease-out-expo), border-color 0.3s ease, background-color 0.3s ease, color 0.3s ease;
+}
+
+.inline-input.is-invalid::placeholder {
+  color: color-mix(in srgb, var(--color-accent) 55%, transparent);
+}
+
+/* Sending: the take is locked. Typed text dims but stays readable */
+.mad-libs-form.is-sending .inline-input {
+  color: color-mix(in srgb, var(--color-accent) 55%, transparent);
+  cursor: default;
+}
+
+/* Continuity note: sits under the sentence, left of the button, so showing it never reflows the form */
+.contact-note {
+  position: absolute;
+  top: 100%;
+  left: 0;
+  max-width: 55%;
+  margin: 3.5rem 0 0;
+  font-family: var(--font-mono);
+  font-size: var(--text-label);
+  line-height: 1.7;
+  letter-spacing: var(--tracking-label-wide);
+  text-transform: uppercase;
+  color: var(--color-accent);
+  /* Revealed by a hard left-to-right clip wipe from contact.js, never a fade */
+  clip-path: inset(0 100% 0 0);
+  pointer-events: none;
+}
+
+.contact-note.is-visible {
+  pointer-events: auto;
+}
+
+.contact-note a {
+  color: inherit;
+  text-transform: none;
+  letter-spacing: var(--tracking-label);
+  text-decoration: underline;
+  text-underline-offset: 0.3em;
+}
+
+.contact-note a:hover {
+  color: var(--color-cod-gray);
+}
+
+/* The honeypot stays in the form but out of sight and out of the tab order */
+.contact-honeypot {
+  position: absolute;
+  width: 1px;
+  height: 1px;
+  opacity: 0;
+  pointer-events: none;
+  clip-path: inset(50%);
+}
+
+/* Sending button: REC dot + frame timecode */
+#contact .industrial-btn:disabled {
+  cursor: progress;
+}
+
+#contact .industrial-btn:disabled .btn-arrow {
+  display: none;
+}
+
+#contact .industrial-btn .rec-dot {
+  color: var(--color-accent);
+  /* Hard on/off like a camera tally light, not a soft breathe */
+  animation: contact-rec-blink 1s steps(1, end) infinite;
+}
+
+#contact .industrial-btn .rec-timecode {
+  font-variant-numeric: tabular-nums;
+}
+
+@keyframes contact-rec-blink {
+  50% {
+    opacity: 0;
+  }
+}
+
 .contact-footer {
   position: absolute;
   top: 100%;
@@ -579,56 +679,50 @@
 }
 
 /* --------------------------------------------------------------------------
-   Contact Success State & Wipe Overlay
+   Contact Success State: swaps in place of the sentence (contact.js playSuccess)
    -------------------------------------------------------------------------- */
+/* Covers the form's own box, so the title starts where the sentence starts and
+   the Send Another footer inherits the Send Message slot (.contact-footer) */
 .contact-success-state {
   position: absolute;
-  top: 50%;
-  left: 50%;
-  transform: translate(-50%, -50%);
-  text-align: center;
-  opacity: 0;
+  inset: 0;
   pointer-events: none;
   z-index: 1;
-  width: 90%;
 }
 
 .contact-success-state.active {
-  opacity: 1;
   pointer-events: auto;
-  transition: opacity 0.5s ease 0.4s;
+}
+
+/* Own mask, not .mask-box: the #contact scroll reveal lifts every `.mask-box > *` */
+.success-mask {
+  overflow: hidden;
+  /* Baskerville descenders clip inside a mask without the extra room */
+  padding-bottom: 0.35em;
 }
 
 .success-title {
   font-family: var(--font-display);
-  font-size: clamp(3rem, 5.5vw, 6.5rem);
+  font-size: var(--text-display-lg);
+  line-height: 1.08;
   color: var(--color-accent);
-  /* Tomato Jam */
-  margin: 0 0 1rem 0;
-  letter-spacing: -0.02em;
+  margin: 0;
+  letter-spacing: var(--tracking-display);
+  /* Parked above its mask: it drops in on success (contact.js playSuccess) */
+  transform: translateY(-125%);
+  will-change: transform;
 }
 
 .success-subtitle {
   font-family: var(--font-mono);
-  font-size: clamp(0.9rem, 1.3vw, 1.25rem);
+  font-size: var(--text-body-lg);
   color: color-mix(in srgb, var(--color-cod-gray) 75%, transparent);
   margin: 0;
   letter-spacing: 0.15em;
   text-transform: uppercase;
+  clip-path: inset(0% 100% 0% 0%);
 }
 
-/* The Wipe Overlay */
-.contact-wipe {
-  position: fixed;
-  top: 0;
-  left: 0;
-  width: 100vw;
-  height: 100vh;
-  background-color: var(--color-accent);
-  /* Tomato Jam */
-  z-index: 9999;
-  pointer-events: none;
-  mask-image: radial-gradient(circle at center, black var(--r, 0%), transparent calc(var(--r, 0%) + 8%));
-  -webkit-mask-image: radial-gradient(circle at center, black var(--r, 0%), transparent calc(var(--r, 0%) + 8%));
-  opacity: 0;
+.contact-again-footer {
+  clip-path: inset(0% 100% 0% 0%);
 }

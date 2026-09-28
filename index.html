@@ -287,22 +287,31 @@
               </div>
 
               <div class="contact-right">
-                <form id="contact-form" class="mad-libs-form" autocomplete="off" onsubmit="event.preventDefault();">
+                <form id="contact-form" class="mad-libs-form" autocomplete="off" novalidate>
+                  <!-- Honeypot: hidden from people, filled by bots; Formspree drops any submission that sets it -->
+                  <input type="text" name="_gotcha" class="contact-honeypot" tabindex="-1" autocomplete="off" aria-hidden="true" />
                   <div class="mask-box">
                     <p class="mad-libs-sentence">
-                      Hello Najah, I am <input type="text" class="inline-input input-name" placeholder="[ Name ]" /> 
-                      and I'd love to talk about <input type="text" class="inline-input input-project" placeholder="[ Project ]" />. 
-                      You can reach me at <input type="text" class="inline-input input-email" placeholder="[ Email ]" />.
+                      Hello Najah, I am <input type="text" name="name" class="inline-input input-name" placeholder="[ Name ]" aria-label="Your name" /> 
+                      and I'd love to talk about <input type="text" name="project" class="inline-input input-project" placeholder="[ Project ]" aria-label="Your project" />. 
+                      You can reach me at <input type="text" name="email" inputmode="email" class="inline-input input-email" placeholder="[ Email ]" aria-label="Your email" />.
                     </p>
                   </div>
+                  <p class="contact-note" role="status" aria-live="polite"></p>
                   <div class="contact-footer">
                     <industrial-btn type="submit" id="contact-submit-btn" data-cursor="SEND">Send Message</industrial-btn>
                   </div>
+                  <!-- Inside the form so it overlays the sentence's box and Send Another lands in Send Message's slot -->
+                  <div class="contact-success-state" inert>
+                    <div class="success-mask">
+                      <h2 class="success-title">Transmission received.</h2>
+                    </div>
+                    <p class="success-subtitle">I'll be in touch soon.</p>
+                    <div class="contact-footer contact-again-footer">
+                      <industrial-btn type="button" id="contact-again-btn" data-cursor="SEND">Send Another</industrial-btn>
+                    </div>
+                  </div>
                 </form>
-                <div class="contact-success-state">
-                  <h2 class="success-title">Transmission received.</h2>
-                  <p class="success-subtitle">I'll be in touch soon.</p>
-                </div>
               </div>
               
             </div>
