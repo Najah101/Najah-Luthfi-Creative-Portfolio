@@ -1,0 +1,10 @@
+# Netlify build settings, kept in the repo so a deploy never depends on dashboard state.
+# VITE_FORMSPREE_ID is NOT set here: it lives in Netlify's environment variables
+# (and in .env.local for dev), and Vite bakes it in at build time.
+[build]
+  command = "npm run build"
+  publish = "dist"
+
+[build.environment]
+  # Vite 8 needs Node 20.19+; pin an LTS so Netlify's default can't drift under us
+  NODE_VERSION = "22"
