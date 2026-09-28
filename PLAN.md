@@ -46,9 +46,9 @@ Goal: every design value comes from `design-tokens.css`. The only intended visua
 
 ## Phase 3: Contact form [O, G for states]
 
-- [ ] Najah creates the Formspree form and gives the ID. Store it as `VITE_FORMSPREE_ID` in `.env.local` and in the Netlify env
-- [ ] Propose success, error, sending and validation states in the existing style → Najah approves → build
-- [ ] Integrate following the GEMINI.md contract. The radial wipe plays only on success
+- [x] Najah creates the Formspree form and gives the ID. Store it as `VITE_FORMSPREE_ID` in `.env.local` and in the Netlify env (`.env.local` done 2026-09-28; Netlify env var is Najah's, at deploy)
+- [x] Propose success, error, sending and validation states in the existing style → Najah approves → build
+- [x] Integrate following the GEMINI.md contract. On success the form swaps in place to the confirmation, with Send Another (radial wipe dropped by Najah 2026-09-28)
 
 ## Phase 4: Missing states [G]
 

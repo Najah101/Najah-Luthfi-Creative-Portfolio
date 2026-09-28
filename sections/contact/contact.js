@@ -369,50 +369,304 @@ export function initContact(lenis) {
   });
 
   // --------------------------------------------------------------------------
-  // 6. Mad Libs Input Sanitization & Interactivity
+  // 6. Mad Libs Form → Formspree
   // --------------------------------------------------------------------------
-  // Removed custom paste/keydown handlers since native <input type="text">
-  // naturally handles single-line constraints and strips rich-text pasting.
-
-  // --------------------------------------------------------------------------
-  // 7. Mock Submit Animation (Tomato Jam Radial Wipe)
-  // --------------------------------------------------------------------------
+  // Native <input type="text"> already keeps entries single-line and strips rich
+  // text on paste, so the inputs need no sanitizing handlers.
   const form = document.getElementById('contact-form');
   const successState = document.querySelector('.contact-success-state');
-  
-  // Create or reuse wipe overlay
-  let wipe = document.querySelector('.contact-wipe');
-  if (!wipe) {
-    wipe = document.createElement('div');
-    wipe.className = 'contact-wipe';
-    document.body.appendChild(wipe);
-  }
+  if (form && successState) initContactForm(form, successState);
+}
 
-  if (form && successState) {
-    form.addEventListener('submit', (e) => {
-      e.preventDefault();
+// ----------------------------------------------------------------------------
+// Contact form: validation → sending → success (in-place swap, Send Another) | error.
+// Request/response shape is the GEMINI.md "Contact form → Formspree" contract.
+// ----------------------------------------------------------------------------
+const FORMSPREE_ID = import.meta.env.VITE_FORMSPREE_ID;
+const FORMSPREE_ENDPOINT = `https://formspree.io/f/${FORMSPREE_ID}`;
+const CONTACT_EMAIL = 'najahluthfi101@gmail.com';
+const EMAIL_PATTERN = /^[^\s@]+@[^\s@]+\.[^\s@]+$/;
+// Long enough to read the REC state; a fast response would otherwise flash it for a frame
+const MIN_SENDING_MS = 700;
+const TIMECODE_FPS = 24;
+const FRAME = 1 / TIMECODE_FPS;
+// Clip-path wipes: shown, hidden off the right (enters left to right), hidden off the left (exits left to right)
+const CLIP_SHOWN = 'inset(0% 0% 0% 0%)';
+const CLIP_BEFORE = 'inset(0% 100% 0% 0%)';
+const CLIP_AFTER = 'inset(0% 0% 0% 100%)';
 
-      // Initiate radial mask expansion
-      gsap.set(wipe, { opacity: 1, '--r': '0%' });
-      
-      const wipeTl = gsap.timeline();
-      
-      wipeTl.to(wipe, {
-        '--r': '150%',
-        duration: 1.2,
-        ease: 'power3.inOut'
-      })
-      .add(() => {
-        // Swap form for the success transmission state at the peak of the wipe
-        form.style.opacity = '0';
-        form.style.pointerEvents = 'none';
-        successState.classList.add('active');
-      }, "-=0.55")
-      .to(wipe, {
-        opacity: 0,
-        duration: 0.6,
-        ease: 'power2.out'
-      }, "+=0.15");
+const FIELD_NOTES = {
+  name: { empty: 'Needs a name' },
+  project: { empty: 'Needs a project' },
+  email: { empty: 'Needs an email', invalid: 'Email needs an @ and a domain' },
+};
+
+function formatTimecode(frames) {
+  const ff = frames % TIMECODE_FPS;
+  const totalSec = Math.floor(frames / TIMECODE_FPS);
+  return [Math.floor(totalSec / 3600), Math.floor(totalSec / 60) % 60, totalSec % 60, ff]
+    .map((n) => String(n).padStart(2, '0'))
+    .join(':');
+}
+
+// Film slipping in the gate: two hard one-frame jumps, no easing between them.
+// A soft sine shake reads as a UI toy; a frame-quantised judder reads as film.
+function gateSlip(el, delay) {
+  gsap.timeline({ delay })
+    .set(el, { x: '-0.14em' })
+    .set(el, { x: '0.07em' }, FRAME)
+    .set(el, { x: 0 }, FRAME * 2);
+}
+
+function initContactForm(form, successState) {
+  const fields = {
+    name: form.elements.name,
+    project: form.elements.project,
+    email: form.elements.email,
+  };
+  const fieldKeys = Object.keys(fields);
+  const honeypot = form.elements._gotcha;
+  const note = form.querySelector('.contact-note');
+  // <industrial-btn> renders its inner <button> on upgrade, so look it up lazily
+  const getButton = () => form.querySelector('#contact-submit-btn button');
+  const sentenceMask = form.querySelector('.mask-box');
+  const sentence = form.querySelector('.mad-libs-sentence');
+  const sendFooter = form.querySelector(':scope > .contact-footer');
+  const successTitle = successState.querySelector('.success-title');
+  const successSubtitle = successState.querySelector('.success-subtitle');
+  const againFooter = successState.querySelector('.contact-again-footer');
+  let defaultLabel = null;
+  let isSending = false;
+  let isSwapping = false; // a form ↔ confirmation swap is mid-flight
+  let noteMode = null; // null | 'validation' | 'error'
+
+  // ── Field + note helpers ──────────────────────────────────────────────────
+  const fieldIssue = (key) => {
+    const value = fields[key].value.trim();
+    if (!value) return FIELD_NOTES[key].empty;
+    if (key === 'email' && !EMAIL_PATTERN.test(value)) return FIELD_NOTES.email.invalid;
+    return null;
+  };
+
+  const setInvalid = (key, invalid) => {
+    fields[key].classList.toggle('is-invalid', invalid);
+    fields[key].setAttribute('aria-invalid', String(invalid));
+  };
+
+  const showNote = (content, mode) => {
+    const alreadyShown = noteMode !== null;
+    note.replaceChildren(...content);
+    note.classList.add('is-visible');
+    noteMode = mode;
+    if (alreadyShown) return; // on screen already: swap the text, don't re-wipe it
+    // Hard left-to-right clip wipe, like a line typed onto a continuity sheet
+    gsap.fromTo(note,
+      { clipPath: CLIP_BEFORE },
+      { clipPath: CLIP_SHOWN, duration: 0.55, ease: 'power4.out', overwrite: true });
+  };
+
+  const hideNote = () => {
+    if (noteMode === null) return;
+    noteMode = null;
+    note.classList.remove('is-visible');
+    // Exits off the right edge, the way it came in, and quicker
+    gsap.to(note, {
+      clipPath: CLIP_AFTER,
+      duration: 0.3,
+      ease: 'power2.in',
+      overwrite: true,
+      onComplete: () => note.replaceChildren(),
     });
-  }
+  };
+
+  const showValidation = (issues) => {
+    showNote([`Note — ${issues.join(' · ')}`], 'validation');
+  };
+
+  const showSignalLost = () => {
+    const link = document.createElement('a');
+    link.href = `mailto:${CONTACT_EMAIL}`;
+    link.textContent = CONTACT_EMAIL;
+    link.dataset.cursor = 'SEND';
+    showNote(['Signal lost — nothing sent. Try again, or email ', link], 'error');
+  };
+
+  // Flag fields, judder them in reading order, and focus the first one
+  const flagFields = (keys) => {
+    fieldKeys.forEach((key) => setInvalid(key, keys.includes(key)));
+    keys.forEach((key, i) => gateSlip(fields[key], i * FRAME * 2));
+    // preventScroll: the form sits in a pinned track; a native focus scroll would fight Lenis
+    fields[keys[0]].focus({ preventScroll: true });
+  };
+
+  // While the validation note is up, a fixed field clears itself and drops out of the note
+  form.addEventListener('input', (e) => {
+    const key = fieldKeys.find((k) => fields[k] === e.target);
+    if (!key || noteMode !== 'validation' || !fields[key].classList.contains('is-invalid')) return;
+    if (fieldIssue(key)) return;
+    setInvalid(key, false);
+    const remaining = fieldKeys
+      .filter((k) => fields[k].classList.contains('is-invalid'))
+      .map(fieldIssue)
+      .filter(Boolean);
+    if (remaining.length) showValidation(remaining);
+    else hideNote();
+  });
+
+  // ── Button label ──────────────────────────────────────────────────────────
+  const setLabel = (...content) => {
+    const text = getButton()?.querySelector('.btn-text');
+    if (!text) return;
+    if (defaultLabel === null) defaultLabel = text.textContent;
+    text.replaceChildren(...content);
+  };
+  const resetLabel = () => {
+    if (defaultLabel !== null) setLabel(defaultLabel);
+  };
+
+  // ── Sending state: inputs locked, button shows a running REC timecode ────
+  let stopTimecode = null;
+
+  const setSending = (on) => {
+    isSending = on;
+    form.classList.toggle('is-sending', on);
+    form.setAttribute('aria-busy', String(on));
+    fieldKeys.forEach((key) => { fields[key].readOnly = on; });
+    const button = getButton();
+    if (button) button.disabled = on;
+
+    if (!on) {
+      stopTimecode?.();
+      stopTimecode = null;
+      return;
+    }
+
+    const dot = document.createElement('span');
+    dot.className = 'rec-dot';
+    dot.textContent = '●';
+    const timecode = document.createElement('span');
+    timecode.className = 'rec-timecode';
+    timecode.textContent = formatTimecode(0);
+    setLabel(dot, ' Rec ', timecode);
+
+    const startedAt = performance.now();
+    const tick = () => {
+      timecode.textContent = formatTimecode(Math.floor((performance.now() - startedAt) / 1000 * TIMECODE_FPS));
+    };
+    gsap.ticker.add(tick);
+    stopTimecode = () => gsap.ticker.remove(tick);
+  };
+
+  // Resolves { ok: true } or { ok: false, fieldErrors: [key] }. Never throws: every
+  // failure becomes the error state, and the typed input is never touched.
+  const send = async () => {
+    const startedAt = performance.now();
+    let outcome;
+    try {
+      if (!FORMSPREE_ID) throw new Error('VITE_FORMSPREE_ID is not set');
+      const res = await fetch(FORMSPREE_ENDPOINT, {
+        method: 'POST',
+        headers: { Accept: 'application/json', 'Content-Type': 'application/json' },
+        body: JSON.stringify({
+          name: fields.name.value.trim(),
+          project: fields.project.value.trim(),
+          email: fields.email.value.trim(),
+          _gotcha: honeypot?.value ?? '',
+        }),
+      });
+      const body = await res.json().catch(() => ({}));
+      if (res.ok) {
+        outcome = { ok: true };
+      } else {
+        const fieldErrors = (body.errors ?? []).map((err) => err.field).filter((f) => fieldKeys.includes(f));
+        outcome = { ok: false, fieldErrors };
+        console.error('[contact] Formspree rejected the submission', res.status, body);
+      }
+    } catch (err) {
+      outcome = { ok: false, fieldErrors: [] };
+      console.error('[contact] Could not reach Formspree', err);
+    }
+    const remaining = MIN_SENDING_MS - (performance.now() - startedAt);
+    if (remaining > 0) await new Promise((resolve) => setTimeout(resolve, remaining));
+    return outcome;
+  };
+
+  // ── Success: the form turns into the confirmation, in place ──────────────
+  // One direction per swap, like a vertical pan: on success everything travels down
+  // (form out below, confirmation in from above); Send Another travels up.
+  // Hidden layers go inert so Tab can't reach inputs sitting under their mask
+  const showConfirmation = (on) => {
+    successState.classList.toggle('active', on);
+    successState.inert = !on;
+    sentenceMask.inert = on;
+    sendFooter.inert = on;
+  };
+
+  const playSuccess = () => {
+    isSwapping = true;
+    gsap.timeline({ onComplete: () => { isSwapping = false; } })
+      // The sentence sinks into its mask: an exit, so it accelerates away (power3.in)
+      .to(sentence, { y: '125%', duration: 0.45, ease: 'power3.in' })
+      .to(sendFooter, { clipPath: CLIP_AFTER, duration: 0.35, ease: 'power2.in' }, 0)
+      .add(() => {
+        setSending(false);
+        resetLabel();
+        form.reset();
+        showConfirmation(true);
+      })
+      // The confirmation is the payoff: a long expo tail so it lands, not snaps
+      .fromTo(successTitle, { y: '-125%' }, { y: '0%', duration: 0.9, ease: 'expo.out' })
+      .fromTo(successSubtitle, { clipPath: CLIP_BEFORE }, { clipPath: CLIP_SHOWN, duration: 0.6, ease: 'power4.out' }, '-=0.55')
+      .fromTo(againFooter, { clipPath: CLIP_BEFORE }, { clipPath: CLIP_SHOWN, duration: 0.5, ease: 'power3.out' }, '-=0.35');
+  };
+
+  // Send Another: the reverse swap, back to an empty sentence (reset on success)
+  const playSendAnother = () => {
+    if (isSwapping) return;
+    isSwapping = true;
+    gsap.timeline({ onComplete: () => { isSwapping = false; } })
+      .to(successTitle, { y: '-125%', duration: 0.4, ease: 'power3.in' })
+      .to([successSubtitle, againFooter], { clipPath: CLIP_AFTER, duration: 0.3, ease: 'power2.in' }, 0)
+      .add(() => showConfirmation(false))
+      // Quicker and snappier than the scroll reveal: the visitor asked for it, so answer fast
+      .to(sentence, { y: '0%', duration: 0.7, ease: 'power4.out' })
+      .fromTo(sendFooter, { clipPath: CLIP_BEFORE }, { clipPath: CLIP_SHOWN, duration: 0.5, ease: 'power3.out' }, '-=0.45')
+      .add(() => fields.name.focus({ preventScroll: true }));
+  };
+
+  successState.querySelector('#contact-again-btn')?.addEventListener('click', playSendAnother);
+
+  // ── Submit ────────────────────────────────────────────────────────────────
+  form.addEventListener('submit', async (e) => {
+    e.preventDefault();
+    if (isSending || isSwapping) return;
+
+    const invalidKeys = fieldKeys.filter(fieldIssue);
+    if (invalidKeys.length) {
+      flagFields(invalidKeys);
+      showValidation(invalidKeys.map(fieldIssue));
+      return;
+    }
+
+    fieldKeys.forEach((key) => setInvalid(key, false));
+    hideNote();
+    setSending(true);
+    const outcome = await send();
+
+    if (outcome.ok) {
+      playSuccess();
+      return;
+    }
+
+    setSending(false);
+    if (outcome.fieldErrors.length) {
+      // Formspree disagreed with a field our check passed (e.g. an email domain)
+      resetLabel();
+      flagFields(outcome.fieldErrors);
+      showValidation(outcome.fieldErrors.map((key) => FIELD_NOTES[key].invalid ?? FIELD_NOTES[key].empty));
+    } else {
+      setLabel('Retry Take');
+      showSignalLost();
+    }
+  });
 }

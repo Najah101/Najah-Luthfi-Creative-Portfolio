@@ -15,7 +15,7 @@ Screens and states it covers:
 - **Stills:** horizontal preview row.
 - **Stills View All:** infinite 2D draggable moodboard with inertia and filter pills.
 - **Contact runway:** horizontal pin-scroll from dark to Alabaster. Four typographic beats, a scroll-drawn accent wave, and word underlines.
-- **Contact:** split layout. On the left, a 2×2 grid of links with corner markers. On the right, the mad-libs sentence form, with a red radial wipe on submit.
+- **Contact:** split layout. On the left, a 2×2 grid of links with corner markers. On the right, the mad-libs sentence form. On success, the sentence slides down out of view and the confirmation drops in from above in its place, with a Send Another button that slides both back up.
 - **Custom cursor:** trails the native cursor and shows context labels (VIEW, DRAG, SEND…) and arrow states.
 - **Background:** full-screen WebGL "liquid mercury" shader behind everything.
 
@@ -38,7 +38,7 @@ Not covered yet (see PLAN.md): the About section (to be planned with Najah), for
 
 ## Colour usage
 
-- The red accent is for intent and emphasis: underlines, the accent wave, hover states, the close button and the submit wipe. It is never used for large fills, except the submit wipe as a deliberate climax.
+- The red accent is for intent and emphasis: underlines, the accent wave, hover states and the close button. It is never used for large fills.
 - Gold is rare: a highlight, not a second accent.
 - Frosted glass stays within the palette and is always tested against the real content behind it.
 

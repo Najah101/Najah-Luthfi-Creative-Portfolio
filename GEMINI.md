@@ -54,7 +54,7 @@ Single source of truth. Update this section before changing any shape in code.
 **Contact form → Formspree:**
 - Request: `POST https://formspree.io/f/${import.meta.env.VITE_FORMSPREE_ID}`, header `Accept: application/json`, JSON body `{ name, project, email, _gotcha }` (`_gotcha` is the honeypot, always empty for humans).
 - Client validation before sending: all three fields required, email format checked.
-- Success: HTTP 200 `{ ok: true }` → play the radial wipe.
+- Success: HTTP 200 `{ ok: true }` → the form swaps in place to the confirmation, with a "Send Another" button that brings back an empty form.
 - Error: 4xx/5xx `{ errors: [{ field?, message }] }`, or a network failure → error state (design pending, see PLAN.md). The typed input is never lost.
 - The form ID is public config, not a secret.
 
