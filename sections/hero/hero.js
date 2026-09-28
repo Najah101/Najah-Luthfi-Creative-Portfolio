@@ -90,7 +90,11 @@ export function initHero(containerId, lenis) {
 
   const animQueue = [
     { el: document.querySelector('.nav-links'), start: 0, duration: 0.25, y: -100 },
-    { el: document.querySelector('.hero-bottom-text'), start: 0, duration: 0.25, y: 150 }, // Move down instead of scale
+    // The wrapper only slides: opacity < 1 on it would make it a backdrop root and
+    // the buttons' frosted glass would cut out in one frame. Its children fade instead;
+    // opacity on the glass element itself fades the blur with it.
+    { el: document.querySelector('.hero-bottom-text'), start: 0, duration: 0.25, y: 150, opacity: null }, // Move down instead of scale
+    { el: document.querySelectorAll('.hero-bottom-text .industrial-btn, .hero-bottom-text .scroll-indicator'), start: 0, duration: 0.25 },
     { el: document.querySelector('.hero-subtitle'), start: 0, duration: 0.25, y: 150 }, // Move down instead of scale
     { el: document.querySelector('.hero-bottom-gradient'), start: 0, duration: 0.25, opacity: 0 },
     { el: layers[6].el, start: 0.02, duration: 0.3, scale: 3 }, // fore (removed blur for perf)
@@ -106,11 +110,12 @@ export function initHero(containerId, lenis) {
 
   animQueue.forEach(item => {
     if (item.el) {
-      const vars = { 
-        opacity: item.opacity !== undefined ? item.opacity : 0, 
-        ease: "power1.inOut", 
-        duration: item.duration 
+      const vars = {
+        ease: "power1.inOut",
+        duration: item.duration
       };
+      // Every item fades out unless it names a target; null leaves opacity alone
+      if (item.opacity !== null) vars.opacity = item.opacity !== undefined ? item.opacity : 0;
       if (item.scale !== undefined) vars.scale = item.scale;
       if (item.y !== undefined) vars.y = item.y;
       if (item.blur) vars.filter = `blur(${item.blur}px)`;
