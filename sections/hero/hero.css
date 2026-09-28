@@ -93,7 +93,9 @@
   color: var(--text-primary);
   font-family: var(--font-display);
   pointer-events: none;
-  will-change: transform, filter, opacity;
+  /* transform only: will-change filter/opacity makes this a backdrop root, so the
+     buttons' backdrop-filter would see nothing behind them and lose the glass */
+  will-change: transform;
 }
 
 .hero-name {
