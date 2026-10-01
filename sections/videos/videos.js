@@ -1,22 +1,25 @@
 import gsap from 'gsap';
 import { ScrollTrigger } from 'gsap/ScrollTrigger';
 
-import { projects } from '../../shared/content/projects.js';
+import { projects, projectDetailData } from '../../shared/content/projects.js';
+import { createProjectMedia, observeProjectVideos, bindHoverPreview } from '../../shared/media/video-playback.js';
 
 gsap.registerPlugin(ScrollTrigger);
 
 function createCarouselItem(project) {
   const item = document.createElement('div');
   item.className = 'video-item';
-  item.dataset.title = project.title;
-  item.dataset.duration = String(project.durationSec);
-  item.dataset.categories = project.categories.join(',');
+  Object.assign(item.dataset, projectDetailData(project));
   item.dataset.cursor = 'VIEW';
 
-  const placeholder = document.createElement('span');
-  placeholder.className = 'video-placeholder';
-  placeholder.textContent = `${project.title} Video`;
-  item.appendChild(placeholder);
+  if (project.videoUrl) {
+    item.appendChild(createProjectMedia(project));
+  } else {
+    const placeholder = document.createElement('span');
+    placeholder.className = 'video-placeholder';
+    placeholder.textContent = `${project.title} Video`;
+    item.appendChild(placeholder);
+  }
   return item;
 }
 
@@ -34,6 +37,9 @@ export function initVideos(lenis) {
   const featured = projects.filter(p => p.featured).slice(0, 5);
   const ordered = [...featured.slice(-2), ...featured.slice(0, -2)];
   track.replaceChildren(...ordered.map(createCarouselItem));
+  observeProjectVideos(track);
+  // Only the centre item can be hovered: the side items sit under the arrow zones.
+  bindHoverPreview(track, '.video-item');
 
   function updateNavZones() {
     const items = track.children;
