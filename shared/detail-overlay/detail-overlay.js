@@ -1,5 +1,6 @@
 import gsap from 'gsap';
 import { Flip } from 'gsap/Flip';
+import { loadFullCut, playFullCut, returnToPreview } from '../media/video-playback.js';
 
 gsap.registerPlugin(Flip);
 
@@ -13,12 +14,22 @@ export function initDetailOverlay() {
   const detailOverlayBg = document.querySelector('.detail-overlay-bg');
   const detailTitle = document.querySelector('.detail-title');
   const detailDuration = document.querySelector('.detail-duration-val');
+  const detailYear = document.querySelector('.detail-year-val');
+  const detailRole = document.querySelector('.detail-role-val');
   const detailSoftware = document.querySelector('.detail-software-val');
+  const detailDescription = document.querySelector('.detail-description');
 
   if (!detailOverlay || !detailVideoContainer) return;
 
   let activeGridItem = null;
   let activePlaceholder = null;
+  let activeVideo = null; // the <video> inside a project tile; null for stills
+
+  // Optional fields: an empty value hides its row (stills set none of them).
+  function fillOptional(el, value) {
+    el.textContent = value || '';
+    (el.closest('.detail-meta-item') || el).hidden = !value;
+  }
 
   function openDetailFromElement(item) {
     if (activeGridItem) return;
@@ -31,7 +42,13 @@ export function initDetailOverlay() {
     detailDuration.textContent = item.getAttribute('data-duration') === 'N/A'
       ? 'N/A'
       : ((item.getAttribute('data-duration') || '0') + 's');
-    detailSoftware.textContent = (item.getAttribute('data-categories') || '').replace(/,/g, ', ');
+    fillOptional(detailYear, item.dataset.year);
+    fillOptional(detailRole, item.dataset.role);
+    fillOptional(detailSoftware, item.dataset.tools);
+    fillOptional(detailDescription, item.dataset.description);
+
+    activeVideo = activePlaceholder.querySelector?.('video[data-full-src]') || null;
+    if (activeVideo) loadFullCut(activeVideo);
 
     if (activePlaceholder.tagName === 'IMG') {
       detailVideoContainer.style.aspectRatio = '3 / 4';
@@ -53,9 +70,7 @@ export function initDetailOverlay() {
       scale: true,
       zIndex: 1001,
       onComplete: () => {
-        if (activePlaceholder.tagName === 'VIDEO') {
-          activePlaceholder.controls = true;
-        }
+        if (activeVideo) playFullCut(activeVideo);
       }
     });
   }
@@ -69,9 +84,9 @@ export function initDetailOverlay() {
   function closeDetail() {
     if (!activeGridItem || !activePlaceholder) return;
 
-    if (activePlaceholder.tagName === 'VIDEO') {
-      activePlaceholder.controls = false;
-      activePlaceholder.pause();
+    if (activeVideo) {
+      activeVideo.controls = false;
+      activeVideo.pause();
     }
 
     // Freeze the container at its current size so the flight back isn't
@@ -94,6 +109,8 @@ export function initDetailOverlay() {
       onComplete: () => {
         activeGridItem.appendChild(activePlaceholder);
         gsap.set(activePlaceholder, { clearProps: 'all' });
+        // Back in its tile, so the observer measures where it actually landed.
+        if (activeVideo) returnToPreview(activeVideo);
 
         detailVideoContainer.style.width = '';
         detailVideoContainer.style.height = '';
@@ -102,6 +119,7 @@ export function initDetailOverlay() {
 
         activeGridItem = null;
         activePlaceholder = null;
+        activeVideo = null;
       }
     });
   }

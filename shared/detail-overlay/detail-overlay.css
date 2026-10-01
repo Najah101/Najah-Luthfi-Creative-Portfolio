@@ -44,6 +44,13 @@
   pointer-events: auto; /* Enable clicking the native video controls */
 }
 
+/* Rows a project leaves empty (and every optional row for stills).
+   `hidden` alone loses to the rows' display: flex. */
+.detail-meta-item[hidden],
+.detail-description[hidden] {
+  display: none;
+}
+
 .detail-info-container {
   flex: 0 0 30%;
   display: flex;

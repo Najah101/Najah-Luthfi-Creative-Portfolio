@@ -1,0 +1,44 @@
+/*
+  Project video tile: poster <img> with the video stacked on top
+  (built by createProjectMedia in video-playback.js). Same in the carousel,
+  the View All grid and the detail overlay.
+*/
+
+/* div + both classes outranks `.grid-item .video-placeholder` (display: flex),
+   which would otherwise un-stack the layers. */
+div.project-media.video-placeholder {
+  display: grid;
+  width: 100%;
+  height: 100%;
+  overflow: hidden;
+  background: var(--bg-primary);
+}
+
+/* LEARNED: overlay same-size layers with grid-area, not absolute positioning */
+.project-media > .project-media-poster,
+.project-media > video {
+  grid-area: 1 / 1;
+  display: block;
+  width: 100%;
+  height: 100%;
+  min-height: 0;
+  object-fit: cover;
+}
+
+.project-media-poster {
+  user-select: none;
+}
+
+/* The video stays clear until a frame is actually moving ('playing'), so a
+   slow buffer shows the poster, never black. Leaving: a slower ease-in
+   dissolve back to the still, like a cross-dissolve out of a shot. */
+.project-media > video {
+  opacity: 0;
+  transition: opacity 0.42s cubic-bezier(0.55, 0, 0.75, 0.25);
+}
+
+/* Arriving: a quick cut-like fade, so a hover answers immediately. */
+.project-media.is-playing > video {
+  opacity: 1;
+  transition: opacity 0.22s var(--ease-out-quart);
+}
