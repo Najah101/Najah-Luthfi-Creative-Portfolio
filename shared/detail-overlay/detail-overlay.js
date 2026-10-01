@@ -17,6 +17,7 @@ export function initDetailOverlay() {
   const detailYear = document.querySelector('.detail-year-val');
   const detailRole = document.querySelector('.detail-role-val');
   const detailSoftware = document.querySelector('.detail-software-val');
+  const detailInstagram = document.querySelector('.detail-instagram-val');
   const detailDescription = document.querySelector('.detail-description');
 
   if (!detailOverlay || !detailVideoContainer) return;
@@ -29,6 +30,36 @@ export function initDetailOverlay() {
   function fillOptional(el, value) {
     el.textContent = value || '';
     (el.closest('.detail-meta-item') || el).hidden = !value;
+  }
+
+  // 124000 → "124K". Compact reads like a social count, not an accounting figure.
+  const compactCount = new Intl.NumberFormat('en', { notation: 'compact', maximumFractionDigits: 1 });
+
+  // Views and/or a link to the post. Built with DOM APIs, never innerHTML:
+  // both values come from content data.
+  function fillInstagram(url, views) {
+    const row = detailInstagram.closest('.detail-meta-item');
+    row.hidden = !url && !views;
+    detailInstagram.replaceChildren();
+    if (row.hidden) return;
+
+    const label = views ? `${compactCount.format(Number(views))} views` : 'View post';
+    if (!url) {
+      detailInstagram.textContent = label;
+      return;
+    }
+    const link = document.createElement('a');
+    link.className = 'detail-instagram-link';
+    link.href = url;
+    link.target = '_blank';
+    link.rel = 'noopener noreferrer';
+    link.dataset.cursor = 'OPEN';
+    const arrow = document.createElement('span');
+    arrow.className = 'detail-instagram-arrow';
+    arrow.setAttribute('aria-hidden', 'true');
+    arrow.textContent = '↗';
+    link.append(`${label} `, arrow);
+    detailInstagram.replaceChildren(link);
   }
 
   function openDetailFromElement(item) {
@@ -46,6 +77,7 @@ export function initDetailOverlay() {
     fillOptional(detailRole, item.dataset.role);
     fillOptional(detailSoftware, item.dataset.tools);
     fillOptional(detailDescription, item.dataset.description);
+    fillInstagram(item.dataset.instagramUrl, item.dataset.instagramViews);
 
     activeVideo = activePlaceholder.querySelector?.('video[data-full-src]') || null;
     if (activeVideo) loadFullCut(activeVideo);
