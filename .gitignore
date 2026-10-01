@@ -23,3 +23,6 @@ dist-ssr
 *.sln
 *.sw?
 *.mp4
+
+# Encoded project videos (mirrored to R2) and the master-path record
+/media/
