@@ -62,79 +62,105 @@ export function initHero(containerId, lenis) {
     }
   }
 
-  function animate() {
-    requestAnimationFrame(animate);
+  function startParallax() {
+    let frame;
+    function animate() {
+      frame = requestAnimationFrame(animate);
 
-    currentX += (mouseX - currentX) * 0.05;
-    currentY += (mouseY - currentY) * 0.05;
+      currentX += (mouseX - currentX) * 0.05;
+      currentY += (mouseY - currentY) * 0.05;
 
-    layers.forEach(layer => {
-      const xPos = currentX * layer.speed * -40;
-      const yPos = currentY * layer.speed * -40;
-      gsap.set(layer.el, { x: xPos, y: yPos, force3D: true });
-    });
+      layers.forEach(layer => {
+        const xPos = currentX * layer.speed * -40;
+        const yPos = currentY * layer.speed * -40;
+        gsap.set(layer.el, { x: xPos, y: yPos, force3D: true });
+      });
+    }
+    animate();
+    return () => {
+      cancelAnimationFrame(frame);
+      currentX = currentY = 0;
+      gsap.set(layers.map(l => l.el), { x: 0, y: 0 });
+    };
   }
 
-  animate();
+  // The fly-through is rebuilt per motion preference; gsap.matchMedia reverts one
+  // build (tweens, pin, inline styles) and runs the other if the setting changes live.
+  let tl;
+  let reduceMotion = false;
 
-  // ScrollTrigger Fly-through Timeline
-  const tl = gsap.timeline({
-    scrollTrigger: {
-      trigger: "#hero-video-stack",
-      pin: true,
-      scrub: 1,
-      start: "top top",
-      end: "+=400%"
-    }
-  });
+  function buildFlyThrough(reduced) {
+    const timeline = gsap.timeline({
+      scrollTrigger: {
+        trigger: "#hero-video-stack",
+        pin: true,
+        scrub: 1,
+        start: "top top",
+        // Reduced motion keeps the pin (Works still starts where it ends) but drops
+        // to one screen: four screens of scroll with nothing moving is dead space.
+        end: reduced ? "+=100%" : "+=400%"
+      }
+    });
 
-  const animQueue = [
-    { el: document.querySelector('.nav-links'), start: 0, duration: 0.25, y: -100 },
-    // The wrapper only slides: opacity < 1 on it would make it a backdrop root and
-    // the buttons' frosted glass would cut out in one frame. Its children fade instead;
-    // opacity on the glass element itself fades the blur with it.
-    { el: document.querySelector('.hero-bottom-text'), start: 0, duration: 0.25, y: 150, opacity: null }, // Move down instead of scale
-    { el: document.querySelectorAll('.hero-bottom-text .industrial-btn, .hero-bottom-text .scroll-indicator'), start: 0, duration: 0.25 },
-    { el: document.querySelector('.hero-subtitle'), start: 0, duration: 0.25, y: 150 }, // Move down instead of scale
-    { el: document.querySelector('.hero-bottom-gradient'), start: 0, duration: 0.25, opacity: 0 },
-    { el: layers[6].el, start: 0.02, duration: 0.3, scale: 3 }, // fore (removed blur for perf)
-    { el: heroHitArea, start: 0.05, duration: 0.35, scale: 2.5 }, // Reduced blur
-    { el: layers[5].el, start: 0.10, duration: 0.4, scale: 2.5 }, // mid (removed blur)
-    { el: layers[4].el, start: 0.15, duration: 0.45, scale: 2.5 }, // main (removed blur)
-    { el: layers[3].el, start: 0.20, duration: 0.5, scale: 2 }, // distant (removed blur)
-    { el: layers[2].el, start: 0.25, duration: 0.55, scale: 1.5 }, // moon (removed blur)
-    { el: layers[1].el, start: 0.30, duration: 0.6, scale: 1.5 }, // stars (removed blur)
-    { el: document.getElementById('hero'), start: 0.60, duration: 0.4, opacity: 0, pointerEvents: 'none' }, // Fade out the entire hero section so the global interactive canvas is visible
-    { el: document.getElementById('videos'), start: 0.60, duration: 0.4, opacity: 1, pointerEvents: 'auto' } // Fade in videos section
-  ];
+    const animQueue = [
+      { el: document.querySelector('.nav-links'), start: 0, duration: 0.25, y: -100 },
+      // The wrapper only slides: opacity < 1 on it would make it a backdrop root and
+      // the buttons' frosted glass would cut out in one frame. Its children fade instead;
+      // opacity on the glass element itself fades the blur with it.
+      { el: document.querySelector('.hero-bottom-text'), start: 0, duration: 0.25, y: 150, opacity: null }, // Move down instead of scale
+      { el: document.querySelectorAll('.hero-bottom-text .industrial-btn, .hero-bottom-text .scroll-indicator'), start: 0, duration: 0.25 },
+      { el: document.querySelector('.hero-subtitle'), start: 0, duration: 0.25, y: 150 }, // Move down instead of scale
+      { el: document.querySelector('.hero-bottom-gradient'), start: 0, duration: 0.25, opacity: 0 },
+      { el: layers[6].el, start: 0.02, duration: 0.3, scale: 3 }, // fore (removed blur for perf)
+      { el: heroHitArea, start: 0.05, duration: 0.35, scale: 2.5 }, // Reduced blur
+      { el: layers[5].el, start: 0.10, duration: 0.4, scale: 2.5 }, // mid (removed blur)
+      { el: layers[4].el, start: 0.15, duration: 0.45, scale: 2.5 }, // main (removed blur)
+      { el: layers[3].el, start: 0.20, duration: 0.5, scale: 2 }, // distant (removed blur)
+      { el: layers[2].el, start: 0.25, duration: 0.55, scale: 1.5 }, // moon (removed blur)
+      { el: layers[1].el, start: 0.30, duration: 0.6, scale: 1.5 }, // stars (removed blur)
+      { el: document.getElementById('hero'), start: 0.60, duration: 0.4, opacity: 0, pointerEvents: 'none' }, // Fade out the entire hero section so the global interactive canvas is visible
+      { el: document.getElementById('videos'), start: 0.60, duration: 0.4, opacity: 1, pointerEvents: 'auto' } // Fade in videos section
+    ];
 
-  animQueue.forEach(item => {
-    if (item.el) {
-      const vars = {
-        ease: "power1.inOut",
-        duration: item.duration
-      };
-      // Every item fades out unless it names a target; null leaves opacity alone
-      if (item.opacity !== null) vars.opacity = item.opacity !== undefined ? item.opacity : 0;
-      if (item.scale !== undefined) vars.scale = item.scale;
-      if (item.y !== undefined) vars.y = item.y;
-      if (item.blur) vars.filter = `blur(${item.blur}px)`;
-      if (item.bgAlpha !== undefined) vars['--nav-bg-alpha'] = item.bgAlpha;
-      if (item.pointerEvents !== undefined) vars.pointerEvents = item.pointerEvents;
-      tl.to(item.el, vars, item.start);
-    }
+    animQueue.forEach(item => {
+      if (item.el) {
+        const vars = {
+          ease: "power1.inOut",
+          duration: item.duration
+        };
+        // Every item fades out unless it names a target; null leaves opacity alone
+        if (item.opacity !== null) vars.opacity = item.opacity !== undefined ? item.opacity : 0;
+        // Reduced motion: no zoom or slide (the vestibular triggers), only the crossfade
+        if (!reduced && item.scale !== undefined) vars.scale = item.scale;
+        if (!reduced && item.y !== undefined) vars.y = item.y;
+        if (item.blur) vars.filter = `blur(${item.blur}px)`;
+        if (item.bgAlpha !== undefined) vars['--nav-bg-alpha'] = item.bgAlpha;
+        if (item.pointerEvents !== undefined) vars.pointerEvents = item.pointerEvents;
+        if (Object.keys(vars).length > 2) timeline.to(item.el, vars, item.start);
+      }
+    });
+
+    return timeline;
+  }
+
+  const mm = gsap.matchMedia();
+  mm.add({ full: '(prefers-reduced-motion: no-preference)', reduced: '(prefers-reduced-motion: reduce)' }, (ctx) => {
+    reduceMotion = ctx.conditions.reduced;
+    tl = buildFlyThrough(reduceMotion);
+    if (!reduceMotion) return startParallax();
   });
 
   // Handle click-to-scroll for the indicator, Explore Works button, and Nav Works link
   const scrollIndicator = document.querySelector('.scroll-indicator');
   const exploreWorksBtn = document.querySelector('industrial-btn[href="#videos"]');
   const navWorksBtn = document.querySelector('.nav-links a[href="#videos"]');
-  
+
   const scrollToVideos = (e) => {
     e.preventDefault();
-    if (lenis && tl.scrollTrigger) {
-      // Scroll to the exact pixel position where the hero fly-through finishes, taking 3 seconds
-      lenis.scrollTo(tl.scrollTrigger.end, { duration: 3 });
+    if (lenis && tl && tl.scrollTrigger) {
+      // Scroll to the exact pixel position where the hero fly-through finishes:
+      // a 3 s glide, or an instant jump under reduced motion
+      lenis.scrollTo(tl.scrollTrigger.end, reduceMotion ? { immediate: true } : { duration: 3 });
     }
   };
 
@@ -144,7 +170,7 @@ export function initHero(containerId, lenis) {
 
   // Scroll rail landmarks (GEMINI.md contract): Works starts where the fly-through ends
   ScrollTrigger.addEventListener('refresh', () => {
-    if (!tl.scrollTrigger) return;
+    if (!tl || !tl.scrollTrigger) return;
     window.dispatchEvent(new CustomEvent('scrollMarks', {
       detail: { owner: 'hero', marks: [{ id: 'home', y: 0 }, { id: 'works', y: tl.scrollTrigger.end }] }
     }));
