@@ -66,6 +66,7 @@ export function projectDetailData(project) {
     title: project.title,
     duration: String(project.durationSec),
     categories: project.categories.join(','),
+    aspect: project.aspect,
   };
   if (project.year) data.year = String(project.year);
   if (project.role) data.role = project.role;

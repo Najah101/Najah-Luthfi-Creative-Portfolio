@@ -39,6 +39,21 @@
   aspect-ratio: 16 / 9;
 }
 
+/* 9:16 projects: the frame takes the viewport height and its own ratio, so the
+   shot is never cropped. A narrow frame under space-between would strand the
+   info column far away, so the pair sits together, offset to the left. */
+.project-detail-overlay.is-portrait .detail-content {
+  justify-content: flex-start;
+  gap: 7vw;
+  padding-left: 8vw;
+}
+
+.project-detail-overlay.is-portrait .detail-video-container {
+  flex: 0 0 auto;
+  height: 82vh;
+  aspect-ratio: 9 / 16;
+}
+
 .detail-video-container .video-placeholder {
   color: transparent; /* Hides the redundant text while expanded */
   pointer-events: auto; /* Enable clicking the native video controls */
