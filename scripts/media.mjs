@@ -1,0 +1,210 @@
+// Media pipeline for project videos (PLAN.md Phase 5).
+//
+//   npm run media:encode -- <id> "<source.mp4>" [--from <sec>] [--length <sec>] [--poster "<image>"]
+//   npm run media:poster -- <id> "<image>"      your own poster, no re-encode
+//   npm run media:poster -- <id> <sec>          a different frame from the master
+//   npm run media:upload -- [<id> ...]          (no ids = everything in media/videos)
+//
+// encode writes three files per project, named by its `id` in shared/content/projects.js:
+//   media/videos/<id>.mp4          full cut, opened in the detail overlay (sound)
+//   media/videos/<id>-preview.mp4  short silent loop the tiles play while on screen
+//   public/posters/<id>.webp       frame shown before and instead of playback
+// media/ is gitignored and mirrored to R2 by upload; posters are committed with the site.
+// media/sources.json remembers each id's master, so `media:poster <id> <sec>` can grab a frame.
+
+import { spawnSync } from 'node:child_process';
+import { existsSync, mkdirSync, readdirSync, readFileSync, statSync, writeFileSync } from 'node:fs';
+import path from 'node:path';
+
+const VIDEO_DIR = 'media/videos';
+const POSTER_DIR = 'public/posters';
+const SOURCES_FILE = 'media/sources.json';
+const BUCKET = process.env.R2_BUCKET || 'najah-luthfi-media';
+// Object names are stable (re-encoding overwrites them), so cache for a week rather
+// than forever: a re-cut reaches visitors without renaming every key.
+const CACHE_CONTROL = 'public, max-age=604800';
+
+// Long-side caps. The full cut matches the largest detail view (65% of a 1600px row on a
+// 2x screen ≈ 2080px, so 1080p); previews only fill a tile, at most 920 CSS px.
+const FULL_LONG_SIDE = 1920;
+const PREVIEW_LONG_SIDE = 1280;
+
+function fail(message) {
+  console.error(`\n${message}\n`);
+  process.exit(1);
+}
+
+function run(cmd, args, options = {}) {
+  const result = spawnSync(cmd, args, { stdio: 'inherit', ...options });
+  if (result.status !== 0) fail(`${cmd} failed (exit ${result.status ?? result.error?.message}).`);
+}
+
+function probe(file) {
+  const result = spawnSync('ffprobe', [
+    '-v', 'error', '-select_streams', 'v:0',
+    '-show_entries', 'stream=width,height:format=duration', '-of', 'json', file,
+  ], { encoding: 'utf8' });
+  if (result.status !== 0) fail(`ffprobe could not read ${file}`);
+  const info = JSON.parse(result.stdout);
+  return {
+    width: info.streams[0].width,
+    height: info.streams[0].height,
+    duration: Number(info.format.duration),
+  };
+}
+
+// Scale so the long side is at most `max` without upscaling; -2 keeps the other side even,
+// which yuv420p H.264 requires.
+const fitLongSide = (max) =>
+  `scale='if(gte(iw,ih),min(${max},iw),-2)':'if(gte(iw,ih),-2,min(${max},ih))'`;
+
+function readSources() {
+  return existsSync(SOURCES_FILE) ? JSON.parse(readFileSync(SOURCES_FILE, 'utf8')) : {};
+}
+
+function rememberSource(id, source) {
+  writeFileSync(SOURCES_FILE, JSON.stringify({ ...readSources(), [id]: source }, null, 2) + '\n');
+}
+
+function checkId(id) {
+  if (!/^[a-z0-9-]+$/.test(id)) fail(`"${id}" is not a slug. Use the project's id from projects.js.`);
+}
+
+// Either a frame `at` seconds into `source`, or Najah's own `image`. Both are fitted to the
+// same long side as the preview, so the poster sits exactly under the loop.
+function writePoster(id, { source, at, image }) {
+  mkdirSync(POSTER_DIR, { recursive: true });
+  const poster = path.join(POSTER_DIR, `${id}.webp`);
+  const input = image ? ['-i', image] : ['-ss', String(at), '-i', source];
+  run('ffmpeg', [
+    '-y', '-hide_banner', '-loglevel', 'warning', ...input,
+    '-frames:v', '1', '-vf', fitLongSide(PREVIEW_LONG_SIDE), '-c:v', 'libwebp', '-quality', '80', poster,
+  ]);
+  return poster;
+}
+
+function readStringFlag(args, name) {
+  const i = args.indexOf(`--${name}`);
+  if (i === -1) return null;
+  const value = args[i + 1];
+  if (!value) fail(`--${name} needs a value.`);
+  args.splice(i, 2);
+  return value;
+}
+
+function readFlag(args, name, fallback) {
+  const i = args.indexOf(`--${name}`);
+  if (i === -1) return fallback;
+  const value = Number(args[i + 1]);
+  if (!Number.isFinite(value) || value < 0) fail(`--${name} needs a number of seconds.`);
+  args.splice(i, 2);
+  return value;
+}
+
+const megabytes = (file) => {
+  const bytes = statSync(file).size;
+  return bytes < 1e6 ? `${Math.round(bytes / 1e3)} KB` : `${(bytes / 1e6).toFixed(1)} MB`;
+};
+
+function encode(args) {
+  const length = readFlag(args, 'length', 8);
+  const fromFlag = readFlag(args, 'from', null);
+  const posterImage = readStringFlag(args, 'poster');
+  const [id, source] = args;
+  if (!id || !source) fail('Usage: npm run media:encode -- <id> "<source.mp4>" [--from <sec>] [--length <sec>] [--poster "<image>"]');
+  checkId(id);
+  if (!existsSync(source)) fail(`Source not found: ${source}`);
+  if (posterImage && !existsSync(posterImage)) fail(`Poster image not found: ${posterImage}`);
+
+  mkdirSync(VIDEO_DIR, { recursive: true });
+  rememberSource(id, source);
+
+  const src = probe(source);
+  // Default to 10% in: openings are usually black or a title card.
+  const from = Math.min(fromFlag ?? src.duration * 0.1, Math.max(0, src.duration - length));
+  const full = path.join(VIDEO_DIR, `${id}.mp4`);
+  const preview = path.join(VIDEO_DIR, `${id}-preview.mp4`);
+
+  console.log(`\n→ full cut: ${full}`);
+  run('ffmpeg', [
+    '-y', '-hide_banner', '-loglevel', 'warning', '-stats', '-i', source,
+    '-map', '0:v:0', '-map', '0:a:0?', '-vf', fitLongSide(FULL_LONG_SIDE),
+    // CRF 20 keeps grain and gradients clean; the maxrate cap stops action-heavy shots
+    // from spiking past what a home connection streams without stalling.
+    '-c:v', 'libx264', '-preset', 'slow', '-crf', '20', '-maxrate', '8M', '-bufsize', '16M',
+    '-profile:v', 'high', '-pix_fmt', 'yuv420p',
+    '-c:a', 'aac', '-b:a', '160k',
+    // faststart moves the index to the front so playback starts before the download ends.
+    '-movflags', '+faststart', full,
+  ]);
+
+  console.log(`\n→ preview loop (${from.toFixed(1)}s + ${length}s): ${preview}`);
+  run('ffmpeg', [
+    '-y', '-hide_banner', '-loglevel', 'warning', '-stats',
+    '-ss', String(from), '-t', String(length), '-i', source,
+    '-map', '0:v:0', '-an', '-vf', fitLongSide(PREVIEW_LONG_SIDE),
+    // Tiles are small and muted, and up to ~16 play at once in View All, so trade detail
+    // for a light decode and download.
+    '-c:v', 'libx264', '-preset', 'slow', '-crf', '27', '-maxrate', '3M', '-bufsize', '6M',
+    '-profile:v', 'high', '-pix_fmt', 'yuv420p', '-movflags', '+faststart', preview,
+  ]);
+
+  console.log(`\n→ poster${posterImage ? ` from ${posterImage}` : ''}`);
+  // Default: the frame the preview opens on, so poster → playback doesn't jump.
+  const poster = writePoster(id, posterImage ? { image: posterImage } : { source, at: from });
+
+  const aspect = src.width >= src.height ? '16:9' : '9:16';
+  console.log(`
+Done: full ${megabytes(full)}, preview ${megabytes(preview)}, poster ${megabytes(poster)}.
+
+Set these on '${id}' in shared/content/projects.js:
+  durationSec: ${Math.round(src.duration)}, aspect: '${aspect}',
+  videoUrl: 'videos/${id}.mp4', previewUrl: 'videos/${id}-preview.mp4', posterUrl: '/posters/${id}.webp'
+
+Then: npm run media:upload -- ${id}
+`);
+}
+
+function poster(args) {
+  const [id, choice] = args;
+  if (!id || choice === undefined) fail('Usage: npm run media:poster -- <id> "<image>" | <seconds>');
+  checkId(id);
+
+  let file;
+  if (existsSync(choice)) {
+    file = writePoster(id, { image: choice });
+  } else if (Number.isFinite(Number(choice))) {
+    const source = readSources()[id];
+    if (!source || !existsSync(source)) fail(`No master on record for "${id}". Run media:encode for it first.`);
+    file = writePoster(id, { source, at: Number(choice) });
+  } else {
+    fail(`"${choice}" is neither an image file nor a number of seconds.`);
+  }
+  console.log(`\nPoster written: ${file} (${megabytes(file)}). Commit it; posterUrl stays '/posters/${id}.webp'.\n`);
+}
+
+function upload(ids) {
+  if (!existsSync(VIDEO_DIR)) fail(`Nothing to upload: ${VIDEO_DIR} doesn't exist. Run media:encode first.`);
+  const files = readdirSync(VIDEO_DIR)
+    .filter(f => f.endsWith('.mp4'))
+    .filter(f => ids.length === 0 || ids.includes(f.replace(/(-preview)?\.mp4$/, '')));
+  if (files.length === 0) fail(`No encoded files in ${VIDEO_DIR} for: ${ids.join(', ')}`);
+
+  for (const file of files) {
+    const key = `videos/${file}`;
+    console.log(`\n→ ${BUCKET}/${key} (${megabytes(path.join(VIDEO_DIR, file))})`);
+    // shell: true so Windows resolves npx.cmd; every argument is a slug path, no spaces.
+    run('npx', [
+      '--yes', 'wrangler@4', 'r2', 'object', 'put', `${BUCKET}/${key}`,
+      '--file', `${VIDEO_DIR}/${file}`, '--remote',
+      '--content-type', 'video/mp4', '--cache-control', `"${CACHE_CONTROL}"`,
+    ], { shell: true });
+  }
+  console.log(`\nUploaded ${files.length} file(s) to ${BUCKET}.`);
+}
+
+const [command, ...args] = process.argv.slice(2);
+if (command === 'encode') encode(args);
+else if (command === 'poster') poster(args);
+else if (command === 'upload') upload(args);
+else fail('Usage: node scripts/media.mjs encode|poster|upload ...');
