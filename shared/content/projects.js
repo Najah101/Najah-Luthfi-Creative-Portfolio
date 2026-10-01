@@ -1,26 +1,43 @@
 // Video projects: single source for the videos carousel and the View All grid.
 // Shape is defined in GEMINI.md → API / data contract → Project.
 // Placeholder entries until PLAN.md Phase 7 (real content); null = not supplied yet.
+// To add a video: npm run media:encode -- <id> "works/<master>.mp4", paste the
+// printed values into its entry, fill in the words, then npm run media:upload -- <id>.
 
 export const projects = [
-  { id: 'su-leaf',    title: 'SU Leaf',    year: null, durationSec: 120, categories: ['University', 'Commercial'], aspect: '16:9', featured: true,  videoUrl: 'works/SU Leaf Final.mp4', posterUrl: null },
-  { id: 'project-2',  title: 'Project 2',  year: null, durationSec: 45,  categories: ['Cafe', 'Cinematic'],        aspect: '9:16', featured: true,  videoUrl: null, posterUrl: null },
-  { id: 'project-3',  title: 'Project 3',  year: null, durationSec: 15,  categories: ['Shortform'],                aspect: '16:9', featured: true,  videoUrl: null, posterUrl: null },
-  { id: 'project-4',  title: 'Project 4',  year: null, durationSec: 240, categories: ['Clothing', 'Commercial'],   aspect: '16:9', featured: true,  videoUrl: null, posterUrl: null },
-  { id: 'project-5',  title: 'Project 5',  year: null, durationSec: 90,  categories: ['University'],               aspect: '16:9', featured: true,  videoUrl: null, posterUrl: null },
-  { id: 'project-6',  title: 'Project 6',  year: null, durationSec: 35,  categories: ['Cinematic'],                aspect: '16:9', featured: false, videoUrl: null, posterUrl: null },
-  { id: 'project-7',  title: 'Project 7',  year: null, durationSec: 15,  categories: ['Shortform', 'Cafe'],        aspect: '9:16', featured: false, videoUrl: null, posterUrl: null },
-  { id: 'project-8',  title: 'Project 8',  year: null, durationSec: 60,  categories: ['Commercial'],               aspect: '16:9', featured: false, videoUrl: null, posterUrl: null },
-  { id: 'project-9',  title: 'Project 9',  year: null, durationSec: 110, categories: ['Clothing'],                 aspect: '9:16', featured: false, videoUrl: null, posterUrl: null },
-  { id: 'project-10', title: 'Project 10', year: null, durationSec: 180, categories: ['University', 'Cinematic'],  aspect: '16:9', featured: false, videoUrl: null, posterUrl: null },
-  { id: 'project-11', title: 'Project 11', year: null, durationSec: 25,  categories: ['Commercial', 'Cafe'],       aspect: '16:9', featured: false, videoUrl: null, posterUrl: null },
-  { id: 'project-12', title: 'Project 12', year: null, durationSec: 10,  categories: ['Shortform'],                aspect: '9:16', featured: false, videoUrl: null, posterUrl: null },
-  { id: 'project-13', title: 'Project 13', year: null, durationSec: 300, categories: ['Cinematic', 'Clothing'],    aspect: '16:9', featured: false, videoUrl: null, posterUrl: null },
-  { id: 'project-14', title: 'Project 14', year: null, durationSec: 55,  categories: ['Cafe'],                     aspect: '16:9', featured: false, videoUrl: null, posterUrl: null },
-  { id: 'project-15', title: 'Project 15', year: null, durationSec: 20,  categories: ['University', 'Shortform'],  aspect: '9:16', featured: false, videoUrl: null, posterUrl: null },
-  { id: 'project-16', title: 'Project 16', year: null, durationSec: 75,  categories: ['Commercial'],               aspect: '16:9', featured: false, videoUrl: null, posterUrl: null },
-  { id: 'project-17', title: 'Project 17', year: null, durationSec: 95,  categories: ['Clothing'],                 aspect: '16:9', featured: false, videoUrl: null, posterUrl: null },
-  { id: 'project-18', title: 'Project 18', year: null, durationSec: 40,  categories: ['Cafe', 'Shortform'],        aspect: '16:9', featured: false, videoUrl: null, posterUrl: null },
-  { id: 'project-19', title: 'Project 19', year: null, durationSec: 210, categories: ['Cinematic'],                aspect: '9:16', featured: false, videoUrl: null, posterUrl: null },
-  { id: 'project-20', title: 'Project 20', year: null, durationSec: 150, categories: ['University', 'Commercial'], aspect: '16:9', featured: false, videoUrl: null, posterUrl: null },
+  { id: 'su-leaf',    title: 'SU Leaf',    year: null, role: null, tools: [], description: null, durationSec: 60,  categories: ['University', 'Commercial'], aspect: '16:9', featured: true,  videoUrl: 'videos/su-leaf.mp4', previewUrl: 'videos/su-leaf-preview.mp4', posterUrl: '/posters/su-leaf.webp' },
+  { id: 'project-2',  title: 'Project 2',  year: null, role: null, tools: [], description: null, durationSec: 45,  categories: ['Cafe', 'Cinematic'],        aspect: '9:16', featured: true,  videoUrl: null, previewUrl: null, posterUrl: null },
+  { id: 'project-3',  title: 'Project 3',  year: null, role: null, tools: [], description: null, durationSec: 15,  categories: ['Shortform'],                aspect: '16:9', featured: true,  videoUrl: null, previewUrl: null, posterUrl: null },
+  { id: 'project-4',  title: 'Project 4',  year: null, role: null, tools: [], description: null, durationSec: 240, categories: ['Clothing', 'Commercial'],   aspect: '16:9', featured: true,  videoUrl: null, previewUrl: null, posterUrl: null },
+  { id: 'project-5',  title: 'Project 5',  year: null, role: null, tools: [], description: null, durationSec: 90,  categories: ['University'],               aspect: '16:9', featured: true,  videoUrl: null, previewUrl: null, posterUrl: null },
+  { id: 'project-6',  title: 'Project 6',  year: null, role: null, tools: [], description: null, durationSec: 35,  categories: ['Cinematic'],                aspect: '16:9', featured: false, videoUrl: null, previewUrl: null, posterUrl: null },
+  { id: 'project-7',  title: 'Project 7',  year: null, role: null, tools: [], description: null, durationSec: 15,  categories: ['Shortform', 'Cafe'],        aspect: '9:16', featured: false, videoUrl: null, previewUrl: null, posterUrl: null },
+  { id: 'project-8',  title: 'Project 8',  year: null, role: null, tools: [], description: null, durationSec: 60,  categories: ['Commercial'],               aspect: '16:9', featured: false, videoUrl: null, previewUrl: null, posterUrl: null },
+  { id: 'project-9',  title: 'Project 9',  year: null, role: null, tools: [], description: null, durationSec: 110, categories: ['Clothing'],                 aspect: '9:16', featured: false, videoUrl: null, previewUrl: null, posterUrl: null },
+  { id: 'project-10', title: 'Project 10', year: null, role: null, tools: [], description: null, durationSec: 180, categories: ['University', 'Cinematic'],  aspect: '16:9', featured: false, videoUrl: null, previewUrl: null, posterUrl: null },
+  { id: 'project-11', title: 'Project 11', year: null, role: null, tools: [], description: null, durationSec: 25,  categories: ['Commercial', 'Cafe'],       aspect: '16:9', featured: false, videoUrl: null, previewUrl: null, posterUrl: null },
+  { id: 'project-12', title: 'Project 12', year: null, role: null, tools: [], description: null, durationSec: 10,  categories: ['Shortform'],                aspect: '9:16', featured: false, videoUrl: null, previewUrl: null, posterUrl: null },
+  { id: 'project-13', title: 'Project 13', year: null, role: null, tools: [], description: null, durationSec: 300, categories: ['Cinematic', 'Clothing'],    aspect: '16:9', featured: false, videoUrl: null, previewUrl: null, posterUrl: null },
+  { id: 'project-14', title: 'Project 14', year: null, role: null, tools: [], description: null, durationSec: 55,  categories: ['Cafe'],                     aspect: '16:9', featured: false, videoUrl: null, previewUrl: null, posterUrl: null },
+  { id: 'project-15', title: 'Project 15', year: null, role: null, tools: [], description: null, durationSec: 20,  categories: ['University', 'Shortform'],  aspect: '9:16', featured: false, videoUrl: null, previewUrl: null, posterUrl: null },
+  { id: 'project-16', title: 'Project 16', year: null, role: null, tools: [], description: null, durationSec: 75,  categories: ['Commercial'],               aspect: '16:9', featured: false, videoUrl: null, previewUrl: null, posterUrl: null },
+  { id: 'project-17', title: 'Project 17', year: null, role: null, tools: [], description: null, durationSec: 95,  categories: ['Clothing'],                 aspect: '16:9', featured: false, videoUrl: null, previewUrl: null, posterUrl: null },
+  { id: 'project-18', title: 'Project 18', year: null, role: null, tools: [], description: null, durationSec: 40,  categories: ['Cafe', 'Shortform'],        aspect: '16:9', featured: false, videoUrl: null, previewUrl: null, posterUrl: null },
+  { id: 'project-19', title: 'Project 19', year: null, role: null, tools: [], description: null, durationSec: 210, categories: ['Cinematic'],                aspect: '9:16', featured: false, videoUrl: null, previewUrl: null, posterUrl: null },
+  { id: 'project-20', title: 'Project 20', year: null, role: null, tools: [], description: null, durationSec: 150, categories: ['University', 'Commercial'], aspect: '16:9', featured: false, videoUrl: null, previewUrl: null, posterUrl: null },
 ];
+
+// The data-* values a video tile carries for the detail overlay (GEMINI.md →
+// open-video-detail). Empty fields are left out so the overlay hides their rows.
+export function projectDetailData(project) {
+  const data = {
+    title: project.title,
+    duration: String(project.durationSec),
+    categories: project.categories.join(','),
+  };
+  if (project.year) data.year = String(project.year);
+  if (project.role) data.role = project.role;
+  if (project.tools.length) data.tools = project.tools.join(', ');
+  if (project.description) data.description = project.description;
+  return data;
+}

@@ -1,0 +1,212 @@
+// Project video tiles and the rules for when they load and play. Shared by the
+// videos carousel, the View All grid and the detail overlay so all three behave
+// the same.
+//
+// A tile is a poster until hovered, then plays its short muted preview loop.
+// While on screen the loop is primed (metadata only) so a hover starts at once;
+// off screen it drops its source after a grace period, freeing the decoder and
+// buffer without refetching on a quick pan back. The detail overlay swaps the
+// same element to the full cut with sound, then hands it back on close.
+//
+// Markup: div.video-placeholder.project-media > img.project-media-poster + video.
+// The poster is an <img> under the video, not the video's poster attribute, so
+// the loop can crossfade in (`.is-playing`, see the CSS beside each section).
+
+// R2 custom domain in production; the gitignored local media/ folder in dev
+// (Vite's dev server serves the project root, the build does not copy it, so a
+// production build needs VITE_MEDIA_BASE_URL set in Netlify).
+const MEDIA_BASE = (import.meta.env.VITE_MEDIA_BASE_URL || '/media').replace(/\/+$/, '');
+
+// Long enough to cover the View All pan coasting a tile out and back, short
+// enough that a closed overlay's videos are gone before the next section loads.
+const UNLOAD_DELAY_MS = 4000;
+
+const reduceMotion = window.matchMedia('(prefers-reduced-motion: reduce)');
+const unloadTimers = new WeakMap();
+
+export function mediaUrl(key) {
+  return key ? `${MEDIA_BASE}/${key}` : null;
+}
+
+// Tiles are cloned for the View All grid, so everything is set as attributes
+// (LEARNED: cloneNode copies attributes, not properties). Listeners would be
+// lost too, which is why every handler below is delegated.
+export function createProjectMedia(project) {
+  const media = document.createElement('div');
+  media.className = 'video-placeholder project-media';
+
+  if (project.posterUrl) {
+    const poster = document.createElement('img');
+    poster.className = 'project-media-poster';
+    poster.setAttribute('src', project.posterUrl);
+    poster.setAttribute('alt', '');
+    poster.setAttribute('decoding', 'async');
+    poster.setAttribute('draggable', 'false');
+    media.appendChild(poster);
+  }
+
+  const video = document.createElement('video');
+  video.setAttribute('muted', '');
+  video.setAttribute('loop', '');
+  video.setAttribute('playsinline', '');
+  video.setAttribute('preload', 'none');
+  video.setAttribute('aria-label', project.title);
+  video.dataset.previewSrc = mediaUrl(project.previewUrl || project.videoUrl);
+  video.dataset.fullSrc = mediaUrl(project.videoUrl);
+  media.appendChild(video);
+  return media;
+}
+
+const isFull = (video) => video.dataset.playback === 'full';
+
+function cancelUnload(video) {
+  clearTimeout(unloadTimers.get(video));
+  unloadTimers.delete(video);
+}
+
+function unload(video) {
+  cancelUnload(video);
+  if (!video.hasAttribute('src')) return;
+  video.pause();
+  // Removing src alone keeps the decoder and buffer; load() resets the
+  // element to empty, which releases them ('emptied' brings the poster back).
+  video.removeAttribute('src');
+  video.load();
+}
+
+function setSource(video, src, preload) {
+  video.preload = preload;
+  if (video.getAttribute('src') !== src) video.src = src;
+}
+
+// On screen: fetch only the header and first frames, so a hover plays at once.
+// Under reduced motion hover never plays, so nothing is fetched.
+function prime(video) {
+  cancelUnload(video);
+  if (!reduceMotion.matches) setSource(video, video.dataset.previewSrc, 'metadata');
+}
+
+function scheduleUnload(video) {
+  video.pause();
+  if (!unloadTimers.has(video)) {
+    unloadTimers.set(video, setTimeout(() => unload(video), UNLOAD_DELAY_MS));
+  }
+}
+
+function playMuted(video) {
+  // The property, not just the attribute: a muted attribute added after
+  // createElement doesn't mute, and unmuted autoplay is blocked.
+  video.muted = true;
+  // A refused play (battery saver, autoplay off) just leaves the poster up.
+  video.play().catch(() => {});
+}
+
+// Root is the viewport with no margin: the closed View All sits just below
+// the fold, so any bottom margin would prime its first row unseen.
+// Transformed and overflow-clipped ancestors (carousel, pan canvas) are
+// accounted for by the observer itself.
+const observer = new IntersectionObserver((entries) => {
+  for (const entry of entries) {
+    if (isFull(entry.target)) continue;
+    if (entry.isIntersecting) prime(entry.target);
+    else scheduleUnload(entry.target);
+  }
+});
+
+const projectVideosIn = (root) => root.querySelectorAll('video[data-preview-src]');
+
+export function observeProjectVideos(root) {
+  projectVideosIn(root).forEach(video => observer.observe(video));
+}
+
+// For tiles leaving the DOM: stop watching them and free their media now.
+export function releaseProjectVideos(root) {
+  projectVideosIn(root).forEach(video => {
+    observer.unobserve(video);
+    unload(video);
+  });
+}
+
+// One pair of delegated listeners per container covers every tile in it,
+// including grid clones made later. pointerover/out bubble, and relatedTarget
+// filters out moves between a tile's own children.
+export function bindHoverPreview(container, itemSelector) {
+  const videoOf = (e) => {
+    const item = e.target.closest(itemSelector);
+    if (!item || item.contains(e.relatedTarget)) return null;
+    const video = item.querySelector('video[data-preview-src]');
+    return video && !isFull(video) ? video : null;
+  };
+
+  container.addEventListener('pointerover', (e) => {
+    const video = videoOf(e);
+    if (!video || reduceMotion.matches) return;
+    setSource(video, video.dataset.previewSrc, 'auto');
+    playMuted(video);
+  });
+
+  container.addEventListener('pointerout', (e) => {
+    const video = videoOf(e);
+    if (!video) return;
+    video.pause();
+    // Back to the loop's first frame (the default poster frame) and fade the
+    // poster back over it, so the tile settles on its still.
+    video.currentTime = 0;
+    video.parentElement.classList.remove('is-playing');
+  });
+}
+
+// Media events don't bubble but they do capture, so one document listener
+// sees every tile, clones included. The poster stays up until a frame is
+// actually moving, so a slow buffer never shows black.
+document.addEventListener('playing', (e) => {
+  if (e.target.dataset?.previewSrc) e.target.parentElement.classList.add('is-playing');
+}, true);
+document.addEventListener('emptied', (e) => {
+  if (e.target.dataset?.previewSrc) e.target.parentElement.classList.remove('is-playing');
+}, true);
+
+// Detail overlay, as the flight starts: switch to the full cut. The poster
+// covers the frame while it buffers, so the source changes before the flight
+// lands rather than after.
+export function loadFullCut(video) {
+  cancelUnload(video);
+  video.dataset.playback = 'full';
+  video.pause();
+  video.loop = false;
+  setSource(video, video.dataset.fullSrc, 'auto');
+}
+
+// Detail overlay, once landed: sound on. The click that opened it counts as
+// the user gesture; if the browser still refuses, play muted with controls up.
+export function playFullCut(video) {
+  video.controls = true;
+  video.muted = false;
+  video.play().catch(() => playMuted(video));
+}
+
+// Detail overlay, once the element is back in its tile.
+export function returnToPreview(video) {
+  video.controls = false;
+  video.loop = true;
+  delete video.dataset.playback;
+  if (video.dataset.previewSrc !== video.dataset.fullSrc) unload(video);
+  else {
+    video.pause();
+    video.currentTime = 0;
+    video.parentElement.classList.remove('is-playing');
+  }
+  // Observing again fires a fresh entry, so the tile re-primes only if it's
+  // actually on screen where it landed.
+  observer.unobserve(video);
+  observer.observe(video);
+}
+
+// Turning reduced motion on mid-visit stops every preview where it stands.
+reduceMotion.addEventListener('change', () => {
+  document.querySelectorAll('video[data-preview-src]').forEach(video => {
+    if (isFull(video)) return;
+    if (reduceMotion.matches) unload(video);
+    else { observer.unobserve(video); observer.observe(video); }
+  });
+});
