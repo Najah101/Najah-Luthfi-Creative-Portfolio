@@ -183,3 +183,4 @@ LEARNED: [2026-09-28] `will-change: filter` or `opacity` (as well as a real filt
 2026-10-01 | opus | add-video: Pizza Night (pizza-night, 68 s, 9:16) | committed, not published
 2026-10-01 | opus | add-video: Bishop Gate Open Day (bishop-gate-open-day, 276 s, 9:16) | committed, not published
 2026-10-01 | opus | Detail overlay frames 9:16 videos portrait (82vh tall, own ratio, info column beside it) instead of cropping them into 16:9; Flip animates the box not the scale so the shot never stretches in flight. SHARED: detail-overlay.js/.css, projectDetailData. CONTRACT: open-video-detail gains optional data-aspect. View layer touched by Opus | done, build passes; Najah to check the open/close flight in dev
+2026-10-01 | opus | Detail view shows duration as "1m 5s" (was "65s"), via formatDuration() in detail-overlay.js. add-video skill reads the year from the file's creation date when Najah gives none, flagged as a guess | done, build passes
