@@ -1,6 +1,6 @@
 ---
 name: add-video
-description: Add one of Najah's videos to the portfolio, or publish the batch. Use when Najah pastes a video file path (usually in works/) with details such as title, description, year, role, software, categories, Instagram link or views; says "add video", "new video", "next video" or "update <video>"; or says "publish" / "publish videos". Encodes it, writes its projects.js entry, checks the build and commits. Publishing uploads pending files to R2 and pushes.
+description: Add one of Najah's videos to the portfolio, or publish the batch. Use when Najah pastes a video file path (usually in works/) with details such as title, a rough description, year, role, software, categories, Instagram link or views; says "add video", "new video", "next video" or "update <video>"; or says "publish" / "publish videos". Encodes it, turns the rough description into clean, unslopped copy, writes its projects.js entry, checks the build and commits. Publishing uploads pending files to R2 and pushes.
 ---
 
 # Add a video to the portfolio
@@ -22,7 +22,7 @@ Only these files change per video: `shared/content/projects.js`, `public/posters
 | `year` | number \| null | |
 | `role` | string \| null | What Najah did: `'Director, Editor'`. |
 | `tools` | string[] | Software, full product names: `'Premiere Pro'`, `'DaVinci Resolve'`, `'After Effects'`. |
-| `description` | string \| null | Najah's words. 1–2 sentences, ~240 chars max. |
+| `description` | string \| null | Najah types it rough; you write the final text (step 2a). 1–2 sentences, ~240 chars max. |
 | `categories` | string[] | Only the View All filters (step 2). |
 | `featured` | boolean | Default `false` unless Najah says carousel/featured. |
 | `instagramUrl` | string \| null | Post or reel URL. Drop tracking params (`?igsh=…`, `?utm_…`). |
@@ -35,9 +35,26 @@ Anything not given stays `null` / `[]`; the detail view hides empty rows. Don't 
 
 1. `ffprobe -v error -show_entries format=duration -of csv=p=0 "<path>"` reads the file. If it fails, stop and say so.
 2. **Categories:** read the current filters from `index.html` (`#view-all-works` `.filter-pill[data-filter]`, today: University, Commercial, Cafe, Shortform, Cinematic, Clothing). Match case-insensitively to those spellings. A category not on the list → ask Najah: pick an existing one, or flag that a new pill is needed (view layer).
-3. **Description** over ~240 chars or over 2 sentences → propose a trimmed version that keeps Najah's words and wait for a yes. Never rewrite their voice silently. Fix only obvious typos, and say which.
+3. **Description:** write it per step 2a.
 4. **Instagram URL** must match `https://www.instagram.com/(p|reel|reels)/<code>/`. Otherwise ask.
 5. **Featured:** count `featured: true` in `projects.js`. Only the first 5 fill the carousel; if this would be the 6th or later, say so and ask which one it should replace.
+
+### 2a. Write the description
+
+Najah types the description loosely, in their own words: typos, missing punctuation, notes rather than sentences. Turn it into the final copy for the detail view.
+
+1. **Keep the facts, add none.** Use only what Najah said: who it was for, what it is, what was done, where, the result. Never invent clients, numbers, awards, gear, intentions or feelings. If something is unclear (a name, a place, who did what), ask instead of guessing.
+2. **Fix the language.** Correct grammar, spelling and punctuation. Use British English, which the rest of the site uses ("colour", "organise"). Keep Najah's word choices and point of view: first person only if Najah wrote in first person, otherwise write about the piece. Keep proper names exactly as given.
+3. **Fit the space.** 1–2 sentences, about 240 characters at most. If the notes hold more, keep the most specific facts and tell Najah what was left out.
+4. **Unslop it.** Read `~/.claude/skills/unslop/SKILL.md` (Najah's user skill) and apply every rule to the description. The ones that matter most for portfolio copy:
+   - no em dashes (use periods or commas),
+   - none of the AI vocabulary ("showcase", "vibrant", "testament", "captivating", "seamless", "elevate"),
+   - no "-ing" tails ("…, highlighting the brand's spirit"),
+   - no "not just X, but Y", and no forced groups of three,
+   - say what the film shows or did, not how it feels.
+
+   If that file is missing, apply the rules above and say so in the report.
+5. **Show it.** Print the final description in the report next to Najah's original. Commit it as written. If Najah wants changes, edit the entry and make a new `chore(content): update <title> video` commit rather than amending.
 
 ### 3. Pick the id
 
@@ -103,6 +120,7 @@ Append one line to `progress.md` with the Edit tool: `YYYY-MM-DD | opus | add-vi
 
 Reply briefly:
 - id, duration, aspect, loop start, file sizes
+- the description: Najah's original, then the final text
 - fields left empty (so Najah can send them later)
 - videos waiting to publish: `npm run -s media:upload -- --pending --dry-run`
 - custom poster later: `npm run media:poster -- <id> "<image>"` (JPG/PNG/TIFF), or `<seconds>` for another frame
