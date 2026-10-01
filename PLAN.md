@@ -25,7 +25,7 @@ Propose first, build after approval, in the same style.
 - [x] Wire `videoUrl`/`previewUrl`/`posterUrl` from `/shared/content/`: hover plays the loop, primed only on screen, unloaded off-screen; detail plays the full cut with Year/Role/Software/description from data
 - [ ] Najah: check hover + detail in the dev run (SU Leaf)
 - [ ] Najah: R2 bucket (`najah-luthfi-media`) + custom domain on Cloudflare DNS, `npx wrangler login`, `npm run media:upload -- su-leaf`, then `VITE_MEDIA_BASE_URL=https://<domain>` in Netlify env vars
-- [ ] Encode and upload the remaining videos as they arrive (with Phase 7)
+- [ ] Encode and upload the remaining videos as they arrive (with Phase 7), through the `add-video` skill (`.claude/skills/add-video/`): paste a path + details per video; say "publish" to upload pending files and push
 
 ## Phase 6: About section "Final Cut" [G, O for content data] (planned with Najah 2026-09-26; BUILD NEXT, before any other open phase)
 
