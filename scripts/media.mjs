@@ -4,6 +4,7 @@
 //   npm run media:poster -- <id> "<image>"      your own poster, no re-encode
 //   npm run media:poster -- <id> <sec>          a different frame from the master
 //   npm run media:upload -- [<id> ...]          (no ids = everything in media/videos)
+//   npm run media:upload -- --pending [--dry-run]   only new or re-encoded files (the publish step)
 //
 // encode writes three files per project, named by its `id` in shared/content/projects.js:
 //   media/videos/<id>.mp4          full cut, opened in the detail overlay (sound)
@@ -19,6 +20,7 @@ import path from 'node:path';
 const VIDEO_DIR = 'media/videos';
 const POSTER_DIR = 'public/posters';
 const SOURCES_FILE = 'media/sources.json';
+const UPLOADED_FILE = 'media/uploaded.json'; // file name → upload time, for --pending
 const BUCKET = process.env.R2_BUCKET || 'najah-luthfi-media';
 // Object names are stable (re-encoding overwrites them), so cache for a week rather
 // than forever: a re-cut reaches visitors without renaming every key.
@@ -183,12 +185,35 @@ function poster(args) {
   console.log(`\nPoster written: ${file} (${megabytes(file)}). Commit it; posterUrl stays '/posters/${id}.webp'.\n`);
 }
 
-function upload(ids) {
+function readUploaded() {
+  return existsSync(UPLOADED_FILE) ? JSON.parse(readFileSync(UPLOADED_FILE, 'utf8')) : {};
+}
+
+// Pending = never uploaded, or re-encoded since (newer mtime than the recorded upload).
+const isPending = (file, uploaded) =>
+  !(file in uploaded) || statSync(path.join(VIDEO_DIR, file)).mtimeMs > uploaded[file];
+
+function upload(args) {
+  const pendingOnly = args.includes('--pending');
+  const dryRun = args.includes('--dry-run');
+  const ids = args.filter(a => !a.startsWith('--'));
   if (!existsSync(VIDEO_DIR)) fail(`Nothing to upload: ${VIDEO_DIR} doesn't exist. Run media:encode first.`);
+
+  const uploaded = readUploaded();
   const files = readdirSync(VIDEO_DIR)
     .filter(f => f.endsWith('.mp4'))
-    .filter(f => ids.length === 0 || ids.includes(f.replace(/(-preview)?\.mp4$/, '')));
-  if (files.length === 0) fail(`No encoded files in ${VIDEO_DIR} for: ${ids.join(', ')}`);
+    .filter(f => ids.length === 0 || ids.includes(f.replace(/(-preview)?\.mp4$/, '')))
+    .filter(f => !pendingOnly || isPending(f, uploaded));
+
+  if (files.length === 0) {
+    if (pendingOnly) return console.log('\nNothing pending: every encoded video is already on R2.\n');
+    fail(`No encoded files in ${VIDEO_DIR} for: ${ids.join(', ')}`);
+  }
+  if (dryRun) {
+    console.log(`\n${files.length} file(s) would upload to ${BUCKET}:`);
+    files.forEach(f => console.log(`  ${f} (${megabytes(path.join(VIDEO_DIR, f))})`));
+    return console.log('');
+  }
 
   for (const file of files) {
     const key = `videos/${file}`;
@@ -199,6 +224,9 @@ function upload(ids) {
       '--file', `${VIDEO_DIR}/${file}`, '--remote',
       '--content-type', 'video/mp4', '--cache-control', `"${CACHE_CONTROL}"`,
     ], { shell: true });
+    // Recorded after each file, so a batch that fails halfway resumes where it stopped.
+    uploaded[file] = Date.now();
+    writeFileSync(UPLOADED_FILE, JSON.stringify(uploaded, null, 2) + '\n');
   }
   console.log(`\nUploaded ${files.length} file(s) to ${BUCKET}.`);
 }
