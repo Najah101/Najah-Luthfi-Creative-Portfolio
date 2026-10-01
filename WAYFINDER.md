@@ -10,7 +10,7 @@ Last verified against the file tree: 2026-09-27.
 
 ## Agent docs (repo root)
 
-- **Law:** `GEMINI.md` (CLAUDE.md just imports it). **Plan + approval gate:** `PLAN.md`. **Log + LEARNED lines:** `progress.md`. **Design rules:** `design.md`. **Design values:** `design-tokens.css`. Imported in `global.css`.
+- **Law:** `GEMINI.md` (CLAUDE.md just imports it). **Plan + approval gate:** `PLAN.md`. **Log + LEARNED lines:** `progress.md`. **Design rules:** `design.md`. **Design values:** `design-tokens.css`. **Product truth (audiences, positioning, evidence, a11y target; read by the Impeccable skill):** `PRODUCT.md`. Imported in `global.css`.
 - `CHECKLIST.md` is Najah's personal reminder list. Agents don't edit it. `Project_Overview.md` is a portfolio write-up, not an agent doc.
 
 ## Bootstrap
