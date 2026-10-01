@@ -21,8 +21,11 @@ Propose first, build after approval, in the same style.
 
 ## Phase 5: Media pipeline [O]
 
-- [ ] R2 bucket + custom domain. Upload the videos and generate posters
-- [ ] Wire `videoUrl`/`posterUrl` from `/shared/content/`. Pause and unload videos when they're off-screen
+- [x] Encode pipeline + posters: `npm run media:encode -- <id> "works/<master>.mp4" [--from s] [--poster img]`, `media:poster`, `media:upload` (`scripts/media.mjs`)
+- [x] Wire `videoUrl`/`previewUrl`/`posterUrl` from `/shared/content/`: hover plays the loop, primed only on screen, unloaded off-screen; detail plays the full cut with Year/Role/Software/description from data
+- [ ] Najah: check hover + detail in the dev run (SU Leaf)
+- [ ] Najah: R2 bucket (`najah-luthfi-media`) + custom domain on Cloudflare DNS, `npx wrangler login`, `npm run media:upload -- su-leaf`, then `VITE_MEDIA_BASE_URL=https://<domain>` in Netlify env vars
+- [ ] Encode and upload the remaining videos as they arrive (with Phase 7)
 
 ## Phase 6: About section "Final Cut" [G, O for content data] (planned with Najah 2026-09-26; BUILD NEXT, before any other open phase)
 
@@ -136,6 +139,8 @@ Najah runs `/impeccable critique <target>` and `/impeccable audit <target>` on e
 - [x] Critique (2026-09-28: 20/36, 4× P1; `.impeccable/critique/`)
 - [ ] Audit
 - [ ] Fix the issues raised
+  - [x] Reduced motion: no parallax or zoom, crossfade over a one-screen pin, instant jump to Works (`d74bb66`, checked by Najah)
+  - [ ] **Later:** site-wide pause control for self-running motion (WCAG 2.2.2). Covers the WebGL background, the hero chevron, About's light drift and flicker, and future autoplaying videos. Starts paused under reduced motion and remembers the choice. Needs a `motionPauseChange` event in the GEMINI.md contract, `data-motion="paused"` on `<html>` and a small shared module. Open: where the control lives (scroll rail, nav or a corner chip) and its wording (PLAY / HOLD or MOTION ON / OFF)
 
 **Videos** (`sections/videos`)
 - [ ] Critique
