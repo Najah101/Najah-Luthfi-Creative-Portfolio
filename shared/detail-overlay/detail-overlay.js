@@ -25,6 +25,7 @@ export function initDetailOverlay() {
   let activeGridItem = null;
   let activePlaceholder = null;
   let activeVideo = null; // the <video> inside a project tile; null for stills
+  let isPortrait = false; // 9:16 project: framed at full height, not cropped to 16:9
 
   // Optional fields: an empty value hides its row (stills set none of them).
   function fillOptional(el, value) {
@@ -82,12 +83,17 @@ export function initDetailOverlay() {
     activeVideo = activePlaceholder.querySelector?.('video[data-full-src]') || null;
     if (activeVideo) loadFullCut(activeVideo);
 
-    if (activePlaceholder.tagName === 'IMG') {
-      detailVideoContainer.style.aspectRatio = '3 / 4';
-      detailVideoContainer.style.flex = '0 0 45%';
-    } else {
-      detailVideoContainer.style.aspectRatio = '16 / 9';
-      detailVideoContainer.style.flex = '0 0 65%';
+    // Portrait video is framed by CSS (.is-portrait): full height, own aspect.
+    isPortrait = item.dataset.aspect === '9:16';
+    detailOverlay.classList.toggle('is-portrait', isPortrait);
+    if (!isPortrait) {
+      if (activePlaceholder.tagName === 'IMG') {
+        detailVideoContainer.style.aspectRatio = '3 / 4';
+        detailVideoContainer.style.flex = '0 0 45%';
+      } else {
+        detailVideoContainer.style.aspectRatio = '16 / 9';
+        detailVideoContainer.style.flex = '0 0 65%';
+      }
     }
 
     const state = Flip.getState(activePlaceholder);
@@ -99,7 +105,9 @@ export function initDetailOverlay() {
       duration: 0.9,
       ease: 'power4.inOut',
       absolute: true,
-      scale: true,
+      // A 16:9 tile growing into a 9:16 frame: scaling would stretch the shot
+      // mid-flight, so animate the box and let object-fit: cover re-crop live.
+      scale: !isPortrait,
       zIndex: 1001,
       onComplete: () => {
         if (activeVideo) playFullCut(activeVideo);
@@ -135,7 +143,7 @@ export function initDetailOverlay() {
     Flip.fit(activePlaceholder, activeGridItem, {
       duration: 0.8,
       ease: 'power3.inOut',
-      scale: true,
+      scale: !isPortrait,
       absolute: true,
       zIndex: 1001,
       onComplete: () => {
@@ -148,6 +156,7 @@ export function initDetailOverlay() {
         detailVideoContainer.style.height = '';
         detailVideoContainer.style.aspectRatio = '';
         detailVideoContainer.style.flex = '';
+        detailOverlay.classList.remove('is-portrait');
 
         activeGridItem = null;
         activePlaceholder = null;
