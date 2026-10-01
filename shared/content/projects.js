@@ -9,7 +9,7 @@ export const projects = [
   {
     id: 'pizza-night',
     title: 'Pizza Night',
-    year: null,
+    year: 2025,
     role: 'Videographer, Editor',
     tools: ['DaVinci Resolve'],
     description: 'A reel for a make-your-own pizza event in Coventry University student accommodation, made as the ResLife ambassador. It is inspired by the Quicksilver slow-motion scene in X-Men.',
