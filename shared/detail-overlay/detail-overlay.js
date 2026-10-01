@@ -33,6 +33,16 @@ export function initDetailOverlay() {
     (el.closest('.detail-meta-item') || el).hidden = !value;
   }
 
+  // 65 → "1m 5s", 120 → "2m", 45 → "45s". Seconds alone stop reading as a length past a minute.
+  function formatDuration(value) {
+    if (value === 'N/A') return 'N/A';
+    const total = Math.round(Number(value)) || 0;
+    const minutes = Math.floor(total / 60);
+    const seconds = total % 60;
+    if (!minutes) return `${seconds}s`;
+    return seconds ? `${minutes}m ${seconds}s` : `${minutes}m`;
+  }
+
   // 124000 → "124K". Compact reads like a social count, not an accounting figure.
   const compactCount = new Intl.NumberFormat('en', { notation: 'compact', maximumFractionDigits: 1 });
 
@@ -71,9 +81,7 @@ export function initDetailOverlay() {
     if (!activePlaceholder) return;
 
     detailTitle.textContent = item.getAttribute('data-title') || (activePlaceholder.textContent || 'STILL');
-    detailDuration.textContent = item.getAttribute('data-duration') === 'N/A'
-      ? 'N/A'
-      : ((item.getAttribute('data-duration') || '0') + 's');
+    detailDuration.textContent = formatDuration(item.getAttribute('data-duration'));
     fillOptional(detailYear, item.dataset.year);
     fillOptional(detailRole, item.dataset.role);
     fillOptional(detailSoftware, item.dataset.tools);

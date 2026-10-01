@@ -19,7 +19,7 @@ Only these files change per video: `shared/content/projects.js`, `public/posters
 | Field | Type | Notes |
 |---|---|---|
 | `title` | string | As Najah writes it. If none is given, you choose it (step 1a). Never the raw file name. |
-| `year` | number \| null | |
+| `year` | number \| null | As Najah says. If not given, read it from the file (step 2.1) and mark it as a guess. |
 | `role` | string \| null | What Najah did: `'Director, Editor'`. |
 | `tools` | string[] | Software, full product names: `'Premiere Pro'`, `'DaVinci Resolve'`, `'After Effects'`. |
 | `description` | string \| null | Najah types it rough; you write the final text (step 2a). 1–2 sentences, ~240 chars max. |
@@ -44,7 +44,7 @@ Report the chosen title next to the file name so Najah can rename it. A rename l
 
 ### 2. Validate before encoding
 
-1. `ffprobe -v error -select_streams v:0 -show_entries stream=width,height:format=duration -of csv=p=0 "<path>"` reads the file. If it fails, stop and say so. Round the duration and take the aspect from width/height (taller than wide = `'9:16'`) for the draft; the encode in step 5 has the final values.
+1. `ffprobe -v error -select_streams v:0 -show_entries stream=width,height:format=duration:format_tags=creation_time -of default=nw=1 "<path>"` reads the file. If it fails, stop and say so. Round the duration and take the aspect from width/height (taller than wide = `'9:16'`) for the draft; the encode in step 5 has the final values. If Najah gave no year, use the year of `creation_time`, or failing that the file's modified date (`stat -c %y "<path>"`). Both are when the file was exported, which can be later than the shoot, so mark the year **(my guess, from the file's date)** in step 4. A year Najah typed always wins.
 2. **Categories:** read the current filters from `index.html` (`#view-all-works` `.filter-pill[data-filter]`, today: University, Commercial, Cafe, Shortform, Cinematic, Clothing). Match case-insensitively to those spellings. If Najah named none, suggest the ones that fit and mark them as your guess. A category not on the list → raise it in step 4: pick an existing one, or flag that a new pill is needed (view layer).
 3. **Description:** write it per step 2a.
 4. **Instagram URL** must match `https://www.instagram.com/(p|reel|reels)/<code>/`. Otherwise raise it in step 4.
