@@ -186,3 +186,4 @@ LEARNED: [2026-09-28] `will-change: filter` or `opacity` (as well as a real filt
 2026-10-01 | opus | Detail view shows duration as "1m 5s" (was "65s"), via formatDuration() in detail-overlay.js. add-video skill reads the year from the file's creation date when Najah gives none, flagged as a guess | done, build passes
 2026-10-01 | opus | add-video: 4th Gen Bentley Continental GT (4th-gen-bentley-continental-gt, 6 s, 9:16) | committed, not published
 2026-10-01 | opus | add-video: 4th Gen Bentley Continental GT Cinematic (4th-gen-bentley-continental-gt-cinematic, 30 s, 16:9, featured) | committed, not published
+2026-10-01 | opus | add-video: Safer Students Bedroom (safer-students-bedroom, 18 s, 16:9) and Safer Students Kitchen (safer-students-kitchen, 21 s, 16:9) | committed, not published
