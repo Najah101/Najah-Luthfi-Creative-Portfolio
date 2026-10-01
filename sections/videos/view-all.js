@@ -1,5 +1,6 @@
 import gsap from 'gsap';
-import { projects } from '../../shared/content/projects.js';
+import { projects, projectDetailData } from '../../shared/content/projects.js';
+import { createProjectMedia, observeProjectVideos, releaseProjectVideos, bindHoverPreview } from '../../shared/media/video-playback.js';
 
 // Grid tiles are cloned from these templates on every rebuild, so media
 // flags must be attributes: cloneNode copies attributes, not properties
@@ -7,21 +8,13 @@ import { projects } from '../../shared/content/projects.js';
 function createGridTemplate(project, index) {
   const item = document.createElement('div');
   item.className = 'grid-item';
-  item.dataset.title = project.title;
+  Object.assign(item.dataset, projectDetailData(project));
   item.dataset.aspectRatio = project.aspect;
   item.dataset.originalIndex = String(index);
-  item.dataset.duration = String(project.durationSec);
-  item.dataset.categories = project.categories.join(',');
   item.dataset.cursor = 'VIEW';
 
   if (project.videoUrl) {
-    const video = document.createElement('video');
-    video.className = 'video-placeholder';
-    video.setAttribute('src', project.videoUrl);
-    video.setAttribute('muted', '');
-    video.setAttribute('playsinline', '');
-    video.setAttribute('preload', 'metadata');
-    item.appendChild(video);
+    item.appendChild(createProjectMedia(project));
   } else {
     const placeholder = document.createElement('span');
     placeholder.className = 'video-placeholder';
@@ -91,7 +84,10 @@ export function initViewAll(lenis) {
   let sortState = 'none';
 
   function buildGrid(clearDOM = true) {
-    if (clearDOM) gridContainer.innerHTML = '';
+    if (clearDOM) {
+      releaseProjectVideos(gridContainer);
+      gridContainer.innerHTML = '';
+    }
     items = [];
 
     // Filter
@@ -129,6 +125,7 @@ export function initViewAll(lenis) {
         itemClone.style.top = `${y}px`;
 
         gridContainer.appendChild(itemClone);
+        observeProjectVideos(itemClone);
 
         // Click handler to open detail overlay
         itemClone.addEventListener('click', () => {
@@ -143,6 +140,7 @@ export function initViewAll(lenis) {
   }
 
   buildGrid(true);
+  bindHoverPreview(gridContainer, '.grid-item');
 
   // ── Open / Close ─────────────────────────────────────────────────
   function openViewAll(e) {
@@ -244,7 +242,10 @@ export function initViewAll(lenis) {
       stagger: 0.01,
       ease: 'power3.inOut',
       onComplete: () => {
-        oldEls.forEach(el => el.remove());
+        oldEls.forEach(el => {
+          releaseProjectVideos(el);
+          el.remove();
+        });
         oldItemsForPan = [];
       }
     });
