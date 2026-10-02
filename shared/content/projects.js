@@ -414,6 +414,23 @@ export const projects = [
     previewUrl: 'videos/sent-off-promo-preview.mp4',
     posterUrl: '/posters/sent-off-promo.webp',
   },
+  {
+    id: 'two-different-world',
+    title: 'Two Different World',
+    year: 2025,
+    role: 'Videographer, Editor',
+    tools: ['After Effects'],
+    description: 'An edit of me and my friends where one friend disappears at a time, set to a trending Instagram audio. It is about friends leaving and moving on with their lives.',
+    instagramUrl: 'https://www.instagram.com/reel/DQCL_jSE06e/',
+    instagramViews: null,
+    durationSec: 11,
+    categories: ['Shortform', 'Personal'],
+    aspect: '16:9',
+    featured: false,
+    videoUrl: 'videos/two-different-world.mp4',
+    previewUrl: 'videos/two-different-world-preview.mp4',
+    posterUrl: '/posters/two-different-world.webp',
+  },
 ];
 
 // The data-* values a video tile carries for the detail overlay (GEMINI.md →
