@@ -204,3 +204,4 @@ LEARNED: [2026-09-28] `will-change: filter` or `opacity` (as well as a real filt
 2026-10-02 | opus | add-video: NSS Photo (nss-photo, 23 s, 9:16, 11K views, Personal/Shortform/Cinematic) | committed, not published
 2026-10-02 | opus | add-video: Boys Relay (boys-relay, 22 s, 9:16, 24K views, Personal/Shortform) | committed, not published
 2026-10-02 | opus | add-video: Girls Relay (girls-relay, 21 s, 9:16, 1.5M views, Personal/Shortform, not featured) | committed, not published
+2026-10-02 | opus | add-video: Sent Off Promo (sent-off-promo, 60 s, 16:9, 29K views, Personal/Cinematic) | committed, not published

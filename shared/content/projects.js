@@ -397,6 +397,23 @@ export const projects = [
     previewUrl: 'videos/girls-relay-preview.mp4',
     posterUrl: '/posters/girls-relay.webp',
   },
+  {
+    id: 'sent-off-promo',
+    title: 'Sent Off Promo',
+    year: 2025,
+    role: 'Director, Videographer, Editor',
+    tools: ['After Effects', 'Premiere Pro'],
+    description: 'A promo for the Sent Off, the graduation party of my higher secondary school. It had a proper script, characters, shooting locations and people to help with the camera.',
+    instagramUrl: 'https://www.instagram.com/reel/DH6H1vlyFRA/',
+    instagramViews: 29000,
+    durationSec: 60,
+    categories: ['Personal', 'Cinematic'],
+    aspect: '16:9',
+    featured: false,
+    videoUrl: 'videos/sent-off-promo.mp4',
+    previewUrl: 'videos/sent-off-promo-preview.mp4',
+    posterUrl: '/posters/sent-off-promo.webp',
+  },
 ];
 
 // The data-* values a video tile carries for the detail overlay (GEMINI.md →
