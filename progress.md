@@ -191,3 +191,4 @@ LEARNED: [2026-09-28] `will-change: filter` or `opacity` (as well as a real filt
 2026-10-01 | opus | add-video: Security Features (security-features, 36 s, 9:16) | committed, not published
 2026-10-02 | opus | add-video: Dart Tournament (dart-tournament, 24 s, 9:16) | committed, not published
 2026-10-02 | opus | add-video: Welcome Video (welcome-video, 122 s, 9:16) | committed, not published
+2026-10-02 | opus | add-video: Bishop Gate, Cycle Works and Godiva Place Velocity Edits (20, 20, 21 s, 9:16) | committed, not published
