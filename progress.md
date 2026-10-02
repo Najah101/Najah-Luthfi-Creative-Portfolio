@@ -200,3 +200,4 @@ LEARNED: [2026-09-28] `will-change: filter` or `opacity` (as well as a real filt
 2026-10-02 | opus | View All Works gets a "Travel" filter pill (index.html, view layer touched by Opus); the stills filters already had one. Header width with eight pills not checked in the browser | done, build passes; Najah to check the header fits
 2026-10-02 | opus | add-video: It's The Company (its-the-company, 33 s, 9:16, 12K views, Shortform/Personal/Travel) | committed, not published
 2026-10-02 | opus | add-video: Goa (goa, 35 s, 9:16, Personal/Travel/Shortform; took the last placeholder, project-20) | committed, not published
+2026-10-02 | opus | add-video: MESHSS Art Fest (meshss-art-fest, 22 s, 9:16, 23K views, Shortform/Personal; appended, no placeholders left) | committed, not published

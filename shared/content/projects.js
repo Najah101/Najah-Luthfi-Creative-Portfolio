@@ -329,6 +329,23 @@ export const projects = [
     previewUrl: 'videos/goa-preview.mp4',
     posterUrl: '/posters/goa.webp',
   },
+  {
+    id: 'meshss-art-fest',
+    title: 'MESHSS Art Fest',
+    year: 2024,
+    role: 'Videographer, Editor',
+    tools: ['After Effects'],
+    description: 'A fast-paced reel of the moment our school won the art fest, and the celebration after.',
+    instagramUrl: 'https://www.instagram.com/reel/DCvlwZyt5qh/',
+    instagramViews: 23000,
+    durationSec: 22,
+    categories: ['Shortform', 'Personal'],
+    aspect: '9:16',
+    featured: false,
+    videoUrl: 'videos/meshss-art-fest.mp4',
+    previewUrl: 'videos/meshss-art-fest-preview.mp4',
+    posterUrl: '/posters/meshss-art-fest.webp',
+  },
 ];
 
 // The data-* values a video tile carries for the detail overlay (GEMINI.md →
