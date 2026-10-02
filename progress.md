@@ -197,3 +197,5 @@ LEARNED: [2026-09-28] `will-change: filter` or `opacity` (as well as a real filt
 2026-10-02 | opus | add-video: Class Photo (class-photo, 14 s, 16:9, 11K views, Personal/Shortform/Cinematic) | committed, not published
 2026-10-02 | opus | add-video: Class to Beach (class-to-beach, 14 s, 16:9, 14K views, Personal/Shortform/Cinematic) | committed, not published
 2026-10-02 | opus | add-video: End Is Here (end-is-here, 21 s, 16:9, 6.5K views, Personal/Shortform/Cinematic) | committed, not published
+2026-10-02 | opus | View All Works gets a "Travel" filter pill (index.html, view layer touched by Opus); the stills filters already had one. Header width with eight pills not checked in the browser | done, build passes; Najah to check the header fits
+2026-10-02 | opus | add-video: It's The Company (its-the-company, 33 s, 9:16, 12K views, Shortform/Personal/Travel) | committed, not published
