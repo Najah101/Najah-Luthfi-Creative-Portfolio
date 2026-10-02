@@ -380,6 +380,23 @@ export const projects = [
     previewUrl: 'videos/boys-relay-preview.mp4',
     posterUrl: '/posters/boys-relay.webp',
   },
+  {
+    id: 'girls-relay',
+    title: 'Girls Relay',
+    year: 2024,
+    role: 'Videographer, Editor',
+    tools: ['After Effects'],
+    description: 'A microwave trend edit of the winning girl in the girls\' relay at my higher secondary school sports day.',
+    instagramUrl: 'https://www.instagram.com/reel/DBge5Qly6M8/',
+    instagramViews: 1500000,
+    durationSec: 21,
+    categories: ['Personal', 'Shortform'],
+    aspect: '9:16',
+    featured: false,
+    videoUrl: 'videos/girls-relay.mp4',
+    previewUrl: 'videos/girls-relay-preview.mp4',
+    posterUrl: '/posters/girls-relay.webp',
+  },
 ];
 
 // The data-* values a video tile carries for the detail overlay (GEMINI.md →
