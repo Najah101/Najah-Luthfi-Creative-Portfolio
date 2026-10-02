@@ -346,6 +346,23 @@ export const projects = [
     previewUrl: 'videos/meshss-art-fest-preview.mp4',
     posterUrl: '/posters/meshss-art-fest.webp',
   },
+  {
+    id: 'nss-photo',
+    title: 'NSS Photo',
+    year: 2025,
+    role: 'Videographer, Editor',
+    tools: ['After Effects'],
+    description: 'A vintage-style edit of the photo day for NSS, the National Service Scheme society at my higher secondary school.',
+    instagramUrl: 'https://www.instagram.com/reel/DHlGELhPCRe/',
+    instagramViews: 11000,
+    durationSec: 23,
+    categories: ['Personal', 'Shortform', 'Cinematic'],
+    aspect: '9:16',
+    featured: false,
+    videoUrl: 'videos/nss-photo.mp4',
+    previewUrl: 'videos/nss-photo-preview.mp4',
+    posterUrl: '/posters/nss-photo.webp',
+  },
 ];
 
 // The data-* values a video tile carries for the detail overlay (GEMINI.md →
