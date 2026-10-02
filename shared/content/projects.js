@@ -312,7 +312,23 @@ export const projects = [
     previewUrl: 'videos/its-the-company-preview.mp4',
     posterUrl: '/posters/its-the-company.webp',
   },
-  { id: 'project-20', title: 'Project 20', year: null, role: null, tools: [], description: null, instagramUrl: null, instagramViews: null, durationSec: 150, categories: ['University', 'Commercial'], aspect: '16:9', featured: false, videoUrl: null, previewUrl: null, posterUrl: null },
+  {
+    id: 'goa',
+    title: 'Goa',
+    year: 2026,
+    role: 'Videographer, Editor, Colourist',
+    tools: ['After Effects', 'DaVinci Resolve'],
+    description: 'A fast-paced, flow-style edit of a trip to Goa with friends.',
+    instagramUrl: 'https://www.instagram.com/reel/Dbx3-GhpWwd/',
+    instagramViews: null,
+    durationSec: 35,
+    categories: ['Personal', 'Travel', 'Shortform'],
+    aspect: '9:16',
+    featured: false,
+    videoUrl: 'videos/goa.mp4',
+    previewUrl: 'videos/goa-preview.mp4',
+    posterUrl: '/posters/goa.webp',
+  },
 ];
 
 // The data-* values a video tile carries for the detail overlay (GEMINI.md →
