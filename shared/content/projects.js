@@ -363,6 +363,23 @@ export const projects = [
     previewUrl: 'videos/nss-photo-preview.mp4',
     posterUrl: '/posters/nss-photo.webp',
   },
+  {
+    id: 'boys-relay',
+    title: 'Boys Relay',
+    year: 2024,
+    role: 'Videographer, Editor',
+    tools: ['After Effects'],
+    description: 'An edit of the boys\' relay at my higher secondary school sports day, with VFX like lightning and super speed.',
+    instagramUrl: 'https://www.instagram.com/reel/DBEwtEENPyl/',
+    instagramViews: 24000,
+    durationSec: 22,
+    categories: ['Personal', 'Shortform'],
+    aspect: '9:16',
+    featured: false,
+    videoUrl: 'videos/boys-relay.mp4',
+    previewUrl: 'videos/boys-relay-preview.mp4',
+    posterUrl: '/posters/boys-relay.webp',
+  },
 ];
 
 // The data-* values a video tile carries for the detail overlay (GEMINI.md →

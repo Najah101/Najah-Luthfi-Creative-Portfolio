@@ -202,3 +202,4 @@ LEARNED: [2026-09-28] `will-change: filter` or `opacity` (as well as a real filt
 2026-10-02 | opus | add-video: Goa (goa, 35 s, 9:16, Personal/Travel/Shortform; took the last placeholder, project-20) | committed, not published
 2026-10-02 | opus | add-video: MESHSS Art Fest (meshss-art-fest, 22 s, 9:16, 23K views, Shortform/Personal; appended, no placeholders left) | committed, not published
 2026-10-02 | opus | add-video: NSS Photo (nss-photo, 23 s, 9:16, 11K views, Personal/Shortform/Cinematic) | committed, not published
+2026-10-02 | opus | add-video: Boys Relay (boys-relay, 22 s, 9:16, 24K views, Personal/Shortform) | committed, not published
