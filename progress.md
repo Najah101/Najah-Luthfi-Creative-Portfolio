@@ -189,3 +189,4 @@ LEARNED: [2026-09-28] `will-change: filter` or `opacity` (as well as a real filt
 2026-10-01 | opus | add-video: Safer Students Bedroom (safer-students-bedroom, 18 s, 16:9) and Safer Students Kitchen (safer-students-kitchen, 21 s, 16:9) | committed, not published
 2026-10-01 | opus | add-video: If You Live Here, You Get This (if-you-live-here-you-get-this, 67 s, 16:9) | committed, not published
 2026-10-01 | opus | add-video: Security Features (security-features, 36 s, 9:16) | committed, not published
+2026-10-02 | opus | add-video: Dart Tournament (dart-tournament, 24 s, 9:16) | committed, not published
