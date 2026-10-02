@@ -193,3 +193,5 @@ LEARNED: [2026-09-28] `will-change: filter` or `opacity` (as well as a real filt
 2026-10-02 | opus | add-video: Welcome Video (welcome-video, 122 s, 9:16) | committed, not published
 2026-10-02 | opus | add-video: Bishop Gate, Cycle Works and Godiva Place Velocity Edits (20, 20, 21 s, 9:16) | committed, not published
 2026-10-02 | opus | add-video: Boom Battle Bar (boom-battle-bar, 31 s, 16:9) | committed, not published
+2026-10-02 | opus | View All Works gets a "Personal" filter pill (index.html, view layer touched by Opus) for Najah's own non-client work, more coming. Filters are data-driven, so no JS change. Pill row width not checked in the browser | done, build passes; Najah to check the header fits
+2026-10-02 | opus | add-video: Class Photo (class-photo, 14 s, 16:9, 11K views, Personal/Shortform/Cinematic) | committed, not published
