@@ -27,6 +27,7 @@ dist-ssr
 # Encoded project videos (mirrored to R2) and the master-path record
 /media/
 
-# Najah's working folders: raw exports and Adobe project files, never committed
+# Najah's working folders: raw exports, Adobe project files and design references, never committed
 /works/
 /projects/
+/reference images/
