@@ -38,16 +38,18 @@ const TILES = [
 const ARROW = '<svg class="directory-tile-arrow" viewBox="0 0 12 12" aria-hidden="true"><path d="M1.5 10.5l9-9M3.5 1.5h7v7"/></svg>';
 
 // The shared line wipe: the same content twice, default and hover layer
-const wipe = (content) => {
+// `still` keeps one layer: the bounce on hover without the wipe (the social icons)
+const wipe = (content, { still = false } = {}) => {
   const layer = (cls) => `<span class="text-layer ${cls}">${content}</span>`;
-  return `<span class="wipe-stage"><span class="scale-wrap">${layer('layer-default')}${layer('layer-hover')}</span></span>`;
+  const layers = still ? layer('') : layer('layer-default') + layer('layer-hover');
+  return `<span class="wipe-stage"><span class="scale-wrap">${layers}</span></span>`;
 };
 
 function tileMarkup(t) {
   const cls = `directory-cell directory-tile wipe-host${t.wide ? ' is-wide' : ''}${t.glyph ? ' is-icon' : ''}`;
   if (t.href) {
     const glyph = `<svg class="directory-glyph" viewBox="0 0 24 24" aria-hidden="true">${GLYPHS[t.glyph]}</svg>`;
-    return `<a class="${cls}" href="${t.href}" target="_blank" rel="noopener noreferrer" aria-label="${t.label}" data-cursor="OPEN">${wipe(glyph)}</a>`;
+    return `<a class="${cls}" href="${t.href}" target="_blank" rel="noopener noreferrer" aria-label="${t.label}" data-cursor="OPEN">${wipe(glyph, { still: true })}</a>`;
   }
   const action = t.go ? `data-go="${t.go}" data-cursor="GO"` : `data-view-all="${t.viewAll}" data-cursor="VIEW ALL"`;
   return `<button type="button" class="${cls}" ${action}>${wipe(`<span class="directory-tile-name">${t.label}</span>`)}${ARROW}</button>`;

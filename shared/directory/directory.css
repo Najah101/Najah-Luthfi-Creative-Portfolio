@@ -41,6 +41,8 @@
   font-weight: 600;
   text-transform: uppercase;
   letter-spacing: var(--tracking-label);
+  /* Buttons centre their text by default, which centred the wrapped second line */
+  text-align: left;
   text-decoration: none;
   cursor: pointer;
   /* Darkens toward Cod Gray rather than fading: a fade on solid red reads as disabled */
@@ -64,10 +66,10 @@
   height: calc(2.75rem * var(--s));
 }
 
-/* Hollow rivets in each bar cell's corners, the <industrial-btn> rings at this scale */
+/* Hollow rivets in each bar cell's corners, the <industrial-btn> rings at this scale, with a 1px wall instead of its 2px */
 .directory-bar .directory-cell::after {
   --rivet: transparent calc(1.5px * var(--s)), currentColor calc(1.5px * var(--s)),
-    currentColor calc(3.5px * var(--s)), transparent calc(3.5px * var(--s));
+    currentColor calc(2.5px * var(--s)), transparent calc(2.5px * var(--s));
   --inset: calc(10px * var(--s));
   content: '';
   position: absolute;
