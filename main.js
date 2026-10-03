@@ -21,6 +21,7 @@ import { initNav } from './shared/nav/nav.js'
 import { initDetailOverlay } from './shared/detail-overlay/detail-overlay.js'
 import { initCursor } from './shared/cursor/cursor.js'
 import { initScrollRail } from './shared/scroll-rail/scroll-rail.js'
+import { initDirectory } from './shared/directory/directory.js'
 import './shared/components/industrial-btn.js'
 
 // Initialize Lenis for smooth scrolling
@@ -41,7 +42,8 @@ console.log("App initialized with GSAP and Lenis.")
 
 // Initialize Sections
 initCursor();
-initScrollRail(lenis); // before the sections: About emits its scroll marks during init
+const rail = initScrollRail(lenis); // before the sections: About emits its scroll marks during init
+initDirectory(lenis, rail); // navigates through the rail
 initNav()
 initDetailOverlay();
 initHero('hero', lenis);
