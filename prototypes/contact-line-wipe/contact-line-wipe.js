@@ -1,4 +1,4 @@
-import { initCursor } from './shared/cursor/cursor.js';
+import { initCursor } from '/shared/cursor/cursor.js';
 import gsap from 'gsap';
 
 // Initialize the site's custom cursor
