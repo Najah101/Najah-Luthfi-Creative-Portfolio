@@ -485,13 +485,13 @@
               </button>
               <button class="sort-toggle year-toggle" data-sort-key="year" data-sort-state="none" data-cursor="SORT">
                 Year
-                <span class="year-indicator">
-                  <span class="year-roll">
-                    <span class="year-val year-val-idle">—</span>
-                    <span class="year-val year-val-new">NEW→OLD</span>
-                    <span class="year-val year-val-old">OLD→NEW</span>
-                  </span>
-                </span>
+                <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" class="sort-arrow-svg">
+                  <path class="sort-line" d="M12,3 L12,21" />
+                  <path class="sort-head-up-1" d="M12,3 L6,9" />
+                  <path class="sort-head-up-2" d="M12,3 L18,9" />
+                  <path class="sort-head-down-1" d="M12,21 L6,15" />
+                  <path class="sort-head-down-2" d="M12,21 L18,15" />
+                </svg>
               </button>
               <button class="sort-toggle duration-toggle" data-sort-key="duration" data-sort-state="none" data-cursor="SORT">
                 Duration
@@ -518,7 +518,7 @@
             <button class="filter-clear" data-cursor="RESET">
               <span class="clear-label">CLEAR ALL</span>
               <span class="clear-count"></span>
-              <span class="clear-strike"></span>
+              <span class="clear-trim"></span>
             </button>
           </div>
         </div>

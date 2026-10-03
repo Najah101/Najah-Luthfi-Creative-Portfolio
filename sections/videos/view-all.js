@@ -325,15 +325,15 @@ export function initViewAll(lenis) {
     if (durationToggle) durationToggle.setAttribute('data-sort-state', 'none');
     if (yearToggle) yearToggle.setAttribute('data-sort-state', 'none');
 
-    // Reset active pills with right-to-left stagger
-    const activePillEls = Array.from(document.querySelectorAll('.filter-pill.active')).reverse();
+    // Reset active pills with left-to-right stagger
+    const activePillEls = Array.from(document.querySelectorAll('.filter-pill.active'));
     const prefersReducedMotion = window.matchMedia('(prefers-reduced-motion: reduce)').matches;
 
     if (prefersReducedMotion || activePillEls.length === 0) {
       activePillEls.forEach(pill => pill.classList.remove('active'));
     } else {
-      // Stagger removing .active from right to left
-      // so ripples contract sequentially back to the start
+      // Stagger removing .active from left to right
+      // so ripples contract sequentially across the row
       activePillEls.forEach((pill, idx) => {
         gsap.delayedCall(idx * 0.04, () => {
           pill.classList.remove('active');
