@@ -214,3 +214,4 @@ LEARNED: [2026-09-28] `will-change: filter` or `opacity` (as well as a real filt
 2026-10-03 | opus | add-video: Extra Extra (extra-extra, 13 s, 9:16), Shortform and Personal | committed, not published
 2026-10-03 | opus | add-video: French Oven Bread (french-oven-bread, 52 s, 16:9), Cinematic and Cafe, featured | committed, not published
 2026-10-03 | opus | add-video: Nokte Nokte (nokte-nokte, 8 s, 9:16), Personal and Shortform | committed, not published
+2026-10-03 | opus | add-video: SU Study Tips (su-study-tips, 59 s, 9:16), Shortform and University | committed, not published
