@@ -254,9 +254,9 @@
   position: absolute;
   left: 0;
   top: 0;
-  --pan-x: 0px;
-  --pan-y: 0px;
-  transform: translate3d(var(--pan-x), var(--pan-y), 0);
+  /* Panned by view-all.js through GSAP x/y on this element only. A custom
+     property here would inherit into every tile and restyle all of them
+     each frame. */
   will-change: transform;
   cursor: grab;
   user-select: none;
@@ -266,13 +266,16 @@
   cursor: grabbing;
 }
 
+/* Anchored at the canvas origin; view-all.js places each tile with GSAP x/y
+   (transform), so panning and wrapping never trigger layout. */
 .grid-item {
   position: absolute;
+  left: 0;
+  top: 0;
   width: 24vw; /* Reduced by 25% from original 32vw */
   height: 13.5vw; /* 16:9 aspect ratio */
   background-color: #1a1a1a;
   overflow: hidden;
-  transform: translateZ(0);
   transition: box-shadow 0.5s cubic-bezier(0.22, 1, 0.36, 1);
 }
 

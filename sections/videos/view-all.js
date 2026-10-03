@@ -58,6 +58,19 @@ export function initViewAll(lenis) {
   let velocityX = 0, velocityY = 0;
   let dragStartPanX = 0, dragStartPanY = 0;
   let lastPointerX = 0, lastPointerY = 0;
+  // Last pan written to the DOM, so a resting grid costs nothing per frame
+  let renderedPanX = NaN, renderedPanY = NaN;
+
+  // Tuned at 60fps; scaled by deltaRatio in the ticker so the glide and the
+  // coast feel the same at 120Hz and through dropped frames.
+  const PAN_LERP = 0.12;
+  const PAN_FRICTION = 0.92;
+
+  // The canvas moves as one composited layer (transform only); tiles are
+  // placed with GSAP x/y so the entrance and filter scale tweens compose
+  // with their position instead of overwriting it.
+  const setPanX = gsap.quickSetter(gridContainer, 'x', 'px');
+  const setPanY = gsap.quickSetter(gridContainer, 'y', 'px');
 
   function resizeGrid() {
     itemWidth = window.innerWidth * 0.24; // 24vw
@@ -67,6 +80,9 @@ export function initViewAll(lenis) {
     canvasWidth = cols * colWidth;
     canvasHeight = rows * rowHeight;
 
+    // Tiles are sized in vw by CSS, so their slots must follow
+    [...items, ...oldItemsForPan].forEach(placeInSlot);
+
     // Center on init if closed
     if (!isPanActive) {
       targetPanX = -canvasWidth / 2 + window.innerWidth / 2;
@@ -74,9 +90,14 @@ export function initViewAll(lenis) {
       panX = targetPanX;
       panY = targetPanY;
     }
+    renderPan();
   }
 
-  window.addEventListener('resize', resizeGrid);
+  let resizeFrame = 0;
+  window.addEventListener('resize', () => {
+    cancelAnimationFrame(resizeFrame);
+    resizeFrame = requestAnimationFrame(resizeGrid);
+  });
   resizeGrid();
 
   let activeFilters = new Set();
@@ -136,22 +157,18 @@ export function initViewAll(lenis) {
         const itemClone = filteredData[index % filteredData.length].cloneNode(true);
         itemClone.style.display = ''; // clear any hidden states
 
-        const x = c * colWidth;
-        const y = r * rowHeight;
-
-        itemClone.style.left = `${x}px`;
-        itemClone.style.top = `${y}px`;
-
         gridContainer.appendChild(itemClone);
         observeProjectVideos(itemClone);
 
-        // Click handler to open detail overlay
-        itemClone.addEventListener('click', () => {
-          if (Math.abs(targetPanX - dragStartPanX) > 5 || Math.abs(targetPanY - dragStartPanY) > 5) return;
-          window.dispatchEvent(new CustomEvent('open-video-detail', { detail: { item: itemClone } }));
-        });
-
-        items.push({ el: itemClone, x: x, y: y });
+        const item = {
+          el: itemClone,
+          col: c,
+          row: r,
+          setX: gsap.quickSetter(itemClone, 'x', 'px'),
+          setY: gsap.quickSetter(itemClone, 'y', 'px'),
+        };
+        placeInSlot(item);
+        items.push(item);
         index++;
       }
     }
@@ -159,6 +176,15 @@ export function initViewAll(lenis) {
 
   buildGrid(true);
   bindHoverPreview(gridContainer, '.grid-item');
+
+  // One delegated listener survives every rebuild. A drag that moved the
+  // canvas more than a few px is a pan, not a click.
+  gridContainer.addEventListener('click', (e) => {
+    const item = e.target.closest('.grid-item');
+    if (!item) return;
+    if (Math.abs(targetPanX - dragStartPanX) > 5 || Math.abs(targetPanY - dragStartPanY) > 5) return;
+    window.dispatchEvent(new CustomEvent('open-video-detail', { detail: { item } }));
+  });
 
   // ── Open / Close ─────────────────────────────────────────────────
   function openViewAll(e) {
@@ -175,10 +201,7 @@ export function initViewAll(lenis) {
     panX = targetPanX;
     panY = targetPanY;
     velocityX = 0; velocityY = 0;
-    
-    gridContainer.style.setProperty('--pan-x', `${panX}px`);
-    gridContainer.style.setProperty('--pan-y', `${panY}px`);
-    updatePositions(); // Apply wrap instantly
+    renderPan(); // Apply wrap instantly
 
     // Wipe overlay up from bottom
     gsap.to(viewAllSection, {
@@ -485,20 +508,42 @@ export function initViewAll(lenis) {
     });
   }
 
-  const updatePositions = () => {
-    const applyWrap = (item) => {
-      let nx = gsap.utils.wrap(-panX - colWidth, -panX + canvasWidth - colWidth, item.x);
-      let ny = gsap.utils.wrap(-panY - rowHeight, -panY + canvasHeight - rowHeight, item.y);
-      item.el.style.left = `${nx}px`;
-      item.el.style.top = `${ny}px`;
-    };
+  // A tile's home slot on the unwrapped canvas. Clearing the cached wrap
+  // forces the next updatePositions() to write it.
+  function placeInSlot(item) {
+    item.x = item.col * colWidth;
+    item.y = item.row * rowHeight;
+    item.wrappedX = NaN;
+    item.wrappedY = NaN;
+  }
 
+  // wrap() only ever shifts a tile by whole canvas widths, so its wrapped
+  // position changes on the few frames it crosses an edge. Writing only then
+  // keeps per-frame work to the canvas transform: no layout, no tile restyle.
+  function applyWrap(item) {
+    const nx = gsap.utils.wrap(-panX - colWidth, -panX + canvasWidth - colWidth, item.x);
+    const ny = gsap.utils.wrap(-panY - rowHeight, -panY + canvasHeight - rowHeight, item.y);
+    if (nx !== item.wrappedX) { item.setX(nx); item.wrappedX = nx; }
+    if (ny !== item.wrappedY) { item.setY(ny); item.wrappedY = ny; }
+  }
+
+  function updatePositions() {
     items.forEach(applyWrap);
     oldItemsForPan.forEach(applyWrap);
-  };
+  }
+
+  function renderPan() {
+    setPanX(panX);
+    setPanY(panY);
+    renderedPanX = panX;
+    renderedPanY = panY;
+    updatePositions();
+  }
 
   gsap.ticker.add(() => {
     if (!isPanActive) return;
+
+    const dr = gsap.ticker.deltaRatio(60);
 
     if (isDragging) {
       // Velocity calculation based on drag movement
@@ -506,19 +551,23 @@ export function initViewAll(lenis) {
       velocityY = targetPanY - panY;
     } else {
       // Momentum coast
-      targetPanX += velocityX;
-      targetPanY += velocityY;
-      velocityX *= 0.92;
-      velocityY *= 0.92;
+      targetPanX += velocityX * dr;
+      targetPanY += velocityY * dr;
+      const friction = Math.pow(PAN_FRICTION, dr);
+      velocityX *= friction;
+      velocityY *= friction;
+      // Below a hundredth of a px per frame the coast is invisible; zero it so
+      // the grid can come to rest and the loop goes idle.
+      if (Math.abs(velocityX) < 0.01) velocityX = 0;
+      if (Math.abs(velocityY) < 0.01) velocityY = 0;
     }
 
-    // Smooth lerp
-    panX += (targetPanX - panX) * 0.12;
-    panY += (targetPanY - panY) * 0.12;
+    // Smooth lerp, snapped once it's within a twentieth of a px
+    const lerp = 1 - Math.pow(1 - PAN_LERP, dr);
+    panX = Math.abs(targetPanX - panX) < 0.05 ? targetPanX : panX + (targetPanX - panX) * lerp;
+    panY = Math.abs(targetPanY - panY) < 0.05 ? targetPanY : panY + (targetPanY - panY) * lerp;
 
-    gridContainer.style.setProperty('--pan-x', `${panX}px`);
-    gridContainer.style.setProperty('--pan-y', `${panY}px`);
-    
-    updatePositions();
+    if (panX === renderedPanX && panY === renderedPanY) return;
+    renderPan();
   });
 }
