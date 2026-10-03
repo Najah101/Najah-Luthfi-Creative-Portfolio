@@ -31,3 +31,5 @@ dist-ssr
 /works/
 /projects/
 /reference images/
+# Still masters; the site serves the WebP sizes in public/stills/ (npm run media:stills)
+/stills/

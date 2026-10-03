@@ -1,45 +1,60 @@
 // Stills: single source for the stills preview row and the View All moodboard.
 // Shape is defined in GEMINI.md → API / data contract → Still.
-// Files are served from /public/stills. alt '' = not written yet (PLAN.md Phase 7);
-// sections fall back to a generic label.
+// Each entry names its master in the gitignored stills/ folder (relative to it);
+// `npm run media:stills` turns that into /stills/<id>-sm|md|lg.webp in /public.
+// alt '' = not written yet (PLAN.md Phase 7); sections fall back to a generic label.
 
-const still = (src, categories, featured = false) => ({
-  id: src.replace(/^\/stills\//, '').replace(/\.[a-z]+$/i, '').toLowerCase().replace(/[^a-z0-9]+/g, '-').replace(/^-|-$/g, ''),
-  src,
+// 'cafe/Pixel Stretch (1).jpg' → 'cafe-pixel-stretch-1'. Also used by scripts/stills.mjs
+// to name the files, so the two can never disagree.
+export const stillId = (master) => master
+  .replace(/\.[a-z]+$/i, '').toLowerCase().replace(/[^a-z0-9]+/g, '-').replace(/^-|-$/g, '');
+
+const still = (master, categories, featured = false) => ({
+  id: stillId(master),
   alt: '',
   categories,
   featured,
 });
 
+// sm = moodboard tile, md = preview row, lg = detail overlay
+export const stillUrl = (still, size) => `/stills/${still.id}-${size}.webp`;
+
 export const stills = [
-  still('/stills/Generated Image (4).jpg', ['Cafe'], true),
-  still('/stills/Generated Image (5).jpg', ['Cafe'], true),
-  still('/stills/Generated Image (6).jpg', ['Cafe'], true),
-  still('/stills/Generated Image (7).jpg', ['Cafe'], true),
-  still('/stills/Generated Image (8).jpg', ['Cafe'], true),
-  still('/stills/Generated Image (9).jpg', ['Cafe'], true),
-  still('/stills/Generated Image (10).jpg', ['Cafe'], true),
-  still('/stills/Generated Image (11).jpg', ['Cafe'], true),
-  still('/stills/Generated Image (12).jpg', ['Cafe'], true),
-  still('/stills/Generated Image (13).jpg', ['Cafe'], true),
-  still('/stills/Pixel Stretch (1).jpg', ['Cafe'], true),
-  still('/stills/Pixel Stretch (2).jpg', ['Cafe'], true),
-  still('/stills/Pixel Stretch (3).jpg', ['Cafe'], true),
-  still('/stills/Pixel Stretch (4).png', ['Cafe'], true),
-  still('/stills/Pixel Stretch (5).png', ['Cafe'], true),
-  still('/stills/clothing/IQ Poster (1).jpg', ['Clothing']),
-  still('/stills/clothing/IQ Poster (2).jpg', ['Clothing']),
-  still('/stills/clothing/IQ Poster (3).jpg', ['Clothing']),
-  still('/stills/clothing/IQ Poster (4).jpg', ['Clothing']),
-  still('/stills/clothing/IQ Poster (5).jpg', ['Clothing']),
-  still('/stills/clothing/IQ Poster (6).jpg', ['Clothing']),
-  still('/stills/clothing/IQ Poster (7).jpg', ['Clothing']),
-  still('/stills/clothing/IQ Poster (8).jpg', ['Clothing']),
-  still('/stills/clothing/IQ Poster (10).jpg', ['Clothing']),
-  still('/stills/travel/IMG_9527.jpeg', ['Travel']),
-  still('/stills/travel/IMG_9529.jpeg', ['Travel']),
-  still('/stills/travel/IMG_9531.jpeg', ['Travel']),
-  still('/stills/travel/IMG_9532.jpeg', ['Travel']),
-  still('/stills/travel/IMG_9533.jpeg', ['Travel']),
-  still('/stills/travel/IMG_9534.jpeg', ['Travel']),
+  still('cafe/Generated Image (4).jpg', ['Cafe'], true),
+  still('cafe/Generated Image (5).jpg', ['Cafe'], true),
+  still('cafe/Generated Image (6).jpg', ['Cafe'], true),
+  still('cafe/Generated Image (7).jpg', ['Cafe'], true),
+  still('cafe/Generated Image (8).jpg', ['Cafe'], true),
+  still('cafe/Generated Image (9).jpg', ['Cafe'], true),
+  still('cafe/Generated Image (10).jpg', ['Cafe'], true),
+  still('cafe/Generated Image (11).jpg', ['Cafe'], true),
+  still('cafe/Generated Image (12).jpg', ['Cafe'], true),
+  still('cafe/Generated Image (13).jpg', ['Cafe'], true),
+  still('cafe/Pixel Stretch (1).jpg', ['Cafe'], true),
+  still('cafe/Pixel Stretch (2).jpg', ['Cafe'], true),
+  still('cafe/Pixel Stretch (3).jpg', ['Cafe'], true),
+  still('cafe/Pixel Stretch (4).png', ['Cafe'], true),
+  still('cafe/Pixel Stretch (5).png', ['Cafe'], true),
+  still('cafe/Bbq Pizza Minecraft (1).jpg', ['Cafe']),
+  still('cafe/Kimbula Bun Minecraft.jpg', ['Cafe']),
+  still('cafe/Mango Cheese Pastry Minecraft.jpg', ['Cafe']),
+  still('cafe/Salted Caramel Shake.jpg', ['Cafe']),
+  still('cafe/Tea Miencraft.jpg', ['Cafe']),
+  still('cafe/Tiramisu Cheesecake Delight Minecraft.jpg', ['Cafe']),
+  still('cafe/Triple Layer Mousse Minecraft.jpg', ['Cafe']),
+  still('clothing/IQ Poster (1).jpg', ['Clothing']),
+  still('clothing/IQ Poster (2).jpg', ['Clothing']),
+  still('clothing/IQ Poster (3).jpg', ['Clothing']),
+  still('clothing/IQ Poster (4).jpg', ['Clothing']),
+  still('clothing/IQ Poster (5).jpg', ['Clothing']),
+  still('clothing/IQ Poster (6).jpg', ['Clothing']),
+  still('clothing/IQ Poster (7).jpg', ['Clothing']),
+  still('clothing/IQ Poster (8).jpg', ['Clothing']),
+  still('clothing/IQ Poster (10).jpg', ['Clothing']),
+  still('travel/IMG_9527.jpeg', ['Travel']),
+  still('travel/IMG_9529.jpeg', ['Travel']),
+  still('travel/IMG_9531.jpeg', ['Travel']),
+  still('travel/IMG_9532.jpeg', ['Travel']),
+  still('travel/IMG_9533.jpeg', ['Travel']),
+  still('travel/IMG_9534.jpeg', ['Travel']),
 ];

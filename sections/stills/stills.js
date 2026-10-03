@@ -1,5 +1,5 @@
 import gsap from 'gsap';
-import { stills } from '../../shared/content/stills.js';
+import { stills, stillUrl } from '../../shared/content/stills.js';
 
 export function initStills() {
   const stillsSection = document.querySelector('.stills-section');
@@ -25,7 +25,7 @@ export function initStills() {
       wrapper.className = 'still-item';
       
       const img = document.createElement('img');
-      img.src = still.src;
+      img.src = stillUrl(still, 'md');
       img.alt = still.alt || `STILL ${idx + 1}`;
       img.loading = 'lazy';
       
