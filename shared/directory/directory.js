@@ -106,10 +106,10 @@ export function initDirectory(lenis, rail) {
     if (next) {
       gsap.set(root, { autoAlpha: 1 });
       // Logo first, Directory a beat behind: the duration is longer than the
-      // stagger so the second is already rising as the first overshoots
+      // stagger so the second is already rising as the first settles
       gsap.to(cells, reduceMotion
         ? { opacity: 1, duration: 0.3 }
-        : { yPercent: 0, duration: 0.8, ease: 'back.out(1.9)', stagger: 0.14 });
+        : { yPercent: 0, duration: 0.8, ease: 'expo.out', stagger: 0.14 });
     } else {
       // Gone in the opposite order and quicker, so it never lingers over the hero
       const hide = () => gsap.set(root, { autoAlpha: 0 });
