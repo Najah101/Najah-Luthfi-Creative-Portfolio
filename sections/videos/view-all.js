@@ -55,16 +55,15 @@ export function initViewAll(lenis) {
   let isDragging = false;
   let panX = 0, panY = 0;
   let targetPanX = 0, targetPanY = 0;
-  let velocityX = 0, velocityY = 0;
   let dragStartPanX = 0, dragStartPanY = 0;
   let lastPointerX = 0, lastPointerY = 0;
   // Last pan written to the DOM, so a resting grid costs nothing per frame
   let renderedPanX = NaN, renderedPanY = NaN;
 
-  // Tuned at 60fps; scaled by deltaRatio in the ticker so the glide and the
-  // coast feel the same at 120Hz and through dropped frames.
+  // The canvas follows the pointer 1:1 in distance, eased by this lerp so it
+  // glides after the hand; no momentum, so it stops where the drag ends.
+  // Tuned at 60fps and scaled by deltaRatio so it feels the same at 120Hz.
   const PAN_LERP = 0.12;
-  const PAN_FRICTION = 0.92;
 
   // The canvas moves as one composited layer (transform only); tiles are
   // placed with GSAP x/y so the entrance and filter scale tweens compose
@@ -214,7 +213,6 @@ export function initViewAll(lenis) {
     targetPanY = -canvasHeight / 2 + window.innerHeight / 2;
     panX = targetPanX;
     panY = targetPanY;
-    velocityX = 0; velocityY = 0;
     renderPan(); // Apply wrap instantly
 
     // Wipe overlay up from bottom
@@ -509,8 +507,6 @@ export function initViewAll(lenis) {
       lastPointerY = e.clientY;
       dragStartPanX = targetPanX;
       dragStartPanY = targetPanY;
-      velocityX = 0;
-      velocityY = 0;
     });
 
     window.addEventListener('pointermove', (e) => {
@@ -569,23 +565,6 @@ export function initViewAll(lenis) {
     if (!isPanActive) return;
 
     const dr = gsap.ticker.deltaRatio(60);
-
-    if (isDragging) {
-      // Velocity calculation based on drag movement
-      velocityX = targetPanX - panX;
-      velocityY = targetPanY - panY;
-    } else {
-      // Momentum coast
-      targetPanX += velocityX * dr;
-      targetPanY += velocityY * dr;
-      const friction = Math.pow(PAN_FRICTION, dr);
-      velocityX *= friction;
-      velocityY *= friction;
-      // Below a hundredth of a px per frame the coast is invisible; zero it so
-      // the grid can come to rest and the loop goes idle.
-      if (Math.abs(velocityX) < 0.01) velocityX = 0;
-      if (Math.abs(velocityY) < 0.01) velocityY = 0;
-    }
 
     // Smooth lerp, snapped once it's within a twentieth of a px
     const lerp = 1 - Math.pow(1 - PAN_LERP, dr);
