@@ -206,3 +206,4 @@ LEARNED: [2026-09-28] `will-change: filter` or `opacity` (as well as a real filt
 2026-10-02 | opus | add-video: Girls Relay (girls-relay, 21 s, 9:16, 1.5M views, Personal/Shortform, not featured) | committed, not published
 2026-10-02 | opus | add-video: Sent Off Promo (sent-off-promo, 60 s, 16:9, 29K views, Personal/Cinematic) | committed, not published
 2026-10-02 | opus | add-video: Two Different World (two-different-world, 11 s, 16:9, Shortform/Personal) | committed, not published
+2026-10-03 | opus | add-video: Onam (onam, 60 s, 9:16, Personal/Shortform) | committed, not published
