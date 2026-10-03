@@ -21,12 +21,19 @@
 
 .view-all-header {
   display: flex;
-  justify-content: space-between;
-  align-items: center;
-  margin-bottom: 16px;
+  flex-direction: column;
+  gap: var(--space-sm);
+  margin-bottom: var(--space-sm);
   flex-shrink: 0;
   position: relative;
   z-index: 10;
+}
+
+.view-all-header-row {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  width: 100%;
 }
 
 .view-all-title {
@@ -38,22 +45,13 @@
   margin-bottom: 0;
 }
 
-/* Pills run along the bottom edge, left-aligned, on the darkest band of the
-   vignette: the title owns the top-left, sorting the top-right, so the three
-   control groups sit off-axis instead of stacking in one corner. Left-aligned
-   so the row ends well short of the scroll rail on the right. */
-.view-all-filters {
-  position: absolute;
-  left: 2vw;
-  right: 2vw;
-  bottom: var(--space-md);
-  z-index: 10;
-}
-
+/* Pills run in a second row directly beneath the title, left-aligned,
+   with nowrap to prevent breaking across rows at desktop viewports. */
 .filter-pills {
   display: flex;
-  flex-wrap: wrap;
-  gap: 12px;
+  flex-wrap: nowrap;
+  gap: var(--space-xs);
+  align-items: center;
   justify-content: flex-start;
 }
 
@@ -108,13 +106,15 @@
   background: transparent;
   border: 1px solid var(--text-primary);
   border-radius: var(--radius-pill);
-  padding: 8px 18px;
+  padding: 6px 14px;
   color: var(--text-primary);
-  font-family: var(--font-mono); /* Updated to match buttons */
-  font-size: 0.75rem;
+  font-family: var(--font-mono);
+  font-size: var(--text-label);
   text-transform: uppercase;
   letter-spacing: 0.05em;
   cursor: pointer;
+  white-space: nowrap;
+  flex-shrink: 0;
   /* background transition removed, handled by ripple */
 }
 

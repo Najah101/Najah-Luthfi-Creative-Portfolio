@@ -474,28 +474,27 @@
       <!-- View All Overlay -->
       <section id="view-all-works" data-lenis-prevent>
         <div class="view-all-header">
-          <h2 class="view-all-title">All Works</h2>
-          <div class="sort-controls">
-            <button class="sort-toggle aspect-toggle" data-aspect-state="default" data-cursor="FILTER">
-              Aspect Ratio
-              <span class="aspect-box-container">
-                <span class="aspect-box"></span>
-              </span>
-            </button>
-            <button class="sort-toggle" data-sort-state="none" data-cursor="SORT">
-              Duration
-              <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" class="sort-arrow-svg">
-                <path class="sort-line" d="M12,3 L12,21" />
-                <path class="sort-head-up-1" d="M12,3 L6,9" />
-                <path class="sort-head-up-2" d="M12,3 L18,9" />
-                <path class="sort-head-down-1" d="M12,21 L6,15" />
-                <path class="sort-head-down-2" d="M12,21 L18,15" />
-              </svg>
-            </button>
+          <div class="view-all-header-row">
+            <h2 class="view-all-title">All Works</h2>
+            <div class="sort-controls">
+              <button class="sort-toggle aspect-toggle" data-aspect-state="default" data-cursor="FILTER">
+                Aspect Ratio
+                <span class="aspect-box-container">
+                  <span class="aspect-box"></span>
+                </span>
+              </button>
+              <button class="sort-toggle duration-toggle" data-sort-state="none" data-cursor="SORT">
+                Duration
+                <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" class="sort-arrow-svg">
+                  <path class="sort-line" d="M12,3 L12,21" />
+                  <path class="sort-head-up-1" d="M12,3 L6,9" />
+                  <path class="sort-head-up-2" d="M12,3 L18,9" />
+                  <path class="sort-head-down-1" d="M12,21 L6,15" />
+                  <path class="sort-head-down-2" d="M12,21 L18,15" />
+                </svg>
+              </button>
+            </div>
           </div>
-        </div>
-        <!-- Pinned to the bottom edge so all filters fit on one row -->
-        <div class="view-all-filters">
           <div class="filter-pills">
             <button class="filter-pill" data-filter="University" data-cursor="FILTER">University</button>
             <button class="filter-pill" data-filter="Commercial" data-cursor="FILTER">Commercial</button>
