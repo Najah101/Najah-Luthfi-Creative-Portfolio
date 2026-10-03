@@ -1,28 +1,26 @@
 import * as THREE from 'three';
 import gsap from 'gsap';
 import { stills, stillUrl } from '../../shared/content/stills.js';
+import { openStillDetail } from './still-detail.js';
 
-export function initViewAllStills(lenis) {
-  const openBtn = document.getElementById('view-all-stills-btn');
-  const overlay = document.getElementById('view-all-stills');
-  
-  if (!openBtn || !overlay) return;
-
-  // --- Background Grid Shader ---
-  const canvas = document.getElementById('stills-grid-bg');
-  const renderer = new THREE.WebGLRenderer({ canvas, alpha: true, antialias: true });
+// --- Background Grid Shader ---
+// Created on first open: a WebGL context at page load costs GPU memory for an
+// overlay most visitors may never open.
+function createGridBackground(canvas) {
+  // No MSAA: one full-screen quad has no geometry edges, and the shader
+  // anti-aliases its own lines with smoothstep.
+  const renderer = new THREE.WebGLRenderer({ canvas, alpha: true, antialias: false });
   renderer.setPixelRatio(Math.min(window.devicePixelRatio, 2));
-  
+
   const scene = new THREE.Scene();
   const camera = new THREE.OrthographicCamera(-1, 1, 1, -1, 0, 1);
-  
+
   const geometry = new THREE.PlaneGeometry(2, 2);
   const uniforms = {
-    uTime: { value: 0 },
     uMouse: { value: new THREE.Vector2(0.5, 0.5) },
     uResolution: { value: new THREE.Vector2() }
   };
-  
+
   const material = new THREE.ShaderMaterial({
     uniforms: uniforms,
     vertexShader: `
@@ -108,36 +106,66 @@ export function initViewAllStills(lenis) {
       }
     `
   });
-  
-  const plane = new THREE.Mesh(geometry, material);
-  scene.add(plane);
-  
-  const resizeGrid = () => {
-    renderer.setSize(window.innerWidth, window.innerHeight);
-    uniforms.uResolution.value.set(window.innerWidth, window.innerHeight);
-  };
-  window.addEventListener('resize', resizeGrid);
-  resizeGrid();
 
-  // Mouse tracking for shader
-  let targetMouse = new THREE.Vector2(0.5, 0.5);
+  scene.add(new THREE.Mesh(geometry, material));
+
+  const targetMouse = new THREE.Vector2(0.5, 0.5);
+  let needsRender = true;
+
+  return {
+    resize() {
+      renderer.setSize(window.innerWidth, window.innerHeight);
+      uniforms.uResolution.value.set(window.innerWidth, window.innerHeight);
+      needsRender = true;
+    },
+    setMouse(x, y) {
+      targetMouse.set(x / window.innerWidth, 1.0 - y / window.innerHeight);
+    },
+    // The grid is static except for the crosshairs easing toward the mouse,
+    // so it draws only while that ease is moving (or after a resize).
+    // Tuned at 60fps; deltaRatio keeps the trail the same at 120Hz.
+    tick(dr) {
+      const mouse = uniforms.uMouse.value;
+      if (mouse.distanceToSquared(targetMouse) < 1e-8) {
+        if (!mouse.equals(targetMouse)) { mouse.copy(targetMouse); needsRender = true; }
+      } else {
+        mouse.lerp(targetMouse, 1 - Math.pow(1 - 0.1, dr));
+        needsRender = true;
+      }
+      if (!needsRender) return;
+      renderer.render(scene, camera);
+      needsRender = false;
+    },
+  };
+}
+
+export function initViewAllStills(lenis) {
+  const openBtn = document.getElementById('view-all-stills-btn');
+  const overlay = document.getElementById('view-all-stills');
+
+  if (!openBtn || !overlay) return;
+
+  const canvas = document.getElementById('stills-grid-bg');
+  let gridBg = null;
+  let isActive = false;
+
+  window.addEventListener('resize', () => gridBg?.resize());
   window.addEventListener('mousemove', (e) => {
-    targetMouse.x = e.clientX / window.innerWidth;
-    targetMouse.y = 1.0 - (e.clientY / window.innerHeight);
+    if (isActive) gridBg.setMouse(e.clientX, e.clientY);
   });
 
   // --- Infinite Moodboard Logic ---
   const moodboard = overlay.querySelector('.stills-moodboard-canvas');
-  
+
   // Copy: the shuffle below is in place and must not reorder the shared array.
   const stillsData = [...stills];
-  
+
   // Shuffle the data once on load to mix categories naturally
   for (let i = stillsData.length - 1; i > 0; i--) {
     const j = Math.floor(Math.random() * (i + 1));
     [stillsData[i], stillsData[j]] = [stillsData[j], stillsData[i]];
   }
-  
+
   const baseWidth = 169; // 25% smaller than 225
   const baseHeight = baseWidth * (4/3); // 3:4 aspect ratio
   const gap = 24; // Equal padding between items
@@ -148,59 +176,159 @@ export function initViewAllStills(lenis) {
   // Make the grid large enough (15x12) so it wraps flawlessly even on 4K ultrawide monitors
   const cols = 15;
   const rows = 12;
-  
+
   const canvasWidth = cols * colWidth;
   const canvasHeight = rows * rowHeight;
-  
+
+  // Tile size reaches the CSS through these, set once rather than on 180 inline styles
+  moodboard.style.setProperty('--tile-w', `${baseWidth}px`);
+  moodboard.style.setProperty('--tile-h', `${baseHeight}px`);
+
   let items = [];
   let oldItemsForPan = [];
 
-  function buildGrid(activeFiltersArray = ['all'], clearDOM = false) {
-    if (clearDOM) moodboard.innerHTML = '';
+  // Each tile: .moodboard-item (placed by GSAP x/y as the canvas wraps) >
+  // .moodboard-frame (owns the clip-path + y reveals, so they never fight the
+  // placement) > img.
+  function buildGrid(activeFiltersArray = ['all']) {
     items = [];
-    
+
     const filteredData = stillsData.filter(item => {
       if (activeFiltersArray.includes('all')) return true;
       return item.categories.some(cat => activeFiltersArray.includes(cat));
     });
-    
+
     // Fallback to all if somehow empty
     const dataToUse = filteredData.length > 0 ? filteredData : stillsData;
-    
+
+    const fragment = document.createDocumentFragment();
     let index = 0;
     for (let r = 0; r < rows; r++) {
       for (let c = 0; c < cols; c++) {
+        const still = dataToUse[index % dataToUse.length];
+
         const item = document.createElement('div');
         item.className = 'moodboard-item';
-        
-        item.style.width = `${baseWidth}px`;
-        item.style.height = `${baseHeight}px`;
-        
-        const x = c * colWidth;
-        const y = r * rowHeight;
-        
-        item.style.left = `${x}px`;
-        item.style.top = `${y}px`;
-        
+
+        // The frame is what opens in the detail overlay, which puts the img
+        // back into it on close, inside the rounded clip
+        const frame = document.createElement('div');
+        frame.className = 'moodboard-frame';
+        frame.dataset.stillId = still.id;
+
         const img = document.createElement('img');
-        img.src = stillUrl(dataToUse[index % dataToUse.length], 'sm');
-        
-        item.appendChild(img);
-        moodboard.appendChild(item);
-        
+        img.src = stillUrl(still, 'sm');
+        img.alt = still.alt || 'STILL';
+        img.decoding = 'async';
+        img.draggable = false;
+
+        frame.appendChild(img);
+        item.appendChild(frame);
+        fragment.appendChild(item);
+
         items.push({
           el: item,
-          x: x,
-          y: y
+          frame,
+          x: c * colWidth,
+          y: r * rowHeight,
+          wrappedX: NaN,
+          wrappedY: NaN,
+          setX: gsap.quickSetter(item, 'x', 'px'),
+          setY: gsap.quickSetter(item, 'y', 'px'),
         });
-        
+
         index++;
       }
     }
+    moodboard.appendChild(fragment);
   }
 
-  // Initial build
-  buildGrid(['all']);
+  // Built on first open, not at page load: 180 tiles would otherwise download
+  // and decode alongside the hero.
+  let isGridBuilt = false;
+  function ensureGrid() {
+    if (isGridBuilt) return;
+    buildGrid(['all']);
+    isGridBuilt = true;
+  }
+
+  // Panning State
+  let targetPanX = -canvasWidth / 2 + window.innerWidth / 2;
+  let targetPanY = -canvasHeight / 2 + window.innerHeight / 2;
+  let panX = targetPanX;
+  let panY = targetPanY;
+  // Last pan written to the DOM, so a resting moodboard costs nothing per frame
+  let renderedPanX = NaN;
+  let renderedPanY = NaN;
+
+  let isDragging = false;
+  let lastPointerX = 0;
+  let lastPointerY = 0;
+  let velocityX = 0;
+  let velocityY = 0;
+  let lastTargetPanX = targetPanX;
+  let lastTargetPanY = targetPanY;
+  let dragStartPanX = targetPanX;
+  let dragStartPanY = targetPanY;
+
+  // Tuned at 60fps, scaled by deltaRatio: the canvas glides after the hand
+  // (PAN_LERP) and a released drag coasts on, losing 8% speed a frame (FRICTION).
+  const PAN_LERP = 0.1;
+  const FRICTION = 0.92;
+
+  const setPanX = gsap.quickSetter(moodboard, 'x', 'px');
+  const setPanY = gsap.quickSetter(moodboard, 'y', 'px');
+
+  // wrap() only shifts a tile by whole canvas widths, so its wrapped position
+  // changes on the few frames it crosses an edge. Writing only then keeps the
+  // per-frame work to the canvas transform: no layout, no tile restyle
+  // (LEARNED: View All panned by writing left/top every frame).
+  const applyWrap = (item) => {
+    const nx = gsap.utils.wrap(-panX - colWidth, -panX + canvasWidth - colWidth, item.x);
+    const ny = gsap.utils.wrap(-panY - rowHeight, -panY + canvasHeight - rowHeight, item.y);
+    if (nx !== item.wrappedX) { item.setX(nx); item.wrappedX = nx; }
+    if (ny !== item.wrappedY) { item.setY(ny); item.wrappedY = ny; }
+  };
+
+  const updatePositions = () => {
+    setPanX(panX);
+    setPanY(panY);
+    renderedPanX = panX;
+    renderedPanY = panY;
+    items.forEach(applyWrap);
+    oldItemsForPan.forEach(applyWrap);
+  };
+
+  // Only tiles on screen are worth animating; the rest of the 15×12 canvas is
+  // out of frame. Reads the wrap cache, so call after updatePositions().
+  const isOnScreen = (item) => {
+    const sx = panX + item.wrappedX;
+    const sy = panY + item.wrappedY;
+    return sx < window.innerWidth && sx > -colWidth &&
+      sy < window.innerHeight && sy > -rowHeight;
+  };
+
+  // Top to bottom, left to right by on-screen position (LEARNED: never stagger
+  // a wrapping grid by DOM order)
+  const framesOf = (list) => [...list]
+    .sort((a, b) => Math.abs(a.wrappedY - b.wrappedY) < 10
+      ? a.wrappedX - b.wrappedX
+      : a.wrappedY - b.wrappedY)
+    .map(item => item.frame);
+
+  // Row-by-row stagger over the on-screen tiles: `perRow` seconds a row, or
+  // `amount` spread across all visible rows; fromEnd starts at the bottom row.
+  function rowStagger(list, { amount, perRow, fromEnd = false }) {
+    const rowOf = new Map(list.map(item => [item.frame, Math.round((panY + item.wrappedY) / rowHeight)]));
+    const rowIndexes = [...rowOf.values()];
+    const first = Math.min(...rowIndexes);
+    const last = Math.max(...rowIndexes);
+    const span = Math.max(1, last - first);
+    return (i, frame) => {
+      const step = fromEnd ? last - rowOf.get(frame) : rowOf.get(frame) - first;
+      return perRow !== undefined ? step * perRow : (step / span) * amount;
+    };
+  }
 
   // Filter Logic
   const filterPills = overlay.querySelectorAll('.filter-pill');
@@ -211,9 +339,9 @@ export function initViewAllStills(lenis) {
     pill.addEventListener('click', (e) => {
       e.stopPropagation();
       if (isAnimatingGrid) return;
-      
+
       const filter = pill.getAttribute('data-filter');
-      
+
       if (filter === 'all') {
         if (activeFilters.has('all')) return;
         activeFilters.clear();
@@ -243,38 +371,41 @@ export function initViewAllStills(lenis) {
           }
         }
       }
-      
+
       isAnimatingGrid = true;
       const filtersArray = Array.from(activeFilters);
-      
-      const oldEls = getSortedItemEls();
-      oldItemsForPan = [...items]; // Keep tracking old items for panning
-      
+
+      // Off-screen tiles go at once; on-screen ones keep panning while they animate out
+      const oldShown = items.filter(isOnScreen);
+      items.filter(item => !isOnScreen(item)).forEach(item => item.el.remove());
+      oldItemsForPan = oldShown;
+
       // Animate out from top to bottom
-      gsap.to(oldEls, {
+      gsap.to(framesOf(oldShown), {
         clipPath: "inset(100% 0% 0% 0%)",
         y: 40,
         duration: 0.6,
-        stagger: (index) => Math.floor(index / cols) * 0.08, // Increased delay between rows
+        stagger: rowStagger(oldShown, { perRow: 0.08 }),
         ease: 'power3.inOut',
         onComplete: () => {
-          oldEls.forEach(el => el.remove());
+          oldShown.forEach(item => item.el.remove());
           oldItemsForPan = [];
         }
       });
-      
+
       // Build new grid immediately to overlap the animation
-      buildGrid(filtersArray, false);
+      buildGrid(filtersArray);
       updatePositions(); // Apply current wrap math to new items
-      
-      const newEls = getSortedItemEls();
-      gsap.fromTo(newEls, 
+
+      // Fresh tiles start fully visible, so off-screen ones need nothing
+      const newShown = items.filter(isOnScreen);
+      gsap.fromTo(framesOf(newShown),
         { clipPath: "inset(100% 0% 0% 0%)", y: -40 },
-        { 
-          clipPath: "inset(0% 0% 0% 0%)", 
-          y: 0, 
-          duration: 0.8, 
-          stagger: (index) => Math.floor(index / cols) * 0.08, // Increased delay between rows
+        {
+          clipPath: "inset(0% 0% 0% 0%)",
+          y: 0,
+          duration: 0.8,
+          stagger: rowStagger(newShown, { perRow: 0.08 }),
           ease: 'power3.out',
           delay: 0.25, // Decreased delay between out and in animations
           onComplete: () => {
@@ -284,52 +415,6 @@ export function initViewAllStills(lenis) {
       );
     });
   });
-
-  // Panning State
-  let targetPanX = -canvasWidth / 2 + window.innerWidth / 2;
-  let targetPanY = -canvasHeight / 2 + window.innerHeight / 2;
-  let panX = targetPanX;
-  let panY = targetPanY;
-  
-  let isDragging = false;
-  let lastPointerX = 0;
-  let lastPointerY = 0;
-  let velocityX = 0;
-  let velocityY = 0;
-  let lastTargetPanX = targetPanX;
-  let lastTargetPanY = targetPanY;
-  let dragStartPanX = targetPanX;
-  let dragStartPanY = targetPanY;
-
-  const updatePositions = () => {
-    // Apply panning to the container
-    moodboard.style.transform = `translate3d(${panX}px, ${panY}px, 0)`;
-    
-    const applyWrap = (item) => {
-      let nx = gsap.utils.wrap(-panX - colWidth, -panX + canvasWidth - colWidth, item.x);
-      let ny = gsap.utils.wrap(-panY - rowHeight, -panY + canvasHeight - rowHeight, item.y);
-      item.el.style.left = `${nx}px`;
-      item.el.style.top = `${ny}px`;
-    };
-    
-    items.forEach(applyWrap);
-    oldItemsForPan.forEach(applyWrap);
-  };
-
-  const getSortedItemEls = () => {
-    // Sort items visually from top to bottom, left to right
-    const sorted = [...items].sort((a, b) => {
-      let nyA = gsap.utils.wrap(-panY - rowHeight, -panY + canvasHeight - rowHeight, a.y);
-      let nyB = gsap.utils.wrap(-panY - rowHeight, -panY + canvasHeight - rowHeight, b.y);
-      if (Math.abs(nyA - nyB) < 10) {
-        let nxA = gsap.utils.wrap(-panX - colWidth, -panX + canvasWidth - colWidth, a.x);
-        let nxB = gsap.utils.wrap(-panX - colWidth, -panX + canvasWidth - colWidth, b.x);
-        return nxA - nxB;
-      }
-      return nyA - nyB;
-    });
-    return sorted.map(i => i.el);
-  };
 
   overlay.addEventListener('pointerdown', (e) => {
     isDragging = true;
@@ -343,39 +428,31 @@ export function initViewAllStills(lenis) {
 
   moodboard.addEventListener('click', (e) => {
     if (Math.abs(targetPanX - dragStartPanX) > 5 || Math.abs(targetPanY - dragStartPanY) > 5) return;
-    
-    const item = e.target.closest('.moodboard-item');
-    if (item) {
-      if (!item.dataset.title) item.dataset.title = 'STILL';
-      if (!item.dataset.duration) item.dataset.duration = 'N/A';
-      if (!item.dataset.categories) item.dataset.categories = 'Stills';
 
-      window.dispatchEvent(new CustomEvent('open-video-detail', { 
-        detail: { item: item } 
-      }));
-    }
+    const frame = e.target.closest('.moodboard-frame');
+    if (frame) openStillDetail(frame);
   });
 
   window.addEventListener('pointermove', (e) => {
     if (!isDragging) return;
     const dx = e.clientX - lastPointerX;
     const dy = e.clientY - lastPointerY;
-    
+
     targetPanX += dx * 1.5;
     targetPanY += dy * 1.5;
-    
+
     lastPointerX = e.clientX;
     lastPointerY = e.clientY;
   });
 
-  window.addEventListener('pointerup', () => { 
-    isDragging = false; 
+  window.addEventListener('pointerup', () => {
+    isDragging = false;
     if (isHovering && !isHoveringPill && cursorText) {
       cursorText.textContent = 'VIEW';
     }
   });
-  window.addEventListener('pointercancel', () => { 
-    isDragging = false; 
+  window.addEventListener('pointercancel', () => {
+    isDragging = false;
     if (isHovering && !isHoveringPill && cursorText) {
       cursorText.textContent = 'VIEW';
     }
@@ -410,10 +487,10 @@ export function initViewAllStills(lenis) {
 
   overlay.addEventListener('mousemove', () => {
     if (!isHovering || isHoveringPill) return;
-    
+
     if (cursor) cursor.classList.add('is-hovering-btn');
     if (cursorText) cursorText.textContent = 'DRAG';
-    
+
     clearTimeout(moveTimeout);
     moveTimeout = setTimeout(() => {
       if (isHovering && !isDragging && !isHoveringPill && cursorText) {
@@ -432,87 +509,82 @@ export function initViewAllStills(lenis) {
     isDragging = false;
   });
 
-  // Render Loop
-  let isActive = false;
+  // Render Loop: nothing while closed; at rest it only confirms that nothing
+  // moved (pan settled, coast spent, crosshairs caught up) and returns.
   gsap.ticker.add(() => {
     if (!isActive) return;
-    
-    // Physics / Momentum
+
+    const dr = gsap.ticker.deltaRatio(60);
+
+    // Physics / Momentum, as per-60fps-frame velocity
     if (isDragging) {
-      velocityX = targetPanX - lastTargetPanX;
-      velocityY = targetPanY - lastTargetPanY;
-      lastTargetPanX = targetPanX;
-      lastTargetPanY = targetPanY;
-    } else {
-      targetPanX += velocityX;
-      targetPanY += velocityY;
-      velocityX *= 0.92; // Friction
-      velocityY *= 0.92;
-      lastTargetPanX = targetPanX;
-      lastTargetPanY = targetPanY;
+      velocityX = (targetPanX - lastTargetPanX) / dr;
+      velocityY = (targetPanY - lastTargetPanY) / dr;
+    } else if (velocityX || velocityY) {
+      targetPanX += velocityX * dr;
+      targetPanY += velocityY * dr;
+      const friction = Math.pow(FRICTION, dr);
+      velocityX *= friction;
+      velocityY *= friction;
+      if (Math.abs(velocityX) < 0.01 && Math.abs(velocityY) < 0.01) velocityX = velocityY = 0;
     }
-    
-    let velX = targetPanX - panX;
-    let velY = targetPanY - panY;
-    
-    // Lerp towards target
-    panX += velX * 0.1;
-    panY += velY * 0.1;
-    
-    updatePositions();
-    
-    // Smooth mouse interpolation
-    uniforms.uMouse.value.lerp(targetMouse, 0.1);
-    uniforms.uTime.value += 0.01;
-    
-    renderer.render(scene, camera);
+    lastTargetPanX = targetPanX;
+    lastTargetPanY = targetPanY;
+
+    // Lerp towards target, snapped once it's within a twentieth of a px
+    const lerp = 1 - Math.pow(1 - PAN_LERP, dr);
+    panX = Math.abs(targetPanX - panX) < 0.05 ? targetPanX : panX + (targetPanX - panX) * lerp;
+    panY = Math.abs(targetPanY - panY) < 0.05 ? targetPanY : panY + (targetPanY - panY) * lerp;
+
+    if (panX !== renderedPanX || panY !== renderedPanY) updatePositions();
+
+    gridBg.tick(dr);
   });
 
   // --- Open / Close Logic ---
   function openViewAllStills(e) {
     if (e) e.preventDefault();
     if (isActive) return;
+
+    if (!gridBg) gridBg = createGridBackground(canvas);
+    gridBg.resize();
+    ensureGrid();
     isActive = true;
-    
+
     if (lenis) lenis.stop();
     window.dispatchEvent(new CustomEvent('viewAllStateChange', { detail: { isOpen: true, id: 'stills' } }));
-    
+
     overlay.classList.add('active');
-    resizeGrid();
     updatePositions();
-    
-    // Get visually ordered items so stagger animations remain consistent regardless of pan wrap
-    const itemEls = getSortedItemEls();
-    
-    gsap.set(overlay, { 
-      opacity: 1, 
-      y: "100%", 
-      clipPath: "inset(100% 0% 0% 0%)" 
+
+    // Only the visible tiles get the entrance; the rest are simply in place
+    const shown = items.filter(isOnScreen);
+    const frames = framesOf(shown);
+
+    gsap.set(overlay, {
+      opacity: 1,
+      y: "100%",
+      clipPath: "inset(100% 0% 0% 0%)"
     });
-    
-    gsap.set(itemEls, { 
-      clipPath: "inset(100% 0% 0% 0%)", 
-      y: 80 
+
+    gsap.set(frames, {
+      clipPath: "inset(100% 0% 0% 0%)",
+      y: 80
     });
-    
+
     gsap.to(overlay, {
       y: "0%",
       clipPath: "inset(0% 0% 0% 0%)",
       duration: 1.2,
       ease: 'expo.inOut'
     });
-    
-    gsap.to(itemEls, {
+
+    gsap.to(frames, {
       clipPath: "inset(0% 0% 0% 0%)",
       y: 0,
       duration: 1.0,
       ease: 'expo.out',
-      stagger: {
-        amount: 0.6,
-        grid: [12, 15],
-        axis: "y",
-        from: "end"
-      },
+      stagger: rowStagger(shown, { amount: 0.6, fromEnd: true }),
       delay: 0.3 // start earlier to overlap heavily with bg
     });
   }
@@ -528,37 +600,33 @@ export function initViewAllStills(lenis) {
       cursor.classList.remove('is-hovering-btn');
       if (cursorText) cursorText.textContent = '';
     }
-    
-    const itemEls = getSortedItemEls();
-    gsap.killTweensOf(items.map(i => i.el));
+
+    const allFrames = items.map(i => i.frame);
+    const shown = items.filter(isOnScreen);
+    gsap.killTweensOf(allFrames);
     gsap.killTweensOf(overlay);
-    
+
     // Close items sequentially from top to bottom
-    gsap.to(itemEls, {
+    gsap.to(framesOf(shown), {
       clipPath: "inset(100% 0% 0% 0%)",
       y: 80,
-      duration: 1.0, 
+      duration: 1.0,
       ease: 'expo.inOut',
-      stagger: {
-        amount: 0.6,
-        grid: [12, 15],
-        axis: "y",
-        from: "start" 
-      }
+      stagger: rowStagger(shown, { amount: 0.6 })
     });
-    
+
     // Wipe down bg simultaneously with a bit of delay
     gsap.to(overlay, {
       y: "100%",
       clipPath: "inset(100% 0% 0% 0%)",
-      duration: 1.2, 
+      duration: 1.2,
       ease: 'expo.inOut',
       delay: 0.3,
       onComplete: () => {
         overlay.classList.remove('active');
         isActive = false;
         gsap.set(overlay, { clearProps: "y,clipPath,opacity" });
-        gsap.set(items.map(i => i.el), { clearProps: "y,clipPath" });
+        gsap.set(allFrames, { clearProps: "y,clipPath" });
         if (lenis) lenis.start();
       }
     });
