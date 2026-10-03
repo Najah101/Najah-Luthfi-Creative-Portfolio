@@ -68,11 +68,46 @@ export function initVideos(lenis) {
     rightZone.style.width = `${rightRect.width}px`;
   }
 
+  const blurFilter = document.getElementById('motion-blur');
+  const blurElement = blurFilter?.querySelector('.motion-blur-fe');
+  const BLUR_PEAK = 40; // stdDeviation in px at the slide's top speed
+
+  // The track is every tile laid end to end (~9 × 63vw), but only the
+  // viewport window of it is ever seen. The filter region is cut to that
+  // window: the screen, plus one tile each way for the slide's travel, plus
+  // 3σ of blur spill so the edges sample real pixels. The blur is horizontal
+  // only, so the region needs no vertical margin. The flex wrapper centres
+  // the overflowing track, so the window sits on the track's centre.
+  function fitBlurRegion() {
+    if (!blurFilter) return;
+    const trackWidth = track.offsetWidth;
+    const gap = parseFloat(getComputedStyle(track).gap) || 0;
+    const reach = window.innerWidth / 2 + track.firstElementChild.offsetWidth + gap + BLUR_PEAK * 3;
+    const half = Math.min(0.5, reach / trackWidth);
+    blurFilter.setAttribute('x', 0.5 - half);
+    blurFilter.setAttribute('width', half * 2);
+    blurFilter.setAttribute('y', 0);
+    blurFilter.setAttribute('height', 1);
+  }
+
   // Update on init and on window resize. (No need to update on slide since the shuffled items land in identical physical positions)
   updateNavZones();
-  window.addEventListener('resize', updateNavZones);
+  fitBlurRegion();
+  window.addEventListener('resize', () => {
+    updateNavZones();
+    fitBlurRegion();
+  });
 
   let isAnimating = false;
+  let renderedBlur = 0;
+  // Each stdDeviation write re-filters the track, so write only when the
+  // value moves by a visible step (0.5px)
+  function setBlur(value) {
+    const stepped = Math.round(value * 2) / 2;
+    if (stepped === renderedBlur) return;
+    renderedBlur = stepped;
+    blurElement.setAttribute('stdDeviation', `${stepped} 0`);
+  }
 
   function slide(direction) {
     if (isAnimating) return;
@@ -84,32 +119,16 @@ export function initVideos(lenis) {
 
     const xMove = direction === 'next' ? -distance : distance;
 
-    const blurElement = document.querySelector('.motion-blur-fe');
-    const proxy = { blur: 0 };
     if (blurElement) {
       track.style.filter = 'url(#motion-blur)';
-      
+      const proxy = { blur: 0 };
+
       // The position curve is expo.inOut, so speed peaks sharply at 50%.
       // We match this by spiking the blur up with expo.in for the first half,
       // and bringing it down with expo.out for the second half.
-      gsap.to(proxy, {
-        blur: 40, // Intensity of horizontal blur
-        duration: 0.5,
-        ease: "expo.in",
-        onUpdate: () => {
-          blurElement.setAttribute('stdDeviation', `${proxy.blur} 0`);
-        },
-        onComplete: () => {
-          gsap.to(proxy, {
-            blur: 0,
-            duration: 0.5,
-            ease: "expo.out",
-            onUpdate: () => {
-              blurElement.setAttribute('stdDeviation', `${proxy.blur} 0`);
-            }
-          });
-        }
-      });
+      gsap.timeline({ onUpdate: () => setBlur(proxy.blur) })
+        .to(proxy, { blur: BLUR_PEAK, duration: 0.5, ease: 'expo.in' })
+        .to(proxy, { blur: 0, duration: 0.5, ease: 'expo.out' });
     }
 
     gsap.to(track, {

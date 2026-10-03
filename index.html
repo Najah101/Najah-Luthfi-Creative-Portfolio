@@ -55,7 +55,9 @@
         <feColorMatrix type="matrix" values="0 0 0 0 0  0 0 0 0 0  0 0 0 0 0  0 0 0 0.3 0" in="noise" result="coloredNoise" />
         <feBlend in="SourceGraphic" in2="coloredNoise" mode="multiply" />
       </filter>
-      <filter id="motion-blur">
+      <!-- Region (x/width) is fitted to the visible window by videos.js. sRGB skips
+           the linearRGB round trip per pixel; for a moving blur it reads the same. -->
+      <filter id="motion-blur" color-interpolation-filters="sRGB">
         <feGaussianBlur class="motion-blur-fe" in="SourceGraphic" stdDeviation="0 0" />
       </filter>
     </svg>
