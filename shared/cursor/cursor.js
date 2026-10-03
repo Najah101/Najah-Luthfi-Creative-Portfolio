@@ -92,15 +92,23 @@ export function initCursor() {
   document.addEventListener('mouseout', (e) => {
     const el = e.target.closest('[data-cursor], [data-cursor-icon]');
     if (!el) return;
-    
+
     // Check if mouse actually left the element, not just entered a child
     if (e.relatedTarget && el.contains(e.relatedTarget)) return;
 
-    cursor.hoverTarget = null;
-    if (cursor.textInterval) {
-      clearInterval(cursor.textInterval);
-      cursor.textInterval = null;
-    }
-    cursor.classList.remove('is-hovering-btn', 'show-icon-left', 'show-icon-right');
+    resetCursorHover();
   });
+}
+
+// Drops any hover label. Overlays call this as they close: their controls
+// slide or fade away under a still pointer, and no mouseout fires for that.
+export function resetCursorHover() {
+  const cursor = document.getElementById('custom-cursor');
+  if (!cursor) return;
+  cursor.hoverTarget = null;
+  if (cursor.textInterval) {
+    clearInterval(cursor.textInterval);
+    cursor.textInterval = null;
+  }
+  cursor.classList.remove('is-hovering-btn', 'show-icon-left', 'show-icon-right');
 }

@@ -1,6 +1,7 @@
 import gsap from 'gsap';
 import { Flip } from 'gsap/Flip';
 import { loadFullCut, playFullCut, returnToPreview } from '../media/video-playback.js';
+import { resetCursorHover } from '../cursor/cursor.js';
 
 gsap.registerPlugin(Flip);
 
@@ -141,6 +142,8 @@ export function initDetailOverlay() {
     detailVideoContainer.style.height = rect.height + 'px';
 
     detailOverlay.classList.remove('is-active');
+    // The X fades out under a still pointer (LEARNED: clear cursor on close)
+    resetCursorHover();
     window.dispatchEvent(new CustomEvent('detailStateChange', { detail: { isOpen: false } }));
 
     // Flip.fit rather than reparent-then-Flip.from: reparenting first would
@@ -174,4 +177,5 @@ export function initDetailOverlay() {
   // detail view before their own overlay (part of the shared contract).
   window.closeDetailOverlay = closeDetail;
   if (detailOverlayBg) detailOverlayBg.addEventListener('click', closeDetail);
+  detailOverlay.querySelector('.detail-close')?.addEventListener('click', closeDetail);
 }
