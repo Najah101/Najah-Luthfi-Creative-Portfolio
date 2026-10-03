@@ -1,0 +1,76 @@
+/* ============================================================================
+   Line wipe: two text layers locked to the same spot. On hover the default layer
+   is clipped away top to bottom while the hover layer is uncovered behind it,
+   and the pair dips with a small overshoot bounce. The clip runs 15px past the
+   edge so the cut line itself is never seen at rest.
+
+   Markup (the host is any element with .wipe-host; it owns colour and type):
+     .wipe-host > .wipe-stage > .scale-wrap > .text-layer.layer-default
+                                            > .text-layer.layer-hover
+   Used by the contact grid and the directory. Workbench: /prototypes/contact-line-wipe/
+   ============================================================================ */
+
+.wipe-stage {
+  position: relative;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  width: 100%;
+  height: 2.8em;
+  overflow: visible;
+}
+
+/* Scale & Bounce Wrapper: applies physical bounce to the stationary text */
+.scale-wrap {
+  position: relative;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  width: 100%;
+  height: 100%;
+  transform: scale(1);
+  transform-origin: center center;
+  transition: transform 0.51s cubic-bezier(0.34, 1.56, 0.64, 1);
+  will-change: transform;
+}
+
+.wipe-host:hover .scale-wrap,
+.wipe-host:focus-visible .scale-wrap {
+  transform: scale(0.88);
+}
+
+/* Stationary overlapping layers: locked to the exact same center position */
+.text-layer {
+  position: absolute;
+  top: 0;
+  left: 0;
+  right: 0;
+  bottom: 0;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  width: 100%;
+  height: 100%;
+  pointer-events: none;
+}
+
+/* Direction Top: top-to-bottom invisible 15px transparent clipping wipe at 0.51s */
+.layer-default {
+  clip-path: inset(0 0 0 0);
+  transition: clip-path 0.51s var(--ease-out-quart);
+}
+
+.wipe-host:hover .layer-default,
+.wipe-host:focus-visible .layer-default {
+  clip-path: inset(calc(100% + 15px) 0 0 0);
+}
+
+.layer-hover {
+  clip-path: inset(0 0 calc(100% + 15px) 0);
+  transition: clip-path 0.51s var(--ease-out-quart);
+}
+
+.wipe-host:hover .layer-hover,
+.wipe-host:focus-visible .layer-hover {
+  clip-path: inset(0 0 0 0);
+}
