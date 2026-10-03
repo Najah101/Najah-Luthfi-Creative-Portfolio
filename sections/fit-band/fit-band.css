@@ -1,0 +1,99 @@
+/* Fit band: two statements between Works and Stills, framed by two full-width rules */
+.fit-band {
+  position: relative;
+  z-index: 8; /* above #videos (5), below the stills/contact stack (10); background stays transparent for the WebGL layer */
+  width: 100%;
+  padding: 14vh 0;
+}
+
+.fit-band-grid {
+  position: relative;
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  width: 100%;
+}
+
+.fit-band-line {
+  position: absolute;
+  left: 0;
+  right: 0;
+  height: 1px;
+  background-color: color-mix(in srgb, var(--color-dust-grey) 28%, transparent);
+  transform-origin: left center;
+  pointer-events: none;
+  z-index: 1;
+}
+
+.fit-band-line.top { top: 0; }
+.fit-band-line.bottom { bottom: 0; }
+
+.fit-band-divider {
+  position: absolute;
+  top: 0;
+  bottom: 0;
+  left: 50%;
+  width: 1px;
+  background-color: color-mix(in srgb, var(--color-dust-grey) 28%, transparent);
+  transform-origin: center top;
+  pointer-events: none;
+  z-index: 1;
+}
+
+.fit-band-cell {
+  display: flex;
+  flex-direction: column;
+  gap: 1.75rem;
+}
+
+/* Deliberately unequal: the left statement sits high and quiet, the right sits low and loud */
+.fit-band-cell.left {
+  justify-content: flex-start;
+  padding: 7vh 4vw 12vh 6vw;
+}
+
+.fit-band-cell.right {
+  justify-content: flex-end;
+  padding: 16vh 6vw 7vh 4vw;
+}
+
+.fit-band-label {
+  font-family: var(--font-mono);
+  font-size: var(--text-label);
+  letter-spacing: var(--tracking-label-wide);
+  text-transform: uppercase;
+  color: var(--text-secondary);
+}
+
+.fit-band-text {
+  margin: 0;
+  font-family: var(--font-display);
+  color: var(--text-primary);
+  letter-spacing: -0.03em;
+  line-height: 1.12;
+}
+
+.fit-band-cell.left .fit-band-text {
+  font-size: var(--text-display-md);
+  max-width: 14em;
+}
+
+.fit-band-cell.right .fit-band-text {
+  font-size: var(--text-display-lg);
+  line-height: 1.06;
+  max-width: 9em;
+}
+
+/* Masked reveal: the clip box needs bottom padding or descenders get cut */
+.fit-band-mask {
+  overflow: hidden;
+  padding-bottom: 0.2em;
+}
+
+.fit-band-mask > * {
+  display: block;
+  transform: translateY(125%);
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .fit-band-mask > * { transform: none; }
+}
