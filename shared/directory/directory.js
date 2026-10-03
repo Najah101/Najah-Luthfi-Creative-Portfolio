@@ -86,7 +86,11 @@ export function initDirectory(lenis, rail) {
   gsap.set(ruleB, { y: RULE_GAP });
   root.inert = true;
   grid.inert = true;
-  gsap.set(root, { autoAlpha: 0, yPercent: reduceMotion ? 0 : 160 });
+  // The root only holds the place; the two bar cells are what move. Parked below
+  // the screen edge until shown.
+  const cells = [...root.querySelectorAll('.directory-bar > .directory-cell')];
+  const OFFSCREEN = 220; // yPercent: clears the cell plus its 1rem gap to the edge
+  gsap.set(cells, { yPercent: reduceMotion ? 0 : OFFSCREEN, opacity: reduceMotion ? 0 : 1 });
 
   // --------------------------------------------------------------------------
   // Show / hide with scroll
@@ -98,10 +102,21 @@ export function initDirectory(lenis, rail) {
     visible = next;
     root.inert = !next;
     if (!next) closeGrid();
-    gsap.killTweensOf(root);
-    // Rises with a long settle; drops away quicker so it never lingers over the hero
-    if (next) gsap.to(root, { autoAlpha: 1, yPercent: 0, duration: reduceMotion ? 0.3 : 0.9, ease: 'power4.out' });
-    else gsap.to(root, { autoAlpha: 0, yPercent: reduceMotion ? 0 : 160, duration: reduceMotion ? 0.2 : 0.38, ease: 'power2.in' });
+    gsap.killTweensOf(cells);
+    if (next) {
+      gsap.set(root, { autoAlpha: 1 });
+      // Logo first, Directory a beat behind: the duration is longer than the
+      // stagger so the second is already rising as the first overshoots
+      gsap.to(cells, reduceMotion
+        ? { opacity: 1, duration: 0.3 }
+        : { yPercent: 0, duration: 0.8, ease: 'back.out(1.9)', stagger: 0.14 });
+    } else {
+      // Gone in the opposite order and quicker, so it never lingers over the hero
+      const hide = () => gsap.set(root, { autoAlpha: 0 });
+      gsap.to([...cells].reverse(), reduceMotion
+        ? { opacity: 0, duration: 0.2, onComplete: hide }
+        : { yPercent: OFFSCREEN, duration: 0.34, ease: 'power2.in', stagger: 0.07, onComplete: hide });
+    }
   }
 
   const update = () => setVisible(lenis.scroll >= showY);
