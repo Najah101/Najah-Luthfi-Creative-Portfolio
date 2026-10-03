@@ -1,6 +1,6 @@
 import * as THREE from 'three';
 import gsap from 'gsap';
-import { stills } from '../../shared/content/stills.js';
+import { stills, stillUrl } from '../../shared/content/stills.js';
 
 export function initViewAllStills(lenis) {
   const openBtn = document.getElementById('view-all-stills-btn');
@@ -183,7 +183,7 @@ export function initViewAllStills(lenis) {
         item.style.top = `${y}px`;
         
         const img = document.createElement('img');
-        img.src = dataToUse[index % dataToUse.length].src;
+        img.src = stillUrl(dataToUse[index % dataToUse.length], 'sm');
         
         item.appendChild(img);
         moodboard.appendChild(item);
