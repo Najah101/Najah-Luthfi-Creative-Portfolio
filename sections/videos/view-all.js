@@ -158,7 +158,7 @@ export function initViewAll(lenis) {
         itemClone.style.display = ''; // clear any hidden states
 
         gridContainer.appendChild(itemClone);
-        observeProjectVideos(itemClone);
+        observeProjectVideos(itemClone, { prime: 'hover' });
 
         const item = {
           el: itemClone,
