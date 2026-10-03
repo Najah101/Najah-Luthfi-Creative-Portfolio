@@ -287,6 +287,72 @@ export function initViewAll(lenis) {
 
   // ── 1. Category Filtering ────────────────────────────────────────
   const filterPills = document.querySelectorAll('.filter-pill');
+  const clearBtn = document.querySelector('.filter-clear');
+  const clearCountSpan = clearBtn ? clearBtn.querySelector('.clear-count') : null;
+
+  function hasActiveState() {
+    return activeFilters.size > 0 || activeAspect !== 'default' || sortState.key !== 'none';
+  }
+
+  function getActiveCount() {
+    let count = activeFilters.size;
+    if (activeAspect !== 'default') count++;
+    if (sortState.key !== 'none') count++;
+    return count;
+  }
+
+  function updateClearButton() {
+    if (!clearBtn) return;
+    const count = getActiveCount();
+    if (count > 0) {
+      if (clearCountSpan) clearCountSpan.textContent = `(${count})`;
+      clearBtn.classList.add('is-visible');
+    } else {
+      clearBtn.classList.remove('is-visible');
+    }
+  }
+
+  function resetControls() {
+    if (isAnimatingGrid) return;
+
+    // Reset state
+    activeFilters.clear();
+    activeAspect = 'default';
+    sortState = { key: 'none', dir: 'none' };
+
+    // Reset DOM toggles
+    if (aspectToggle) aspectToggle.setAttribute('data-aspect-state', 'default');
+    if (durationToggle) durationToggle.setAttribute('data-sort-state', 'none');
+    if (yearToggle) yearToggle.setAttribute('data-sort-state', 'none');
+
+    // Reset active pills with right-to-left stagger
+    const activePillEls = Array.from(document.querySelectorAll('.filter-pill.active')).reverse();
+    const prefersReducedMotion = window.matchMedia('(prefers-reduced-motion: reduce)').matches;
+
+    if (prefersReducedMotion || activePillEls.length === 0) {
+      activePillEls.forEach(pill => pill.classList.remove('active'));
+    } else {
+      // Stagger removing .active from right to left
+      // so ripples contract sequentially back to the start
+      activePillEls.forEach((pill, idx) => {
+        gsap.delayedCall(idx * 0.04, () => {
+          pill.classList.remove('active');
+        });
+      });
+    }
+
+    // Hide clear button
+    updateClearButton();
+
+    // Single grid re-render at the end
+    updateGridAnimated();
+  }
+
+  if (clearBtn) {
+    clearBtn.addEventListener('click', resetControls);
+    updateClearButton();
+  }
+
   if (filterPills.length > 0) {
     filterPills.forEach(pill => {
       const text = pill.textContent;
@@ -310,6 +376,7 @@ export function initViewAll(lenis) {
           activeFilters.add(filter);
           pill.classList.add('active');
         }
+        updateClearButton();
         updateGridAnimated();
       });
     });
@@ -325,6 +392,7 @@ export function initViewAll(lenis) {
 
       aspectToggle.setAttribute('data-aspect-state', next);
       activeAspect = next;
+      updateClearButton();
       updateGridAnimated();
     });
   }
@@ -352,6 +420,7 @@ export function initViewAll(lenis) {
       }
       if (yearToggle) yearToggle.setAttribute('data-sort-state', 'none');
 
+      updateClearButton();
       updateGridAnimated();
     });
   }
@@ -375,6 +444,7 @@ export function initViewAll(lenis) {
       }
       if (durationToggle) durationToggle.setAttribute('data-sort-state', 'none');
 
+      updateClearButton();
       updateGridAnimated();
     });
   }
