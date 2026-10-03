@@ -33,12 +33,24 @@
 }
 
 /* Laid out at its final contain-fit rect by JS; only ever scaled uniformly */
+.still-viewer-photo {
+  position: absolute;
+  will-change: transform;
+}
+
+/* Both files have the photo's ratio, so filling the layer never distorts */
 .still-viewer-img {
   position: absolute;
+  inset: 0;
   display: block;
+  width: 100%;
+  height: 100%;
   user-select: none;
   -webkit-user-select: none;
-  will-change: transform;
+}
+
+.still-viewer-img.is-sharp {
+  opacity: 0;
 }
 
 /* Darkroom crop marks: L-shaped hairlines that ride the clip's corners and

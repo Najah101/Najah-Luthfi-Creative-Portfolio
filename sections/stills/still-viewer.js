@@ -10,7 +10,7 @@ import { resetCursorHover } from '../../shared/cursor/cursor.js';
 //   F = the photo's final rect: its natural ratio fitted inside the viewport
 //       margins (contain), so it can never leave the screen.
 //   T = the tile's visible image rect.
-//   The viewer img is laid out once at F and only ever scaled uniformly, so it
+//   The viewer photo is laid out once at F and only ever scaled uniformly, so it
 //   can't stretch. At p = 0 it is scaled to cover T (exactly what the tile
 //   shows) and a clip-path cuts it to T; at p = 1 it is at F, unclipped.
 //   Image and clip both interpolate linearly between those, and since T sits
@@ -54,7 +54,10 @@ function createStillViewer() {
   root.innerHTML = `
     <div class="still-viewer-scrim"></div>
     <div class="still-viewer-stage" data-cursor="CLOSE">
-      <img class="still-viewer-img" alt="" draggable="false" />
+      <div class="still-viewer-photo">
+        <img class="still-viewer-img is-base" alt="" draggable="false" />
+        <img class="still-viewer-img is-sharp" alt="" draggable="false" aria-hidden="true" />
+      </div>
     </div>
     <span class="still-viewer-mark is-tl" aria-hidden="true"></span>
     <span class="still-viewer-mark is-tr" aria-hidden="true"></span>
@@ -72,13 +75,17 @@ function createStillViewer() {
 
   const scrim = root.querySelector('.still-viewer-scrim');
   const stage = root.querySelector('.still-viewer-stage');
-  const img = root.querySelector('.still-viewer-img');
+  // The flight moves one layer holding two stacked images: the tile's own
+  // (already decoded) file, and the lg file that fades in over it after landing
+  const photo = root.querySelector('.still-viewer-photo');
+  const img = root.querySelector('.still-viewer-img.is-base');
+  const sharpImg = root.querySelector('.still-viewer-img.is-sharp');
   const closeBtn = root.querySelector('.still-viewer-close');
   const marks = [...root.querySelectorAll('.still-viewer-mark')];
 
-  const setImgX = gsap.quickSetter(img, 'x', 'px');
-  const setImgY = gsap.quickSetter(img, 'y', 'px');
-  const setImgScale = gsap.quickSetter(img, 'scale');
+  const setImgX = gsap.quickSetter(photo, 'x', 'px');
+  const setImgY = gsap.quickSetter(photo, 'y', 'px');
+  const setImgScale = gsap.quickSetter(photo, 'scale');
   const markSetters = marks.map(mark => ({ x: gsap.quickSetter(mark, 'x', 'px'), y: gsap.quickSetter(mark, 'y', 'px') }));
 
   let tileEl = null;
@@ -93,7 +100,7 @@ function createStillViewer() {
 
   function layoutFinal() {
     F = fitRect(natural.w, natural.h);
-    Object.assign(img.style, { left: `${F.l}px`, top: `${F.t}px`, width: `${F.w}px`, height: `${F.h}px` });
+    Object.assign(photo.style, { left: `${F.l}px`, top: `${F.t}px`, width: `${F.w}px`, height: `${F.h}px` });
   }
 
   function measureTile() {
@@ -130,13 +137,25 @@ function createStillViewer() {
     corners.forEach(([x, y], i) => { markSetters[i].x(x); markSetters[i].y(y); });
   }
 
-  // Tiles hold small files; fetch and decode the large one off-DOM, then swap,
-  // so the viewer never shows a blank frame while it loads
+  // Tiles hold small files. The lg file loads during the flight but only
+  // shows once the photo has landed and it has decoded, fading in over the
+  // small one: swapping it mid-flight read as a sudden change of image.
+  let hasLanded = false;
+  let sharpReady = false;
+
+  function revealSharp() {
+    if (!hasLanded || !sharpReady || !tileEl) return;
+    gsap.to(sharpImg, { opacity: 1, duration: 0.4, ease: 'power1.inOut' });
+  }
+
   function sharpen(still) {
     const large = new Image();
     large.src = stillUrl(still, 'lg');
     large.decode().then(() => {
-      if (tileImg && img.dataset.stillId === still.id) img.src = large.src;
+      if (img.dataset.stillId !== still.id) return;
+      sharpImg.src = large.src;
+      sharpReady = true;
+      revealSharp();
     }, () => {});
   }
 
@@ -150,13 +169,15 @@ function createStillViewer() {
     const source = el.querySelector('img');
     if (!still || !source) return;
 
-    // A lazy row tile may not have loaded yet; its ratio is needed for F.
-    // Nothing is open until it has, so a close in the meantime is a no-op.
-    if (!source.naturalWidth) {
-      isPending = true;
-      await source.decode().catch(() => {});
-      isPending = false;
-    }
+    isPending = true;
+    // A lazy row tile may not have loaded yet; its ratio is needed for F
+    if (!source.naturalWidth) await source.decode().catch(() => {});
+    // The viewer's copy must be decoded before the tile hides, or the handover
+    // shows a blank frame and the photo pops in. It's the tile's cached file,
+    // so this is quick. Nothing is open until then; a close meanwhile is a no-op.
+    img.src = source.currentSrc || source.src;
+    await img.decode().catch(() => {});
+    isPending = false;
 
     tileEl = el;
     tileImg = source;
@@ -166,8 +187,11 @@ function createStillViewer() {
     natural = { w: source.naturalWidth || 3, h: source.naturalHeight || 4 };
 
     img.dataset.stillId = still.id;
-    img.src = source.currentSrc || source.src;
     img.alt = source.alt;
+    hasLanded = false;
+    sharpReady = false;
+    gsap.killTweensOf(sharpImg);
+    gsap.set(sharpImg, { opacity: 0 });
     sharpen(still);
 
     layoutFinal();
@@ -183,6 +207,7 @@ function createStillViewer() {
       // No flight: the photo and scrim crossfade in place
       flight.p = 1;
       render();
+      hasLanded = true;
       tileImg.style.visibility = 'hidden';
       gsap.fromTo([scrim, stage, marks, closeBtn], { opacity: 0 }, { opacity: 1, duration: 0.3, ease: 'power1.out' });
     } else {
@@ -192,7 +217,10 @@ function createStillViewer() {
       tileImg.style.visibility = 'hidden';
       gsap.set(stage, { opacity: 1 });
       // Decisive leave, long settle: the photo lands well after the scrim
-      flightTween = gsap.to(flight, { p: 1, duration: 0.95, ease: 'expo.inOut', onUpdate: render });
+      flightTween = gsap.to(flight, {
+        p: 1, duration: 0.95, ease: 'expo.inOut', onUpdate: render,
+        onComplete: () => { hasLanded = true; revealSharp(); },
+      });
       gsap.fromTo(scrim, { opacity: 0 }, { opacity: 1, duration: 0.5, ease: 'power2.out' });
       // Marks appear once they've left the tile's edge, X after the photo lands
       gsap.fromTo(marks, { opacity: 0 }, { opacity: 1, duration: 0.25, ease: 'power1.out', delay: 0.15 });
@@ -206,6 +234,8 @@ function createStillViewer() {
     root.classList.remove('is-open');
     stage.style.clipPath = '';
     img.removeAttribute('src');
+    sharpImg.removeAttribute('src');
+    gsap.set(sharpImg, { opacity: 0 });
     delete img.dataset.stillId;
     tileEl = null;
     tileImg = null;
