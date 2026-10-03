@@ -499,12 +499,19 @@
             <button class="filter-pill" data-filter="Clothing" data-cursor="FILTER">Clothing</button>
             <button class="filter-pill" data-filter="Travel" data-cursor="FILTER">Travel</button>
           </div>
+          <button class="close-x view-all-stills-close" data-cursor="CLOSE" aria-label="Close all stills">
+            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true">
+              <path d="M5,5 L19,19" />
+              <path d="M19,5 L5,19" />
+            </svg>
+          </button>
         </div>
-        <div class="stills-moodboard-container">
+        <div class="stills-moodboard-container" data-cursor="VIEW">
           <div class="stills-moodboard-canvas">
             <!-- Images will be populated by JS -->
           </div>
         </div>
+        <p class="view-all-stills-drag-hint">Drag to move</p>
       </section>
 
       <!-- View All Overlay -->
