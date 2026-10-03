@@ -79,7 +79,7 @@ export function initDirectory(lenis, rail) {
   let open = false;
 
   // Closed: two parallel rules. Open: they meet in the middle and cross.
-  const RULE_GAP = 3; // px from the centre line to each rule
+  const RULE_GAP = 2; // px from the centre line to each rule (scaled with --directory-scale)
   gsap.set(ruleA, { y: -RULE_GAP });
   gsap.set(ruleB, { y: RULE_GAP });
   root.inert = true;
@@ -115,18 +115,11 @@ export function initDirectory(lenis, rail) {
   // --------------------------------------------------------------------------
   // Grid
   // --------------------------------------------------------------------------
-  // Stagger by distance from the bar's centre, so the grid grows out of it:
-  // the bottom row's middle first, the top corners last.
-  function staggerFromBar(each, reverse) {
-    const bar = root.getBoundingClientRect();
-    const ox = bar.left + bar.width / 2;
-    const oy = bar.top;
-    const dist = tiles.map(t => {
-      const r = t.getBoundingClientRect();
-      return Math.hypot(r.left + r.width / 2 - ox, r.top + r.height / 2 - oy);
-    });
-    const order = [...dist].sort((a, b) => (reverse ? b - a : a - b));
-    return (i) => order.indexOf(dist[i]) * each;
+  // Row by row from the bar up: a tile's delay is its row counted from the bottom
+  function staggerByRow(each) {
+    const tops = tiles.map(t => t.offsetTop);
+    const rows = [...new Set(tops)].sort((a, b) => b - a);
+    return (i) => rows.indexOf(tops[i]) * each;
   }
 
   function openGrid() {
@@ -145,14 +138,16 @@ export function initDirectory(lenis, rail) {
       gsap.fromTo(grid, { opacity: 0 }, { opacity: 1, duration: 0.2 });
       return;
     }
-    // Each tile is uncovered bottom-up, as if pushed out of the bar
+    // Each row is uncovered bottom-up, as if pushed out of the bar, the next
+    // row starting while the one below is still settling
+    const stagger = staggerByRow(0.09);
     gsap.fromTo(tiles,
       { clipPath: 'inset(100% 0% 0% 0%)' },
-      { clipPath: 'inset(0% 0% 0% 0%)', duration: 0.6, ease: 'expo.out', stagger: staggerFromBar(0.045) });
+      { clipPath: 'inset(0% 0% 0% 0%)', duration: 0.6, ease: 'expo.out', stagger });
     // Contents ride up a touch behind their tile's edge, so the label settles last
     gsap.fromTo(tiles.map(t => t.firstElementChild),
       { yPercent: 70 },
-      { yPercent: 0, duration: 0.7, ease: 'power3.out', delay: 0.06, stagger: staggerFromBar(0.045) });
+      { yPercent: 0, duration: 0.7, ease: 'power3.out', delay: 0.06, stagger });
   }
 
   function closeGrid() {
@@ -171,11 +166,8 @@ export function initDirectory(lenis, rail) {
       gsap.to(grid, { opacity: 0, duration: 0.15, onComplete: hide });
       return;
     }
-    // Back down into the bar, far tiles first and faster than the open
-    gsap.to(tiles, {
-      clipPath: 'inset(100% 0% 0% 0%)', duration: 0.3, ease: 'power2.in',
-      stagger: staggerFromBar(0.025, true), onComplete: hide
-    });
+    // Every tile drops back into the bar at once, quicker than the open
+    gsap.to(tiles, { clipPath: 'inset(100% 0% 0% 0%)', duration: 0.3, ease: 'power2.in', onComplete: hide });
   }
 
   toggle.addEventListener('click', () => (open ? closeGrid() : openGrid()));
