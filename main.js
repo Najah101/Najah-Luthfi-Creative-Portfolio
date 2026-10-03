@@ -11,6 +11,7 @@ gsap.registerPlugin(ScrollTrigger)
 import { initHero } from './sections/hero/hero.js'
 import { initVideos } from './sections/videos/videos.js'
 import { initViewAll } from './sections/videos/view-all.js'
+import { initFitBand } from './sections/fit-band/fit-band.js'
 import { initStills } from './sections/stills/stills.js'
 import { initViewAllStills } from './sections/stills/view-all-stills.js'
 import { initContact } from './sections/contact/contact.js'
@@ -46,6 +47,7 @@ initDetailOverlay();
 initHero('hero', lenis);
 initVideos(lenis);
 initViewAll(lenis);
+initFitBand(lenis);
 initStills(lenis);
 initViewAllStills(lenis);
 initContact(lenis);
