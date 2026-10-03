@@ -100,53 +100,6 @@
   stroke-dashoffset: 0;
 }
 
-/* Year Sort Toggle — mechanical vertical roll indicator */
-.year-indicator {
-  display: inline-flex;
-  align-items: center;
-  justify-content: flex-start;
-  height: 1.2em;
-  overflow: hidden;
-  margin-left: 8px;
-  vertical-align: middle;
-}
-
-.year-roll {
-  display: flex;
-  flex-direction: column;
-  transition: transform 0.4s var(--ease-out-quint);
-}
-
-.year-val {
-  height: 1.2em;
-  line-height: 1.2em;
-  font-family: var(--font-mono);
-  font-size: var(--text-label);
-  letter-spacing: 0.05em;
-  color: var(--text-secondary);
-  white-space: nowrap;
-}
-
-.year-toggle[data-sort-state="none"] .year-roll {
-  transform: translateY(0);
-}
-
-.year-toggle[data-sort-state="desc"] .year-roll {
-  transform: translateY(-1.2em);
-}
-
-.year-toggle[data-sort-state="desc"] .year-val-new {
-  color: var(--text-primary);
-}
-
-.year-toggle[data-sort-state="asc"] .year-roll {
-  transform: translateY(-2.4em);
-}
-
-.year-toggle[data-sort-state="asc"] .year-val-old {
-  color: var(--text-primary);
-}
-
 .filter-pill {
   position: relative;
   overflow: hidden;
@@ -237,32 +190,31 @@
   font-weight: 700;
 }
 
-/* Hover strike-through: AE trim line draws across the label */
-.filter-clear .clear-strike {
+/* Hover underline trim line: draws across bottom of label with smooth quart ease */
+.filter-clear .clear-trim {
   position: absolute;
   left: 6px;
   right: 6px;
-  top: 50%;
-  height: 1.5px;
+  bottom: 4px;
+  height: 1px;
   background-color: var(--color-accent);
   transform: scaleX(0);
-  transform-origin: left;
-  transition: transform 0.35s var(--ease-out-expo);
+  transform-origin: right;
+  transition: transform 0.28s var(--ease-out-quart);
   pointer-events: none;
 }
 
-.filter-clear:hover .clear-strike {
+.filter-clear:hover .clear-trim {
   transform: scaleX(1);
+  transform-origin: left;
+  transition: transform 0.35s var(--ease-out-quart);
 }
 
 @media (prefers-reduced-motion: reduce) {
-  .year-roll {
-    transition: none;
-  }
   .filter-clear {
     transition: none;
   }
-  .filter-clear .clear-strike {
+  .filter-clear .clear-trim {
     transition: none;
   }
 }
