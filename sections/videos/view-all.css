@@ -107,6 +107,55 @@
   stroke-dashoffset: 0;
 }
 
+/* Close: set apart from the sort group by a hairline, the X redraws on
+   hover, one stroke after the other, like a cut being re-marked */
+.view-all-close {
+  position: relative;
+  margin-left: var(--space-sm);
+  padding-left: var(--space-sm);
+}
+
+.view-all-close::before {
+  content: '';
+  position: absolute;
+  left: 0;
+  top: 15%;
+  bottom: 15%;
+  width: 1px;
+  background: color-mix(in srgb, var(--text-primary) 35%, transparent);
+}
+
+.close-x-svg {
+  margin-left: 8px;
+  vertical-align: middle;
+}
+
+.close-x-svg path {
+  stroke-dasharray: 20;
+  stroke-dashoffset: 0;
+}
+
+.view-all-close:hover .close-x-1 {
+  animation: close-x-redraw 0.45s cubic-bezier(0.65, 0, 0.35, 1);
+}
+
+.view-all-close:hover .close-x-2 {
+  animation: close-x-redraw 0.45s cubic-bezier(0.65, 0, 0.35, 1) 0.12s backwards;
+}
+
+@keyframes close-x-redraw {
+  0% { stroke-dashoffset: 0; }
+  45% { stroke-dashoffset: -20; }
+  45.01% { stroke-dashoffset: 20; }
+  100% { stroke-dashoffset: 0; }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .view-all-close:hover .close-x-svg path {
+    animation: none;
+  }
+}
+
 .filter-pill {
   position: relative;
   overflow: hidden;
