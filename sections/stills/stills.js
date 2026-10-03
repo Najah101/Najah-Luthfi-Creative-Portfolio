@@ -1,6 +1,6 @@
 import gsap from 'gsap';
 import { stills, stillUrl } from '../../shared/content/stills.js';
-import { openStillDetail } from './still-detail.js';
+import { openStill } from './still-viewer.js';
 
 export function initStills() {
   const stillsSection = document.querySelector('.stills-section');
@@ -156,7 +156,7 @@ export function initStills() {
     if (Math.abs(targetVirtualScroll - dragStartX) > 5) return;
 
     const item = e.target.closest('.still-item');
-    if (item) openStillDetail(item);
+    if (item) openStill(item);
   });
 
   // Layout is read here only (load, resize), never per frame. offsetLeft ignores

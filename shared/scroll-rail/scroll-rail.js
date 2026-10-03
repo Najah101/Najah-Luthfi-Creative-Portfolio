@@ -50,6 +50,8 @@ export const RAIL_DEFAULTS = {
 };
 
 const OVERLAY_CLOSERS = { works: 'closeViewAll', stills: 'closeViewAllStills' };
+// detailStateChange names its viewer; no id = the video detail overlay
+const DETAIL_CLOSERS = { video: 'closeDetailOverlay', still: 'closeStillViewer' };
 
 export function initScrollRail(lenis, { map = RAIL_MAP, settings = {} } = {}) {
   const s = { ...RAIL_DEFAULTS, ...settings };
@@ -334,11 +336,13 @@ export function initScrollRail(lenis, { map = RAIL_MAP, settings = {} } = {}) {
   // --------------------------------------------------------------------------
   let overlayId = null;
 
-  let detailOpen = false;
-  window.addEventListener('detailStateChange', (e) => { detailOpen = e.detail.isOpen; });
+  let detailId = null;
+  window.addEventListener('detailStateChange', (e) => {
+    detailId = e.detail.isOpen ? (e.detail.id || 'video') : null;
+  });
 
   function closeOverlays() {
-    if (detailOpen && window.closeDetailOverlay) window.closeDetailOverlay();
+    if (detailId && window[DETAIL_CLOSERS[detailId]]) window[DETAIL_CLOSERS[detailId]]();
     if (overlayId && window[OVERLAY_CLOSERS[overlayId]]) window[OVERLAY_CLOSERS[overlayId]]();
   }
 

@@ -1,7 +1,7 @@
 import * as THREE from 'three';
 import gsap from 'gsap';
 import { stills, stillUrl } from '../../shared/content/stills.js';
-import { openStillDetail } from './still-detail.js';
+import { openStill } from './still-viewer.js';
 import { resetCursorHover } from '../../shared/cursor/cursor.js';
 
 // --- Background Grid Shader ---
@@ -211,8 +211,7 @@ export function initViewAllStills(lenis) {
         const item = document.createElement('div');
         item.className = 'moodboard-item';
 
-        // The frame is what opens in the detail overlay, which puts the img
-        // back into it on close, inside the rounded clip
+        // The frame carries the id the stills viewer opens it by
         const frame = document.createElement('div');
         frame.className = 'moodboard-frame';
         frame.dataset.stillId = still.id;
@@ -431,7 +430,7 @@ export function initViewAllStills(lenis) {
     if (Math.abs(targetPanX - dragStartPanX) > 5 || Math.abs(targetPanY - dragStartPanY) > 5) return;
 
     const frame = e.target.closest('.moodboard-frame');
-    if (frame) openStillDetail(frame);
+    if (frame) openStill(frame);
   });
 
   window.addEventListener('pointermove', (e) => {

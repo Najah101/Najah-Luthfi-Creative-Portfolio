@@ -1,0 +1,68 @@
+/*
+  Stills viewer (still-viewer.js): the photo uncrops from its tile to the whole
+  frame. Position, scale and the clip are all driven from JS; this file only
+  sets up the layers. Same layer as the video detail overlay: over both View
+  Alls (900), under the scroll rail (999) and the nav (1000).
+*/
+
+.still-viewer {
+  position: fixed;
+  inset: 0;
+  z-index: 950;
+  visibility: hidden;
+  pointer-events: none;
+}
+
+.still-viewer.is-open {
+  visibility: visible;
+  pointer-events: auto;
+}
+
+.still-viewer-scrim {
+  position: absolute;
+  inset: 0;
+  background-color: color-mix(in srgb, var(--color-cod-gray) 94%, transparent);
+  opacity: 0;
+}
+
+/* Full-viewport layer so the clip-path inset is in viewport px, the same
+   space the tile rect is measured in */
+.still-viewer-stage {
+  position: absolute;
+  inset: 0;
+}
+
+/* Laid out at its final contain-fit rect by JS; only ever scaled uniformly */
+.still-viewer-img {
+  position: absolute;
+  display: block;
+  user-select: none;
+  -webkit-user-select: none;
+  will-change: transform;
+}
+
+/* Darkroom crop marks: L-shaped hairlines that ride the clip's corners and
+   settle just outside the photo's (the contact grid's corner-marker language) */
+.still-viewer-mark {
+  position: absolute;
+  top: 0;
+  left: 0;
+  width: 12px;
+  height: 12px;
+  border: 0 solid var(--color-alabaster-grey);
+  opacity: 0;
+  pointer-events: none;
+}
+
+.still-viewer-mark.is-tl { border-top-width: 1px; border-left-width: 1px; }
+.still-viewer-mark.is-tr { border-top-width: 1px; border-right-width: 1px; }
+.still-viewer-mark.is-bl { border-bottom-width: 1px; border-left-width: 1px; }
+.still-viewer-mark.is-br { border-bottom-width: 1px; border-right-width: 1px; }
+
+/* Same spot as the detail overlay's X and both View All headers' X */
+.still-viewer-close {
+  position: absolute;
+  top: calc(18px + 2.55rem * 0.62 - 16px);
+  right: 2vw;
+  opacity: 0;
+}
