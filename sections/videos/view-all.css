@@ -38,19 +38,29 @@
   margin-bottom: 0;
 }
 
+/* Pills run along the bottom edge, left-aligned, on the darkest band of the
+   vignette: the title owns the top-left, sorting the top-right, so the three
+   control groups sit off-axis instead of stacking in one corner. Left-aligned
+   so the row ends well short of the scroll rail on the right. */
+.view-all-filters {
+  position: absolute;
+  left: 2vw;
+  right: 2vw;
+  bottom: var(--space-md);
+  z-index: 10;
+}
+
 .filter-pills {
   display: flex;
   flex-wrap: wrap;
   gap: 12px;
-  justify-content: flex-end;
+  justify-content: flex-start;
 }
 
+/* Spacing between the two toggles comes from .aspect-toggle's margin */
 .sort-controls {
   display: flex;
-  justify-content: flex-end;
-  padding-bottom: 24px;
-  position: relative;
-  z-index: 10;
+  align-items: center;
 }
 
 /* Sort Arrow SVG Animation */
