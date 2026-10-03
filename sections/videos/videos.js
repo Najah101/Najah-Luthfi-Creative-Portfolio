@@ -2,7 +2,7 @@ import gsap from 'gsap';
 import { ScrollTrigger } from 'gsap/ScrollTrigger';
 
 import { projects, projectDetailData } from '../../shared/content/projects.js';
-import { createProjectMedia, observeProjectVideos, bindHoverPreview } from '../../shared/media/video-playback.js';
+import { createProjectMedia, observeProjectVideos, bindHoverPreview, stopPreview } from '../../shared/media/video-playback.js';
 
 gsap.registerPlugin(ScrollTrigger);
 
@@ -47,7 +47,19 @@ export function initVideos(lenis) {
   // Rotate so the first featured project lands in the centre slot, the only clickable one.
   const ordered = slots.map((_, i) => slots[(i - center + slots.length) % slots.length]);
   track.replaceChildren(...ordered.map(createCarouselItem));
-  observeProjectVideos(track);
+
+  // The section sits in the viewport from load, faded out behind the hero
+  // (the fly-through tweens its opacity), so an IntersectionObserver alone
+  // would fetch the carousel previews while the hero layers still load.
+  // Start watching only once Works has begun to fade in. Checked per tick,
+  // not per scroll: the scrubbed fly-through keeps easing after scrolling
+  // stops. Reads the inline style GSAP writes, so no style recalc.
+  function observeOnceRevealed() {
+    if (!(parseFloat(section.style.opacity) > 0)) return;
+    gsap.ticker.remove(observeOnceRevealed);
+    observeProjectVideos(track);
+  }
+  gsap.ticker.add(observeOnceRevealed);
   // Only the centre item can be hovered: the side items sit under the arrow zones.
   bindHoverPreview(track, '.video-item');
 
@@ -118,6 +130,10 @@ export function initVideos(lenis) {
     const distance = item.offsetWidth + gap;
 
     const xMove = direction === 'next' ? -distance : distance;
+
+    // Nothing should decode under the blur, and the centre tile slides out
+    // from under the pointer without a pointerout to stop its loop.
+    track.querySelectorAll('video').forEach(stopPreview);
 
     if (blurElement) {
       track.style.filter = 'url(#motion-blur)';

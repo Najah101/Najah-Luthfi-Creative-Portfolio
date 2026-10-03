@@ -156,13 +156,19 @@ export function bindHoverPreview(container, itemSelector) {
 
   container.addEventListener('pointerout', (e) => {
     const video = videoOf(e);
-    if (!video) return;
-    video.pause();
-    // Back to the loop's first frame (the default poster frame) and fade the
-    // poster back over it, so the tile settles on its still.
-    video.currentTime = 0;
-    video.parentElement.classList.remove('is-playing');
+    if (video) stopPreview(video);
   });
+}
+
+// Back to the loop's first frame (the default poster frame) and fade the
+// poster back over it, so the tile settles on its still. Also for a tile
+// that moves out from under a still pointer (carousel slide), where no
+// pointerout fires.
+export function stopPreview(video) {
+  if (isFull(video)) return;
+  video.pause();
+  video.currentTime = 0;
+  video.parentElement.classList.remove('is-playing');
 }
 
 // Media events don't bubble but they do capture, so one document listener
