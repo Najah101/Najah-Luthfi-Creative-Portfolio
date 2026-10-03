@@ -584,6 +584,23 @@ export const projects = [
     previewUrl: 'videos/nokte-nokte-preview.mp4',
     posterUrl: '/posters/nokte-nokte.webp',
   },
+  {
+    id: 'su-study-tips',
+    title: 'SU Study Tips',
+    year: 2026,
+    role: 'Writer, Videographer, Editor',
+    tools: ['DaVinci Resolve'],
+    description: 'Study tips for exam time, made for Coventry University. The tips are shown in a humorous way, with a main subject and background subjects.',
+    instagramUrl: 'https://www.instagram.com/reel/DXO0jEYgoP5/',
+    instagramViews: null,
+    durationSec: 59,
+    categories: ['Shortform', 'University'],
+    aspect: '9:16',
+    featured: false,
+    videoUrl: 'videos/su-study-tips.mp4',
+    previewUrl: 'videos/su-study-tips-preview.mp4',
+    posterUrl: '/posters/su-study-tips.webp',
+  },
 ];
 
 // The data-* values a video tile carries for the detail overlay (GEMINI.md →
