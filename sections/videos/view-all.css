@@ -7,7 +7,9 @@
   background-color: var(--color-cod-gray);
   z-index: 900; /* Behind the #main-nav which is 1000 */
   transform: translateY(100%); /* Start hidden off bottom */
-  will-change: transform;
+  /* Not painted or composited while closed; view-all.js adds .is-open
+     before the wipe up and removes it after the wipe down lands. */
+  visibility: hidden;
   /* The nav hides while this is open, so the header takes the top edge,
      sitting on the nav's own 18px inset */
   padding: 18px 2vw 0;
@@ -15,6 +17,11 @@
   flex-direction: column;
   overflow: hidden; /* Lock the main overlay from scrolling */
   overscroll-behavior: contain; /* Prevent scroll bleed to body */
+}
+
+#view-all-works.is-open {
+  visibility: visible;
+  will-change: transform;
 }
 
 /* Scrollbar logic moved to the grid below */
