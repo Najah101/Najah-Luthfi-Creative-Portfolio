@@ -216,3 +216,4 @@ LEARNED: [2026-09-28] `will-change: filter` or `opacity` (as well as a real filt
 2026-10-03 | opus | add-video: Nokte Nokte (nokte-nokte, 8 s, 9:16), Personal and Shortform | committed, not published
 2026-10-03 | opus | add-video: SU Study Tips (su-study-tips, 59 s, 9:16), Shortform and University | committed, not published
 2026-10-03 | opus | add-video: update SU Leaf (su-leaf, 60 s, 16:9) with role, tools, description, year and Cinematic and Cafe categories, no re-encode | committed, not published
+2026-10-03 | opus | videos carousel (view layer, touched by Opus): fewer than 5 featured now repeat whole to fill the loop (3 featured = 9 tiles), centre index derived from the tile count; GEMINI.md contract updated. Not checked in the browser | done, build passes; Najah to check the slide loop
