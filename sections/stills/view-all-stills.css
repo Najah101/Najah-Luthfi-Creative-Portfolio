@@ -12,10 +12,13 @@
   pointer-events: none;
   opacity: 0;
   overflow: hidden;
+  /* Closed = out of rendering entirely, not just transparent */
+  visibility: hidden;
 }
 
 #view-all-stills.active {
   pointer-events: auto;
+  visibility: visible;
 }
 
 /* Background Canvas */
@@ -79,12 +82,12 @@
 }
 
 .moodboard-item {
+  /* Placed by GSAP x/y from view-all-stills.js; size set once on the canvas */
   position: absolute;
-  border-radius: var(--radius-sm);
-
-  overflow: hidden;
-  transition: transform 0.4s cubic-bezier(0.16, 1, 0.3, 1), box-shadow 0.4s cubic-bezier(0.16, 1, 0.3, 1);
-  transform-origin: center center;
+  top: 0;
+  left: 0;
+  width: var(--tile-w);
+  height: var(--tile-h);
   cursor: grab;
   user-select: none;
   -webkit-user-select: none;
@@ -92,6 +95,17 @@
 
 .moodboard-item:active {
   cursor: grabbing;
+}
+
+/* Owns the reveal tweens (clip-path + y). The hover uses the separate `scale`
+   property so it composes with GSAP's transform instead of fighting it, and
+   it lives here rather than on the tile so the tile's placement never eases. */
+.moodboard-frame {
+  width: 100%;
+  height: 100%;
+  border-radius: var(--radius-sm);
+  overflow: hidden;
+  transition: scale 0.4s cubic-bezier(0.16, 1, 0.3, 1);
 }
 
 .moodboard-item img {
@@ -105,7 +119,9 @@
 }
 
 .moodboard-item:hover {
-  transform: scale(1.05);
+  z-index: 100;
+}
 
-  z-index: 100 !important;
+.moodboard-item:hover .moodboard-frame {
+  scale: 1.05;
 }
