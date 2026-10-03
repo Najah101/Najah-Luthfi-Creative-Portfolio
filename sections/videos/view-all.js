@@ -81,7 +81,7 @@ export function initViewAll(lenis) {
 
   let activeFilters = new Set();
   let activeAspect = 'default';
-  let sortState = 'none';
+  let sortState = { key: 'none', dir: 'none' };
 
   function buildGrid(clearDOM = true) {
     if (clearDOM) {
@@ -104,9 +104,27 @@ export function initViewAll(lenis) {
 
     // Sort
     filteredData.sort((a, b) => {
-      if (sortState === 'asc') return parseInt(a.getAttribute('data-duration')) - parseInt(b.getAttribute('data-duration'));
-      if (sortState === 'desc') return parseInt(b.getAttribute('data-duration')) - parseInt(a.getAttribute('data-duration'));
-      return parseInt(a.getAttribute('data-original-index')) - parseInt(b.getAttribute('data-original-index'));
+      if (sortState.key === 'duration') {
+        const durA = parseInt(a.getAttribute('data-duration'), 10) || 0;
+        const durB = parseInt(b.getAttribute('data-duration'), 10) || 0;
+        if (durA !== durB) {
+          return sortState.dir === 'asc' ? durA - durB : durB - durA;
+        }
+      } else if (sortState.key === 'year') {
+        const yearA = parseInt(a.getAttribute('data-year'), 10);
+        const yearB = parseInt(b.getAttribute('data-year'), 10);
+        const isNaNA = Number.isNaN(yearA);
+        const isNaNB = Number.isNaN(yearB);
+
+        // Projects without a year sit at the end in both directions
+        // so real dated work always anchors the top of the grid.
+        if (isNaNA && !isNaNB) return 1;
+        if (!isNaNA && isNaNB) return -1;
+        if (!isNaNA && !isNaNB && yearA !== yearB) {
+          return sortState.dir === 'desc' ? yearB - yearA : yearA - yearB;
+        }
+      }
+      return parseInt(a.getAttribute('data-original-index'), 10) - parseInt(b.getAttribute('data-original-index'), 10);
     });
 
     // Fallback if empty
@@ -311,16 +329,52 @@ export function initViewAll(lenis) {
     });
   }
 
-  // ── 3. Duration Sorting ──────────────────────────────────────────
-  const sortToggle = document.querySelector('.sort-toggle:not(.aspect-toggle)');
-  if (sortToggle) {
-    sortToggle.addEventListener('click', () => {
-      if (isAnimatingGrid) return;
-      const cur = sortToggle.getAttribute('data-sort-state');
-      const next = cur === 'none' ? 'asc' : cur === 'asc' ? 'desc' : 'none';
+  // ── 3. Duration & Year Sorting ────────────────────────────────────
+  const durationToggle = document.querySelector('.duration-toggle');
+  const yearToggle = document.querySelector('.year-toggle');
 
-      sortToggle.setAttribute('data-sort-state', next);
-      sortState = next;
+  if (durationToggle) {
+    durationToggle.addEventListener('click', () => {
+      if (isAnimatingGrid) return;
+      let nextDir = 'none';
+      if (sortState.key === 'duration') {
+        nextDir = sortState.dir === 'asc' ? 'desc' : sortState.dir === 'desc' ? 'none' : 'asc';
+      } else {
+        nextDir = 'asc';
+      }
+
+      if (nextDir === 'none') {
+        sortState = { key: 'none', dir: 'none' };
+        durationToggle.setAttribute('data-sort-state', 'none');
+      } else {
+        sortState = { key: 'duration', dir: nextDir };
+        durationToggle.setAttribute('data-sort-state', nextDir);
+      }
+      if (yearToggle) yearToggle.setAttribute('data-sort-state', 'none');
+
+      updateGridAnimated();
+    });
+  }
+
+  if (yearToggle) {
+    yearToggle.addEventListener('click', () => {
+      if (isAnimatingGrid) return;
+      let nextDir = 'none';
+      if (sortState.key === 'year') {
+        nextDir = sortState.dir === 'desc' ? 'asc' : sortState.dir === 'asc' ? 'none' : 'desc';
+      } else {
+        nextDir = 'desc'; // Newest first
+      }
+
+      if (nextDir === 'none') {
+        sortState = { key: 'none', dir: 'none' };
+        yearToggle.setAttribute('data-sort-state', 'none');
+      } else {
+        sortState = { key: 'year', dir: nextDir };
+        yearToggle.setAttribute('data-sort-state', nextDir);
+      }
+      if (durationToggle) durationToggle.setAttribute('data-sort-state', 'none');
+
       updateGridAnimated();
     });
   }

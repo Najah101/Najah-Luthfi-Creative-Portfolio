@@ -483,7 +483,17 @@
                   <span class="aspect-box"></span>
                 </span>
               </button>
-              <button class="sort-toggle duration-toggle" data-sort-state="none" data-cursor="SORT">
+              <button class="sort-toggle year-toggle" data-sort-key="year" data-sort-state="none" data-cursor="SORT">
+                Year
+                <span class="year-indicator">
+                  <span class="year-roll">
+                    <span class="year-val year-val-idle">—</span>
+                    <span class="year-val year-val-new">NEW→OLD</span>
+                    <span class="year-val year-val-old">OLD→NEW</span>
+                  </span>
+                </span>
+              </button>
+              <button class="sort-toggle duration-toggle" data-sort-key="duration" data-sort-state="none" data-cursor="SORT">
                 Duration
                 <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" class="sort-arrow-svg">
                   <path class="sort-line" d="M12,3 L12,21" />

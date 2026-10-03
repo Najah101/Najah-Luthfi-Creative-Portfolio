@@ -55,10 +55,10 @@
   justify-content: flex-start;
 }
 
-/* Spacing between the two toggles comes from .aspect-toggle's margin */
 .sort-controls {
   display: flex;
   align-items: center;
+  gap: var(--space-sm);
 }
 
 /* Sort Arrow SVG Animation */
@@ -72,7 +72,7 @@
   border: none;
   color: var(--text-primary);
   font-family: var(--font-mono);
-  font-size: 0.75rem;
+  font-size: var(--text-label);
   text-transform: uppercase;
   letter-spacing: 0.05em;
   cursor: pointer;
@@ -98,6 +98,53 @@
 .sort-toggle[data-sort-state="desc"] .sort-head-down-1,
 .sort-toggle[data-sort-state="desc"] .sort-head-down-2 {
   stroke-dashoffset: 0;
+}
+
+/* Year Sort Toggle — mechanical vertical roll indicator */
+.year-indicator {
+  display: inline-flex;
+  align-items: center;
+  justify-content: flex-start;
+  height: 1.2em;
+  overflow: hidden;
+  margin-left: 8px;
+  vertical-align: middle;
+}
+
+.year-roll {
+  display: flex;
+  flex-direction: column;
+  transition: transform 0.4s var(--ease-out-quint);
+}
+
+.year-val {
+  height: 1.2em;
+  line-height: 1.2em;
+  font-family: var(--font-mono);
+  font-size: var(--text-label);
+  letter-spacing: 0.05em;
+  color: var(--text-secondary);
+  white-space: nowrap;
+}
+
+.year-toggle[data-sort-state="none"] .year-roll {
+  transform: translateY(0);
+}
+
+.year-toggle[data-sort-state="desc"] .year-roll {
+  transform: translateY(-1.2em);
+}
+
+.year-toggle[data-sort-state="desc"] .year-val-new {
+  color: var(--text-primary);
+}
+
+.year-toggle[data-sort-state="asc"] .year-roll {
+  transform: translateY(-2.4em);
+}
+
+.year-toggle[data-sort-state="asc"] .year-val-old {
+  color: var(--text-primary);
 }
 
 .filter-pill {
@@ -231,7 +278,7 @@
 
 /* Aspect Toggle UI */
 .aspect-toggle {
-  margin-right: 24px;
+  /* Spacing handled by .sort-controls gap */
 }
 
 .aspect-box-container {
