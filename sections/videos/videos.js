@@ -31,11 +31,21 @@ export function initVideos(lenis) {
 
   if (!track || !leftZone || !rightZone) return;
 
-  // The seamless loop needs exactly 5 items. Take the first 5 featured
-  // projects and rotate them so the first one sits in the center slot
-  // (index 2), which is the only clickable one.
+  // The seamless loop needs at least 5 tiles (two bleeding off each side of
+  // the centre) and an odd count, because the flex track centres its middle
+  // tile. Fewer than 5 featured projects are repeated whole, so the order
+  // stays A, B, C, A, B, C… while sliding: 3 featured become 9 tiles.
+  // An even featured count can never repeat to an odd total; it stops at 5+
+  // and the centre tile sits half a tile off. Keep the featured count odd.
   const featured = projects.filter(p => p.featured).slice(0, 5);
-  const ordered = [...featured.slice(-2), ...featured.slice(0, -2)];
+  if (!featured.length) return;
+  let slots = featured;
+  while (slots.length < 5 || (slots.length % 2 === 0 && featured.length % 2 === 1)) {
+    slots = [...slots, ...featured];
+  }
+  const center = Math.floor(slots.length / 2);
+  // Rotate so the first featured project lands in the centre slot, the only clickable one.
+  const ordered = slots.map((_, i) => slots[(i - center + slots.length) % slots.length]);
   track.replaceChildren(...ordered.map(createCarouselItem));
   observeProjectVideos(track);
   // Only the centre item can be hovered: the side items sit under the arrow zones.
@@ -43,9 +53,8 @@ export function initVideos(lenis) {
 
   function updateNavZones() {
     const items = track.children;
-    if (items.length < 5) return;
-    const leftItem = items[1];
-    const rightItem = items[3];
+    const leftItem = items[center - 1];
+    const rightItem = items[center + 1];
     
     const wrapperRect = track.parentElement.getBoundingClientRect();
     const leftRect = leftItem.getBoundingClientRect();
@@ -128,9 +137,8 @@ export function initVideos(lenis) {
     const item = e.target.closest('.video-item');
     if (!item) return;
     
-    // Check if it's the center item (index 2)
     const items = Array.from(track.children);
-    if (items.indexOf(item) === 2) {
+    if (items.indexOf(item) === center) {
       window.dispatchEvent(new CustomEvent('open-video-detail', { detail: { item } }));
     }
   });
