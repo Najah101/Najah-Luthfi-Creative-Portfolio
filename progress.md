@@ -210,3 +210,4 @@ LEARNED: [2026-09-28] `will-change: filter` or `opacity` (as well as a real filt
 2026-10-03 | opus | View All Works gets a "Property" filter pill (index.html, view layer touched by Opus) for the house walkaround and social videos. Header width with nine pills not checked in the browser | done, build passes; Najah to check the header fits
 2026-10-03 | opus | add-video: Garrett Drive Walkaround (garrett-drive-walkaround, 96 s, 16:9) and Wathen Road Walkaround (wathen-road-walkaround, 85 s, 16:9), both Property | committed, not published
 2026-10-03 | opus | add-video: Leam Terrace Social Media (leam-terrace-social-media, 35 s, 9:16) and Chesham Street Social Media (chesham-street-social-media, 34 s, 9:16), both Property | committed, not published
+2026-10-03 | opus | add-video: Clarendon Square Premium Tour (clarendon-square-premium-tour, 171 s, 16:9), Property and Cinematic | committed, not published
