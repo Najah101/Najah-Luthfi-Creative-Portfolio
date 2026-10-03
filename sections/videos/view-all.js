@@ -174,7 +174,15 @@ export function initViewAll(lenis) {
     }
   }
 
-  buildGrid(true);
+  // Built on first open, not at page load: 64 tiles of posters and video
+  // elements would otherwise sit in memory through the hero and Works.
+  let isGridBuilt = false;
+  function ensureGrid() {
+    if (isGridBuilt) return;
+    buildGrid(true);
+    isGridBuilt = true;
+  }
+
   bindHoverPreview(gridContainer, '.grid-item');
 
   // One delegated listener survives every rebuild. A drag that moved the
@@ -187,8 +195,14 @@ export function initViewAll(lenis) {
   });
 
   // ── Open / Close ─────────────────────────────────────────────────
+  let isOpen = false;
+
   function openViewAll(e) {
     if (e) e.preventDefault();
+
+    ensureGrid();
+    isOpen = true;
+    viewAllSection.classList.add('is-open');
 
     document.body.style.overflow = 'hidden';
     if (lenis) lenis.stop();
@@ -236,6 +250,7 @@ export function initViewAll(lenis) {
 
     isPanActive = false;
     isDragging = false;
+    isOpen = false;
 
     document.body.style.overflow = '';
     if (lenis) lenis.start();
@@ -245,7 +260,10 @@ export function initViewAll(lenis) {
     gsap.to(viewAllSection, {
       y: '100%',
       duration: 1.2,
-      ease: 'expo.inOut'
+      ease: 'expo.inOut',
+      // Hidden once off screen so the browser stops painting and compositing
+      // it; skipped if it was reopened mid-close.
+      onComplete: () => { if (!isOpen) viewAllSection.classList.remove('is-open'); }
     });
   };
 
