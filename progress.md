@@ -211,3 +211,4 @@ LEARNED: [2026-09-28] `will-change: filter` or `opacity` (as well as a real filt
 2026-10-03 | opus | add-video: Garrett Drive Walkaround (garrett-drive-walkaround, 96 s, 16:9) and Wathen Road Walkaround (wathen-road-walkaround, 85 s, 16:9), both Property | committed, not published
 2026-10-03 | opus | add-video: Leam Terrace Social Media (leam-terrace-social-media, 35 s, 9:16) and Chesham Street Social Media (chesham-street-social-media, 34 s, 9:16), both Property | committed, not published
 2026-10-03 | opus | add-video: Clarendon Square Premium Tour (clarendon-square-premium-tour, 171 s, 16:9), Property and Cinematic | committed, not published
+2026-10-03 | opus | add-video: Extra Extra (extra-extra, 13 s, 9:16), Shortform and Personal | committed, not published

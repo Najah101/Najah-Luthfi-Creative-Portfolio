@@ -533,6 +533,23 @@ export const projects = [
     previewUrl: 'videos/clarendon-square-premium-tour-preview.mp4',
     posterUrl: '/posters/clarendon-square-premium-tour.webp',
   },
+  {
+    id: 'extra-extra',
+    title: 'Extra Extra',
+    year: 2026,
+    role: 'Videographer, Editor, Colourist',
+    tools: ['After Effects', 'DaVinci Resolve'],
+    description: 'A dreamy edit with text animation of song lyrics.',
+    instagramUrl: null,
+    instagramViews: null,
+    durationSec: 13,
+    categories: ['Shortform', 'Personal'],
+    aspect: '9:16',
+    featured: false,
+    videoUrl: 'videos/extra-extra.mp4',
+    previewUrl: 'videos/extra-extra-preview.mp4',
+    posterUrl: '/posters/extra-extra.webp',
+  },
 ];
 
 // The data-* values a video tile carries for the detail overlay (GEMINI.md →
