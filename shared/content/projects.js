@@ -550,6 +550,23 @@ export const projects = [
     previewUrl: 'videos/extra-extra-preview.mp4',
     posterUrl: '/posters/extra-extra.webp',
   },
+  {
+    id: 'french-oven-bread',
+    title: 'French Oven Bread',
+    year: 2024,
+    role: 'Videographer, Editor',
+    tools: ['Premiere Pro', 'After Effects'],
+    description: 'Bread being made in a bakery, from start to packing. Edited with transitions, cuts matched to the music and motion graphics.',
+    instagramUrl: null,
+    instagramViews: null,
+    durationSec: 52,
+    categories: ['Cinematic', 'Cafe'],
+    aspect: '16:9',
+    featured: true,
+    videoUrl: 'videos/french-oven-bread.mp4',
+    previewUrl: 'videos/french-oven-bread-preview.mp4',
+    posterUrl: '/posters/french-oven-bread.webp',
+  },
 ];
 
 // The data-* values a video tile carries for the detail overlay (GEMINI.md →
