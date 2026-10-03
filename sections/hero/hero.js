@@ -103,7 +103,9 @@ export function initHero(containerId, lenis) {
     });
 
     const animQueue = [
-      { el: document.querySelector('.nav-links'), start: 0, duration: 0.25, y: -100 },
+      // Name, links and logo leave as one: the nav CSS turns this variable into
+      // their slide and fade, and lets the close-button X override it
+      { el: document.getElementById('main-nav'), start: 0, duration: 0.25, navHide: 1, opacity: null },
       // The wrapper only slides: opacity < 1 on it would make it a backdrop root and
       // the buttons' frosted glass would cut out in one frame. Its children fade instead;
       // opacity on the glass element itself fades the blur with it.
@@ -135,6 +137,8 @@ export function initHero(containerId, lenis) {
         if (!reduced && item.y !== undefined) vars.y = item.y;
         if (item.blur) vars.filter = `blur(${item.blur}px)`;
         if (item.bgAlpha !== undefined) vars['--nav-bg-alpha'] = item.bgAlpha;
+        // Not gated by `reduced`: the nav CSS drops the slide and keeps the fade
+        if (item.navHide !== undefined) vars['--nav-scroll-hide'] = item.navHide;
         if (item.pointerEvents !== undefined) vars.pointerEvents = item.pointerEvents;
         if (Object.keys(vars).length > 2) timeline.to(item.el, vars, item.start);
       }

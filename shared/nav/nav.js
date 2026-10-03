@@ -7,20 +7,36 @@ export function initNav() {
   const nav = document.getElementById('main-nav');
   if (!nav) return;
   
-  // Navigation now uses a static gradient blur background defined in CSS,
-  // so no scroll-scrubbed morphing animations are needed here.
+  // The scroll-away is driven by the hero (via --nav-scroll-hide); nav.js only
+  // swaps the logo for the close X, which drops back in if it had scrolled away.
 
   const logo = nav.querySelector('.nav-logo');
   let isViewAllOpen = false;
   let isDetailOpen = false;
+  let toggleTimer;
+
+  function endToggle() {
+    clearTimeout(toggleTimer);
+    logo.classList.remove('is-toggling');
+  }
+
+  if (logo) {
+    logo.addEventListener('transitionend', (e) => {
+      if (e.target === logo && e.propertyName === 'translate') endToggle();
+    });
+  }
 
   function updateLogoState() {
     if (!logo) return;
-    if (isViewAllOpen || isDetailOpen) {
-      logo.classList.add('is-close-btn');
-    } else {
-      logo.classList.remove('is-close-btn');
-    }
+    const shouldClose = isViewAllOpen || isDetailOpen;
+    if (shouldClose === logo.classList.contains('is-close-btn')) return;
+
+    // Transitions are on only for this flip. The timeout covers the case where
+    // nothing moves (logo already in place at the top), so no transitionend fires.
+    logo.classList.add('is-toggling');
+    clearTimeout(toggleTimer);
+    toggleTimer = setTimeout(endToggle, 800);
+    logo.classList.toggle('is-close-btn', shouldClose);
   }
 
   window.addEventListener('viewAllStateChange', (e) => {
