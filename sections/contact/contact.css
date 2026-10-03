@@ -376,50 +376,8 @@
   background-color: color-mix(in srgb, var(--color-cod-gray) 2.5%, transparent);
 }
 
-/* Stationary Text Wipe Stage */
-.wipe-stage {
-  position: relative;
-  display: flex;
-  align-items: center;
-  justify-content: center;
-  width: 100%;
-  height: 2.8em;
-  overflow: visible;
-}
-
-/* Scale & Bounce Wrapper: applies physical bounce to the stationary text */
-.scale-wrap {
-  position: relative;
-  display: flex;
-  align-items: center;
-  justify-content: center;
-  width: 100%;
-  height: 100%;
-  transform: scale(1);
-  transform-origin: center center;
-  transition: transform 0.51s cubic-bezier(0.34, 1.56, 0.64, 1);
-  will-change: transform;
-}
-
-.contact-info-item:hover .scale-wrap {
-  transform: scale(0.88);
-}
-
-/* Stationary overlapping layers: locked to the exact same center position */
-.text-layer {
-  position: absolute;
-  top: 0;
-  left: 0;
-  right: 0;
-  bottom: 0;
-  display: flex;
-  align-items: center;
-  justify-content: center;
-  width: 100%;
-  height: 100%;
-  pointer-events: none;
-}
-
+/* The wipe mechanics (.wipe-stage, .scale-wrap, .text-layer) live in
+   shared/components/line-wipe.css; the grid supplies only ink and type. */
 .contact-text {
   font-family: var(--font-mono);
   font-size: clamp(0.78rem, 0.95vw, 1.05rem);
@@ -434,25 +392,6 @@
 
 .hover-text {
   color: var(--color-accent);
-}
-
-/* Direction Top: top-to-bottom invisible 15px transparent clipping wipe at 0.51s */
-.layer-default {
-  clip-path: inset(0 0 0 0);
-  transition: clip-path 0.51s cubic-bezier(0.25, 1, 0.5, 1);
-}
-
-.contact-info-item:hover .layer-default {
-  clip-path: inset(calc(100% + 15px) 0 0 0);
-}
-
-.layer-hover {
-  clip-path: inset(0 0 calc(100% + 15px) 0);
-  transition: clip-path 0.51s cubic-bezier(0.25, 1, 0.5, 1);
-}
-
-.contact-info-item:hover .layer-hover {
-  clip-path: inset(0 0 0 0);
 }
 
 /* Square Markers at corners */
