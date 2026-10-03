@@ -225,8 +225,8 @@ export function initViewAll(lenis) {
       onComplete: () => { isPanActive = true; }
     });
 
-    // Entrance stagger — items burst from center outward
-    const els = getSortedItemEls();
+    // Entrance stagger — on-screen items burst from center outward
+    const els = sortedEls(items.filter(isOnScreen));
     gsap.fromTo(els,
       { opacity: 0, scale: 0.8 },
       {
@@ -272,39 +272,46 @@ export function initViewAll(lenis) {
   window.addEventListener('open-view-all', (e) => { if (e.detail.id === 'works') openViewAll(); });
 
   // ── Grid Update Animation (Out/In) ───────────────────────────────
-  const getSortedItemEls = () => {
-    // Sort items visually top-to-bottom, left-to-right based on wrapped coords
-    const sorted = [...items].sort((a, b) => {
-      let nyA = gsap.utils.wrap(-panY - rowHeight, -panY + canvasHeight - rowHeight, a.y);
-      let nyB = gsap.utils.wrap(-panY - rowHeight, -panY + canvasHeight - rowHeight, b.y);
-      if (Math.abs(nyA - nyB) < 10) {
-        let nxA = gsap.utils.wrap(-panX - colWidth, -panX + canvasWidth - colWidth, a.x);
-        let nxB = gsap.utils.wrap(-panX - colWidth, -panX + canvasWidth - colWidth, b.x);
-        return nxA - nxB;
-      }
-      return nyA - nyB;
-    });
-    return sorted.map(i => i.el);
+  // Only tiles on screen (plus one tile of margin for a coasting pan) are
+  // worth animating; the rest of the 8×8 canvas sits behind the vignette or
+  // off screen. Reads the wrap cache, so call after updatePositions().
+  const isOnScreen = (item) => {
+    const sx = panX + item.wrappedX;
+    const sy = panY + item.wrappedY;
+    return sx < window.innerWidth + colWidth && sx > -2 * colWidth &&
+      sy < window.innerHeight + rowHeight && sy > -2 * rowHeight;
+  };
+
+  // Top-to-bottom, left-to-right by on-screen position, so staggers read
+  // across the visible grid (LEARNED: never stagger a wrapping grid by DOM order)
+  const sortedEls = (list) => [...list]
+    .sort((a, b) => Math.abs(a.wrappedY - b.wrappedY) < 10
+      ? a.wrappedX - b.wrappedX
+      : a.wrappedY - b.wrappedY)
+    .map(i => i.el);
+
+  const removeTile = (item) => {
+    releaseProjectVideos(item.el);
+    item.el.remove();
   };
 
   function updateGridAnimated() {
     if (isAnimatingGrid) return;
     isAnimatingGrid = true;
 
-    const oldEls = getSortedItemEls();
-    oldItemsForPan = [...items]; // Keep panning old items while animating
+    const oldShown = items.filter(isOnScreen);
+    items.filter(item => !isOnScreen(item)).forEach(removeTile);
+    oldItemsForPan = oldShown; // Keep panning old items while animating
 
-    gsap.to(oldEls, {
+    // 0.02 per tile keeps the old cadence of ~0.08s per visible row
+    gsap.to(sortedEls(oldShown), {
       opacity: 0,
       scale: 0.8,
       duration: 0.6,
-      stagger: 0.01,
+      stagger: 0.02,
       ease: 'power3.inOut',
       onComplete: () => {
-        oldEls.forEach(el => {
-          releaseProjectVideos(el);
-          el.remove();
-        });
+        oldShown.forEach(removeTile);
         oldItemsForPan = [];
       }
     });
@@ -312,13 +319,15 @@ export function initViewAll(lenis) {
     buildGrid(false);
     updatePositions();
 
-    const newEls = getSortedItemEls();
-    gsap.fromTo(newEls,
+    // Fresh clones start fully visible, so off-screen ones need nothing
+    const newShown = items.filter(isOnScreen);
+    if (!newShown.length) { isAnimatingGrid = false; return; }
+    gsap.fromTo(sortedEls(newShown),
       { opacity: 0, scale: 0.8 },
       {
         opacity: 1, scale: 1,
         duration: 0.8,
-        stagger: 0.01,
+        stagger: 0.02,
         ease: 'power3.out',
         delay: 0.3,
         onComplete: () => { isAnimatingGrid = false; }
