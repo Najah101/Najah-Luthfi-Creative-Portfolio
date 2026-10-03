@@ -39,19 +39,13 @@
   aspect-ratio: 16 / 9;
 }
 
-/* 9:16 projects: the frame takes the viewport height and its own ratio, so the
-   shot is never cropped. A narrow frame under space-between would strand the
-   info column far away, so the pair sits together, offset to the left. */
-.project-detail-overlay.is-portrait .detail-content {
-  justify-content: flex-start;
-  gap: 7vw;
-  padding-left: 8vw;
-}
-
-.project-detail-overlay.is-portrait .detail-video-container {
-  flex: 0 0 auto;
-  height: 82vh;
-  aspect-ratio: 9 / 16;
+/* 9:16 projects keep the same 16:9 frame as everything else, so the layout
+   never shifts between projects; the shot sits whole inside it, pillarboxed,
+   never zoomed to fill. Holds through the flight back (the media stays in the
+   overlay until it lands) so the tile only re-crops once it's home. */
+.project-detail-overlay.is-portrait .project-media > .project-media-poster,
+.project-detail-overlay.is-portrait .project-media > video {
+  object-fit: contain;
 }
 
 .detail-video-container .video-placeholder {
