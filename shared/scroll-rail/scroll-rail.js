@@ -5,6 +5,8 @@ import gsap from 'gsap';
 // A vertical NLE timeline on the right edge. Track V1 holds the five main
 // sections as clips; track V2 holds the View All overlays as clips layered over
 // their parent. A red playhead rides the scroll. Clips and stops are evenly spaced.
+// At rest only the active section's clip is drawn, in its real place, so it reads
+// as a scrollbar thumb; hovering that line grows the whole timeline out of it.
 //
 // Talks to the page only through the GEMINI.md cross-section interface:
 //   in:  scrollMarks        { owner, marks: [{ id, y }] }  (after each ST refresh)
@@ -38,8 +40,9 @@ export const RAIL_MAP = [
 
 // Tuned in the prototype panel (S), then ported here by hand.
 export const RAIL_DEFAULTS = {
-  proximity: 96,        // px from the right edge where the rail starts to wake
-  magnet: 14,           // px: scrub preview and drag release snap to marks this close
+  openDelay: 90,        // ms of hover on the line before it expands, so a passing cursor doesn't pop it
+  hitPad: 12,           // px of hover slack above and below the collapsed line
+  magnet: 14,          // px: scrub preview and drag release snap to marks this close
   gap: 6,               // px between clips on V1
   laneGap: 10,          // px from V1 to V2
   idleAlpha: 0.4,       // track opacity when nothing has moved for idleDelay
@@ -229,7 +232,68 @@ export function initScrollRail(lenis, { map = RAIL_MAP, settings = {} } = {}) {
     root.style.setProperty('--lane-gap', `${s.laneGap}px`);
     root.style.setProperty('--idle-alpha', s.idleAlpha);
     lastRendered.p = -1;
+    activeSeg = segIndexAt(lenis.scroll);
+    applyCollapse('set');
     if (isOpen) measureLabels();
+  }
+
+  // --------------------------------------------------------------------------
+  // 2b. Collapse: only the active clip is drawn until the rail is opened
+  // --------------------------------------------------------------------------
+  // Clips scale toward the active one (origin on the edge nearest it), so opening
+  // grows the timeline outward from the line under the pointer and closing pulls it
+  // back in. `reason` picks the motion: 'expand' | 'collapse' | 'handover' | 'set'.
+  let activeSeg = 0;
+
+  function applyCollapse(reason, from = null) {
+    const a = activeSeg;
+    const instant = reason === 'set' || reduceMotion;
+
+    segs.forEach((seg, k) => {
+      const show = isOpen || k === a;
+      let origin = k < a ? '50% 100%' : '50% 0%';
+      // The incoming clip on a handover draws from the boundary it was entered by
+      if (k === a && from !== null) origin = from < a ? '50% 0%' : '50% 100%';
+
+      let tween;
+      if (instant) tween = { duration: 0 };
+      else if (reason === 'expand') tween = { duration: 0.55, ease: 'expo.out', delay: Math.max(0, Math.abs(k - a) - 1) * 0.04 };
+      // Closing is a cut, the same as the labels
+      else if (reason === 'collapse') tween = { duration: 0.22, ease: 'power3.in' };
+      // Handover: the old clip retracts first, the new one draws in just behind it
+      else tween = show ? { duration: 0.45, ease: 'expo.out', delay: 0.1 } : { duration: 0.25, ease: 'power2.in' };
+
+      gsap.to(seg.clip, { scaleY: show ? 1 : 0, transformOrigin: origin, overwrite: 'auto', ...tween });
+
+      // Ticks blink rather than scale: they're 1px, a scale would read as nothing
+      const ticks = seg.subs.flatMap(sub => sub.ticks);
+      if (ticks.length) {
+        gsap.to(ticks, {
+          autoAlpha: show ? 1 : 0, overwrite: 'auto',
+          duration: instant ? 0 : show ? 0.3 : 0.12,
+          delay: instant || !show ? 0 : reason === 'expand' ? 0.18 : 0.3,
+          ease: show ? 'power1.out' : 'power2.in'
+        });
+      }
+
+      // V2 stays hidden at rest, except the overlay the playhead is on (or returning from)
+      if (seg.overlay) {
+        const showV2 = isOpen || seg.overlay === hopOverlay;
+        gsap.to(seg.overlay.clip, {
+          autoAlpha: showV2 ? 1 : 0, overwrite: 'auto',
+          duration: instant ? 0 : showV2 ? 0.35 : 0.15,
+          ease: showV2 ? 'power2.out' : 'power2.in'
+        });
+      }
+    });
+
+    // Hover target: the whole body while open; at rest only the drawn line, so the
+    // empty edge of the screen never wakes the rail
+    const seg = segs[a];
+    const top = isOpen ? -8 : seg.p0 - s.hitPad;
+    const height = isOpen ? H + 16 : seg.p1 - seg.p0 + s.hitPad * 2;
+    hit.style.top = `${top}px`;
+    hit.style.height = `${height}px`;
   }
 
   function yToP(y) {
@@ -304,26 +368,48 @@ export function initScrollRail(lenis, { map = RAIL_MAP, settings = {} } = {}) {
     else scrollToY(seg.y0, open);
   }
 
-  // Overlay open → the playhead hops across to V2; closed → back to V1
-  const hop = { t: 0 };
+  // Overlay open → the playhead slides along V1 to the height of the V2 clip's
+  // centre, then steps across onto it; closed → steps back off, then slides home.
+  // hop.y blends V1 → V2 height, hop.x the sideways step. `hopOverlay` outlives
+  // overlayId until the return trip lands, so the playhead knows where it's coming from.
+  const hop = { y: 0, x: 0 };
+  let hopTl = null;
+  let hopOverlay = null;
   window.addEventListener('viewAllStateChange', (e) => {
-    const { isOpen, id } = e.detail;
-    overlayId = isOpen ? (id ?? overlayId) : null;
+    const { isOpen: open, id } = e.detail;
+    overlayId = open ? (id ?? overlayId) : null;
     root.classList.toggle('is-on-v2', !!overlayId);
     segs.forEach(seg => {
       if (!seg.overlay) return;
       seg.overlay.clip.classList.toggle('is-live', seg.overlay.id === overlayId);
       seg.overlay.el.classList.toggle('is-active', seg.overlay.id === overlayId);
     });
-    gsap.to(hop, { t: overlayId ? 1 : 0, duration: reduceMotion ? 0 : 0.5, ease: 'back.out(1.6)', overwrite: true });
+
+    hopTl?.kill();
+    const d = (t) => reduceMotion ? 0 : t;
+    if (overlayId) {
+      hopOverlay = segs.find(sg => sg.overlay?.id === overlayId)?.overlay ?? null;
+      applyCollapse('handover');
+      // Longer slides take a little longer, but a hop never drags
+      const dist = hopOverlay ? Math.abs((hopOverlay.p0 + hopOverlay.p1) / 2 - yToP(lenis.scroll)) : 0;
+      hopTl = gsap.timeline()
+        .to(hop, { y: 1, duration: d(gsap.utils.clamp(0.35, 0.6, 0.35 + dist / 400)), ease: 'power3.inOut' })
+        // The step lands with a small overshoot, like a clip snapping onto a track
+        .to(hop, { x: 1, duration: d(0.28), ease: 'back.out(1.8)' });
+    } else {
+      hopTl = gsap.timeline({ onComplete: () => { hopOverlay = null; applyCollapse('handover'); } })
+        .to(hop, { x: 0, duration: d(0.18), ease: 'power2.in' })
+        .to(hop, { y: 0, duration: d(0.45), ease: 'expo.out' });
+    }
   });
 
   // --------------------------------------------------------------------------
-  // 4. Pointer: proximity wake, scrub preview, click and drag
+  // 4. Pointer: hover-to-open, scrub preview, click and drag
   // --------------------------------------------------------------------------
   let pointer = { x: -1, y: -1, inside: false };
-  let wake = 0, wakeTarget = 0;        // continuous 0..1: brightens the tracks
+  let wake = 0, wakeTarget = 0;        // 0..1, eased toward isOpen: brightens the tracks
   let isOpen = false;
+  let openTimer = null;                // hover intent before expanding
   let labelsBox = null;                // union of the label rects, measured on reveal
   let ghostP = 0, ghostTarget = null;  // rail px, null = hidden
   let drag = null;
@@ -339,19 +425,20 @@ export function initScrollRail(lenis, { map = RAIL_MAP, settings = {} } = {}) {
   });
 
   function updateProximity() {
-    const d = window.innerWidth - pointer.x;
     const b = body.getBoundingClientRect();
-    const inBand = pointer.inside && pointer.y >= b.top - 40 && pointer.y <= b.bottom + 40;
-    wakeTarget = inBand ? gsap.utils.clamp(0, 1, (s.proximity - d) / (s.proximity * 0.6)) : 0;
+    const h = hit.getBoundingClientRect();
+    const overHit = pointer.inside && pointer.x >= h.left && pointer.y >= h.top && pointer.y <= h.bottom;
 
-    // Opening needs the pointer close to the edge; staying open needs it on the labels
-    // themselves (not the empty column around them), so leaving drops them at once
+    // Opening needs the pointer on the line (the hit strip, sized to it at rest);
+    // staying open needs it on the opened strip or on the labels themselves (not the
+    // empty column around them), so leaving drops them at once
     const keep = isOpen && labelsBox && pointer.inside
       && pointer.x >= labelsBox.left && pointer.y >= labelsBox.top && pointer.y <= labelsBox.bottom;
-    if (wakeTarget > 0.5 || keep || drag || keyboardFocus()) setOpen(true);
-    else setOpen(false);
+    if (drag || keyboardFocus() || (isOpen && (overHit || keep))) { cancelOpen(); setOpen(true); }
+    else if (overHit) scheduleOpen();
+    else { cancelOpen(); setOpen(false); }
 
-    const overTrack = inBand && d <= hit.offsetWidth && pointer.y >= b.top && pointer.y <= b.bottom;
+    const overTrack = isOpen && overHit && pointer.y >= b.top && pointer.y <= b.bottom;
     if (overTrack || drag) {
       const p = gsap.utils.clamp(0, H, pointer.y - b.top);
       const snap = nearestSnap(p);
@@ -369,6 +456,16 @@ export function initScrollRail(lenis, { map = RAIL_MAP, settings = {} } = {}) {
     else if (!open && isOpen) conceal();
   }
 
+  function scheduleOpen() {
+    if (isOpen || openTimer) return;
+    if (s.openDelay <= 0) { setOpen(true); return; }
+    openTimer = setTimeout(() => { openTimer = null; setOpen(true); updateProximity(); }, s.openDelay);
+  }
+  function cancelOpen() {
+    clearTimeout(openTimer);
+    openTimer = null;
+  }
+
   // The labels sit in masks, so the buttons' boxes don't move while they rise.
   // Padded so the gap between the list and the bar's hit strip still counts.
   function measureLabels() {
@@ -383,7 +480,9 @@ export function initScrollRail(lenis, { map = RAIL_MAP, settings = {} } = {}) {
 
   function reveal() {
     isOpen = true;
+    wakeTarget = 1;
     root.classList.add('is-open');
+    applyCollapse('expand');
     measureLabels();
     // Labels rise out of their masks outward from the pointer, not in DOM order
     const byDistance = allLabels()
@@ -396,7 +495,9 @@ export function initScrollRail(lenis, { map = RAIL_MAP, settings = {} } = {}) {
 
   function conceal() {
     isOpen = false;
+    wakeTarget = 0;
     root.classList.remove('is-open');
+    applyCollapse('collapse');
     // Everything drops together and fast: closing is a cut, opening is the reveal
     gsap.to(allLabels().map(labelText), { yPercent: 110, duration: reduceMotion ? 0 : 0.16, ease: 'power2.in', overwrite: true });
     gsap.to(scrim, { opacity: 0, duration: 0.2, ease: 'power2.in', overwrite: true });
@@ -461,12 +562,18 @@ export function initScrollRail(lenis, { map = RAIL_MAP, settings = {} } = {}) {
     const segI = segIndexAt(y);
     const seg = segs[segI];
 
-    // Playhead: V1 position, blended toward the live V2 clip by the hop
-    const live = segs.find(sg => sg.overlay?.id === overlayId)?.overlay;
-    const pV2 = live ? (live.p0 + live.p1) / 2 : pV1;
-    const ph = pV1 + (pV2 - pV1) * hop.t;
-    gsap.set(playhead, { y: ph, x: -s.laneGap * hop.t });
-    gsap.set(leftTick, { y: pV1, autoAlpha: hop.t > 0.05 ? 1 : 0 });
+    // At rest the drawn line hands over to the next section's clip
+    if (segI !== activeSeg) {
+      const from = activeSeg;
+      activeSeg = segI;
+      applyCollapse('handover', from);
+    }
+
+    // Playhead: slides on V1 toward the V2 clip's centre (hop.y), then steps across (hop.x)
+    const pV2 = hopOverlay ? (hopOverlay.p0 + hopOverlay.p1) / 2 : pV1;
+    const ph = pV1 + (pV2 - pV1) * hop.y;
+    gsap.set(playhead, { y: ph, x: -s.laneGap * hop.x });
+    gsap.set(leftTick, { y: pV1, autoAlpha: hop.y > 0.05 ? 1 : 0 });
 
     if (Math.abs(pV1 - lastRendered.p) > 0.2) {
       lastRendered.p = pV1;

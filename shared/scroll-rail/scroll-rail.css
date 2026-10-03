@@ -84,7 +84,8 @@
 .rail-track-v1 { right: var(--rail-inset); }
 .rail-track-v2 { right: calc(var(--rail-inset) + var(--lane-gap)); }
 
-/* Clips: y and height set by layout(); the fill is the played portion */
+/* Clips: y and height set by layout(), scaleY by applyCollapse() (GSAP owns the
+   transform, so no CSS transition on it); the fill is the played portion */
 .rail-clip {
   position: absolute;
   top: 0;
@@ -166,11 +167,11 @@
 }
 .rail-ghost.is-on { opacity: 1; }
 
-/* ── Hit strip: the only always-interactive part ── */
+/* ── Hit strip: the only always-interactive part. top/height set by applyCollapse():
+   the drawn line at rest, the whole body while open ── */
 .rail-hit {
   position: absolute;
-  top: -8px;
-  bottom: -8px;
+  top: 0;
   right: 0;
   width: calc(var(--rail-inset) + var(--lane-gap) + 14px);
   pointer-events: auto;
