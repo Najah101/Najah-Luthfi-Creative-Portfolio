@@ -567,6 +567,23 @@ export const projects = [
     previewUrl: 'videos/french-oven-bread-preview.mp4',
     posterUrl: '/posters/french-oven-bread.webp',
   },
+  {
+    id: 'nokte-nokte',
+    title: 'Nokte Nokte',
+    year: 2025,
+    role: 'Videographer, Editor',
+    tools: ['After Effects'],
+    description: 'A fast cut edit of all the students in my higher secondary class.',
+    instagramUrl: 'https://www.instagram.com/reel/DJEZIWVJhfA/',
+    instagramViews: 2100000,
+    durationSec: 8,
+    categories: ['Personal', 'Shortform'],
+    aspect: '9:16',
+    featured: false,
+    videoUrl: 'videos/nokte-nokte.mp4',
+    previewUrl: 'videos/nokte-nokte-preview.mp4',
+    posterUrl: '/posters/nokte-nokte.webp',
+  },
 ];
 
 // The data-* values a video tile carries for the detail overlay (GEMINI.md →
