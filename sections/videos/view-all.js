@@ -52,7 +52,6 @@ export function initViewAll(lenis) {
   // ── Drag-to-Pan State ────────────────────────────────────────────
   let isPanActive = false;
   let isDragging = false;
-  let isAnimatingGrid = false; // replaces isFlipping for grid transitions
   let panX = 0, panY = 0;
   let targetPanX = 0, targetPanY = 0;
   let velocityX = 0, velocityY = 0;
@@ -295,13 +294,15 @@ export function initViewAll(lenis) {
     item.el.remove();
   };
 
+  // Interruptible: a click mid-transition takes over from wherever the grid
+  // is. The current set (perhaps still fading in) fades out from its current
+  // opacity and scale; sets already fading out finish on their own.
   function updateGridAnimated() {
-    if (isAnimatingGrid) return;
-    isAnimatingGrid = true;
+    gsap.killTweensOf(items.map(item => item.el));
 
     const oldShown = items.filter(isOnScreen);
     items.filter(item => !isOnScreen(item)).forEach(removeTile);
-    oldItemsForPan = oldShown; // Keep panning old items while animating
+    oldItemsForPan.push(...oldShown); // Keep panning old items while animating
 
     // 0.02 per tile keeps the old cadence of ~0.08s per visible row
     gsap.to(sortedEls(oldShown), {
@@ -312,7 +313,7 @@ export function initViewAll(lenis) {
       ease: 'power3.inOut',
       onComplete: () => {
         oldShown.forEach(removeTile);
-        oldItemsForPan = [];
+        oldItemsForPan = oldItemsForPan.filter(item => !oldShown.includes(item));
       }
     });
 
@@ -320,17 +321,14 @@ export function initViewAll(lenis) {
     updatePositions();
 
     // Fresh clones start fully visible, so off-screen ones need nothing
-    const newShown = items.filter(isOnScreen);
-    if (!newShown.length) { isAnimatingGrid = false; return; }
-    gsap.fromTo(sortedEls(newShown),
+    gsap.fromTo(sortedEls(items.filter(isOnScreen)),
       { opacity: 0, scale: 0.8 },
       {
         opacity: 1, scale: 1,
         duration: 0.8,
         stagger: 0.02,
         ease: 'power3.out',
-        delay: 0.3,
-        onComplete: () => { isAnimatingGrid = false; }
+        delay: 0.3
       }
     );
   }
@@ -363,7 +361,6 @@ export function initViewAll(lenis) {
   }
 
   function resetControls() {
-    if (isAnimatingGrid) return;
 
     // Reset state
     activeFilters.clear();
@@ -412,7 +409,6 @@ export function initViewAll(lenis) {
       pill.appendChild(ripple);
 
       pill.addEventListener('click', (e) => {
-        if (isAnimatingGrid) return;
         
         const rect = pill.getBoundingClientRect();
         ripple.style.left = `${e.clientX - rect.left}px`;
@@ -436,7 +432,6 @@ export function initViewAll(lenis) {
   const aspectToggle = document.querySelector('.aspect-toggle');
   if (aspectToggle) {
     aspectToggle.addEventListener('click', () => {
-      if (isAnimatingGrid) return;
       const cur = aspectToggle.getAttribute('data-aspect-state');
       const next = cur === 'default' ? '16:9' : cur === '16:9' ? '9:16' : 'default';
 
@@ -453,7 +448,6 @@ export function initViewAll(lenis) {
 
   if (durationToggle) {
     durationToggle.addEventListener('click', () => {
-      if (isAnimatingGrid) return;
       let nextDir = 'none';
       if (sortState.key === 'duration') {
         nextDir = sortState.dir === 'asc' ? 'desc' : sortState.dir === 'desc' ? 'none' : 'asc';
@@ -477,7 +471,6 @@ export function initViewAll(lenis) {
 
   if (yearToggle) {
     yearToggle.addEventListener('click', () => {
-      if (isAnimatingGrid) return;
       let nextDir = 'none';
       if (sortState.key === 'year') {
         nextDir = sortState.dir === 'desc' ? 'asc' : sortState.dir === 'asc' ? 'none' : 'desc';
