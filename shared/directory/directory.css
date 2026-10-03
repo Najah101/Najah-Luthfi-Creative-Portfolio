@@ -8,7 +8,7 @@
 
 .directory {
   /* One knob for the whole component: every size below is multiplied by it */
-  --directory-scale: 0.7;
+  --directory-scale: 0.8;
   --s: var(--directory-scale);
   /* Tile edge and the hairline gutter between cells. The bar spans three tiles,
      so the grid above it and the bar share one width. */
