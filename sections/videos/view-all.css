@@ -110,21 +110,23 @@
 /* Close X (shared/components/close-x.css). Its right edge sits on the
    header's 2vw inset, the same spot the detail overlay's X takes, so the X
    holds still when a project opens. */
+/* Duration's arrow to the X glyph was 40px (16 flex gap + 16 margin + 8 inside
+   the 32px hit area); halved to 20px, so the margin pulls 4px back into the gap */
 .view-all-close {
-  margin-left: var(--space-sm);
+  margin-left: -4px;
 }
 
 .filter-pill {
-  /* Pill ink: the primary text colour taken 30% toward the palette's black,
-     so the pills sit a step back from the title and sort controls */
-  --pill-ink: color-mix(in srgb, var(--text-primary) 70%, var(--color-cod-gray));
+  /* A dark fill so the pills stay legible when tiles pan behind the header;
+     text and outline keep the primary colour */
+  --pill-fill: color-mix(in srgb, var(--color-cod-gray) 80%, transparent);
   position: relative;
   overflow: hidden;
-  background: transparent;
-  border: 1px solid var(--pill-ink);
+  background: var(--pill-fill);
+  border: 1px solid var(--text-primary);
   border-radius: var(--radius-pill);
   padding: 6px 14px;
-  color: var(--pill-ink);
+  color: var(--text-primary);
   font-family: var(--font-mono);
   font-size: var(--text-label);
   text-transform: uppercase;
@@ -136,7 +138,7 @@
 }
 
 .filter-pill:hover {
-  background: color-mix(in srgb, var(--color-alabaster-grey) 10%, transparent);
+  background: color-mix(in srgb, var(--color-alabaster-grey) 10%, var(--pill-fill));
 }
 
 .filter-pill .pill-text {
@@ -153,7 +155,7 @@
   position: absolute;
   width: 150px;
   height: 150px;
-  background: var(--pill-ink);
+  background: var(--text-primary);
   border-radius: var(--radius-round);
   transform: translate(-50%, -50%) scale(0);
   transition: transform 0.4s cubic-bezier(0.16, 1, 0.3, 1);
