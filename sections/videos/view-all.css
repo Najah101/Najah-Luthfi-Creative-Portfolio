@@ -107,32 +107,24 @@
   stroke-dashoffset: 0;
 }
 
-/* Close X (shared/components/close-x.css), set apart from the sort group by
-   a hairline. Its right edge sits on the header's 2vw inset, the same spot
-   the detail overlay's X takes, so the X holds still when a project opens. */
+/* Close X (shared/components/close-x.css). Its right edge sits on the
+   header's 2vw inset, the same spot the detail overlay's X takes, so the X
+   holds still when a project opens. */
 .view-all-close {
-  position: relative;
   margin-left: var(--space-sm);
 }
 
-.view-all-close::before {
-  content: '';
-  position: absolute;
-  left: calc(-1 * var(--space-sm) / 2);
-  top: 25%;
-  bottom: 25%;
-  width: 1px;
-  background: color-mix(in srgb, var(--text-primary) 35%, transparent);
-}
-
 .filter-pill {
+  /* Pill ink: the primary text colour taken 30% toward the palette's black,
+     so the pills sit a step back from the title and sort controls */
+  --pill-ink: color-mix(in srgb, var(--text-primary) 70%, var(--color-cod-gray));
   position: relative;
   overflow: hidden;
   background: transparent;
-  border: 1px solid var(--text-primary);
+  border: 1px solid var(--pill-ink);
   border-radius: var(--radius-pill);
   padding: 6px 14px;
-  color: var(--text-primary);
+  color: var(--pill-ink);
   font-family: var(--font-mono);
   font-size: var(--text-label);
   text-transform: uppercase;
@@ -161,7 +153,7 @@
   position: absolute;
   width: 150px;
   height: 150px;
-  background: var(--text-primary);
+  background: var(--pill-ink);
   border-radius: var(--radius-round);
   transform: translate(-50%, -50%) scale(0);
   transition: transform 0.4s cubic-bezier(0.16, 1, 0.3, 1);
@@ -242,6 +234,23 @@
   .filter-clear .clear-strike {
     transition: none;
   }
+}
+
+/* Bottom-left instruction, mirroring the title's corner: same 2vw inset as
+   the header, 18px off the bottom edge like the header is off the top.
+   Above the vignette, and never catches the drag. */
+.view-all-drag-hint {
+  position: absolute;
+  left: 2vw;
+  bottom: 18px;
+  z-index: 10;
+  margin: 0;
+  font-family: var(--font-mono);
+  font-size: var(--text-label);
+  text-transform: uppercase;
+  letter-spacing: 0.05em;
+  color: var(--text-secondary);
+  pointer-events: none;
 }
 
 /* ── Grid Wrapper — clip container + vignette host ────────────────── */
