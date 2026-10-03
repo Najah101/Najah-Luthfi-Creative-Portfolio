@@ -623,7 +623,13 @@ export function initScrollRail(lenis, { map = RAIL_MAP, settings = {} } = {}) {
   // --------------------------------------------------------------------------
   window.addEventListener('resize', scheduleLayout);
 
+  // Other navigators (the directory) go through the rail, so a section jump or a
+  // View All open behaves the same wherever it's clicked. Ids are RAIL_MAP ids.
+  const segIndex = (id) => segs.findIndex(seg => seg.id === id);
+
   return {
+    goToSection(id) { const i = segIndex(id); if (i >= 0) jumpToSection(i); },
+    openViewAll(id) { const i = segs.findIndex(seg => seg.overlay?.id === id); if (i >= 0) openOverlay(i); },
     settings: s,
     setSettings(next) {
       Object.assign(s, next);

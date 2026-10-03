@@ -1,0 +1,238 @@
+/* ============================================================================
+   Directory: the floating bar (logo | Directory) at the bottom centre and the
+   tile grid that unfolds upward out of it. Solid Brown Red so it reads the
+   same over the dark sections and the Alabaster runway. Markup is built by
+   directory.js; labels use the shared line wipe (shared/components/line-wipe.css).
+   ============================================================================ */
+
+.directory {
+  /* Tile edge and the hairline gutter between cells. The bar spans three tiles,
+     so the grid above it and the bar share one width. */
+  --directory-tile: 6.25rem;
+  --directory-gap: 4px;
+
+  position: fixed;
+  left: 0;
+  right: 0;
+  bottom: var(--space-sm);
+  width: calc(var(--directory-tile) * 3 + var(--directory-gap) * 2);
+  margin-inline: auto;
+  z-index: 1000; /* nav tier: above the overlays (900/950) and the rail (999) */
+  color: var(--text-primary);
+  /* Hidden until directory.js shows it past the hero; it also sets inert */
+  visibility: hidden;
+}
+
+/* ── Shared cell surface ─────────────────────────────────────────────── */
+.directory-cell {
+  position: relative;
+  display: flex;
+  padding: 0;
+  border: 0;
+  border-radius: var(--radius-none);
+  background: var(--color-brown-red);
+  color: inherit;
+  font: inherit;
+  text-decoration: none;
+  cursor: pointer;
+  /* Darkens toward Cod Gray rather than fading: a fade on solid red reads as disabled */
+  transition: background-color 0.28s var(--ease-out-quint);
+}
+
+.directory-cell:hover,
+.directory-cell:focus-visible {
+  background: color-mix(in srgb, var(--color-brown-red) 86%, var(--color-cod-gray));
+}
+
+.directory-cell:focus-visible {
+  outline: 1px solid var(--color-highlight);
+  outline-offset: 2px;
+}
+
+/* Hover ink for every wipe in the directory: the accent red the contact grid
+   wipes to would vanish on the red surface, so it goes to the gold highlight */
+.directory .layer-hover {
+  color: var(--color-highlight);
+}
+
+/* ── Bar ─────────────────────────────────────────────────────────────── */
+.directory-bar {
+  display: flex;
+  gap: var(--directory-gap);
+  height: 2.75rem;
+}
+
+/* Registration marks inside each bar cell's corners, from the contact grid's
+   drafting markers. One pseudo, four painted squares. */
+.directory-bar .directory-cell::after {
+  --mark: linear-gradient(currentColor, currentColor);
+  content: '';
+  position: absolute;
+  inset: 4px;
+  background:
+    var(--mark) top left / 3px 3px no-repeat,
+    var(--mark) top right / 3px 3px no-repeat,
+    var(--mark) bottom left / 3px 3px no-repeat,
+    var(--mark) bottom right / 3px 3px no-repeat;
+  opacity: 0.55;
+  pointer-events: none;
+}
+
+.directory-home {
+  flex: none;
+  aspect-ratio: 1;
+}
+
+.directory-home .wipe-stage {
+  height: 100%;
+}
+
+/* The logo is a mask filled with the layer's ink, so both wipe layers are the
+   same mark in two colours */
+.directory-logo {
+  display: block;
+  width: 58%;
+  height: 58%;
+  background: currentColor;
+  -webkit-mask: url('../../resources/Najah Luthfi Logo.svg') center / contain no-repeat;
+  mask: url('../../resources/Najah Luthfi Logo.svg') center / contain no-repeat;
+}
+
+.directory-toggle {
+  flex: 1;
+  align-items: center;
+  gap: var(--space-xs);
+  padding-inline: var(--space-sm);
+}
+
+.directory-toggle .wipe-stage {
+  flex: 1;
+  width: auto;
+}
+
+/* Left-set label: the bounce pulls toward the text's own edge, not the cell's centre */
+.directory-toggle .scale-wrap,
+.directory-tile .scale-wrap {
+  transform-origin: left center;
+}
+
+.directory-toggle .text-layer,
+.directory-tile .text-layer {
+  justify-content: flex-start;
+}
+
+.directory-label {
+  font-family: var(--font-mono);
+  font-size: var(--text-small);
+  letter-spacing: -0.01em;
+  line-height: 1;
+  white-space: nowrap;
+}
+
+/* Two rules that cross into an X while the grid is open (tweened by directory.js) */
+.directory-icon {
+  position: relative;
+  flex: none;
+  width: 1.1rem;
+  height: 0.75rem;
+}
+
+.directory-icon i {
+  position: absolute;
+  left: 0;
+  top: 50%;
+  width: 100%;
+  height: 1px;
+  margin-top: -0.5px;
+  background: currentColor;
+}
+
+/* ── Grid ────────────────────────────────────────────────────────────── */
+/* Absolute above the bar so the directory's own box stays the bar, and the
+   bottom anchor never moves when the grid opens */
+.directory-grid {
+  position: absolute;
+  left: 0;
+  right: 0;
+  bottom: calc(100% + var(--directory-gap));
+  display: grid;
+  /* Six columns: the top row's two wide tiles take three each, the rest two */
+  grid-template-columns: repeat(6, 1fr);
+  grid-auto-rows: var(--directory-tile);
+  gap: var(--directory-gap);
+  visibility: hidden;
+}
+
+.directory-tile {
+  grid-column: span 2;
+  flex-direction: column;
+  justify-content: space-between;
+  padding: var(--space-xs);
+  overflow: hidden;
+}
+
+.directory-tile.is-wide {
+  grid-column: span 3;
+}
+
+.directory-tile .wipe-stage {
+  height: 1.4em;
+}
+
+.directory-tile-name {
+  font-family: var(--font-body);
+  font-size: var(--text-small);
+  font-weight: 500;
+  letter-spacing: var(--tracking-heading);
+  line-height: 1;
+  white-space: nowrap;
+}
+
+/* Icon tiles: the glyph sits centred and the wipe runs over the whole tile */
+.directory-tile.is-icon {
+  justify-content: center;
+}
+
+.directory-tile.is-icon .wipe-stage {
+  height: 100%;
+}
+
+.directory-tile.is-icon .scale-wrap {
+  transform-origin: center center;
+}
+
+.directory-tile.is-icon .text-layer {
+  justify-content: center;
+}
+
+.directory-glyph {
+  width: 1.35rem;
+  height: 1.35rem;
+  fill: none;
+  stroke: currentColor;
+  stroke-width: 1.5;
+}
+
+/* Corner arrow: drawn in from its tail on hover, a beat after the label wipe starts */
+.directory-tile-arrow {
+  width: 0.7rem;
+  height: 0.7rem;
+  fill: none;
+  stroke: var(--color-highlight);
+  stroke-width: 1.4;
+  clip-path: inset(100% 100% 0 0);
+  transition: clip-path 0.22s ease-in;
+}
+
+.directory-tile:hover .directory-tile-arrow,
+.directory-tile:focus-visible .directory-tile-arrow {
+  clip-path: inset(0 0 0 0);
+  transition: clip-path 0.42s var(--ease-out-expo) 0.08s;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .directory-cell,
+  .directory-tile-arrow {
+    transition: none;
+  }
+}
