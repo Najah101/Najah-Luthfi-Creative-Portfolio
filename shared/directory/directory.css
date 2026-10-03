@@ -3,7 +3,7 @@
    tile grid that unfolds upward out of it. Solid Brown Red so it reads the
    same over the dark sections and the Alabaster runway. Markup is built by
    directory.js; labels use the shared line wipe (shared/components/line-wipe.css).
-   Type and corner rivets follow <industrial-btn>.
+   Type follows <industrial-btn>.
    ============================================================================ */
 
 .directory {
@@ -64,22 +64,6 @@
   display: flex;
   gap: var(--directory-gap);
   height: calc(2.75rem * var(--s));
-}
-
-/* Hollow rivets in each bar cell's corners, the <industrial-btn> rings at this scale, with a 1px wall instead of its 2px */
-.directory-bar .directory-cell::after {
-  --rivet: transparent calc(1.5px * var(--s)), currentColor calc(1.5px * var(--s)),
-    currentColor calc(2.5px * var(--s)), transparent calc(2.5px * var(--s));
-  --inset: calc(10px * var(--s));
-  content: '';
-  position: absolute;
-  inset: 0;
-  background:
-    radial-gradient(circle at var(--inset) var(--inset), var(--rivet)),
-    radial-gradient(circle at calc(100% - var(--inset)) var(--inset), var(--rivet)),
-    radial-gradient(circle at var(--inset) calc(100% - var(--inset)), var(--rivet)),
-    radial-gradient(circle at calc(100% - var(--inset)) calc(100% - var(--inset)), var(--rivet));
-  pointer-events: none;
 }
 
 .directory-home {
