@@ -34,18 +34,11 @@
   opacity: calc(1 - var(--nav-scroll-hide));
 }
 
-/* The X stays reachable at any scroll position, so it overrides the scroll-away */
+/* The X stays reachable at any scroll position, so it overrides the scroll-away.
+   No transition: it snaps in and out (Najah's call, no drop-in). */
 .nav-logo.is-close-btn {
   translate: 0 0;
   opacity: 1;
-}
-
-/* Transitions only while nav.js flags a close-state flip: left on permanently,
-   they would make the logo trail the links during the scrubbed scroll-away.
-   Long quint drop so the X lands with weight; opacity runs faster so it is
-   readable before it settles. */
-.nav-logo.is-toggling {
-  transition: translate 0.7s var(--ease-out-quint), opacity 0.35s var(--ease-out-quart);
 }
 
 @media (prefers-reduced-motion: reduce) {

@@ -8,35 +8,15 @@ export function initNav() {
   if (!nav) return;
   
   // The scroll-away is driven by the hero (via --nav-scroll-hide); nav.js only
-  // swaps the logo for the close X, which drops back in if it had scrolled away.
+  // swaps the logo for the close X, which shows at once even if it had scrolled away.
 
   const logo = nav.querySelector('.nav-logo');
   let isViewAllOpen = false;
   let isDetailOpen = false;
-  let toggleTimer;
-
-  function endToggle() {
-    clearTimeout(toggleTimer);
-    logo.classList.remove('is-toggling');
-  }
-
-  if (logo) {
-    logo.addEventListener('transitionend', (e) => {
-      if (e.target === logo && e.propertyName === 'translate') endToggle();
-    });
-  }
 
   function updateLogoState() {
     if (!logo) return;
-    const shouldClose = isViewAllOpen || isDetailOpen;
-    if (shouldClose === logo.classList.contains('is-close-btn')) return;
-
-    // Transitions are on only for this flip. The timeout covers the case where
-    // nothing moves (logo already in place at the top), so no transitionend fires.
-    logo.classList.add('is-toggling');
-    clearTimeout(toggleTimer);
-    toggleTimer = setTimeout(endToggle, 800);
-    logo.classList.toggle('is-close-btn', shouldClose);
+    logo.classList.toggle('is-close-btn', isViewAllOpen || isDetailOpen);
   }
 
   window.addEventListener('viewAllStateChange', (e) => {
