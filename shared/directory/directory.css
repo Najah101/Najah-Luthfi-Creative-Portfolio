@@ -3,13 +3,17 @@
    tile grid that unfolds upward out of it. Solid Brown Red so it reads the
    same over the dark sections and the Alabaster runway. Markup is built by
    directory.js; labels use the shared line wipe (shared/components/line-wipe.css).
+   Type and corner rivets follow <industrial-btn>.
    ============================================================================ */
 
 .directory {
+  /* One knob for the whole component: every size below is multiplied by it */
+  --directory-scale: 0.7;
+  --s: var(--directory-scale);
   /* Tile edge and the hairline gutter between cells. The bar spans three tiles,
      so the grid above it and the bar share one width. */
-  --directory-tile: 6.25rem;
-  --directory-gap: 4px;
+  --directory-tile: calc(6.25rem * var(--s));
+  --directory-gap: calc(4px * var(--s));
 
   position: fixed;
   left: 0;
@@ -29,10 +33,14 @@
   display: flex;
   padding: 0;
   border: 0;
-  border-radius: var(--radius-none);
+  border-radius: var(--radius-xs);
   background: var(--color-brown-red);
   color: inherit;
-  font: inherit;
+  /* <industrial-btn> type */
+  font-family: var(--font-mono);
+  font-weight: 600;
+  text-transform: uppercase;
+  letter-spacing: var(--tracking-label);
   text-decoration: none;
   cursor: pointer;
   /* Darkens toward Cod Gray rather than fading: a fade on solid red reads as disabled */
@@ -45,36 +53,30 @@
 }
 
 .directory-cell:focus-visible {
-  outline: 1px solid var(--color-highlight);
+  outline: 1px solid var(--text-primary);
   outline-offset: 2px;
-}
-
-/* Hover ink for every wipe in the directory: the accent red the contact grid
-   wipes to would vanish on the red surface, so it goes to the gold highlight */
-.directory .layer-hover {
-  color: var(--color-highlight);
 }
 
 /* ── Bar ─────────────────────────────────────────────────────────────── */
 .directory-bar {
   display: flex;
   gap: var(--directory-gap);
-  height: 2.75rem;
+  height: calc(2.75rem * var(--s));
 }
 
-/* Registration marks inside each bar cell's corners, from the contact grid's
-   drafting markers. One pseudo, four painted squares. */
+/* Hollow rivets in each bar cell's corners, the <industrial-btn> rings at this scale */
 .directory-bar .directory-cell::after {
-  --mark: linear-gradient(currentColor, currentColor);
+  --rivet: transparent calc(1.5px * var(--s)), currentColor calc(1.5px * var(--s)),
+    currentColor calc(3.5px * var(--s)), transparent calc(3.5px * var(--s));
+  --inset: calc(10px * var(--s));
   content: '';
   position: absolute;
-  inset: 4px;
+  inset: 0;
   background:
-    var(--mark) top left / 3px 3px no-repeat,
-    var(--mark) top right / 3px 3px no-repeat,
-    var(--mark) bottom left / 3px 3px no-repeat,
-    var(--mark) bottom right / 3px 3px no-repeat;
-  opacity: 0.55;
+    radial-gradient(circle at var(--inset) var(--inset), var(--rivet)),
+    radial-gradient(circle at calc(100% - var(--inset)) var(--inset), var(--rivet)),
+    radial-gradient(circle at var(--inset) calc(100% - var(--inset)), var(--rivet)),
+    radial-gradient(circle at calc(100% - var(--inset)) calc(100% - var(--inset)), var(--rivet));
   pointer-events: none;
 }
 
@@ -88,7 +90,7 @@
 }
 
 /* The logo is a mask filled with the layer's ink, so both wipe layers are the
-   same mark in two colours */
+   same mark */
 .directory-logo {
   display: block;
   width: 58%;
@@ -101,8 +103,8 @@
 .directory-toggle {
   flex: 1;
   align-items: center;
-  gap: var(--space-xs);
-  padding-inline: var(--space-sm);
+  gap: calc(var(--space-xs) * var(--s));
+  padding-inline: calc(var(--space-sm) * var(--s));
 }
 
 .directory-toggle .wipe-stage {
@@ -121,11 +123,13 @@
   justify-content: flex-start;
 }
 
+.directory-label,
+.directory-tile-name {
+  font-size: calc(var(--text-small) * var(--s));
+  line-height: 1.15;
+}
+
 .directory-label {
-  font-family: var(--font-mono);
-  font-size: var(--text-small);
-  letter-spacing: -0.01em;
-  line-height: 1;
   white-space: nowrap;
 }
 
@@ -133,8 +137,8 @@
 .directory-icon {
   position: relative;
   flex: none;
-  width: 1.1rem;
-  height: 0.75rem;
+  width: calc(1.1rem * var(--s));
+  height: calc(0.75rem * var(--s));
 }
 
 .directory-icon i {
@@ -167,7 +171,7 @@
   grid-column: span 2;
   flex-direction: column;
   justify-content: space-between;
-  padding: var(--space-xs);
+  padding: calc(var(--space-xs) * var(--s));
   overflow: hidden;
 }
 
@@ -175,17 +179,14 @@
   grid-column: span 3;
 }
 
+/* Two lines tall: at this size "All Stills" breaks onto a second line */
 .directory-tile .wipe-stage {
-  height: 1.4em;
+  height: 2.3em;
+  font-size: calc(var(--text-small) * var(--s));
 }
 
-.directory-tile-name {
-  font-family: var(--font-body);
-  font-size: var(--text-small);
-  font-weight: 500;
-  letter-spacing: var(--tracking-heading);
-  line-height: 1;
-  white-space: nowrap;
+.directory-tile .text-layer {
+  align-items: flex-start;
 }
 
 /* Icon tiles: the glyph sits centred and the wipe runs over the whole tile */
@@ -203,11 +204,12 @@
 
 .directory-tile.is-icon .text-layer {
   justify-content: center;
+  align-items: center;
 }
 
 .directory-glyph {
-  width: 1.35rem;
-  height: 1.35rem;
+  width: calc(1.35rem * var(--s));
+  height: calc(1.35rem * var(--s));
   fill: none;
   stroke: currentColor;
   stroke-width: 1.5;
@@ -215,10 +217,10 @@
 
 /* Corner arrow: drawn in from its tail on hover, a beat after the label wipe starts */
 .directory-tile-arrow {
-  width: 0.7rem;
-  height: 0.7rem;
+  width: calc(0.7rem * var(--s));
+  height: calc(0.7rem * var(--s));
   fill: none;
-  stroke: var(--color-highlight);
+  stroke: currentColor;
   stroke-width: 1.4;
   clip-path: inset(100% 100% 0 0);
   transition: clip-path 0.22s ease-in;
