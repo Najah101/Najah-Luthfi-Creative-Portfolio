@@ -38,6 +38,14 @@
   cursor: grab;
 }
 
+/* Holds the row's #stills-motion-blur filter definition; takes no space */
+.stills-fx-defs {
+  position: absolute;
+  width: 0;
+  height: 0;
+  overflow: hidden;
+}
+
 .stills-row-wrapper:active {
   cursor: grabbing;
 }
