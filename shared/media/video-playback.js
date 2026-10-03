@@ -3,7 +3,8 @@
 // the same.
 //
 // A tile is a poster until hovered, then plays its short muted preview loop.
-// While on screen the loop is primed (metadata only) so a hover starts at once;
+// While on screen the loop is primed (metadata only) so a hover starts at once
+// (unless the container opts into hover-only priming, see observeProjectVideos);
 // off screen it drops its source after a grace period, freeing the decoder and
 // buffer without refetching on a quick pan back. The detail overlay swaps the
 // same element to the full cut with sound, then hands it back on close.
@@ -107,16 +108,24 @@ function playMuted(video) {
 // accounted for by the observer itself.
 const observer = new IntersectionObserver((entries) => {
   for (const entry of entries) {
-    if (isFull(entry.target)) continue;
-    if (entry.isIntersecting) prime(entry.target);
-    else scheduleUnload(entry.target);
+    const video = entry.target;
+    if (isFull(video)) continue;
+    if (!entry.isIntersecting) scheduleUnload(video);
+    else if (video.dataset.prime === 'hover') cancelUnload(video);
+    else prime(video);
   }
 });
 
 const projectVideosIn = (root) => root.querySelectorAll('video[data-preview-src]');
 
-export function observeProjectVideos(root) {
-  projectVideosIn(root).forEach(video => observer.observe(video));
+// prime 'hover': fetch nothing until the tile is hovered (bindHoverPreview
+// loads it then), but still unload it once it leaves the screen. For the View
+// All pan, where a fling sweeps dozens of tiles past that nobody hovers.
+export function observeProjectVideos(root, { prime: primeOn = 'visible' } = {}) {
+  projectVideosIn(root).forEach(video => {
+    if (primeOn === 'hover') video.dataset.prime = 'hover';
+    observer.observe(video);
+  });
 }
 
 // For tiles leaving the DOM: stop watching them and free their media now.
