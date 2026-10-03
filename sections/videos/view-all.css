@@ -169,7 +169,7 @@
   clip-path: inset(0 100% 0 0);
   visibility: hidden;
   pointer-events: none;
-  /* Faster right-to-left wipe out */
+  /* Right-to-left wipe out */
   transition: clip-path 0.3s var(--ease-out-quart), color 0.25s ease, visibility 0s 0.3s;
 }
 
@@ -190,12 +190,12 @@
   font-weight: 700;
 }
 
-/* Hover underline trim line: draws across bottom of label with smooth quart ease */
-.filter-clear .clear-trim {
+/* Hover strike-through line: draws across middle of label with smooth quart ease */
+.filter-clear .clear-strike {
   position: absolute;
   left: 6px;
   right: 6px;
-  bottom: 4px;
+  top: 50%;
   height: 1px;
   background-color: var(--color-accent);
   transform: scaleX(0);
@@ -204,7 +204,7 @@
   pointer-events: none;
 }
 
-.filter-clear:hover .clear-trim {
+.filter-clear:hover .clear-strike {
   transform: scaleX(1);
   transform-origin: left;
   transition: transform 0.35s var(--ease-out-quart);
@@ -214,7 +214,7 @@
   .filter-clear {
     transition: none;
   }
-  .filter-clear .clear-trim {
+  .filter-clear .clear-strike {
     transition: none;
   }
 }
