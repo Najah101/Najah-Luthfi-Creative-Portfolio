@@ -251,6 +251,16 @@ export function initViewAll(lenis) {
     isDragging = false;
     isOpen = false;
 
+    // The header slides away under a still pointer, so no mouseout clears
+    // the CLOSE label (LEARNED: clear cursor state on every overlay close)
+    const cursor = document.getElementById('custom-cursor');
+    if (cursor) {
+      cursor.hoverTarget = null;
+      cursor.classList.remove('is-hovering-btn');
+      const cursorText = cursor.querySelector('.cursor-text');
+      if (cursorText) cursorText.textContent = '';
+    }
+
     document.body.style.overflow = '';
     if (lenis) lenis.start();
 
@@ -267,6 +277,7 @@ export function initViewAll(lenis) {
   };
 
   viewAllBtn.addEventListener('click', openViewAll);
+  viewAllSection.querySelector('.view-all-close')?.addEventListener('click', () => window.closeViewAll());
   // The scroll rail's ALL WORKS item (GEMINI.md contract)
   window.addEventListener('open-view-all', (e) => { if (e.detail.id === 'works') openViewAll(); });
 
