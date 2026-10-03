@@ -431,6 +431,23 @@ export const projects = [
     previewUrl: 'videos/two-different-world-preview.mp4',
     posterUrl: '/posters/two-different-world.webp',
   },
+  {
+    id: 'onam',
+    title: 'Onam',
+    year: 2025,
+    role: 'Videographer, Editor',
+    tools: ['DaVinci Resolve'],
+    description: 'An Onam edit of my friends in a vintage style, with a low fps style.',
+    instagramUrl: 'https://www.instagram.com/reel/Dc8djbexf6W/',
+    instagramViews: null,
+    durationSec: 60,
+    categories: ['Personal', 'Shortform'],
+    aspect: '9:16',
+    featured: false,
+    videoUrl: 'videos/onam.mp4',
+    previewUrl: 'videos/onam-preview.mp4',
+    posterUrl: '/posters/onam.webp',
+  },
 ];
 
 // The data-* values a video tile carries for the detail overlay (GEMINI.md →
