@@ -3,7 +3,7 @@
   position: relative;
   z-index: 8; /* above #videos (5), below the stills/contact stack (10); background stays transparent for the WebGL layer */
   width: 100%;
-  padding: 14vh 0;
+  padding: 5vh 0;
 }
 
 .fit-band-grid {
@@ -45,15 +45,10 @@
   gap: 1.75rem;
 }
 
-/* Deliberately unequal: the left statement sits high and quiet, the right sits low and loud */
-.fit-band-cell.left {
+/* Both halves share one size, one vertical position and one padding so the split reads as a pair */
+.fit-band-cell {
   justify-content: flex-start;
-  padding: 7vh 4vw 12vh 6vw;
-}
-
-.fit-band-cell.right {
-  justify-content: flex-end;
-  padding: 16vh 6vw 7vh 4vw;
+  padding: 5vh 5vw;
 }
 
 .fit-band-label {
@@ -69,18 +64,9 @@
   font-family: var(--font-display);
   color: var(--text-primary);
   letter-spacing: -0.03em;
-  line-height: 1.12;
-}
-
-.fit-band-cell.left .fit-band-text {
-  font-size: var(--text-display-md);
-  max-width: 14em;
-}
-
-.fit-band-cell.right .fit-band-text {
-  font-size: var(--text-display-lg);
-  line-height: 1.06;
-  max-width: 9em;
+  font-size: calc(var(--text-display-md) * 0.4);
+  line-height: 1.3;
+  max-width: 35em;
 }
 
 /* Masked reveal: the clip box needs bottom padding or descenders get cut */
