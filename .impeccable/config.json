@@ -8,6 +8,15 @@
         "value": "bounce",
         "createdAt": "2026-10-01T10:10:24.297Z",
         "reason": "Claude triage: matches the keyframe name only; hero.css .scroll-indicator is a 0-8px ease-in-out bob with no overshoot, and is off under reduced motion"
+      },
+      {
+        "rule": "cramped-padding",
+        "value": "*",
+        "files": [
+          "prototypes/scroll-rail/index.html"
+        ],
+        "createdAt": "2026-10-03T14:23:25.626Z",
+        "reason": "opus: dev-only tuning panel, not in the production build; findings predate this session (only a settings array entry was edited)"
       }
     ]
   }
