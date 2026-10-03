@@ -4,7 +4,7 @@ Values live in `design-tokens.css`. This file only describes how to use them. Th
 
 ## UI source
 
-The source is the **built site itself**. There is no external design file. Supporting references: `/reference images/` and `/wireframes/`.
+The source is the **built site itself**. There is no external design file. Supporting references: `/wireframes/`, and `/reference images/` (local only, gitignored).
 
 Screens and states it covers:
 - **Nav:** full-width bar with a downward-fading frosted gradient. Its logo turns into a red close button whenever an overlay is open.
