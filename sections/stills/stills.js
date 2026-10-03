@@ -1,5 +1,6 @@
 import gsap from 'gsap';
 import { stills, stillUrl } from '../../shared/content/stills.js';
+import { openStillDetail } from './still-detail.js';
 
 export function initStills() {
   const stillsSection = document.querySelector('.stills-section');
@@ -12,23 +13,24 @@ export function initStills() {
 
   const rowContainer = document.createElement('div');
   rowContainer.className = 'stills-row';
-  
-  rowContainer.style.filter = 'url(#motion-blur)';
 
   // 3 sets for infinite looping safely
-  const numSets = 3; 
-  let originalWidth = 0; 
+  const numSets = 3;
+  let originalWidth = 0;
 
   for (let i = 0; i < numSets; i++) {
     rowStills.forEach((still, idx) => {
       const wrapper = document.createElement('div');
       wrapper.className = 'still-item';
-      
+      wrapper.dataset.stillId = still.id;
+
       const img = document.createElement('img');
       img.src = stillUrl(still, 'md');
       img.alt = still.alt || `STILL ${idx + 1}`;
       img.loading = 'lazy';
-      
+      img.decoding = 'async';
+      img.draggable = false;
+
       wrapper.appendChild(img);
       rowContainer.appendChild(wrapper);
     });
@@ -36,6 +38,24 @@ export function initStills() {
 
   wrapperContainer.appendChild(rowContainer);
   stillsSection.appendChild(wrapperContainer);
+
+  // Owned by Stills (the videos carousel drives the shared #motion-blur; writing
+  // to it from here made the two fight every frame). Horizontal-only
+  // stdDeviation = a directional blur along the drag. It sits on the
+  // viewport-wide wrapper, not the ~22 000px row, so the filtered area is one
+  // screen of tiles; the wrapper clips, so the region needs no x margin.
+  const fxDefs = document.createElementNS('http://www.w3.org/2000/svg', 'svg');
+  fxDefs.setAttribute('class', 'stills-fx-defs');
+  fxDefs.setAttribute('aria-hidden', 'true');
+  fxDefs.innerHTML = `
+    <filter id="stills-motion-blur" x="0" y="0" width="100%" height="100%" color-interpolation-filters="sRGB">
+      <feGaussianBlur in="SourceGraphic" stdDeviation="0 0" />
+    </filter>
+  `;
+  stillsSection.appendChild(fxDefs);
+  const blurFe = fxDefs.querySelector('feGaussianBlur');
+
+  const items = [...rowContainer.querySelectorAll('.still-item')];
 
   const cursor = document.getElementById('custom-cursor');
   const cursorText = cursor ? cursor.querySelector('.cursor-text') : null;
@@ -53,9 +73,9 @@ export function initStills() {
 
   wrapperContainer.addEventListener('mousemove', () => {
     if (!isHovering) return;
-    
+
     if (cursorText) cursorText.textContent = 'DRAG';
-    
+
     clearTimeout(moveTimeout);
     moveTimeout = setTimeout(() => {
       if (isHovering && !isDragging && cursorText) {
@@ -79,8 +99,10 @@ export function initStills() {
   let virtualScroll = 0;
   let dragStartX = 0;
   let previousVirtualScroll = 0;
+  // px per frame at 60fps; scaled by deltaRatio so 120Hz screens don't run double speed
   let autoScrollSpeed = 0.8;
-  const blurFilter = document.querySelector('#motion-blur .motion-blur-fe');
+  // Glide after the hand, tuned at 60fps
+  const SCROLL_LERP = 0.1;
 
   wrapperContainer.addEventListener('pointerdown', (e) => {
     isDragging = true;
@@ -88,16 +110,16 @@ export function initStills() {
     dragStartX = targetVirtualScroll;
   });
 
-  let globalMouse = { x: window.innerWidth / 2, y: window.innerHeight / 2 };
+  const globalMouse = { x: window.innerWidth / 2, y: window.innerHeight / 2 };
 
   window.addEventListener('pointermove', (e) => {
     globalMouse.x = e.clientX;
     globalMouse.y = e.clientY;
-    
+
     if (!isDragging) return;
     const dx = e.clientX - startX;
     targetVirtualScroll = dragStartX - dx * 1.5;
-    
+
     if (e.movementX !== 0) {
       autoScrollSpeed = e.movementX < 0 ? Math.abs(autoScrollSpeed) : -Math.abs(autoScrollSpeed);
     }
@@ -116,7 +138,7 @@ export function initStills() {
     // Only intercept horizontal scrolling (trackpad swipe or shift+scroll)
     if (Math.abs(e.deltaX) > Math.abs(e.deltaY)) {
       e.preventDefault(); // Stop browser back/forward navigation or side-scroll
-      
+
       const scrollDelta = e.deltaX;
       targetVirtualScroll += scrollDelta * 1.5;
 
@@ -132,64 +154,111 @@ export function initStills() {
   wrapperContainer.addEventListener('click', (e) => {
     // Distinguish click from drag
     if (Math.abs(targetVirtualScroll - dragStartX) > 5) return;
-    
-    const item = e.target.closest('.still-item');
-    if (item) {
-      if (!item.dataset.title) item.dataset.title = item.querySelector('img').alt || 'STILL';
-      if (!item.dataset.duration) item.dataset.duration = 'N/A';
-      if (!item.dataset.categories) item.dataset.categories = 'Stills';
 
-      window.dispatchEvent(new CustomEvent('open-video-detail', { 
-        detail: { item: item } 
-      }));
-    }
+    const item = e.target.closest('.still-item');
+    if (item) openStillDetail(item);
   });
 
-  function calculateWidth() {
-    const items = rowContainer.querySelectorAll('.still-item');
-    if (items.length > 0) {
-      const setLength = rowStills.length;
-      const firstItem = items[0];
-      const nextSetFirstItem = items[setLength];
-      if (firstItem && nextSetFirstItem) {
-        originalWidth = nextSetFirstItem.offsetLeft - firstItem.offsetLeft;
-      }
+  // Layout is read here only (load, resize), never per frame. offsetLeft ignores
+  // the row's transform, so `left` is each tile's home position in the row (the
+  // row starts at the wrapper's left edge); the ticker adds the current scroll
+  // and the wrapper's on-screen rect. The row only moves in x, so `top` holds.
+  let itemBoxes = [];
+  function measure() {
+    const setLength = rowStills.length;
+    if (items[setLength]) originalWidth = items[setLength].offsetLeft - items[0].offsetLeft;
+    const wrapperTop = wrapperContainer.getBoundingClientRect().top;
+    itemBoxes = items.map(item => ({
+      el: item,
+      left: item.offsetLeft - items[0].offsetLeft,
+      top: item.getBoundingClientRect().top - wrapperTop,
+      width: item.offsetWidth,
+    }));
+  }
+
+  let resizeFrame = 0;
+  window.addEventListener('resize', () => {
+    cancelAnimationFrame(resizeFrame);
+    resizeFrame = requestAnimationFrame(measure);
+  });
+
+  // The row runs only while it can be seen: on screen (it lives in the contact
+  // runway, which IntersectionObserver follows through the transform) and not
+  // covered by a View All or the detail overlay.
+  let isInView = false;
+  new IntersectionObserver(([entry]) => { isInView = entry.isIntersecting; })
+    .observe(stillsSection);
+
+  const openOverlays = new Set();
+  window.addEventListener('viewAllStateChange', (e) => {
+    if (e.detail.isOpen) openOverlays.add(e.detail.id);
+    else openOverlays.delete(e.detail.id);
+  });
+  window.addEventListener('detailStateChange', (e) => {
+    if (e.detail.isOpen) openOverlays.add('detail');
+    else openOverlays.delete('detail');
+  });
+
+  const setRowX = gsap.quickSetter(rowContainer, 'x', 'px');
+
+  // Blur turns on above BLUR_ON and off below BLUR_OFF. The gap keeps it from
+  // flickering on and off near the threshold, and below it the filter is gone
+  // entirely, so the idle auto-scroll is a bare compositor transform.
+  const BLUR_ON = 0.6;
+  const BLUR_OFF = 0.3;
+  let blurOn = false;
+  let renderedBlur = 0;
+
+  function renderBlur(amount) {
+    if (!blurOn && amount > BLUR_ON) {
+      blurOn = true;
+      wrapperContainer.style.filter = 'url(#stills-motion-blur)';
+    } else if (blurOn && amount < BLUR_OFF) {
+      blurOn = false;
+      wrapperContainer.style.filter = '';
+    }
+    // Each stdDeviation write re-filters the wrapper, so write only on a visible change
+    const rounded = blurOn ? Math.round(amount * 10) / 10 : 0;
+    if (rounded !== renderedBlur) {
+      blurFe.setAttribute('stdDeviation', `${rounded} 0`);
+      renderedBlur = rounded;
     }
   }
 
-  window.addEventListener('resize', calculateWidth);
+  // The border glow follows the pointer (opacity 0 unless hovered, see CSS), so
+  // it is only worth writing while hovered, and only for tiles on screen.
+  function renderGlow(wrappedScroll) {
+    const rect = wrapperContainer.getBoundingClientRect();
+    for (const box of itemBoxes) {
+      const left = rect.left + box.left - wrappedScroll;
+      if (left + box.width < 0 || left > window.innerWidth) continue;
+      box.el.style.setProperty('--mouse-x', `${globalMouse.x - left}px`);
+      box.el.style.setProperty('--mouse-y', `${globalMouse.y - rect.top - box.top}px`);
+    }
+  }
 
   gsap.ticker.add(() => {
-    if (originalWidth === 0) calculateWidth();
+    if (!isInView || openOverlays.size) return;
+    if (originalWidth === 0) measure();
     if (originalWidth === 0) return;
 
+    const dr = gsap.ticker.deltaRatio(60);
+
     if (!isDragging) {
-      targetVirtualScroll += autoScrollSpeed;
+      targetVirtualScroll += autoScrollSpeed * dr;
     }
 
-    virtualScroll += (targetVirtualScroll - virtualScroll) * 0.1;
+    virtualScroll += (targetVirtualScroll - virtualScroll) * (1 - Math.pow(1 - SCROLL_LERP, dr));
 
-    let velocity = virtualScroll - previousVirtualScroll;
+    // Per-60fps-frame velocity, so the blur reads the same at any refresh rate
+    const velocity = (virtualScroll - previousVirtualScroll) / dr;
     previousVirtualScroll = virtualScroll;
 
-    if (blurFilter) {
-      let blurAmount = Math.min(Math.abs(velocity) * 0.3, 15); 
-      blurFilter.setAttribute('stdDeviation', `${blurAmount} 0`);
-    }
+    renderBlur(Math.min(Math.abs(velocity) * 0.3, 15));
 
-    let wrappedScroll = gsap.utils.wrap(0, originalWidth, virtualScroll);
-    rowContainer.style.transform = `translate3d(${-wrappedScroll}px, 0, 0)`;
+    const wrappedScroll = gsap.utils.wrap(0, originalWidth, virtualScroll);
+    setRowX(-wrappedScroll);
 
-    // Calculate interactive light effect for the card borders
-    const items = rowContainer.querySelectorAll('.still-item');
-    items.forEach(item => {
-      const rect = item.getBoundingClientRect();
-      if (rect.right > 0 && rect.left < window.innerWidth) {
-        const x = globalMouse.x - rect.left;
-        const y = globalMouse.y - rect.top;
-        item.style.setProperty('--mouse-x', `${x}px`);
-        item.style.setProperty('--mouse-y', `${y}px`);
-      }
-    });
+    if (isHovering) renderGlow(wrappedScroll);
   });
 }
