@@ -236,7 +236,7 @@
 
 /* Edge vignette — heavy darkening at periphery for cinematic depth.
    The ellipse proportions are tuned so the center ~40% of the screen
-   is clear, then it rolls off aggressively toward the edges. */
+   is clear, then it rolls off toward the edges. */
 .view-all-grid-wrapper::after {
   content: '';
   position: absolute;
@@ -245,10 +245,11 @@
     ellipse 65% 55% at 50% 50%,
     transparent 0%,
     transparent 20%,
-    color-mix(in srgb, var(--color-cod-gray) 35%, transparent) 45%,
-    color-mix(in srgb, var(--color-cod-gray) 75%, transparent) 65%,
-    color-mix(in srgb, var(--color-cod-gray) 95%, transparent) 85%,
-    var(--color-cod-gray) 100%
+    /* Each stop at a quarter of its original darkness (35/75/95/100%) */
+    color-mix(in srgb, var(--color-cod-gray) 9%, transparent) 45%,
+    color-mix(in srgb, var(--color-cod-gray) 19%, transparent) 65%,
+    color-mix(in srgb, var(--color-cod-gray) 24%, transparent) 85%,
+    color-mix(in srgb, var(--color-cod-gray) 25%, transparent) 100%
   );
   pointer-events: none;
   z-index: 5;
