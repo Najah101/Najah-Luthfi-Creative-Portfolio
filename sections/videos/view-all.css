@@ -195,6 +195,78 @@
   transform: translate(-50%, -50%) scale(1.5);
 }
 
+/* ── Clear All Reset Button ───────────────────────────────────────── */
+.filter-clear {
+  position: relative;
+  background: transparent;
+  border: none;
+  padding: 6px 8px;
+  color: var(--text-secondary);
+  font-family: var(--font-mono);
+  font-size: var(--text-label);
+  text-transform: uppercase;
+  letter-spacing: 0.06em;
+  cursor: pointer;
+  white-space: nowrap;
+  flex-shrink: 0;
+  display: inline-flex;
+  align-items: center;
+  gap: 4px;
+  margin-left: var(--space-xs);
+  clip-path: inset(0 100% 0 0);
+  visibility: hidden;
+  pointer-events: none;
+  /* Faster right-to-left wipe out */
+  transition: clip-path 0.3s var(--ease-out-quart), color 0.25s ease, visibility 0s 0.3s;
+}
+
+.filter-clear.is-visible {
+  clip-path: inset(0 0 0 0);
+  visibility: visible;
+  pointer-events: auto;
+  /* Left-to-right wipe in on expo curve */
+  transition: clip-path 0.5s var(--ease-out-expo), color 0.25s ease, visibility 0s 0s;
+}
+
+.filter-clear:hover {
+  color: var(--text-primary);
+}
+
+.filter-clear .clear-count {
+  color: var(--color-accent);
+  font-weight: 700;
+}
+
+/* Hover strike-through: AE trim line draws across the label */
+.filter-clear .clear-strike {
+  position: absolute;
+  left: 6px;
+  right: 6px;
+  top: 50%;
+  height: 1.5px;
+  background-color: var(--color-accent);
+  transform: scaleX(0);
+  transform-origin: left;
+  transition: transform 0.35s var(--ease-out-expo);
+  pointer-events: none;
+}
+
+.filter-clear:hover .clear-strike {
+  transform: scaleX(1);
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .year-roll {
+    transition: none;
+  }
+  .filter-clear {
+    transition: none;
+  }
+  .filter-clear .clear-strike {
+    transition: none;
+  }
+}
+
 /* ── Grid Wrapper — clip container + vignette host ────────────────── */
 .view-all-grid-wrapper {
   position: absolute;
