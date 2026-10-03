@@ -32,15 +32,18 @@
   pointer-events: none; /* Let mouse events pass to the draggable moodboard */
 }
 
-/* Header */
+/* Header: the nav hides while this is open (nav.js), so the header takes the
+   top edge on the nav's own 18px inset, like Works View All. Title left; pills
+   and the close X pushed right, the X last with its right edge on the 2vw
+   inset, the spot the detail overlay's X takes too. */
 .view-all-stills-header {
   position: absolute;
-  top: 70px;
+  top: 18px;
   left: 0;
   width: 100%;
   display: flex;
-  justify-content: space-between;
   align-items: center;
+  gap: var(--space-sm);
   padding: 0 2vw;
   z-index: 10;
   color: var(--color-alabaster-grey);
@@ -53,8 +56,28 @@
   margin: 0;
 }
 
-#view-all-stills.active .stills-filters {
+.stills-filters {
+  margin-left: auto;
+}
+
+#view-all-stills.active .stills-filters,
+#view-all-stills.active .view-all-stills-close {
   pointer-events: auto;
+}
+
+/* Same mono label as Works' hint, in dark ink for the light drafting grid */
+.view-all-stills-drag-hint {
+  position: absolute;
+  left: 2vw;
+  bottom: 18px;
+  z-index: 10;
+  margin: 0;
+  font-family: var(--font-mono);
+  font-size: var(--text-label);
+  text-transform: uppercase;
+  letter-spacing: 0.05em;
+  color: var(--text-on-light);
+  pointer-events: none;
 }
 
 /* Moodboard Container */

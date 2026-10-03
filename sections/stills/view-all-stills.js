@@ -2,6 +2,7 @@ import * as THREE from 'three';
 import gsap from 'gsap';
 import { stills, stillUrl } from '../../shared/content/stills.js';
 import { openStillDetail } from './still-detail.js';
+import { resetCursorHover } from '../../shared/cursor/cursor.js';
 
 // --- Background Grid Shader ---
 // Created on first open: a WebGL context at page load costs GPU memory for an
@@ -445,69 +446,14 @@ export function initViewAllStills(lenis) {
     lastPointerY = e.clientY;
   });
 
-  window.addEventListener('pointerup', () => {
-    isDragging = false;
-    if (isHovering && !isHoveringPill && cursorText) {
-      cursorText.textContent = 'VIEW';
-    }
-  });
-  window.addEventListener('pointercancel', () => {
-    isDragging = false;
-    if (isHovering && !isHoveringPill && cursorText) {
-      cursorText.textContent = 'VIEW';
-    }
-  });
+  const endDrag = () => { isDragging = false; };
+  window.addEventListener('pointerup', endDrag);
+  window.addEventListener('pointercancel', endDrag);
+  overlay.addEventListener('mouseleave', endDrag);
 
-  // Custom Cursor Logic for Grid Hover
-  const cursor = document.getElementById('custom-cursor');
-  const cursorText = cursor ? cursor.querySelector('.cursor-text') : null;
-  let isHovering = false;
-  let isHoveringPill = false;
-  let moveTimeout = null;
-
-  filterPills.forEach(pill => {
-    pill.addEventListener('mouseenter', () => {
-      isHoveringPill = true;
-      if (cursor) cursor.classList.add('is-hovering-btn');
-      if (cursorText) cursorText.textContent = 'FILTER';
-    });
-    pill.addEventListener('mouseleave', () => {
-      isHoveringPill = false;
-      if (cursorText) cursorText.textContent = isDragging ? 'DRAG' : 'VIEW';
-    });
-  });
-
-  overlay.addEventListener('mouseenter', () => {
-    isHovering = true;
-    if (cursor) {
-      cursor.classList.add('is-hovering-btn');
-      if (cursorText && !isHoveringPill) cursorText.textContent = 'VIEW';
-    }
-  });
-
-  overlay.addEventListener('mousemove', () => {
-    if (!isHovering || isHoveringPill) return;
-
-    if (cursor) cursor.classList.add('is-hovering-btn');
-    if (cursorText) cursorText.textContent = 'DRAG';
-
-    clearTimeout(moveTimeout);
-    moveTimeout = setTimeout(() => {
-      if (isHovering && !isDragging && !isHoveringPill && cursorText) {
-        cursorText.textContent = 'VIEW';
-      }
-    }, 150);
-  });
-
-  overlay.addEventListener('mouseleave', () => {
-    isHovering = false;
-    clearTimeout(moveTimeout);
-    if (cursor) {
-      cursor.classList.remove('is-hovering-btn');
-      if (cursorText) cursorText.textContent = '';
-    }
-    isDragging = false;
-  });
+  // Cursor labels come from data-cursor (VIEW on the moodboard, FILTER on the
+  // pills, CLOSE on the X) through shared/cursor; nothing to drive from here.
+  overlay.querySelector('.view-all-stills-close')?.addEventListener('click', () => window.closeViewAllStills());
 
   // Render Loop: nothing while closed; at rest it only confirms that nothing
   // moved (pan settled, coast spent, crosshairs caught up) and returns.
@@ -593,13 +539,10 @@ export function initViewAllStills(lenis) {
   window.addEventListener('open-view-all', (e) => { if (e.detail.id === 'stills') openViewAllStills(); });
 
   window.closeViewAllStills = function() {
-    isHovering = false;
-    isHoveringPill = false;
+    if (!isActive) return;
     isDragging = false;
-    if (cursor) {
-      cursor.classList.remove('is-hovering-btn');
-      if (cursorText) cursorText.textContent = '';
-    }
+    // The overlay wipes away under a still pointer, so no mouseout clears the label
+    resetCursorHover();
 
     const allFrames = items.map(i => i.frame);
     const shown = items.filter(isOnScreen);
