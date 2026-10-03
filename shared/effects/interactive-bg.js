@@ -110,6 +110,16 @@ export function initInteractiveBg() {
     targetMouse.y = 1.0 - (e.clientY / window.innerHeight);
   });
 
+  // The dark-to-light blend is anchored to where the stills stack starts (its pin start,
+  // published by contact as the `stills` scroll mark), not to a fixed scroll depth, so
+  // anything inserted above Stills can't drag the blend into the wrong section.
+  // Fallback until the first mark arrives: stills right after the 400% hero pin.
+  let stillsTop = null;
+  window.addEventListener('scrollMarks', (e) => {
+    const mark = e.detail.marks.find((m) => m.id === 'stills');
+    if (mark) stillsTop = mark.y;
+  });
+
   const clock = new THREE.Clock();
 
   function animate() {
@@ -121,8 +131,10 @@ export function initInteractiveBg() {
     // Scroll interpolation for Theme
     const scrollY = window.scrollY;
     const vh = window.innerHeight;
-    const startScroll = vh * 4.0;
-    const endScroll = vh * 4.8;
+    const stillsY = stillsTop ?? vh * 5.0;
+    // Begins as Stills' top edge enters from the bottom, lands when it is 80% up the screen
+    const startScroll = stillsY - vh;
+    const endScroll = stillsY - vh * 0.2;
     
     let progress = (scrollY - startScroll) / (endScroll - startScroll);
     progress = Math.max(0.0, Math.min(1.0, progress));
