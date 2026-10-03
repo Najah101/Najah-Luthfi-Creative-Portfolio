@@ -23,6 +23,7 @@
     <link rel="stylesheet" href="./shared/cursor/cursor.css" />
     <link rel="stylesheet" href="./shared/scroll-rail/scroll-rail.css" />
     <link rel="stylesheet" href="./shared/components/industrial-btn.css" />
+    <link rel="stylesheet" href="./shared/components/close-x.css" />
   </head>
   <body>
     <!-- Custom Tracking Cursor -->
@@ -124,7 +125,13 @@
       <!-- Project Detail Overlay -->
       <div class="project-detail-overlay">
         <div class="detail-overlay-bg"></div>
-        
+        <button class="close-x detail-close" data-cursor="CLOSE" aria-label="Close project">
+          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true">
+            <path d="M5,5 L19,19" />
+            <path d="M19,5 L5,19" />
+          </svg>
+        </button>
+
         <div class="detail-content">
           <div class="detail-video-container">
             <!-- GSAP Flip moves the video here -->
@@ -505,11 +512,10 @@
                   <path class="sort-head-down-2" d="M12,21 L18,15" />
                 </svg>
               </button>
-              <button class="sort-toggle view-all-close" data-cursor="CLOSE" aria-label="Close all works">
-                Close
-                <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" class="close-x-svg" aria-hidden="true">
-                  <path class="close-x-1" d="M5,5 L19,19" />
-                  <path class="close-x-2" d="M19,5 L5,19" />
+              <button class="close-x view-all-close" data-cursor="CLOSE" aria-label="Close all works">
+                <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true">
+                  <path d="M5,5 L19,19" />
+                  <path d="M19,5 L5,19" />
                 </svg>
               </button>
             </div>

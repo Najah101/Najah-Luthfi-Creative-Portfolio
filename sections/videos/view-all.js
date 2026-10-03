@@ -1,6 +1,7 @@
 import gsap from 'gsap';
 import { projects, projectDetailData } from '../../shared/content/projects.js';
 import { createProjectMedia, observeProjectVideos, releaseProjectVideos, bindHoverPreview } from '../../shared/media/video-playback.js';
+import { resetCursorHover } from '../../shared/cursor/cursor.js';
 
 // Grid tiles are cloned from these templates on every rebuild, so media
 // flags must be attributes: cloneNode copies attributes, not properties
@@ -251,15 +252,8 @@ export function initViewAll(lenis) {
     isDragging = false;
     isOpen = false;
 
-    // The header slides away under a still pointer, so no mouseout clears
-    // the CLOSE label (LEARNED: clear cursor state on every overlay close)
-    const cursor = document.getElementById('custom-cursor');
-    if (cursor) {
-      cursor.hoverTarget = null;
-      cursor.classList.remove('is-hovering-btn');
-      const cursorText = cursor.querySelector('.cursor-text');
-      if (cursorText) cursorText.textContent = '';
-    }
+    // LEARNED: clear cursor state on every overlay close
+    resetCursorHover();
 
     document.body.style.overflow = '';
     if (lenis) lenis.start();
