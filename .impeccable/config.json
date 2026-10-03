@@ -1,0 +1,14 @@
+{
+  "detector": {
+    "ignoreRules": [],
+    "ignoreFiles": [],
+    "ignoreValues": [
+      {
+        "rule": "bounce-easing",
+        "value": "bounce",
+        "createdAt": "2026-10-01T10:10:24.297Z",
+        "reason": "Claude triage: matches the keyframe name only; hero.css .scroll-indicator is a 0-8px ease-in-out bob with no overshoot, and is off under reduced motion"
+      }
+    ]
+  }
+}
