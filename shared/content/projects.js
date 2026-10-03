@@ -5,7 +5,23 @@
 // printed values into its entry, fill in the words, then npm run media:upload -- <id>.
 
 export const projects = [
-  { id: 'su-leaf',    title: 'SU Leaf',    year: null, role: null, tools: [], description: null, instagramUrl: null, instagramViews: null, durationSec: 60,  categories: ['University', 'Commercial'], aspect: '16:9', featured: true,  videoUrl: 'videos/su-leaf.mp4', previewUrl: 'videos/su-leaf-preview.mp4', posterUrl: '/posters/su-leaf.webp' },
+  {
+    id: 'su-leaf',
+    title: 'SU Leaf',
+    year: 2026,
+    role: 'Writer, Director, Editor',
+    tools: ['DaVinci Resolve'],
+    description: 'A promotion video for the Leaf cafe in the Coventry University library. I did everything from the script and storyboard to the final edit. A student stressed by exams relaxes at the cafe.',
+    instagramUrl: null,
+    instagramViews: null,
+    durationSec: 60,
+    categories: ['University', 'Commercial', 'Cinematic', 'Cafe'],
+    aspect: '16:9',
+    featured: true,
+    videoUrl: 'videos/su-leaf.mp4',
+    previewUrl: 'videos/su-leaf-preview.mp4',
+    posterUrl: '/posters/su-leaf.webp',
+  },
   {
     id: 'pizza-night',
     title: 'Pizza Night',
