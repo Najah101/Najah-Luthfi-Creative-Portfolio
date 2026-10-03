@@ -11,7 +11,8 @@ Screens and states it covers:
 - **Hero:** pinned deep-parallax fly-through of cloud layers and mouse parallax.
 - **Videos:** 5-item looping 3D carousel with magnetic arrows.
 - **Videos View All:** full-screen infinite drag-to-pan mosaic with category filters.
-- **Detail overlay:** full-screen Flip flight from any video or still. It is shared by videos and stills.
+- **Detail overlay:** full-screen Flip flight from any video, with its details.
+- **Stills viewer:** stills have no details, so they open in their own viewer: the photo uncrops from its tile to the whole frame at its own ratio, with crop marks riding its corners.
 - **Stills:** horizontal preview row.
 - **Stills View All:** infinite 2D draggable moodboard with inertia and filter pills.
 - **Contact runway:** horizontal pin-scroll from dark to Alabaster. Four typographic beats, a scroll-drawn accent wave, and word underlines.
@@ -46,7 +47,8 @@ Not covered yet (see PLAN.md): the About section (to be planned with Najah), for
 
 - **`<industrial-btn>`** is the only button. It's a web component with frosted glass, an animated SVG and a cursor-tracking ripple. Don't build ad-hoc buttons.
 - **Custom cursor:** set labels with `data-cursor`. Any overlay that closes must reset the cursor state.
-- **Detail overlay:** the one full-screen viewer for all media. Open it with the `open-video-detail` event.
+- **Detail overlay:** the full-screen viewer for videos. Open it with the `open-video-detail` event.
+- **Stills viewer:** `openStill(tile)` from `sections/stills/still-viewer.js`. Photos only ever scale uniformly and fit inside the viewport, at any ratio.
 - **Inline inputs:** fixed `ch`-width text inputs inside a sentence. The sentence layout never reflows while typing.
 
 ## Interaction and motion
