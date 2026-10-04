@@ -22,8 +22,8 @@ import { resetCursorHover } from '../../shared/cursor/cursor.js';
 //   and frame 0 visibly changed. Sized for real, the img paints at the tile's
 //   size the same way the tile does, so the handover is pixel-identical.
 //
-//   The moodboard darkens its edges with a vignette over the tiles; the viewer
-//   sits above it, so it carries its own copy over the photo, fading with p.
+//   The moodboard shades its top and bottom edges over the tiles; the viewer
+//   sits above that, so it carries its own copy over the photo, fading with p.
 
 const byId = new Map(stills.map(still => [still.id, still]));
 const reduceMotion = window.matchMedia('(prefers-reduced-motion: reduce)');
@@ -66,7 +66,7 @@ function createStillViewer() {
         <img class="still-viewer-img is-base" alt="" draggable="false" />
         <img class="still-viewer-img is-sharp" alt="" draggable="false" aria-hidden="true" />
       </div>
-      <div class="still-viewer-vignette" aria-hidden="true"></div>
+      <div class="still-viewer-shade" aria-hidden="true"></div>
     </div>
     <span class="still-viewer-mark is-tl" aria-hidden="true"></span>
     <span class="still-viewer-mark is-tr" aria-hidden="true"></span>
@@ -91,7 +91,7 @@ function createStillViewer() {
   const sharpImg = root.querySelector('.still-viewer-img.is-sharp');
   const closeBtn = root.querySelector('.still-viewer-close');
   const marks = [...root.querySelectorAll('.still-viewer-mark')];
-  const vignette = root.querySelector('.still-viewer-vignette');
+  const shade = root.querySelector('.still-viewer-shade');
 
   const markSetters = marks.map(mark => ({ x: gsap.quickSetter(mark, 'x', 'px'), y: gsap.quickSetter(mark, 'y', 'px') }));
 
@@ -119,14 +119,14 @@ function createStillViewer() {
     start = { l: T.l + (T.w - w) / 2, t: T.t + (T.h - h) / 2, w, h };
   }
 
-  // One progress value drives the photo, the clip, the vignette and the marks together
+  // One progress value drives the photo, the clip, the shade and the marks together
   function render() {
     const p = flight.p;
     photo.style.left = `${lerp(start.l, F.l, p)}px`;
     photo.style.top = `${lerp(start.t, F.t, p)}px`;
     photo.style.width = `${lerp(start.w, F.w, p)}px`;
     photo.style.height = `${lerp(start.h, F.h, p)}px`;
-    if (fromMoodboard) vignette.style.opacity = 1 - p;
+    if (fromMoodboard) shade.style.opacity = 1 - p;
 
     const l = lerp(T.l, F.l, p);
     const t = lerp(T.t, F.t, p);
@@ -247,7 +247,7 @@ function createStillViewer() {
     if (tileImg) tileImg.style.visibility = '';
     root.classList.remove('is-open');
     stage.style.clipPath = '';
-    vignette.style.opacity = '';
+    shade.style.opacity = '';
     img.removeAttribute('src');
     sharpImg.removeAttribute('src');
     gsap.set(sharpImg, { opacity: 0 });
