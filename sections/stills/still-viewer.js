@@ -568,7 +568,8 @@ function createStillViewer() {
   nextBtn.addEventListener('click', () => go(1));
   window.addEventListener('keydown', (e) => {
     if (!tileEl) return;
-    if (e.key === 'Escape') close();
+    // Marked handled so All Stills underneath stays open
+    if (e.key === 'Escape') { e.preventDefault(); close(); }
     else if (e.key === 'ArrowLeft') go(-1);
     else if (e.key === 'ArrowRight') go(1);
   });

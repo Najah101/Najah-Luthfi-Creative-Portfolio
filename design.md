@@ -57,4 +57,4 @@ Not covered yet (see PLAN.md): the About section (to be planned with Najah), for
 - Each animation has its own curve and duration. Curves come from the tokens (CSS) or are chosen per animation (GSAP).
 - Reveals vary: mask wipes, circular reveals, trim-path draws, Flip flights, staggered grid sweeps. Never uniform fade-ups.
 - Staggers follow on-screen position, not DOM order.
-- Overlays close with the red logo button, and later with Escape as well. Closing restores the scroll position and the cursor state.
+- Overlays close with their X or Escape; Escape closes only the top layer. Closing restores the scroll position and the cursor state.
