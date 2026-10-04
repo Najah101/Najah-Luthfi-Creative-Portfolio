@@ -10,12 +10,20 @@ import { resetCursorHover } from '../../shared/cursor/cursor.js';
 //   F = the photo's final rect: its natural ratio fitted inside the viewport
 //       margins (contain), so it can never leave the screen.
 //   T = the tile's visible image rect.
-//   The viewer photo is laid out once at F and only ever scaled uniformly, so it
-//   can't stretch. At p = 0 it is scaled to cover T (exactly what the tile
-//   shows) and a clip-path cuts it to T; at p = 1 it is at F, unclipped.
-//   Image and clip both interpolate linearly between those, and since T sits
-//   inside the covering image at p = 0 and both end on F, the clip stays
-//   inside the image the whole way: no empty edge on any ratio.
+//   The viewer photo's box always keeps the photo's ratio, so it can't stretch.
+//   At p = 0 it is the rect that covers T (exactly what the tile shows) and a
+//   clip-path cuts it to T; at p = 1 it is F, unclipped. Box and clip both
+//   interpolate linearly between those, and since T sits inside the covering
+//   box at p = 0 and both end on F, the clip stays inside the image the whole
+//   way: no empty edge on any ratio.
+//
+//   The box is resized every frame rather than laid out at F and scaled with a
+//   transform: a GPU-shrunk F-size raster doesn't resample like the tile does,
+//   and frame 0 visibly changed. Sized for real, the img paints at the tile's
+//   size the same way the tile does, so the handover is pixel-identical.
+//
+//   The moodboard darkens its edges with a vignette over the tiles; the viewer
+//   sits above it, so it carries its own copy over the photo, fading with p.
 
 const byId = new Map(stills.map(still => [still.id, still]));
 const reduceMotion = window.matchMedia('(prefers-reduced-motion: reduce)');
@@ -58,6 +66,7 @@ function createStillViewer() {
         <img class="still-viewer-img is-base" alt="" draggable="false" />
         <img class="still-viewer-img is-sharp" alt="" draggable="false" aria-hidden="true" />
       </div>
+      <div class="still-viewer-vignette" aria-hidden="true"></div>
     </div>
     <span class="still-viewer-mark is-tl" aria-hidden="true"></span>
     <span class="still-viewer-mark is-tr" aria-hidden="true"></span>
@@ -82,10 +91,8 @@ function createStillViewer() {
   const sharpImg = root.querySelector('.still-viewer-img.is-sharp');
   const closeBtn = root.querySelector('.still-viewer-close');
   const marks = [...root.querySelectorAll('.still-viewer-mark')];
+  const vignette = root.querySelector('.still-viewer-vignette');
 
-  const setImgX = gsap.quickSetter(photo, 'x', 'px');
-  const setImgY = gsap.quickSetter(photo, 'y', 'px');
-  const setImgScale = gsap.quickSetter(photo, 'scale');
   const markSetters = marks.map(mark => ({ x: gsap.quickSetter(mark, 'x', 'px'), y: gsap.quickSetter(mark, 'y', 'px') }));
 
   let tileEl = null;
@@ -93,32 +100,33 @@ function createStillViewer() {
   let natural = { w: 1, h: 1 };
   let F = null;
   let T = null;
-  let start = null; // image transform that makes it cover T
+  let start = null; // photo box that covers T
+  let fromMoodboard = false;
   let returnFocus = null;
   const flight = { p: 0 };
   let flightTween = null;
 
   function layoutFinal() {
     F = fitRect(natural.w, natural.h);
-    Object.assign(photo.style, { left: `${F.l}px`, top: `${F.t}px`, width: `${F.w}px`, height: `${F.h}px` });
   }
 
   function measureTile() {
     T = rectOf(tileImg);
+    // object-fit: cover, centred: F's ratio scaled until it fills T both ways
     const scale = Math.max(T.w / F.w, T.h / F.h);
-    start = {
-      scale,
-      x: (T.l + T.w / 2) - (F.l + F.w / 2),
-      y: (T.t + T.h / 2) - (F.t + F.h / 2),
-    };
+    const w = F.w * scale;
+    const h = F.h * scale;
+    start = { l: T.l + (T.w - w) / 2, t: T.t + (T.h - h) / 2, w, h };
   }
 
-  // One progress value drives the image, the clip and the marks together
+  // One progress value drives the photo, the clip, the vignette and the marks together
   function render() {
     const p = flight.p;
-    setImgX(lerp(start.x, 0, p));
-    setImgY(lerp(start.y, 0, p));
-    setImgScale(lerp(start.scale, 1, p));
+    photo.style.left = `${lerp(start.l, F.l, p)}px`;
+    photo.style.top = `${lerp(start.t, F.t, p)}px`;
+    photo.style.width = `${lerp(start.w, F.w, p)}px`;
+    photo.style.height = `${lerp(start.h, F.h, p)}px`;
+    if (fromMoodboard) vignette.style.opacity = 1 - p;
 
     const l = lerp(T.l, F.l, p);
     const t = lerp(T.t, F.t, p);
@@ -185,6 +193,7 @@ function createStillViewer() {
     tileRadius = parseFloat(getComputedStyle(source).borderRadius)
       || parseFloat(getComputedStyle(source.parentElement).borderRadius) || 0;
     natural = { w: source.naturalWidth || 3, h: source.naturalHeight || 4 };
+    fromMoodboard = !!el.closest('.stills-moodboard-container');
 
     img.dataset.stillId = still.id;
     img.alt = source.alt;
@@ -233,6 +242,7 @@ function createStillViewer() {
     if (tileImg) tileImg.style.visibility = '';
     root.classList.remove('is-open');
     stage.style.clipPath = '';
+    vignette.style.opacity = '';
     img.removeAttribute('src');
     sharpImg.removeAttribute('src');
     gsap.set(sharpImg, { opacity: 0 });

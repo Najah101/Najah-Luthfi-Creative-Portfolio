@@ -32,10 +32,22 @@
   inset: 0;
 }
 
-/* Laid out at its final contain-fit rect by JS; only ever scaled uniformly */
+/* Box set every frame by JS, always at the photo's ratio. No transform or
+   will-change: a scaled layer resamples differently from the tile, so the
+   first frame wouldn't match it */
 .still-viewer-photo {
   position: absolute;
-  will-change: transform;
+}
+
+/* The moodboard's edge vignette, over the photo and clipped with it, so a
+   tile opened from View All starts as dark as it looked. Opacity follows the
+   flight in JS; stays 0 for the stills row */
+.still-viewer-vignette {
+  position: absolute;
+  inset: 0;
+  background: var(--moodboard-vignette);
+  opacity: 0;
+  pointer-events: none;
 }
 
 /* Both files have the photo's ratio, so filling the layer never distorts */

@@ -96,12 +96,11 @@
 
 /* Edge vignette, the same falloff and strength as Works View All
    (sections/videos/view-all.css): the centre ~40% stays clear, then the
-   periphery darkens. Over the tiles, under the header and drag hint. */
-.stills-moodboard-container::after {
-  content: '';
-  position: absolute;
-  inset: 0;
-  background: radial-gradient(
+   periphery darkens. Over the tiles, under the header and drag hint. On :root
+   because the stills viewer (still-viewer.css) paints the same vignette over
+   an opening photo, so the photo leaves its tile without brightening. */
+:root {
+  --moodboard-vignette: radial-gradient(
     ellipse 65% 55% at 50% 50%,
     transparent 0%,
     transparent 20%,
@@ -110,6 +109,13 @@
     color-mix(in srgb, var(--color-cod-gray) 24%, transparent) 85%,
     color-mix(in srgb, var(--color-cod-gray) 25%, transparent) 100%
   );
+}
+
+.stills-moodboard-container::after {
+  content: '';
+  position: absolute;
+  inset: 0;
+  background: var(--moodboard-vignette);
   pointer-events: none;
   z-index: 5;
 }
