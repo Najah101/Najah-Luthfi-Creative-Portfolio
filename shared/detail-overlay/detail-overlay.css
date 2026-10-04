@@ -1,5 +1,5 @@
 /*
-  Detail overlay: the shared full-screen viewer for videos and stills.
+  Detail overlay: the full-screen viewer for videos (stills have their own).
 */
 
 .project-detail-overlay {
@@ -75,7 +75,7 @@
   outline-offset: 2px;
 }
 
-/* Rows a project leaves empty (and every optional row for stills).
+/* Rows a project leaves empty.
    `hidden` alone loses to the rows' display: flex. */
 .detail-meta-item[hidden],
 .detail-description[hidden] {

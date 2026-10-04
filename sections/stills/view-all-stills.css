@@ -76,7 +76,7 @@
   font-size: var(--text-label);
   text-transform: uppercase;
   letter-spacing: 0.05em;
-  color: var(--text-on-light);
+  color: var(--color-alabaster-grey);
   pointer-events: none;
 }
 
@@ -94,22 +94,34 @@
   -webkit-user-select: none;
 }
 
-/* Edge vignette, the same falloff and strength as Works View All
-   (sections/videos/view-all.css): the centre ~40% stays clear, then the
-   periphery darkens. Over the tiles, under the header and drag hint. */
+/* Edge shade: the top and bottom darken under the header and the drag hint so
+   they read over any photo; the middle of the board stays untouched. Eased
+   stops (not one linear ramp) so the falloff has no visible band. On :root
+   because the stills viewer (still-viewer.css) paints the same shade over an
+   opening photo, so the photo leaves its tile without brightening. */
+:root {
+  --moodboard-shade:
+    linear-gradient(
+      to bottom,
+      color-mix(in srgb, var(--color-cod-gray) 60%, transparent) 0px,
+      color-mix(in srgb, var(--color-cod-gray) 38%, transparent) 70px,
+      color-mix(in srgb, var(--color-cod-gray) 12%, transparent) 140px,
+      transparent 190px
+    ),
+    linear-gradient(
+      to top,
+      color-mix(in srgb, var(--color-cod-gray) 50%, transparent) 0px,
+      color-mix(in srgb, var(--color-cod-gray) 24%, transparent) 60px,
+      color-mix(in srgb, var(--color-cod-gray) 6%, transparent) 110px,
+      transparent 140px
+    );
+}
+
 .stills-moodboard-container::after {
   content: '';
   position: absolute;
   inset: 0;
-  background: radial-gradient(
-    ellipse 65% 55% at 50% 50%,
-    transparent 0%,
-    transparent 20%,
-    color-mix(in srgb, var(--color-cod-gray) 9%, transparent) 45%,
-    color-mix(in srgb, var(--color-cod-gray) 19%, transparent) 65%,
-    color-mix(in srgb, var(--color-cod-gray) 24%, transparent) 85%,
-    color-mix(in srgb, var(--color-cod-gray) 25%, transparent) 100%
-  );
+  background: var(--moodboard-shade);
   pointer-events: none;
   z-index: 5;
 }

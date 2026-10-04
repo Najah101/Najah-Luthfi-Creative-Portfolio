@@ -2,6 +2,7 @@ import gsap from 'gsap';
 import { projects, projectDetailData } from '../../shared/content/projects.js';
 import { createProjectMedia, observeProjectVideos, releaseProjectVideos, bindHoverPreview } from '../../shared/media/video-playback.js';
 import { resetCursorHover } from '../../shared/cursor/cursor.js';
+import { decoratePill } from '../../shared/components/filter-pill.js';
 
 // Grid tiles are cloned from these templates on every rebuild, so media
 // flags must be attributes: cloneNode copies attributes, not properties
@@ -337,8 +338,9 @@ export function initViewAll(lenis) {
   }
 
   // ── 1. Category Filtering ────────────────────────────────────────
-  const filterPills = document.querySelectorAll('.filter-pill');
-  const clearBtn = document.querySelector('.filter-clear');
+  // Scoped to this overlay: Stills View All has its own .filter-pill set
+  const filterPills = viewAllSection.querySelectorAll('.filter-pill');
+  const clearBtn = viewAllSection.querySelector('.filter-clear');
   const clearCountSpan = clearBtn ? clearBtn.querySelector('.clear-count') : null;
 
   function hasActiveState() {
@@ -376,7 +378,7 @@ export function initViewAll(lenis) {
     if (yearToggle) yearToggle.setAttribute('data-sort-state', 'none');
 
     // Reset active pills with left-to-right stagger
-    const activePillEls = Array.from(document.querySelectorAll('.filter-pill.active'));
+    const activePillEls = Array.from(viewAllSection.querySelectorAll('.filter-pill.active'));
     const prefersReducedMotion = window.matchMedia('(prefers-reduced-motion: reduce)').matches;
 
     if (prefersReducedMotion || activePillEls.length === 0) {
@@ -405,18 +407,9 @@ export function initViewAll(lenis) {
 
   if (filterPills.length > 0) {
     filterPills.forEach(pill => {
-      const text = pill.textContent;
-      pill.innerHTML = `<span class="pill-text">${text}</span>`;
-      const ripple = document.createElement('span');
-      ripple.classList.add('pill-ripple');
-      pill.appendChild(ripple);
+      decoratePill(pill);
 
-      pill.addEventListener('click', (e) => {
-        
-        const rect = pill.getBoundingClientRect();
-        ripple.style.left = `${e.clientX - rect.left}px`;
-        ripple.style.top = `${e.clientY - rect.top}px`;
-
+      pill.addEventListener('click', () => {
         const filter = pill.getAttribute('data-filter');
         if (activeFilters.has(filter)) {
           activeFilters.delete(filter);

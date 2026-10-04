@@ -5,8 +5,8 @@ import { resetCursorHover } from '../cursor/cursor.js';
 
 gsap.registerPlugin(Flip);
 
-// Full-screen viewer shared by videos and stills. Any section opens it by
-// dispatching `open-video-detail` with { item } — it never imports this file.
+// Full-screen viewer for videos (stills have their own, sections/stills/still-viewer.js).
+// A section opens it by dispatching `open-video-detail` with { item }; it never imports this file.
 // The media element is physically moved into the overlay and Flip-animated
 // from its old box, then Flip.fit back on close.
 export function initDetailOverlay() {
@@ -25,10 +25,10 @@ export function initDetailOverlay() {
 
   let activeGridItem = null;
   let activePlaceholder = null;
-  let activeVideo = null; // the <video> inside a project tile; null for stills
+  let activeVideo = null; // the full-cut <video> inside the project tile
   let isPortrait = false; // 9:16 project: shown whole (pillarboxed) in the 16:9 frame
 
-  // Optional fields: an empty value hides its row (stills set none of them).
+  // Optional fields: an empty value hides its row.
   function fillOptional(el, value) {
     el.textContent = value || '';
     (el.closest('.detail-meta-item') || el).hidden = !value;
@@ -78,10 +78,10 @@ export function initDetailOverlay() {
     if (activeGridItem) return;
 
     activeGridItem = item;
-    activePlaceholder = item.querySelector('.video-placeholder') || item.querySelector('video') || item.querySelector('img');
+    activePlaceholder = item.querySelector('.video-placeholder') || item.querySelector('video');
     if (!activePlaceholder) return;
 
-    detailTitle.textContent = item.getAttribute('data-title') || (activePlaceholder.textContent || 'STILL');
+    detailTitle.textContent = item.getAttribute('data-title') || '';
     detailDuration.textContent = formatDuration(item.getAttribute('data-duration'));
     fillOptional(detailYear, item.dataset.year);
     fillOptional(detailRole, item.dataset.role);
@@ -96,18 +96,13 @@ export function initDetailOverlay() {
     // inside, pillarboxed, rather than zooming it to fill.
     isPortrait = item.dataset.aspect === '9:16';
     detailOverlay.classList.toggle('is-portrait', isPortrait);
-    if (activePlaceholder.tagName === 'IMG') {
-      detailVideoContainer.style.aspectRatio = '3 / 4';
-      detailVideoContainer.style.flex = '0 0 45%';
-    } else {
-      detailVideoContainer.style.aspectRatio = '16 / 9';
-      detailVideoContainer.style.flex = '0 0 65%';
-    }
+    detailVideoContainer.style.aspectRatio = '16 / 9';
+    detailVideoContainer.style.flex = '0 0 65%';
 
     const state = Flip.getState(activePlaceholder);
     detailVideoContainer.appendChild(activePlaceholder);
     detailOverlay.classList.add('is-active');
-    window.dispatchEvent(new CustomEvent('detailStateChange', { detail: { isOpen: true } }));
+    window.dispatchEvent(new CustomEvent('detailStateChange', { detail: { isOpen: true, id: 'video' } }));
 
     Flip.from(state, {
       duration: 0.9,
@@ -144,7 +139,7 @@ export function initDetailOverlay() {
     detailOverlay.classList.remove('is-active');
     // The X fades out under a still pointer (LEARNED: clear cursor on close)
     resetCursorHover();
-    window.dispatchEvent(new CustomEvent('detailStateChange', { detail: { isOpen: false } }));
+    window.dispatchEvent(new CustomEvent('detailStateChange', { detail: { isOpen: false, id: 'video' } }));
 
     // Flip.fit rather than reparent-then-Flip.from: reparenting first would
     // let the small target's overflow crop the media mid-flight.

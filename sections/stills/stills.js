@@ -1,12 +1,14 @@
 import gsap from 'gsap';
 import { stills, stillUrl } from '../../shared/content/stills.js';
-import { openStillDetail } from './still-detail.js';
+import { openStill } from './still-viewer.js';
 
 export function initStills() {
   const stillsSection = document.querySelector('.stills-section');
   if (!stillsSection) return;
 
   const rowStills = stills.filter(still => still.featured);
+  // The viewer's arrows page through the row's stills in row order
+  const rowStillIds = rowStills.map(still => still.id);
 
   const wrapperContainer = document.createElement('div');
   wrapperContainer.className = 'stills-row-wrapper';
@@ -156,7 +158,16 @@ export function initStills() {
     if (Math.abs(targetVirtualScroll - dragStartX) > 5) return;
 
     const item = e.target.closest('.still-item');
-    if (item) openStillDetail(item);
+    if (!item) return;
+    // detailStateChange reports closed as the close flight starts, but the photo
+    // is still flying back to this tile then; a row that moved under it would
+    // make it chase a moving target. Hold the row from the click until it lands.
+    openOverlays.add('still-flight');
+    openStill(item, {
+      ids: rowStillIds,
+      scope: wrapperContainer,
+      onClosed: () => openOverlays.delete('still-flight'),
+    });
   });
 
   // Layout is read here only (load, resize), never per frame. offsetLeft ignores

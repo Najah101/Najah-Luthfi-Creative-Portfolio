@@ -1,0 +1,67 @@
+/*
+  Filter pill: the category toggle shared by Works and Stills View All.
+  Markup: .filter-pills > button.filter-pill[data-filter], decorated by
+  decoratePill() in filter-pill.js (.pill-text + .pill-ripple). Each overlay
+  owns its own pill logic and placement; this file owns the look.
+*/
+
+/* One row, never wrapping at desktop widths */
+.filter-pills {
+  display: flex;
+  flex-wrap: nowrap;
+  gap: var(--space-xs);
+  align-items: center;
+  justify-content: flex-start;
+}
+
+.filter-pill {
+  /* A dark fill so the pills stay legible when tiles pan behind the header;
+     text and outline keep the primary colour */
+  --pill-fill: color-mix(in srgb, var(--color-cod-gray) 80%, transparent);
+  position: relative;
+  overflow: hidden;
+  background: var(--pill-fill);
+  border: 1px solid var(--text-primary);
+  border-radius: var(--radius-pill);
+  padding: 6px 14px;
+  color: var(--text-primary);
+  font-family: var(--font-mono);
+  font-size: var(--text-label);
+  text-transform: uppercase;
+  letter-spacing: 0.05em;
+  cursor: pointer;
+  white-space: nowrap;
+  flex-shrink: 0;
+  /* background transition removed, handled by ripple */
+}
+
+.filter-pill:hover {
+  background: color-mix(in srgb, var(--color-alabaster-grey) 10%, var(--pill-fill));
+}
+
+.filter-pill .pill-text {
+  position: relative;
+  z-index: 2;
+  transition: color 0.4s ease;
+}
+
+.filter-pill.active .pill-text {
+  color: var(--bg-primary);
+}
+
+/* Fills the pill outward from the click point (set by decoratePill) */
+.filter-pill .pill-ripple {
+  position: absolute;
+  width: 150px;
+  height: 150px;
+  background: var(--text-primary);
+  border-radius: var(--radius-round);
+  transform: translate(-50%, -50%) scale(0);
+  transition: transform 0.4s cubic-bezier(0.16, 1, 0.3, 1);
+  z-index: 1;
+  pointer-events: none;
+}
+
+.filter-pill.active .pill-ripple {
+  transform: translate(-50%, -50%) scale(1.5);
+}
