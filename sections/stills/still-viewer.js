@@ -1,6 +1,7 @@
 import gsap from 'gsap';
 import { stills, stillUrl } from '../../shared/content/stills.js';
 import { resetCursorHover } from '../../shared/cursor/cursor.js';
+import { createViewerNav } from '../../shared/components/viewer-nav.js';
 
 // Stills viewer: stills have no details to show, so they don't use the video
 // detail overlay. A tile shows a crop of its photo (object-fit: cover); the
@@ -36,10 +37,6 @@ const reduceMotion = window.matchMedia('(prefers-reduced-motion: reduce)');
 
 const MARK = 12;       // crop-mark arm length (px)
 const MARK_GAP = 6;    // marks sit this far outside the photo's corners
-// Blur px per px/frame of slide speed, and its ceiling. At the slide's peak
-// (~150px a frame on a 1440px screen) this reaches the cap: a whip, not a smear.
-const BLUR_PER_SPEED = 0.12;
-const BLUR_MAX = 18;
 
 let viewer = null;
 
@@ -67,7 +64,6 @@ const rectOf = (el) => {
 };
 
 const lerp = (a, b, p) => a + (b - a) * p;
-const pad = (n) => String(n).padStart(2, '0');
 
 // The row rounds the img itself; the moodboard rounds the img's frame
 const radiusOf = (img) => parseFloat(getComputedStyle(img).borderRadius)
@@ -89,11 +85,6 @@ function preload(url) {
   return pendingUrls.get(url);
 }
 
-const ARROW = (d) => `
-  <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" aria-hidden="true">
-    <path d="${d}" />
-  </svg>`;
-
 function createStillViewer() {
   const root = document.createElement('div');
   root.className = 'still-viewer';
@@ -106,11 +97,6 @@ function createStillViewer() {
         <img class="still-viewer-img is-sharp" alt="" draggable="false" aria-hidden="true" />
       </div>`;
   root.innerHTML = `
-    <svg class="still-viewer-defs" aria-hidden="true">
-      <filter id="still-viewer-motion-blur" x="-10%" y="0" width="120%" height="100%" color-interpolation-filters="sRGB">
-        <feGaussianBlur stdDeviation="0 0" />
-      </filter>
-    </svg>
     <div class="still-viewer-scrim" data-cursor="CLOSE"></div>
     <div class="still-viewer-stage">
       ${layerMarkup}
@@ -121,13 +107,6 @@ function createStillViewer() {
     <span class="still-viewer-mark is-tr" aria-hidden="true"></span>
     <span class="still-viewer-mark is-bl" aria-hidden="true"></span>
     <span class="still-viewer-mark is-br" aria-hidden="true"></span>
-    <button class="still-viewer-arrow is-prev" data-cursor-icon="left" aria-label="Previous still">${ARROW('M15,4 L7,12 L15,20')}</button>
-    <button class="still-viewer-arrow is-next" data-cursor-icon="right" aria-label="Next still">${ARROW('M9,4 L17,12 L9,20')}</button>
-    <p class="still-viewer-counter" aria-live="polite">
-      <span class="still-viewer-count-mask"><span class="still-viewer-count">01</span></span>
-      <span class="still-viewer-count-sep">/</span>
-      <span class="still-viewer-total">01</span>
-    </p>
     <button class="close-x still-viewer-close" data-cursor="CLOSE" aria-label="Close still">
       <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true">
         <path d="M5,5 L19,19" />
@@ -143,13 +122,10 @@ function createStillViewer() {
   const closeBtn = root.querySelector('.still-viewer-close');
   const marks = [...root.querySelectorAll('.still-viewer-mark')];
   const shade = root.querySelector('.still-viewer-shade');
-  const blurFe = root.querySelector('#still-viewer-motion-blur feGaussianBlur');
-  const prevBtn = root.querySelector('.still-viewer-arrow.is-prev');
-  const nextBtn = root.querySelector('.still-viewer-arrow.is-next');
-  const countMask = root.querySelector('.still-viewer-count-mask');
-  const totalEl = root.querySelector('.still-viewer-total');
+  // Arrows, counter and the paging slide, shared with the video detail
+  const nav = createViewerNav(root, { noun: 'still', blurId: 'still-viewer-motion-blur' });
   // Fade in and out together with the close X
-  const controls = [closeBtn, prevBtn, nextBtn, root.querySelector('.still-viewer-counter')];
+  const controls = [closeBtn, ...nav.controls];
 
   // Each layer holds two stacked images: the file it opened with, and the lg
   // file that fades in over it once it has landed and decoded
@@ -274,30 +250,6 @@ function createStillViewer() {
     });
   }
 
-  // The current number rolls through a mask in the direction of travel; the
-  // total holds still. dir 0 = set without rolling.
-  function setCount(dir) {
-    // The newest number; any older one is still rolling out from a quick click
-    const old = countMask.lastElementChild;
-    const text = pad(idx + 1);
-    [...countMask.children].forEach(el => { if (el !== old) el.remove(); });
-    if (!dir || reduceMotion.matches) {
-      gsap.killTweensOf(old);
-      old.textContent = text;
-      gsap.set(old, { clearProps: 'transform' });
-      return;
-    }
-    const next = old.cloneNode();
-    next.textContent = text;
-    countMask.appendChild(next);
-    gsap.killTweensOf(old);
-    // One shared duration and ease, no delay: the two numbers stay exactly one
-    // line apart the whole roll, so they never overlap in the mask
-    const roll = { duration: 0.5, ease: 'power3.inOut' };
-    gsap.to(old, { yPercent: -100 * dir, ...roll, onComplete: () => old.remove() });
-    gsap.fromTo(next, { yPercent: 100 * dir }, { yPercent: 0, ...roll });
-  }
-
   let isPending = false;
   // Tiles round their image by --radius-sm; the flight eases it to sharp corners
   let tileRadius = 0;
@@ -333,9 +285,8 @@ function createStillViewer() {
     ids = sequence.includes(still.id) ? sequence : [still.id];
     idx = ids.indexOf(still.id);
     scope = tileScope;
-    root.classList.toggle('is-single', ids.length < 2);
-    totalEl.textContent = pad(ids.length);
-    setCount(0);
+    nav.setTotal(ids.length);
+    nav.setCount(idx + 1);
 
     cur.stillId = still.id;
     cur.base.alt = source.alt;
@@ -381,22 +332,13 @@ function createStillViewer() {
     closeBtn.focus({ preventScroll: true });
   }
 
-  let renderedBlur = 0;
-  function setBlur(amount) {
-    // Each write re-filters both layers, so write only on a visible change
-    const rounded = Math.round(amount * 2) / 2;
-    if (rounded === renderedBlur) return;
-    renderedBlur = rounded;
-    blurFe.setAttribute('stdDeviation', `${rounded} 0`);
-  }
-
   async function go(dir) {
     if (!tileEl || !hasLanded || ids.length < 2) return;
     // A click mid-slide lands the running one first, then starts from there
     if (slideTween) slideTween.progress(1);
 
     idx = (idx + dir + ids.length) % ids.length;
-    setCount(dir);
+    nav.setCount(idx + 1, dir);
     const still = byId.get(ids[idx]);
     const token = ++navToken;
 
@@ -424,57 +366,26 @@ function createStillViewer() {
     const out = cur;
     const fromF = out.F;
     const toF = inc.F;
-    const W = window.innerWidth;
-    const slide = { p: 0 };
-    let lastP = 0;
 
-    const finish = () => {
-      clearLayer(out);
-      gsap.set(inc.el, { clearProps: 'transform,filter,opacity' });
-      setBlur(0);
-      cur = inc;
-      slideTween = null;
-      placeMarks(toF.l, toF.t, toF.l + toF.w, toF.t + toF.h);
-      revealSharp(cur);
-      preloadNeighbours();
-    };
-
-    if (reduceMotion.matches) {
-      gsap.set(inc.el, { opacity: 0 });
-      slideTween = gsap.timeline({ onComplete: finish })
-        .to(out.el, { opacity: 0, duration: 0.3, ease: 'power1.inOut' }, 0)
-        .to(inc.el, { opacity: 1, duration: 0.3, ease: 'power1.inOut' }, 0)
-        .call(() => placeMarks(toF.l, toF.t, toF.l + toF.w, toF.t + toF.h), null, 0.15);
-      return;
-    }
-
-    // Next pulls the strip to the right: the new photo enters from the left
-    const side = -dir;
-    gsap.set(inc.el, { x: side * W });
-    out.el.style.filter = inc.el.style.filter = 'url(#still-viewer-motion-blur)';
-    // Slow out of the frame, fast across, soft landing: power4 keeps both ends
-    // still enough that the blur only lives in the middle of the pull
-    slideTween = gsap.to(slide, {
-      p: 1,
-      duration: 0.8,
-      ease: 'power4.inOut',
-      onUpdate: () => {
-        const p = slide.p;
-        gsap.set(out.el, { x: -side * W * p });
-        gsap.set(inc.el, { x: side * W * (1 - p) });
-        // Per-60fps-frame speed, so the blur reads the same at any refresh rate
-        const speed = Math.abs(p - lastP) * W / gsap.ticker.deltaRatio(60);
-        lastP = p;
-        setBlur(Math.min(speed * BLUR_PER_SPEED, BLUR_MAX));
-        // The marks re-frame from one photo's corners to the other's
-        placeMarks(
-          lerp(fromF.l, toF.l, p),
-          lerp(fromF.t, toF.t, p),
-          lerp(fromF.l + fromF.w, toF.l + toF.w, p),
-          lerp(fromF.t + fromF.h, toF.t + toF.h, p),
-        );
+    slideTween = nav.slide({
+      out: out.el,
+      inc: inc.el,
+      dir,
+      // The marks re-frame from one photo's corners to the other's
+      onProgress: (p) => placeMarks(
+        lerp(fromF.l, toF.l, p),
+        lerp(fromF.t, toF.t, p),
+        lerp(fromF.l + fromF.w, toF.l + toF.w, p),
+        lerp(fromF.t + fromF.h, toF.t + toF.h, p),
+      ),
+      onComplete: () => {
+        clearLayer(out);
+        cur = inc;
+        slideTween = null;
+        placeMarks(toF.l, toF.t, toF.l + toF.w, toF.t + toF.h);
+        revealSharp(cur);
+        preloadNeighbours();
       },
-      onComplete: finish,
     });
   }
 
@@ -503,7 +414,7 @@ function createStillViewer() {
     stage.style.clipPath = '';
     shade.style.opacity = '';
     layers.forEach(clearLayer);
-    setBlur(0);
+    nav.setBlur(0);
     tileEl = null;
     tileImg = null;
     flightTween = null;
@@ -564,8 +475,8 @@ function createStillViewer() {
   // scrim around it, and the X, close
   scrim.addEventListener('click', close);
   closeBtn.addEventListener('click', close);
-  prevBtn.addEventListener('click', () => go(-1));
-  nextBtn.addEventListener('click', () => go(1));
+  nav.prev.addEventListener('click', () => go(-1));
+  nav.next.addEventListener('click', () => go(1));
   window.addEventListener('keydown', (e) => {
     if (!tileEl) return;
     // Marked handled so All Stills underneath stays open
