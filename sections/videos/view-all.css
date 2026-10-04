@@ -250,7 +250,7 @@
   top: 0;
   width: 24vw; /* Reduced by 25% from original 32vw */
   height: 13.5vw; /* 16:9 aspect ratio */
-  background-color: #1a1a1a;
+  background-color: var(--color-cod-gray); /* Empty until the poster loads; same as stills */
   overflow: hidden;
   /* Corner and hover outline: shared with the carousel tiles in videos.css */
 }

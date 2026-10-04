@@ -21,7 +21,8 @@
 .still-viewer-scrim {
   position: absolute;
   inset: 0;
-  background-color: color-mix(in srgb, var(--color-cod-gray) 94%, transparent);
+  /* The video detail's pitch black, at 95% so a trace of the page shows */
+  background-color: rgb(0 0 0 / 0.95);
   opacity: 0;
 }
 

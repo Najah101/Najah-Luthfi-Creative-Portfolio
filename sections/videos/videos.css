@@ -54,7 +54,7 @@
   max-width: 920px;
   min-width: 320px;
   aspect-ratio: 16 / 9;
-  background: #111; /* Dark grey placeholder */
+  background: var(--color-cod-gray); /* Empty until the poster loads; same as stills */
   display: flex;
   justify-content: center;
   align-items: center;

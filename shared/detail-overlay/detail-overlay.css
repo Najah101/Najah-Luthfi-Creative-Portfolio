@@ -16,6 +16,8 @@
 .detail-overlay-bg {
   position: absolute;
   inset: 0;
+  /* Pitch black, off-palette by choice (Najah): lights down for the film.
+     The stills viewer uses the same black at 95% */
   background-color: #000;
   opacity: 0;
   transition: opacity 0.6s ease 0.3s; /* Delays the fade out so the text disappears first */
