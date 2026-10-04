@@ -156,7 +156,12 @@ export function initStills() {
     if (Math.abs(targetVirtualScroll - dragStartX) > 5) return;
 
     const item = e.target.closest('.still-item');
-    if (item) openStill(item);
+    if (!item) return;
+    // detailStateChange reports closed as the close flight starts, but the photo
+    // is still flying back to this tile then; a row that moved under it would
+    // make it chase a moving target. Hold the row from the click until it lands.
+    openOverlays.add('still-flight');
+    openStill(item, () => openOverlays.delete('still-flight'));
   });
 
   // Layout is read here only (load, resize), never per frame. offsetLeft ignores
