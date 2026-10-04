@@ -3,13 +3,15 @@
   width: 100vw;
   height: 100vh;
   overflow: hidden;
-  padding: var(--space-lg) var(--space-md);
+  /* No side padding: the header sets its own inset, and the carousel bleeds edge to edge */
+  padding: var(--space-lg) 0;
   background: transparent;
   display: flex;
   flex-direction: column;
   align-items: center;
   justify-content: center;
-  gap: var(--space-md);
+  /* Same title-to-media gap as the stills header (3rem has no token yet) */
+  gap: 3rem;
   z-index: 5;
   opacity: 0;
   pointer-events: none;
@@ -17,7 +19,8 @@
 
 .video-header {
   width: 100%;
-  /* margin-bottom removed since we rely on the flex gap */
+  /* The same 4vw inset as the stills header, so the title holds its line between the two */
+  padding: 0 4vw;
   display: flex;
   justify-content: space-between;
   align-items: flex-end;

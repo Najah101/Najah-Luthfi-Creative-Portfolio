@@ -51,8 +51,8 @@
   pointer-events: none; /* Let you drag underneath the header text */
 }
 
+/* Size comes from .view-all-title, shared with All Works */
 .view-all-stills-header h2 {
-  font-size: 2.5rem;
   margin: 0;
 }
 

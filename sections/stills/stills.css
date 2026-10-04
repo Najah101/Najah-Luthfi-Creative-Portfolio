@@ -23,7 +23,7 @@
 
 .stills-header h2 {
   font-size: 2.55rem;
-  color: #ffffff;
+  color: var(--text-primary);
   text-shadow: 0 4px 24px rgba(0, 0, 0, 0.6), 0 1px 4px rgba(0, 0, 0, 0.3);
   margin: 0;
   line-height: 1;
