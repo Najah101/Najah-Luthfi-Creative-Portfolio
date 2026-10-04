@@ -290,8 +290,11 @@ function createStillViewer() {
     next.textContent = text;
     countMask.appendChild(next);
     gsap.killTweensOf(old);
-    gsap.to(old, { yPercent: -100 * dir, duration: 0.45, ease: 'power3.in', onComplete: () => old.remove() });
-    gsap.fromTo(next, { yPercent: 100 * dir }, { yPercent: 0, duration: 0.55, ease: 'power3.out', delay: 0.08 });
+    // One shared duration and ease, no delay: the two numbers stay exactly one
+    // line apart the whole roll, so they never overlap in the mask
+    const roll = { duration: 0.5, ease: 'power3.inOut' };
+    gsap.to(old, { yPercent: -100 * dir, ...roll, onComplete: () => old.remove() });
+    gsap.fromTo(next, { yPercent: 100 * dir }, { yPercent: 0, ...roll });
   }
 
   let isPending = false;
@@ -444,7 +447,9 @@ function createStillViewer() {
       return;
     }
 
-    gsap.set(inc.el, { x: dir * W });
+    // Next pulls the strip to the right: the new photo enters from the left
+    const side = -dir;
+    gsap.set(inc.el, { x: side * W });
     out.el.style.filter = inc.el.style.filter = 'url(#still-viewer-motion-blur)';
     // Slow out of the frame, fast across, soft landing: power4 keeps both ends
     // still enough that the blur only lives in the middle of the pull
@@ -454,8 +459,8 @@ function createStillViewer() {
       ease: 'power4.inOut',
       onUpdate: () => {
         const p = slide.p;
-        gsap.set(out.el, { x: -dir * W * p });
-        gsap.set(inc.el, { x: dir * W * (1 - p) });
+        gsap.set(out.el, { x: -side * W * p });
+        gsap.set(inc.el, { x: side * W * (1 - p) });
         // Per-60fps-frame speed, so the blur reads the same at any refresh rate
         const speed = Math.abs(p - lastP) * W / gsap.ticker.deltaRatio(60);
         lastP = p;
