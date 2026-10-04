@@ -1,0 +1,109 @@
+/*
+  Viewer paging controls (viewer-nav.js), shared by the stills viewer and the
+  video detail. Both viewers are fixed full-viewport roots, so these sit on
+  the viewport's insets. Each viewer keeps its content clear of the arrows.
+*/
+
+/* Holds the slide's motion-blur filter definition; takes no space */
+.viewer-nav-defs {
+  position: absolute;
+  width: 0;
+  height: 0;
+  overflow: hidden;
+}
+
+/* Prev / next: hairline chevrons 24px inside the close X's 2vw inset, so the
+   right one sits clear of the scroll rail; centred on the viewport */
+.viewer-arrow {
+  position: absolute;
+  top: 50%;
+  z-index: 3;
+  width: 48px;
+  height: 48px;
+  margin-top: -24px;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  padding: 0;
+  background: transparent;
+  border: none;
+  color: var(--color-alabaster-grey);
+  cursor: pointer;
+  opacity: 0;
+  transition: translate 0.35s cubic-bezier(0.25, 1, 0.5, 1);
+}
+
+.viewer-arrow.is-prev { left: calc(2vw + 24px); }
+.viewer-arrow.is-next { right: calc(2vw + 24px); }
+
+.viewer-arrow svg {
+  display: block;
+  width: 24px;
+  height: 24px;
+}
+
+.viewer-arrow path {
+  stroke-dasharray: 24;
+  stroke-dashoffset: 0;
+}
+
+/* Leans toward where it goes, and the chevron re-marks itself, in the close
+   X's stroke-redraw language */
+.viewer-arrow.is-prev:hover { translate: -4px 0; }
+.viewer-arrow.is-next:hover { translate: 4px 0; }
+
+.viewer-arrow:hover path {
+  animation: viewer-arrow-redraw 0.5s cubic-bezier(0.65, 0, 0.35, 1);
+}
+
+@keyframes viewer-arrow-redraw {
+  0% { stroke-dashoffset: 0; }
+  45% { stroke-dashoffset: -24; }
+  45.01% { stroke-dashoffset: 24; }
+  100% { stroke-dashoffset: 0; }
+}
+
+/* 01 / 30, bottom-left on the inset the View All drag hints use. The current
+   number rolls through its mask (JS); both numbers stack in one grid cell */
+.viewer-counter {
+  position: absolute;
+  left: 2vw;
+  bottom: 18px;
+  z-index: 3;
+  margin: 0;
+  display: flex;
+  align-items: baseline;
+  gap: 0.6em;
+  font-family: var(--font-mono);
+  font-size: var(--text-label);
+  letter-spacing: 0.05em;
+  color: var(--color-alabaster-grey);
+  font-variant-numeric: tabular-nums;
+  opacity: 0;
+  pointer-events: none;
+}
+
+.viewer-count-mask {
+  display: inline-grid;
+  overflow: hidden;
+}
+
+.viewer-count {
+  grid-area: 1 / 1;
+}
+
+.viewer-count-sep,
+.viewer-total {
+  color: var(--text-secondary);
+}
+
+/* One page only (setTotal). `hidden` alone loses to the display rules above */
+.viewer-arrow[hidden],
+.viewer-counter[hidden] {
+  display: none;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .viewer-arrow { transition: none; }
+  .viewer-arrow:hover path { animation: none; }
+}
