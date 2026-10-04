@@ -95,7 +95,8 @@
 .still-viewer-mark.is-bl { border-bottom-width: 1px; border-left-width: 1px; }
 .still-viewer-mark.is-br { border-bottom-width: 1px; border-right-width: 1px; }
 
-/* Prev / next: hairline chevrons on the X's 2vw side inset, centred on the
+/* Prev / next: hairline chevrons 24px inside the X's 2vw inset, so the right
+   one sits clear of the scroll rail; centred on the
    viewport. fitRect() keeps the photo clear of them */
 .still-viewer-arrow {
   position: absolute;
@@ -115,8 +116,8 @@
   transition: translate 0.35s cubic-bezier(0.25, 1, 0.5, 1);
 }
 
-.still-viewer-arrow.is-prev { left: 2vw; }
-.still-viewer-arrow.is-next { right: 2vw; }
+.still-viewer-arrow.is-prev { left: calc(2vw + 24px); }
+.still-viewer-arrow.is-next { right: calc(2vw + 24px); }
 
 .still-viewer-arrow svg {
   display: block;

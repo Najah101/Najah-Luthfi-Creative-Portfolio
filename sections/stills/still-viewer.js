@@ -44,10 +44,11 @@ const BLUR_MAX = 18;
 let viewer = null;
 
 function margins() {
-  // Sides clear the arrows (2vw inset + 48px hit area + 16px air), never less
+  // Sides clear the arrows (2vw + 24px inset, clear of the scroll rail, + 48px
+  // hit area + 16px air), never less
   // than 4vw; top and bottom clear the close X (18px inset + 32px hit area)
   return {
-    x: Math.max(window.innerWidth * 0.04, window.innerWidth * 0.02 + 64),
+    x: Math.max(window.innerWidth * 0.04, window.innerWidth * 0.02 + 88),
     y: Math.max(window.innerHeight * 0.08, 72),
   };
 }
