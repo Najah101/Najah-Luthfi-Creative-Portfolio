@@ -18,16 +18,18 @@ export function initFitBand() {
   gsap.set(divider, { scaleY: 0 })
 
   // Each piece gets its own curve and duration so the band reads as composed, not stamped.
-  // The order follows the eye: top rule, left statement, divider, right statement, bottom rule.
+  // The box draws first (rules, then the divider dropping between them) and the statements
+  // rise into it once its frame has mostly landed. Starts overlap so the whole band settles
+  // in about two seconds instead of playing piece by piece.
   const tl = gsap.timeline({
     paused: true,
     defaults: { overwrite: 'auto' }
   })
-  tl.to(lines[0], { scaleX: 1, duration: 1.3, ease: 'expo.inOut' }, 0)
-    .to(leftText, { y: '0%', duration: 0.95, ease: 'power3.out', stagger: 0.08 }, 0.35)
-    .to(divider, { scaleY: 1, duration: 0.9, ease: 'power2.inOut' }, 0.7)
-    .to(rightText, { y: '0%', duration: 1.2, ease: 'expo.out', stagger: 0.1 }, 1.0)
-    .to(lines[1], { scaleX: 1, duration: 1.5, ease: 'power4.inOut' }, 1.15)
+  tl.to(lines[0], { scaleX: 1, duration: 1.1, ease: 'expo.inOut' }, 0)
+    .to(lines[1], { scaleX: 1, duration: 1.2, ease: 'power4.inOut' }, 0.1)
+    .to(divider, { scaleY: 1, duration: 0.8, ease: 'power2.inOut' }, 0.35)
+    .to(leftText, { y: '0%', duration: 0.95, ease: 'power3.out', stagger: 0.08 }, 0.8)
+    .to(rightText, { y: '0%', duration: 1.1, ease: 'expo.out', stagger: 0.1 }, 0.95)
 
   // Play once: replaying on every re-entry would make the statements feel like a gimmick
   ScrollTrigger.create({
