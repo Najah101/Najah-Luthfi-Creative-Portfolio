@@ -271,6 +271,14 @@ export function initViewAll(lenis) {
 
   viewAllBtn.addEventListener('click', openViewAll);
   viewAllSection.querySelector('.view-all-close')?.addEventListener('click', () => window.closeViewAll());
+  // Escape, like the X: closeViewAll() closes an open project first, so a
+  // project over this overlay takes the first press either way. A press the
+  // detail overlay already handled is skipped.
+  window.addEventListener('keydown', (e) => {
+    if (e.key !== 'Escape' || e.repeat || e.defaultPrevented || !isOpen) return;
+    e.preventDefault();
+    window.closeViewAll();
+  });
   // The scroll rail's ALL WORKS item (GEMINI.md contract)
   window.addEventListener('open-view-all', (e) => { if (e.detail.id === 'works') openViewAll(); });
 

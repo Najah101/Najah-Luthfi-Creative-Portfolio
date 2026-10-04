@@ -458,6 +458,19 @@ export function initViewAllStills(lenis) {
   // pills, CLOSE on the X) through shared/cursor; nothing to drive from here.
   overlay.querySelector('.view-all-stills-close')?.addEventListener('click', () => window.closeViewAllStills());
 
+  // Escape, like the X, unless a still is open over the board: the viewer
+  // takes that press. The viewer registers its keydown later (built on first
+  // open), so this one runs first and must check the viewer's state itself.
+  let stillOpen = false;
+  window.addEventListener('detailStateChange', (e) => {
+    if (e.detail.id === 'still') stillOpen = e.detail.isOpen;
+  });
+  window.addEventListener('keydown', (e) => {
+    if (e.key !== 'Escape' || e.repeat || e.defaultPrevented || !isActive || stillOpen) return;
+    e.preventDefault();
+    window.closeViewAllStills();
+  });
+
   // Render Loop: nothing while closed; at rest it only confirms that nothing
   // moved (pan settled, coast spent, crosshairs caught up) and returns.
   gsap.ticker.add(() => {

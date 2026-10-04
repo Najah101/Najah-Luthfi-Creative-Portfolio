@@ -173,4 +173,14 @@ export function initDetailOverlay() {
   window.closeDetailOverlay = closeDetail;
   if (detailOverlayBg) detailOverlayBg.addEventListener('click', closeDetail);
   detailOverlay.querySelector('.detail-close')?.addEventListener('click', closeDetail);
+
+  // Escape closes only the top layer: whoever handles it marks it handled
+  // (preventDefault), and Works View All skips a handled one, whichever
+  // listener runs first. Held-key repeats never reach a second layer.
+  window.addEventListener('keydown', (e) => {
+    if (e.key !== 'Escape' || e.repeat || e.defaultPrevented) return;
+    if (!detailOverlay.classList.contains('is-active')) return;
+    e.preventDefault();
+    closeDetail();
+  });
 }
