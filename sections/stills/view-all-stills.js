@@ -434,7 +434,7 @@ export function initViewAllStills(lenis) {
     if (Math.abs(targetPanX - dragStartPanX) > 5 || Math.abs(targetPanY - dragStartPanY) > 5) return;
 
     const frame = e.target.closest('.moodboard-frame');
-    if (frame) openStill(frame);
+    if (frame) openStill(frame, { ids: currentData.map(still => still.id), scope: moodboard });
   });
 
   window.addEventListener('pointermove', (e) => {

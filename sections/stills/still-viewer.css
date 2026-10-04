@@ -25,18 +25,30 @@
   opacity: 0;
 }
 
+/* Holds the motion-blur filter definition; takes no space */
+.still-viewer-defs {
+  position: absolute;
+  width: 0;
+  height: 0;
+  overflow: hidden;
+}
+
 /* Full-viewport layer so the clip-path inset is in viewport px, the same
-   space the tile rect is measured in */
+   space the tile rect is measured in. It lets the pointer through to the
+   scrim (CLOSE) everywhere except the photo itself */
 .still-viewer-stage {
   position: absolute;
   inset: 0;
+  pointer-events: none;
 }
 
 /* Box set every frame by JS, always at the photo's ratio. No transform or
    will-change: a scaled layer resamples differently from the tile, so the
-   first frame wouldn't match it */
+   first frame wouldn't match it. Takes the pointer so hovering or clicking
+   the photo neither labels nor closes; two layers take turns when paging */
 .still-viewer-photo {
   position: absolute;
+  pointer-events: auto;
 }
 
 /* The moodboard's edge shade, over the photo and clipped with it, so a
@@ -82,6 +94,99 @@
 .still-viewer-mark.is-tr { border-top-width: 1px; border-right-width: 1px; }
 .still-viewer-mark.is-bl { border-bottom-width: 1px; border-left-width: 1px; }
 .still-viewer-mark.is-br { border-bottom-width: 1px; border-right-width: 1px; }
+
+/* Prev / next: hairline chevrons on the X's 2vw side inset, centred on the
+   viewport. fitRect() keeps the photo clear of them */
+.still-viewer-arrow {
+  position: absolute;
+  top: 50%;
+  width: 48px;
+  height: 48px;
+  margin-top: -24px;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  padding: 0;
+  background: transparent;
+  border: none;
+  color: var(--color-alabaster-grey);
+  cursor: pointer;
+  opacity: 0;
+  transition: translate 0.35s cubic-bezier(0.34, 1.4, 0.64, 1);
+}
+
+.still-viewer-arrow.is-prev { left: 2vw; }
+.still-viewer-arrow.is-next { right: 2vw; }
+
+.still-viewer-arrow svg {
+  display: block;
+  width: 24px;
+  height: 24px;
+}
+
+.still-viewer-arrow path {
+  stroke-dasharray: 24;
+  stroke-dashoffset: 0;
+}
+
+/* Leans toward where it goes, and the chevron re-marks itself, in the close
+   X's stroke-redraw language */
+.still-viewer-arrow.is-prev:hover { translate: -4px 0; }
+.still-viewer-arrow.is-next:hover { translate: 4px 0; }
+
+.still-viewer-arrow:hover path {
+  animation: still-viewer-arrow-redraw 0.5s cubic-bezier(0.65, 0, 0.35, 1);
+}
+
+@keyframes still-viewer-arrow-redraw {
+  0% { stroke-dashoffset: 0; }
+  45% { stroke-dashoffset: -24; }
+  45.01% { stroke-dashoffset: 24; }
+  100% { stroke-dashoffset: 0; }
+}
+
+/* 01 / 30, bottom-left on the inset the View All drag hint uses. The current
+   number rolls through its mask (JS); both numbers stack in one grid cell */
+.still-viewer-counter {
+  position: absolute;
+  left: 2vw;
+  bottom: 18px;
+  margin: 0;
+  display: flex;
+  align-items: baseline;
+  gap: 0.6em;
+  font-family: var(--font-mono);
+  font-size: var(--text-label);
+  letter-spacing: 0.05em;
+  color: var(--color-alabaster-grey);
+  font-variant-numeric: tabular-nums;
+  opacity: 0;
+  pointer-events: none;
+}
+
+.still-viewer-count-mask {
+  display: inline-grid;
+  overflow: hidden;
+}
+
+.still-viewer-count {
+  grid-area: 1 / 1;
+}
+
+.still-viewer-count-sep,
+.still-viewer-total {
+  color: var(--text-secondary);
+}
+
+.still-viewer.is-single .still-viewer-arrow,
+.still-viewer.is-single .still-viewer-counter {
+  display: none;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .still-viewer-arrow { transition: none; }
+  .still-viewer-arrow:hover path { animation: none; }
+}
 
 /* Same spot as the detail overlay's X and both View All headers' X */
 .still-viewer-close {
