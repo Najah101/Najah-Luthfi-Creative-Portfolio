@@ -103,6 +103,7 @@ export function initViewAll(lenis) {
   let activeFilters = new Set();
   let activeAspect = 'default';
   let sortState = { key: 'none', dir: 'none' };
+  let shownIds = [];
 
   function buildGrid(clearDOM = true) {
     if (clearDOM) {
@@ -150,6 +151,8 @@ export function initViewAll(lenis) {
 
     // Fallback if empty
     if (filteredData.length === 0) filteredData = allTemplates;
+    // What the detail view's arrows page through: this filter and sort
+    shownIds = filteredData.map(template => template.dataset.projectId);
 
     let index = 0;
     for (let r = 0; r < rows; r++) {
@@ -191,7 +194,7 @@ export function initViewAll(lenis) {
     const item = e.target.closest('.grid-item');
     if (!item) return;
     if (Math.abs(targetPanX - dragStartPanX) > 5 || Math.abs(targetPanY - dragStartPanY) > 5) return;
-    window.dispatchEvent(new CustomEvent('open-video-detail', { detail: { item } }));
+    window.dispatchEvent(new CustomEvent('open-video-detail', { detail: { item, ids: shownIds } }));
   });
 
   // ── Open / Close ─────────────────────────────────────────────────
