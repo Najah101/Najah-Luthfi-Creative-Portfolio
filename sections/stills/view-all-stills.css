@@ -152,15 +152,23 @@
   cursor: grabbing;
 }
 
-/* Owns the reveal tweens (clip-path + y). The hover uses the separate `scale`
-   property so it composes with GSAP's transform instead of fighting it, and
-   it lives here rather than on the tile so the tile's placement never eases. */
+/* Owns the hover grow, between the tile (GSAP placement) and the frame (GSAP
+   reveal). Neither of those can carry it: GSAP sets `scale: none` inline on
+   anything it transforms. A wrapper of its own also keeps the placement from
+   ever easing. */
+.moodboard-lift {
+  width: 100%;
+  height: 100%;
+  transition: scale 0.4s cubic-bezier(0.16, 1, 0.3, 1);
+}
+
+/* Owns the reveal tweens (clip-path + y) */
 .moodboard-frame {
   width: 100%;
   height: 100%;
-  border-radius: var(--radius-sm);
+  /* Same 2px corner as the video tiles */
+  border-radius: var(--radius-xs);
   overflow: hidden;
-  transition: scale 0.4s cubic-bezier(0.16, 1, 0.3, 1);
 }
 
 .moodboard-item img {
@@ -177,6 +185,6 @@
   z-index: 100;
 }
 
-.moodboard-item:hover .moodboard-frame {
+.moodboard-item:hover .moodboard-lift {
   scale: 1.05;
 }

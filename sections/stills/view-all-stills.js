@@ -192,8 +192,8 @@ export function initViewAllStills(lenis) {
   let currentData = stillsData;
 
   // Each tile: .moodboard-item (placed by GSAP x/y as the canvas wraps) >
-  // .moodboard-frame (owns the clip-path + y reveals, so they never fight the
-  // placement) > img.
+  // .moodboard-lift (the CSS hover grow) > .moodboard-frame (owns the
+  // clip-path + y reveals, so they never fight the placement) > img.
   function buildGrid(activeFiltersArray = ['all']) {
     items = [];
 
@@ -226,8 +226,15 @@ export function initViewAllStills(lenis) {
         img.decoding = 'async';
         img.draggable = false;
 
+        // Takes the hover grow (CSS only). GSAP moves the item and the frame,
+        // and the first GSAP transform on an element sets its CSS `scale` to
+        // none inline, which would cancel a hover scale on either of them.
+        const lift = document.createElement('div');
+        lift.className = 'moodboard-lift';
+
         frame.appendChild(img);
-        item.appendChild(frame);
+        lift.appendChild(frame);
+        item.appendChild(lift);
         fragment.appendChild(item);
 
         items.push({
