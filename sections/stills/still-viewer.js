@@ -171,11 +171,16 @@ function createStillViewer() {
   // Tiles round their image by --radius-sm; the flight eases it to sharp corners
   let tileRadius = 0;
 
-  async function open(el) {
-    if (tileEl || isPending) return;
+  // Called once the close flight has landed back on the tile, or right away if
+  // this open is refused, so a caller that holds its tile still is always released
+  let onLanded = null;
+
+  async function open(el, onClosed) {
+    if (tileEl || isPending) { onClosed?.(); return; }
     const still = byId.get(el.dataset.stillId);
     const source = el.querySelector('img');
-    if (!still || !source) return;
+    if (!still || !source) { onClosed?.(); return; }
+    onLanded = onClosed;
 
     isPending = true;
     // A lazy row tile may not have loaded yet; its ratio is needed for F
@@ -250,6 +255,9 @@ function createStillViewer() {
     tileEl = null;
     tileImg = null;
     flightTween = null;
+    const landed = onLanded;
+    onLanded = null;
+    landed?.();
   }
 
   function close() {
@@ -291,12 +299,13 @@ function createStillViewer() {
   return { open, close };
 }
 
-// Built on first use: nothing in the DOM until a still is opened
-export function openStill(el) {
+// Built on first use: nothing in the DOM until a still is opened.
+// `onClosed` runs once the photo is back on its tile (see open())
+export function openStill(el, onClosed) {
   if (!viewer) {
     viewer = createStillViewer();
     // Scroll rail closes whichever viewer detailStateChange named (GEMINI.md contract)
     window.closeStillViewer = viewer.close;
   }
-  viewer.open(el);
+  viewer.open(el, onClosed);
 }
