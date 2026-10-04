@@ -3,6 +3,7 @@ import gsap from 'gsap';
 import { stills, stillUrl } from '../../shared/content/stills.js';
 import { openStill } from './still-viewer.js';
 import { resetCursorHover } from '../../shared/cursor/cursor.js';
+import { decoratePill } from '../../shared/components/filter-pill.js';
 
 // --- Background Grid Shader ---
 // Created on first open: a WebGL context at page load costs GPU memory for an
@@ -187,6 +188,8 @@ export function initViewAllStills(lenis) {
 
   let items = [];
   let oldItemsForPan = [];
+  // The stills the current grid repeats, in grid order: the viewer pages through these
+  let currentData = stillsData;
 
   // Each tile: .moodboard-item (placed by GSAP x/y as the canvas wraps) >
   // .moodboard-frame (owns the clip-path + y reveals, so they never fight the
@@ -201,6 +204,7 @@ export function initViewAllStills(lenis) {
 
     // Fallback to all if somehow empty
     const dataToUse = filteredData.length > 0 ? filteredData : stillsData;
+    currentData = dataToUse;
 
     const fragment = document.createDocumentFragment();
     let index = 0;
@@ -333,12 +337,11 @@ export function initViewAllStills(lenis) {
   // Filter Logic
   const filterPills = overlay.querySelectorAll('.filter-pill');
   let activeFilters = new Set(['all']);
-  let isAnimatingGrid = false;
 
   filterPills.forEach(pill => {
+    decoratePill(pill);
     pill.addEventListener('click', (e) => {
       e.stopPropagation();
-      if (isAnimatingGrid) return;
 
       const filter = pill.getAttribute('data-filter');
 
@@ -372,13 +375,17 @@ export function initViewAllStills(lenis) {
         }
       }
 
-      isAnimatingGrid = true;
       const filtersArray = Array.from(activeFilters);
+
+      // Interruptible, like Works View All: a click mid-transition takes over
+      // from wherever the grid is. The current set (perhaps still revealing)
+      // wipes out from where it is; sets already wiping out finish on their own.
+      gsap.killTweensOf(items.map(item => item.frame));
 
       // Off-screen tiles go at once; on-screen ones keep panning while they animate out
       const oldShown = items.filter(isOnScreen);
       items.filter(item => !isOnScreen(item)).forEach(item => item.el.remove());
-      oldItemsForPan = oldShown;
+      oldItemsForPan.push(...oldShown);
 
       // Animate out from top to bottom
       gsap.to(framesOf(oldShown), {
@@ -389,7 +396,7 @@ export function initViewAllStills(lenis) {
         ease: 'power3.inOut',
         onComplete: () => {
           oldShown.forEach(item => item.el.remove());
-          oldItemsForPan = [];
+          oldItemsForPan = oldItemsForPan.filter(item => !oldShown.includes(item));
         }
       });
 
@@ -407,10 +414,7 @@ export function initViewAllStills(lenis) {
           duration: 0.8,
           stagger: rowStagger(newShown, { perRow: 0.08 }),
           ease: 'power3.out',
-          delay: 0.25, // Decreased delay between out and in animations
-          onComplete: () => {
-            isAnimatingGrid = false;
-          }
+          delay: 0.25 // Decreased delay between out and in animations
         }
       );
     });
