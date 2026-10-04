@@ -62,7 +62,9 @@
   flex: 0 0 auto;
   height: 60vh;
   aspect-ratio: 3 / 4;
-  border-radius: var(--radius-none);
+  /* The glow ring's outer corner: the photo's 2px plus the 2px padding, so the
+     ring keeps one thickness around the photo's rounded corner */
+  border-radius: calc(var(--radius-xs) + 2px);
   /* 2px outline thickness */
   padding: 2px;
   background: transparent;
@@ -98,7 +100,8 @@
   object-fit: cover;
   display: block;
   z-index: 1;
-  border-radius: var(--radius-sm);
+  /* Same 2px corner as the video tiles */
+  border-radius: var(--radius-xs);
   background-color: var(--color-cod-gray);
   pointer-events: none; 
 }

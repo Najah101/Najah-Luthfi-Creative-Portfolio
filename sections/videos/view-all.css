@@ -252,12 +252,10 @@
   height: 13.5vw; /* 16:9 aspect ratio */
   background-color: #1a1a1a;
   overflow: hidden;
-  transition: box-shadow 0.5s cubic-bezier(0.22, 1, 0.36, 1);
+  /* Corner and hover outline: shared with the carousel tiles in videos.css */
 }
 
-/* Hover: accent border glow — pops the tile out visually */
 .grid-item:hover {
-  box-shadow: 0 0 0 1px color-mix(in srgb, var(--color-accent) 40%, transparent);
   z-index: 3;
 }
 

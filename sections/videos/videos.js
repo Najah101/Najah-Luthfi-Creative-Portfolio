@@ -124,6 +124,7 @@ export function initVideos(lenis) {
   function slide(direction) {
     if (isAnimating) return;
     isAnimating = true;
+    syncZoneHover();
 
     const item = track.querySelector('.video-item');
     const gap = parseFloat(window.getComputedStyle(track).gap) || 0;
@@ -161,12 +162,27 @@ export function initVideos(lenis) {
         gsap.set(track, { x: 0 });
         if (blurElement) track.style.filter = 'none';
         isAnimating = false;
+        syncZoneHover();
       }
     });
   }
 
   rightZone.addEventListener('click', () => slide('next'));
   leftZone.addEventListener('click', () => slide('prev'));
+
+  // The side tiles sit under the arrow zones, so CSS :hover never reaches
+  // them; the zone lights the tile under it (.is-hovered, same red hairline).
+  // Cleared for the slide, then re-lit on whichever tile lands under the
+  // pointer, since the slide reorders the track.
+  let hoveredOffset = 0; // -1 left zone, 1 right zone, 0 none
+  function syncZoneHover() {
+    const lit = !isAnimating && hoveredOffset ? track.children[center + hoveredOffset] : null;
+    for (const item of track.children) item.classList.toggle('is-hovered', item === lit);
+  }
+  [[leftZone, -1], [rightZone, 1]].forEach(([zone, offset]) => {
+    zone.addEventListener('pointerenter', () => { hoveredOffset = offset; syncZoneHover(); });
+    zone.addEventListener('pointerleave', () => { hoveredOffset = 0; syncZoneHover(); });
+  });
 
   track.addEventListener('click', (e) => {
     const item = e.target.closest('.video-item');

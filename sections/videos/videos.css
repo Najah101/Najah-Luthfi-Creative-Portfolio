@@ -62,6 +62,40 @@
   flex-shrink: 0; /* Prevent flexbox from squishing the height and breaking 16:9 */
 }
 
+/* Video tiles, carousel and All Works alike: the 2px corner stills share, and
+   one red hairline on hover. The hairline is an inset ring on a layer over
+   the media: an outline or shadow on the tile itself is painted under the
+   video (it fades, so it gets its own compositor layer), and an outer ring
+   would be clipped by the carousel wrapper, which is exactly a tile tall. */
+.video-item {
+  position: relative;
+}
+
+.video-item,
+.grid-item {
+  border-radius: var(--radius-xs);
+}
+
+.video-item::after,
+.grid-item::after {
+  content: '';
+  position: absolute;
+  inset: 0;
+  z-index: 3; /* over .grid-item .video-placeholder (2) */
+  border-radius: inherit;
+  box-shadow: inset 0 0 0 1px color-mix(in srgb, var(--color-accent) 40%, transparent);
+  opacity: 0;
+  transition: opacity 0.5s var(--ease-out-quint);
+  pointer-events: none;
+}
+
+/* .is-hovered: a side carousel tile under its arrow zone (videos.js) */
+.video-item:hover::after,
+.video-item.is-hovered::after,
+.grid-item:hover::after {
+  opacity: 1;
+}
+
 .video-placeholder {
   color: var(--text-secondary);
   font-family: var(--font-body);
