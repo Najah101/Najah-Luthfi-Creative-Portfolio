@@ -90,15 +90,17 @@
 }
 
 /* .is-hovered: a side carousel tile under its arrow zone (videos.js), hovered
-   or keyboard-focused. A focused centre tile shows the same hairline as its
-   focus ring. */
-.video-item:focus-visible {
+   or keyboard-focused. A focused tile (carousel centre, All Works) shows the
+   same hairline as its focus ring. */
+.video-item:focus-visible,
+.grid-item:focus-visible {
   outline: none;
 }
 
 .video-item:focus-visible::after,
 .video-item:hover::after,
 .video-item.is-hovered::after,
+.grid-item:focus-visible::after,
 .grid-item:hover::after {
   opacity: 1;
 }

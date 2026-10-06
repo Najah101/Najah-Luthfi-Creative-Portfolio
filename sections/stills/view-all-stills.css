@@ -188,10 +188,25 @@
   -webkit-user-select: none;
 }
 
-.moodboard-item:hover {
+.moodboard-item:hover,
+.moodboard-item:focus-visible {
   z-index: 100;
 }
 
-.moodboard-item:hover .moodboard-lift {
+.moodboard-item:hover .moodboard-lift,
+.moodboard-item:focus-visible .moodboard-lift {
   scale: 1.05;
+}
+
+/* Keyboard focus (view-all-stills.js): the hover lift plus a red ring, the
+   video tiles' focus colour. On the lift, since the frame's reveal clip-path
+   would cut a ring drawn on it */
+.moodboard-item:focus-visible {
+  outline: none;
+}
+
+.moodboard-item:focus-visible .moodboard-lift {
+  border-radius: var(--radius-xs);
+  outline: 1px solid var(--color-accent);
+  outline-offset: 3px;
 }

@@ -255,7 +255,8 @@
   /* Corner and hover outline: shared with the carousel tiles in videos.css */
 }
 
-.grid-item:hover {
+.grid-item:hover,
+.grid-item:focus-visible {
   z-index: 3;
 }
 

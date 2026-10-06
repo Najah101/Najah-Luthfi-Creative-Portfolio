@@ -93,6 +93,18 @@
   opacity: 1;
 }
 
+/* Keyboard focus (stills.js): the hover ring, whole and steady (no pointer for
+   it to follow) and in the red the video tiles focus in; Alabaster vanished
+   against the light backdrop */
+.still-item:focus-visible {
+  outline: none;
+}
+
+.still-item:focus-visible::before {
+  opacity: 1;
+  background: var(--color-accent);
+}
+
 .still-item img {
   position: relative;
   width: 100%;
