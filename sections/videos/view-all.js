@@ -15,6 +15,11 @@ function createGridTemplate(project, index) {
   item.dataset.aspectRatio = project.aspect;
   item.dataset.originalIndex = String(index);
   item.dataset.cursor = 'VIEW';
+  // Keyboard: attributes, so the clones keep them. One tile at a time takes
+  // the tab stop (see Keyboard below).
+  item.setAttribute('role', 'button');
+  item.setAttribute('aria-label', `Open ${project.title}`);
+  item.setAttribute('tabindex', '-1');
 
   if (project.videoUrl) {
     item.appendChild(createProjectMedia(project));
@@ -193,13 +198,17 @@ export function initViewAll(lenis) {
 
   bindHoverPreview(gridContainer, '.grid-item');
 
+  const openTile = (item) => {
+    window.dispatchEvent(new CustomEvent('open-video-detail', { detail: { item, ids: shownIds } }));
+  };
+
   // One delegated listener survives every rebuild. A drag that moved the
   // canvas more than a few px is a pan, not a click.
   gridContainer.addEventListener('click', (e) => {
     const item = e.target.closest('.grid-item');
     if (!item) return;
     if (Math.abs(targetPanX - dragStartPanX) > 5 || Math.abs(targetPanY - dragStartPanY) > 5) return;
-    window.dispatchEvent(new CustomEvent('open-video-detail', { detail: { item, ids: shownIds } }));
+    openTile(item);
   });
 
   // ── Open / Close ─────────────────────────────────────────────────
@@ -223,6 +232,7 @@ export function initViewAll(lenis) {
     panX = targetPanX;
     panY = targetPanY;
     renderPan(); // Apply wrap instantly
+    setRoving(nearestCentreItem());
 
     // Wipe overlay up from bottom
     gsap.to(viewAllSection, {
@@ -318,6 +328,8 @@ export function initViewAll(lenis) {
   // is. The current set (perhaps still fading in) fades out from its current
   // opacity and scale; sets already fading out finish on their own.
   function updateGridAnimated() {
+    // The focused tile is about to fade out; focus moves to the new set
+    const hadFocus = gridContainer.contains(document.activeElement);
     gsap.killTweensOf(items.map(item => item.el));
 
     const oldShown = items.filter(isOnScreen);
@@ -339,6 +351,8 @@ export function initViewAll(lenis) {
 
     buildGrid(false);
     updatePositions();
+    setRoving(nearestCentreItem());
+    if (hadFocus && rovingItem) rovingItem.el.focus({ preventScroll: true });
 
     // Fresh clones start fully visible, so off-screen ones need nothing
     gsap.fromTo(sortedEls(items.filter(isOnScreen)),
@@ -550,6 +564,84 @@ export function initViewAll(lenis) {
       gridContainer.classList.remove('is-dragging');
     });
   }
+
+  // ── 5. Keyboard ──────────────────────────────────────────────────
+  // One tab stop in the grid (roving tabindex): the tile nearest the screen
+  // centre. Arrows step to the neighbouring tile, wrapping like the canvas
+  // does, and the pan glides to centre it; Enter or Space opens it. Focus
+  // shows the hover hairline (videos.css).
+  let rovingItem = null;
+  function setRoving(item) {
+    if (rovingItem && rovingItem !== item) rovingItem.el.tabIndex = -1;
+    rovingItem = item;
+    if (item) item.el.tabIndex = 0;
+  }
+
+  // Reads the wrap cache, so call after updatePositions()
+  function nearestCentreItem() {
+    let best = null;
+    let bestDist = Infinity;
+    for (const item of items) {
+      const dist = Math.hypot(
+        panX + item.wrappedX + itemWidth / 2 - window.innerWidth / 2,
+        panY + item.wrappedY + itemHeight / 2 - window.innerHeight / 2,
+      );
+      if (dist < bestDist) { best = item; bestDist = dist; }
+    }
+    return best;
+  }
+
+  // From the tile's on-screen spot now, so a pan still gliding is overtaken
+  function centreOn(item) {
+    targetPanX = window.innerWidth / 2 - item.wrappedX - itemWidth / 2;
+    targetPanY = window.innerHeight / 2 - item.wrappedY - itemHeight / 2;
+  }
+
+  const KEY_STEPS = { ArrowLeft: [-1, 0], ArrowRight: [1, 0], ArrowUp: [0, -1], ArrowDown: [0, 1] };
+
+  // The detail view leaves focus on the tile it opened from, so its ←/→
+  // would reach this grid too
+  let isDetailOpen = false;
+  window.addEventListener('detailStateChange', (e) => {
+    if (e.detail.id === 'video') isDetailOpen = e.detail.isOpen;
+  });
+
+  gridContainer.addEventListener('keydown', (e) => {
+    if (isDetailOpen) return;
+    const item = items.find(i => i.el === e.target);
+    if (!item) return;
+    if (e.key === 'Enter' || e.key === ' ') {
+      e.preventDefault();
+      openTile(item.el);
+      return;
+    }
+    const step = KEY_STEPS[e.key];
+    if (!step) return;
+    e.preventDefault();
+    const col = (item.col + step[0] + cols) % cols;
+    const row = (item.row + step[1] + rows) % rows;
+    const next = items.find(i => i.col === col && i.row === row);
+    if (!next) return;
+    setRoving(next);
+    next.el.focus({ preventScroll: true });
+    centreOn(next);
+  });
+
+  // Tab into the grid lands on whichever tile held the tab stop, which a drag
+  // may since have carried off screen, and focusing it scrolls the clipped
+  // wrapper. Undo that, and hand focus to the tile nearest the centre,
+  // centred. Keyboard focus only: a click focuses its tile too, and must not
+  // move the canvas.
+  gridContainer.addEventListener('focusin', (e) => {
+    if (gridWrapper) gridWrapper.scrollLeft = gridWrapper.scrollTop = 0;
+    viewAllSection.scrollLeft = viewAllSection.scrollTop = 0;
+    if (gridContainer.contains(e.relatedTarget) || !e.target.matches(':focus-visible')) return;
+    const centre = nearestCentreItem();
+    if (!centre) return;
+    setRoving(centre);
+    if (centre.el !== e.target) centre.el.focus({ preventScroll: true });
+    centreOn(centre);
+  });
 
   // A tile's home slot on the unwrapped canvas. Clearing the cached wrap
   // forces the next updatePositions() to write it.

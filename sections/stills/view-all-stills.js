@@ -227,6 +227,10 @@ export function initViewAllStills(lenis) {
 
         const item = document.createElement('div');
         item.className = 'moodboard-item';
+        // Keyboard: one tile at a time takes the tab stop (see Keyboard below)
+        item.setAttribute('role', 'button');
+        item.setAttribute('aria-label', `Open ${still.alt || 'still'}`);
+        item.tabIndex = -1;
 
         // The frame carries the id the stills viewer opens it by
         const frame = document.createElement('div');
@@ -253,6 +257,8 @@ export function initViewAllStills(lenis) {
         items.push({
           el: item,
           frame,
+          col: c,
+          row: r,
           x: c * colWidth,
           y: r * rowHeight,
           wrappedX: NaN,
@@ -396,6 +402,8 @@ export function initViewAllStills(lenis) {
       }
 
       const filtersArray = Array.from(activeFilters);
+      // The focused tile is about to wipe out; focus moves to the new set
+      const hadFocus = moodboard.contains(document.activeElement);
 
       // Interruptible, like Works View All: a click mid-transition takes over
       // from wherever the grid is. The current set (perhaps still revealing)
@@ -423,6 +431,8 @@ export function initViewAllStills(lenis) {
       // Build new grid immediately to overlap the animation
       buildGrid(filtersArray);
       updatePositions(); // Apply current wrap math to new items
+      setRoving(nearestCentreItem());
+      if (hadFocus && rovingItem) rovingItem.el.focus({ preventScroll: true });
 
       // Fresh tiles start fully visible, so off-screen ones need nothing
       const newShown = items.filter(isOnScreen);
@@ -450,11 +460,86 @@ export function initViewAllStills(lenis) {
     velocityY = 0;
   });
 
+  const openFrame = (frame) => openStill(frame, { ids: currentData.map(still => still.id), scope: moodboard });
+
   moodboard.addEventListener('click', (e) => {
     if (Math.abs(targetPanX - dragStartPanX) > 5 || Math.abs(targetPanY - dragStartPanY) > 5) return;
 
     const frame = e.target.closest('.moodboard-frame');
-    if (frame) openStill(frame, { ids: currentData.map(still => still.id), scope: moodboard });
+    if (frame) openFrame(frame);
+  });
+
+  // ── Keyboard ──
+  // One tab stop on the board (roving tabindex): the tile nearest the screen
+  // centre. Arrows step to the neighbouring tile, wrapping like the canvas,
+  // and the pan glides to centre it (any coast is dropped); Enter or Space
+  // opens it. Focus shows the hover lift plus a red ring (view-all-stills.css).
+  let rovingItem = null;
+  function setRoving(item) {
+    if (rovingItem && rovingItem !== item) rovingItem.el.tabIndex = -1;
+    rovingItem = item;
+    if (item) item.el.tabIndex = 0;
+  }
+
+  // Reads the wrap cache, so call after updatePositions()
+  function nearestCentreItem() {
+    let best = null;
+    let bestDist = Infinity;
+    for (const item of items) {
+      const dist = Math.hypot(
+        panX + item.wrappedX + baseWidth / 2 - window.innerWidth / 2,
+        panY + item.wrappedY + baseHeight / 2 - window.innerHeight / 2,
+      );
+      if (dist < bestDist) { best = item; bestDist = dist; }
+    }
+    return best;
+  }
+
+  const KEY_STEPS = { ArrowLeft: [-1, 0], ArrowRight: [1, 0], ArrowUp: [0, -1], ArrowDown: [0, 1] };
+
+  moodboard.addEventListener('keydown', (e) => {
+    const item = items.find(i => i.el === e.target);
+    if (!item) return;
+    if (e.key === 'Enter' || e.key === ' ') {
+      e.preventDefault();
+      openFrame(item.frame);
+      return;
+    }
+    const step = KEY_STEPS[e.key];
+    if (!step) return;
+    e.preventDefault();
+    const col = (item.col + step[0] + cols) % cols;
+    const row = (item.row + step[1] + rows) % rows;
+    const next = items.find(i => i.col === col && i.row === row);
+    if (!next) return;
+    setRoving(next);
+    next.el.focus({ preventScroll: true });
+    centreOn(next);
+  });
+
+  // From the tile's on-screen spot now, so a pan still gliding (or coasting)
+  // is overtaken
+  function centreOn(item) {
+    velocityX = velocityY = 0;
+    targetPanX = window.innerWidth / 2 - item.wrappedX - baseWidth / 2;
+    targetPanY = window.innerHeight / 2 - item.wrappedY - baseHeight / 2;
+  }
+
+  // Tab onto the board lands on whichever tile held the tab stop, which a
+  // drag may since have carried off screen, and focusing it scrolls the
+  // clipped container. Undo that, and hand focus to the tile nearest the
+  // centre, centred. Keyboard focus only: a click focuses its tile too, and
+  // must not move the board.
+  moodboard.addEventListener('focusin', (e) => {
+    const container = moodboard.parentElement;
+    container.scrollLeft = container.scrollTop = 0;
+    overlay.scrollLeft = overlay.scrollTop = 0;
+    if (moodboard.contains(e.relatedTarget) || !e.target.matches(':focus-visible')) return;
+    const centre = nearestCentreItem();
+    if (!centre) return;
+    setRoving(centre);
+    if (centre.el !== e.target) centre.el.focus({ preventScroll: true });
+    centreOn(centre);
   });
 
   window.addEventListener('pointermove', (e) => {
@@ -538,6 +623,7 @@ export function initViewAllStills(lenis) {
 
     overlay.classList.add('active');
     updatePositions();
+    setRoving(nearestCentreItem());
 
     // Only the visible tiles get the entrance; the rest are simply in place
     const shown = items.filter(isOnScreen);
