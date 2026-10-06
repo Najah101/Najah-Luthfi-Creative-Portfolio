@@ -75,8 +75,8 @@
   font-family: var(--font-mono);
   font-size: var(--text-label);
   text-transform: uppercase;
-  letter-spacing: 0.05em;
-  color: var(--color-alabaster-grey);
+  letter-spacing: var(--tracking-label);
+  color: var(--text-secondary);
   pointer-events: none;
 }
 
