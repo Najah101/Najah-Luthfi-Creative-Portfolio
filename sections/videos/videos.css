@@ -89,7 +89,14 @@
   pointer-events: none;
 }
 
-/* .is-hovered: a side carousel tile under its arrow zone (videos.js) */
+/* .is-hovered: a side carousel tile under its arrow zone (videos.js), hovered
+   or keyboard-focused. A focused centre tile shows the same hairline as its
+   focus ring. */
+.video-item:focus-visible {
+  outline: none;
+}
+
+.video-item:focus-visible::after,
 .video-item:hover::after,
 .video-item.is-hovered::after,
 .grid-item:hover::after {
@@ -111,6 +118,11 @@
   /* width and left are calculated dynamically in JS to match adjacent video frames exactly */
   height: 100%;
   z-index: 10;
+}
+
+/* A focused zone lights the tile under it instead (videos.js) */
+.nav-zone:focus-visible {
+  outline: none;
 }
 
 /* .magnetic-arrow logic was removed in favor of the global custom cursor */
