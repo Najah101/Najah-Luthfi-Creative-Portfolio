@@ -163,6 +163,7 @@ export function initVideos(lenis) {
         if (blurElement) track.style.filter = 'none';
         isAnimating = false;
         syncZoneHover();
+        syncFocusable();
       }
     });
   }
@@ -179,19 +180,52 @@ export function initVideos(lenis) {
     const lit = !isAnimating && hoveredOffset ? track.children[center + hoveredOffset] : null;
     for (const item of track.children) item.classList.toggle('is-hovered', item === lit);
   }
-  [[leftZone, -1], [rightZone, 1]].forEach(([zone, offset]) => {
+  [[leftZone, -1, 'Previous video'], [rightZone, 1, 'Next video']].forEach(([zone, offset, label]) => {
     zone.addEventListener('pointerenter', () => { hoveredOffset = offset; syncZoneHover(); });
     zone.addEventListener('pointerleave', () => { hoveredOffset = 0; syncZoneHover(); });
+    // Keyboard: the zone is a button, and focusing it lights its tile the
+    // way hovering does, so the focus ring is the same red hairline.
+    Object.assign(zone, { tabIndex: 0 });
+    zone.setAttribute('role', 'button');
+    zone.setAttribute('aria-label', label);
+    zone.addEventListener('focus', () => { hoveredOffset = offset; syncZoneHover(); });
+    zone.addEventListener('blur', () => { hoveredOffset = 0; syncZoneHover(); });
+    zone.addEventListener('keydown', (e) => {
+      if (e.key !== 'Enter' && e.key !== ' ') return;
+      e.preventDefault();
+      zone.click();
+    });
   });
+
+  function openCentre(item) {
+    if (Array.from(track.children).indexOf(item) !== center) return;
+    window.dispatchEvent(new CustomEvent('open-video-detail', { detail: { item } }));
+  }
+
+  // Only the centre tile opens, so it's the only one Tab reaches. Re-run
+  // after every slide (which reorders the track); if the focused tile slid
+  // out of the centre, focus follows the one that landed.
+  function syncFocusable() {
+    const hadFocus = track.contains(document.activeElement);
+    Array.from(track.children).forEach((item, i) => { item.tabIndex = i === center ? 0 : -1; });
+    if (hadFocus) track.children[center].focus({ preventScroll: true });
+  }
+  Array.from(track.children).forEach((item) => {
+    item.setAttribute('role', 'button');
+    item.setAttribute('aria-label', `Open ${item.dataset.title}`);
+  });
+  syncFocusable();
 
   track.addEventListener('click', (e) => {
     const item = e.target.closest('.video-item');
+    if (item) openCentre(item);
+  });
+  track.addEventListener('keydown', (e) => {
+    if (e.key !== 'Enter' && e.key !== ' ') return;
+    const item = e.target.closest('.video-item');
     if (!item) return;
-    
-    const items = Array.from(track.children);
-    if (items.indexOf(item) === center) {
-      window.dispatchEvent(new CustomEvent('open-video-detail', { detail: { item } }));
-    }
+    e.preventDefault();
+    openCentre(item);
   });
 
   // 1. Staggered Entrance Animation
