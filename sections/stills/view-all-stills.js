@@ -4,6 +4,7 @@ import { stills, stillUrl } from '../../shared/content/stills.js';
 import { openStill } from './still-viewer.js';
 import { resetCursorHover } from '../../shared/cursor/cursor.js';
 import { decoratePill } from '../../shared/components/filter-pill.js';
+import { createEmptyNote } from '../../shared/components/empty-note.js';
 
 // --- Background Grid Shader ---
 // Created on first open: a WebGL context at page load costs GPU memory for an
@@ -159,6 +160,14 @@ export function initViewAllStills(lenis) {
   // --- Infinite Moodboard Logic ---
   const moodboard = overlay.querySelector('.stills-moodboard-canvas');
 
+  // A filter with no stills shows this, not every still. Its action is the
+  // All pill, so the pills' own logic does the reset.
+  const emptyNote = createEmptyNote(overlay, {
+    text: 'No frames match',
+    action: 'Show all',
+    onAction: () => overlay.querySelector('.filter-pill[data-filter="all"]')?.click(),
+  });
+
   // Copy: the shuffle below is in place and must not reorder the shared array.
   const stillsData = [...stills];
 
@@ -202,9 +211,13 @@ export function initViewAllStills(lenis) {
       return item.categories.some(cat => activeFiltersArray.includes(cat));
     });
 
-    // Fallback to all if somehow empty
-    const dataToUse = filteredData.length > 0 ? filteredData : stillsData;
+    const dataToUse = filteredData;
     currentData = dataToUse;
+    if (!dataToUse.length) {
+      emptyNote.show();
+      return;
+    }
+    emptyNote.hide();
 
     const fragment = document.createDocumentFragment();
     let index = 0;

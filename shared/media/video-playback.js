@@ -181,11 +181,23 @@ document.addEventListener('emptied', (e) => {
   if (e.target.dataset?.previewSrc) e.target.parentElement.classList.remove('is-playing');
 }, true);
 
+// A full cut that fails to load (missing file, R2 unreachable) leaves the
+// poster up, which reads as a frozen video; `.is-failed` lets the detail
+// view say so (detail-overlay.css). A failed preview just stays on its
+// poster, which is the tile's resting look anyway.
+document.addEventListener('error', (e) => {
+  const video = e.target;
+  if (!(video instanceof HTMLVideoElement) || !isFull(video)) return;
+  video.controls = false;
+  video.parentElement.classList.add('is-failed');
+}, true);
+
 // Detail overlay, as the flight starts: switch to the full cut. The poster
 // covers the frame while it buffers, so the source changes before the flight
 // lands rather than after.
 export function loadFullCut(video) {
   cancelUnload(video);
+  video.parentElement.classList.remove('is-failed');
   video.dataset.playback = 'full';
   video.pause();
   video.loop = false;
@@ -195,6 +207,7 @@ export function loadFullCut(video) {
 // Detail overlay, once landed: sound on. The click that opened it counts as
 // the user gesture; if the browser still refuses, play muted with controls up.
 export function playFullCut(video) {
+  if (video.error) return; // Already failed: no controls over a dead file
   video.controls = true;
   video.muted = false;
   video.play().catch(() => playMuted(video));
@@ -203,6 +216,7 @@ export function playFullCut(video) {
 // Detail overlay, once the element is back in its tile.
 export function returnToPreview(video) {
   video.controls = false;
+  video.parentElement.classList.remove('is-failed');
   video.loop = true;
   delete video.dataset.playback;
   if (video.dataset.previewSrc !== video.dataset.fullSrc) unload(video);

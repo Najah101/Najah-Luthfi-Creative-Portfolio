@@ -77,6 +77,26 @@
   transition: visibility 0s linear 0.25s;
 }
 
+/* The full cut failed to load (video-playback.js): a slate tag on the
+   poster's lower-left corner, so a dead file never reads as a frozen video.
+   The Instagram row beside it is the way to still watch it. */
+.detail-video-container .project-media.is-failed::after {
+  content: 'Signal lost';
+  grid-area: 1 / 1;
+  align-self: end;
+  justify-self: start;
+  margin: var(--space-sm);
+  padding: 4px 8px;
+  border-left: 2px solid var(--color-accent);
+  background: color-mix(in srgb, var(--color-cod-gray) 80%, transparent);
+  color: var(--text-primary);
+  font-family: var(--font-mono);
+  font-size: var(--text-label);
+  text-transform: uppercase;
+  letter-spacing: var(--tracking-label);
+  z-index: 1;
+}
+
 /* A paged-in project's media fills the same frame, over the one sliding out */
 .detail-video-container > .detail-paged-media {
   position: absolute;

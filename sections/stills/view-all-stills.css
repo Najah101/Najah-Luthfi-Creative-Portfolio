@@ -65,7 +65,14 @@
   pointer-events: auto;
 }
 
-/* Same mono label as Works' hint, in dark ink for the light drafting grid */
+/* Empty filter note (shared/components/empty-note.css): it sits mid-screen
+   on the bare light grid, away from the darkened edges, so dark ink */
+#view-all-stills .empty-note,
+#view-all-stills .empty-note-action {
+  color: var(--text-on-light);
+}
+
+/* Same mono label and colour as Works' hint; the edge darkening keeps it legible over the light grid (Najah) */
 .view-all-stills-drag-hint {
   position: absolute;
   left: 2vw;

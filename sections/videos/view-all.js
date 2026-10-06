@@ -3,6 +3,7 @@ import { projects, projectDetailData } from '../../shared/content/projects.js';
 import { createProjectMedia, observeProjectVideos, releaseProjectVideos, bindHoverPreview } from '../../shared/media/video-playback.js';
 import { resetCursorHover } from '../../shared/cursor/cursor.js';
 import { decoratePill } from '../../shared/components/filter-pill.js';
+import { createEmptyNote } from '../../shared/components/empty-note.js';
 
 // Grid tiles are cloned from these templates on every rebuild, so media
 // flags must be attributes: cloneNode copies attributes, not properties
@@ -149,8 +150,12 @@ export function initViewAll(lenis) {
       return parseInt(a.getAttribute('data-original-index'), 10) - parseInt(b.getAttribute('data-original-index'), 10);
     });
 
-    // Fallback if empty
-    if (filteredData.length === 0) filteredData = allTemplates;
+    if (filteredData.length === 0) {
+      shownIds = [];
+      emptyNote.show();
+      return;
+    }
+    emptyNote.hide();
     // What the detail view's arrows page through: this filter and sort
     shownIds = filteredData.map(template => template.dataset.projectId);
 
@@ -354,6 +359,18 @@ export function initViewAll(lenis) {
   const clearBtn = viewAllSection.querySelector('.filter-clear');
   const clearCountSpan = clearBtn ? clearBtn.querySelector('.clear-count') : null;
 
+  // A category + aspect mix with no videos shows this, not every video. Its
+  // action is a copy of the header's CLEAR ALL (n), count kept in step by
+  // updateClearButton(). Only used once the grid is built, on first open.
+  const noteClear = clearBtn.cloneNode(true);
+  noteClear.classList.add('is-visible');
+  const noteClearCount = noteClear.querySelector('.clear-count');
+  const emptyNote = createEmptyNote(viewAllSection, {
+    text: 'No takes match',
+    action: noteClear,
+    onAction: () => resetControls(),
+  });
+
   function hasActiveState() {
     return activeFilters.size > 0 || activeAspect !== 'default' || sortState.key !== 'none';
   }
@@ -370,6 +387,7 @@ export function initViewAll(lenis) {
     const count = getActiveCount();
     if (count > 0) {
       if (clearCountSpan) clearCountSpan.textContent = `(${count})`;
+      if (noteClearCount) noteClearCount.textContent = `(${count})`;
       clearBtn.classList.add('is-visible');
     } else {
       clearBtn.classList.remove('is-visible');
