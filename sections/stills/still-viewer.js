@@ -2,6 +2,7 @@ import gsap from 'gsap';
 import { stills, stillUrl } from '../../shared/content/stills.js';
 import { resetCursorHover } from '../../shared/cursor/cursor.js';
 import { createViewerNav } from '../../shared/components/viewer-nav.js';
+import { createDialogFocus } from '../../shared/components/dialog-focus.js';
 
 // Stills viewer: stills have no details to show, so they don't use the video
 // detail overlay. A tile shows a crop of its photo (object-fit: cover); the
@@ -88,9 +89,6 @@ function preload(url) {
 function createStillViewer() {
   const root = document.createElement('div');
   root.className = 'still-viewer';
-  root.setAttribute('role', 'dialog');
-  root.setAttribute('aria-modal', 'true');
-  root.setAttribute('aria-label', 'Still');
   const layerMarkup = `
       <div class="still-viewer-photo">
         <img class="still-viewer-img is-base" alt="" draggable="false" />
@@ -126,6 +124,7 @@ function createStillViewer() {
   const nav = createViewerNav(root, { noun: 'still', blurId: 'still-viewer-motion-blur' });
   // Fade in and out together with the close X
   const controls = [closeBtn, ...nav.controls];
+  const dialog = createDialogFocus(root, { label: 'Still', initial: () => closeBtn });
 
   // Each layer holds two stacked images: the file it opened with, and the lg
   // file that fades in over it once it has landed and decoded
@@ -148,7 +147,6 @@ function createStillViewer() {
   let T = null;
   let start = null; // photo box that covers T
   let fromMoodboard = false;
-  let returnFocus = null;
   const flight = { p: 0 };
   let flightTween = null;
 
@@ -300,7 +298,6 @@ function createStillViewer() {
 
     layoutFinal(cur);
     measureTile();
-    returnFocus = document.activeElement;
 
     root.classList.add('is-open');
     window.dispatchEvent(new CustomEvent('detailStateChange', { detail: { isOpen: true, id: 'still' } }));
@@ -329,7 +326,7 @@ function createStillViewer() {
       gsap.fromTo(marks, { opacity: 0 }, { opacity: 1, duration: 0.25, ease: 'power1.out', delay: 0.15 });
       gsap.fromTo(controls, { opacity: 0 }, { opacity: 1, duration: 0.35, ease: 'power2.out', delay: 0.6, stagger: 0.05 });
     }
-    closeBtn.focus({ preventScroll: true });
+    dialog.open();
   }
 
   async function go(dir) {
@@ -427,7 +424,7 @@ function createStillViewer() {
     if (!tileEl) return;
     resetCursorHover();
     window.dispatchEvent(new CustomEvent('detailStateChange', { detail: { isOpen: false, id: 'still' } }));
-    if (returnFocus && document.contains(returnFocus)) returnFocus.focus({ preventScroll: true });
+    dialog.close();
 
     // Land any slide and drop any pending one, so close starts from a still photo
     navToken++;

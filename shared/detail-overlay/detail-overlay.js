@@ -4,6 +4,7 @@ import { projects, projectDetailData } from '../content/projects.js';
 import { createProjectMedia, loadFullCut, playFullCut, returnToPreview, releaseProjectVideos } from '../media/video-playback.js';
 import { resetCursorHover } from '../cursor/cursor.js';
 import { createViewerNav } from '../components/viewer-nav.js';
+import { createDialogFocus } from '../components/dialog-focus.js';
 
 gsap.registerPlugin(Flip);
 
@@ -44,6 +45,12 @@ export function initDetailOverlay() {
   if (!detailOverlay || !detailVideoContainer) return;
 
   const nav = createViewerNav(detailOverlay, { noun: 'video', blurId: 'detail-motion-blur' });
+  // Named by the project's title; focus lands on the close X
+  detailTitle.id ||= 'detail-title';
+  const dialog = createDialogFocus(detailOverlay, {
+    labelledBy: detailTitle,
+    initial: () => detailOverlay.querySelector('.detail-close'),
+  });
   // The info column's parts swap together when paging
   const infoParts = [detailTitle, detailMeta, detailDescription].filter(Boolean);
 
@@ -147,6 +154,7 @@ export function initDetailOverlay() {
     const state = Flip.getState(media);
     detailVideoContainer.appendChild(media);
     detailOverlay.classList.add('is-active');
+    dialog.open();
     window.dispatchEvent(new CustomEvent('detailStateChange', { detail: { isOpen: true, id: 'video' } }));
 
     hasLanded = false;
@@ -308,6 +316,7 @@ export function initDetailOverlay() {
     detailVideoContainer.style.height = rect.height + 'px';
 
     detailOverlay.classList.remove('is-active');
+    dialog.close();
     // The X fades out under a still pointer (LEARNED: clear cursor on close)
     resetCursorHover();
     window.dispatchEvent(new CustomEvent('detailStateChange', { detail: { isOpen: false, id: 'video' } }));
