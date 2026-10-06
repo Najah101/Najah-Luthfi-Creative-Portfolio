@@ -65,6 +65,9 @@ export function initStills() {
   let moveTimeout = null;
   let isDragging = false;
 
+  // Driven by hand on purpose (Najah), not through data-cursor: the label
+  // flips to DRAG while the pointer moves so visitors discover the row
+  // drags, then settles back to VIEW once it stops.
   wrapperContainer.addEventListener('mouseenter', () => {
     isHovering = true;
     if (cursor) {

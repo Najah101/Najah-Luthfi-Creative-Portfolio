@@ -113,7 +113,7 @@ Najah-Luthfi-Creative-Portfolio/
 
 ## Design System
 
-Defined in [`tokens.css`](file:///c:/Coding/Najah Luthfi Creative Portfolio/shared/styles/tokens.css) and enforced across all sections:
+Defined in [`design-tokens.css`](design-tokens.css) and enforced across all sections:
 
 ### Color Palette
 
@@ -122,7 +122,7 @@ Defined in [`tokens.css`](file:///c:/Coding/Najah Luthfi Creative Portfolio/shar
 | **Cod Gray** | `#141414` | Primary background, deep blacks |
 | **Dust Grey** | `#CED0CE` | Secondary text, muted UI |
 | **Alabaster Grey** | `#E6E8E6` | Light backgrounds (contact runway), primary text on dark |
-| **Tomato Jam** | `#BB342F` | **Main accent** — nav hover, underlines, accent curve, submit wipe |
+| **Brown Red** | `#A32D29` | **Main accent** — nav hover, underlines, accent curve, submit wipe |
 | **Bright Gold** | `#FBDE23` | Highlight accent (sparingly used) |
 
 ### Typography
@@ -165,12 +165,12 @@ The most complex single section — a **horizontal pin-scroll runway** that tran
 - **Kinetic Typography**: Four editorial "beats" of Libre Baskerville display text at dramatic scale, with alternating top/bottom positioning and 75% overlap (calculated dynamically via `offsetWidth` after `document.fonts.ready`)
 - **Mask Reveals**: Each text block wrapped in `.mask-box` with `overflow: hidden` + `translateY(125%)`, animated once on scroll entry. Extra padding for descenders ('j', 'p')
 - **Scroll-Interactive Underlines**: Red `scaleX()` trim-lines on specific words ("small,", "BIG", "talk to me") triggered when the word's bounding rect fully enters the viewport
-- **Dynamic Accent Curve**: A scroll-scrubbed cubic Bézier SVG path in Tomato Jam that weaves through the empty spaces between text beats with real-time `strokeDashoffset` trim animation, drawing tip pinned at 75% screen width
+- **Dynamic Accent Curve**: A scroll-scrubbed cubic Bézier SVG path in Brown Red that weaves through the empty spaces between text beats with real-time `strokeDashoffset` trim animation, drawing tip pinned at 75% screen width
 - **Mad Libs Form**: 50/50 split layout — 2×2 contact link grid (left) + inline typographic form with `ch`-unit-sized `<input>` fields (right). on success the sentence swaps in place to the confirmation, with a Send Another button
 
 ### 5. Navigation — [`nav.js`](file:///c:/Coding/Najah Luthfi Creative Portfolio/shared/nav/nav.js)
 
-Full-width bar with CSS Grid (`1fr auto 1fr`). Logo morphs into an animated Tomato Jam close button (`.is-close-btn`) when any overlay is open. Frosted glass gradient via `mask-image: linear-gradient`.
+Full-width bar with CSS Grid (`1fr auto 1fr`). Logo morphs into an animated Brown Red close button (`.is-close-btn`) when any overlay is open. Frosted glass gradient via `mask-image: linear-gradient`.
 
 ### 6. Custom Cursor — [`cursor.js`](file:///c:/Coding/Najah Luthfi Creative Portfolio/shared/cursor/cursor.js)
 
