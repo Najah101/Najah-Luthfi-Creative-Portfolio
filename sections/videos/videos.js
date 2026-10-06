@@ -245,9 +245,18 @@ export function initVideos(lenis) {
   });
 
   // 2. Keyboard Navigation
+  // Not under a View All: the section still counts as on screen behind the
+  // fixed overlay, and All Works' own arrows move its grid. A key another
+  // control already used (preventDefault) is left alone too.
+  const openViewAlls = new Set();
+  window.addEventListener('viewAllStateChange', (e) => {
+    if (e.detail.isOpen) openViewAlls.add(e.detail.id);
+    else openViewAlls.delete(e.detail.id);
+  });
   window.addEventListener('keydown', (e) => {
+    if (e.defaultPrevented || openViewAlls.size) return;
     if (e.target.tagName === 'INPUT' || e.target.tagName === 'TEXTAREA') return;
-    
+
     const rect = section.getBoundingClientRect();
     const isVisible = rect.top < window.innerHeight && rect.bottom > 0;
     
