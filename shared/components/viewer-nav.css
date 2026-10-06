@@ -52,8 +52,15 @@
 .viewer-arrow.is-prev:hover { translate: -4px 0; }
 .viewer-arrow.is-next:hover { translate: 4px 0; }
 
-.viewer-arrow:hover path {
+.viewer-arrow:hover path,
+.viewer-arrow:focus-visible path {
   animation: viewer-arrow-redraw 0.5s cubic-bezier(0.65, 0, 0.35, 1);
+}
+
+/* Keyboard focus: the close X's hairline ring (close-x.css), on the 48px hit area */
+.viewer-arrow:focus-visible {
+  outline: 1px solid var(--color-accent);
+  outline-offset: -4px;
 }
 
 @keyframes viewer-arrow-redraw {
@@ -105,5 +112,6 @@
 
 @media (prefers-reduced-motion: reduce) {
   .viewer-arrow { transition: none; }
-  .viewer-arrow:hover path { animation: none; }
+  .viewer-arrow:hover path,
+  .viewer-arrow:focus-visible path { animation: none; }
 }

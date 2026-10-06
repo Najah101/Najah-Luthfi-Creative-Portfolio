@@ -4,6 +4,7 @@ import { createProjectMedia, observeProjectVideos, releaseProjectVideos, bindHov
 import { resetCursorHover } from '../../shared/cursor/cursor.js';
 import { decoratePill } from '../../shared/components/filter-pill.js';
 import { createEmptyNote } from '../../shared/components/empty-note.js';
+import { createDialogFocus } from '../../shared/components/dialog-focus.js';
 
 // Grid tiles are cloned from these templates on every rebuild, so media
 // flags must be attributes: cloneNode copies attributes, not properties
@@ -213,6 +214,10 @@ export function initViewAll(lenis) {
 
   // ── Open / Close ─────────────────────────────────────────────────
   let isOpen = false;
+  const dialog = createDialogFocus(viewAllSection, {
+    label: 'All works',
+    initial: () => viewAllSection.querySelector('.view-all-close'),
+  });
 
   function openViewAll(e) {
     if (e) e.preventDefault();
@@ -220,6 +225,7 @@ export function initViewAll(lenis) {
     ensureGrid();
     isOpen = true;
     viewAllSection.classList.add('is-open');
+    dialog.open();
 
     document.body.style.overflow = 'hidden';
     if (lenis) lenis.stop();
@@ -268,6 +274,7 @@ export function initViewAll(lenis) {
     isPanActive = false;
     isDragging = false;
     isOpen = false;
+    dialog.close();
 
     // LEARNED: clear cursor state on every overlay close
     resetCursorHover();

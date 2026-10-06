@@ -5,6 +5,7 @@ import { openStill } from './still-viewer.js';
 import { resetCursorHover } from '../../shared/cursor/cursor.js';
 import { decoratePill } from '../../shared/components/filter-pill.js';
 import { createEmptyNote } from '../../shared/components/empty-note.js';
+import { createDialogFocus } from '../../shared/components/dialog-focus.js';
 
 // --- Background Grid Shader ---
 // Created on first open: a WebGL context at page load costs GPU memory for an
@@ -609,6 +610,11 @@ export function initViewAllStills(lenis) {
   });
 
   // --- Open / Close Logic ---
+  const dialog = createDialogFocus(overlay, {
+    label: 'All stills',
+    initial: () => overlay.querySelector('.view-all-stills-close'),
+  });
+
   function openViewAllStills(e) {
     if (e) e.preventDefault();
     if (isActive) return;
@@ -622,6 +628,7 @@ export function initViewAllStills(lenis) {
     window.dispatchEvent(new CustomEvent('viewAllStateChange', { detail: { isOpen: true, id: 'stills' } }));
 
     overlay.classList.add('active');
+    dialog.open();
     updatePositions();
     setRoving(nearestCentreItem());
 
@@ -663,6 +670,7 @@ export function initViewAllStills(lenis) {
   window.closeViewAllStills = function() {
     if (!isActive) return;
     isDragging = false;
+    dialog.close();
     // The overlay wipes away under a still pointer, so no mouseout clears the label
     resetCursorHover();
 
