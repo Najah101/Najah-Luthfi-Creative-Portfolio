@@ -3,7 +3,7 @@ import { Flip } from 'gsap/Flip';
 import { projects, projectDetailData } from '../content/projects.js';
 import { createProjectMedia, loadFullCut, playFullCut, returnToPreview, releaseProjectVideos } from '../media/video-playback.js';
 import { resetCursorHover } from '../cursor/cursor.js';
-import { createViewerNav } from '../components/viewer-nav.js';
+import { createViewerNav, nearestVisible } from '../components/viewer-nav.js';
 import { createDialogFocus } from '../components/dialog-focus.js';
 
 gsap.registerPlugin(Flip);
@@ -277,18 +277,7 @@ export function initDetailOverlay() {
     if (!current.fresh) return activeGridItem;
     const scope = activeGridItem.parentElement;
     if (!scope || !document.contains(scope)) return null;
-    const id = ids[idx];
-    const cx = window.innerWidth / 2;
-    const cy = window.innerHeight / 2;
-    let best = null;
-    let bestDist = Infinity;
-    for (const el of scope.querySelectorAll(`[data-project-id="${CSS.escape(id)}"]`)) {
-      const r = el.getBoundingClientRect();
-      if (!r.width || r.right <= 0 || r.left >= window.innerWidth || r.bottom <= 0 || r.top >= window.innerHeight) continue;
-      const dist = Math.hypot(r.left + r.width / 2 - cx, r.top + r.height / 2 - cy);
-      if (dist < bestDist) { best = el; bestDist = dist; }
-    }
-    return best;
+    return nearestVisible(scope.querySelectorAll(`[data-project-id="${CSS.escape(ids[idx])}"]`));
   }
 
   function finishClose() {

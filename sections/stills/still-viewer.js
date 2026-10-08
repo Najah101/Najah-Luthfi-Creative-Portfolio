@@ -1,7 +1,7 @@
 import gsap from 'gsap';
 import { stills, stillUrl } from '../../shared/content/stills.js';
 import { resetCursorHover } from '../../shared/cursor/cursor.js';
-import { createViewerNav } from '../../shared/components/viewer-nav.js';
+import { createViewerNav, nearestVisible } from '../../shared/components/viewer-nav.js';
 import { createDialogFocus } from '../../shared/components/dialog-focus.js';
 
 // Stills viewer: stills have no details to show, so they don't use the video
@@ -392,17 +392,7 @@ function createStillViewer() {
     const id = ids[idx];
     if (tileEl && tileEl.dataset.stillId === id && document.contains(tileEl)) return tileEl;
     if (!scope) return null;
-    const cx = window.innerWidth / 2;
-    const cy = window.innerHeight / 2;
-    let best = null;
-    let bestDist = Infinity;
-    for (const el of scope.querySelectorAll(`[data-still-id="${CSS.escape(id)}"]`)) {
-      const r = el.getBoundingClientRect();
-      if (!r.width || r.right <= 0 || r.left >= window.innerWidth || r.bottom <= 0 || r.top >= window.innerHeight) continue;
-      const dist = Math.hypot(r.left + r.width / 2 - cx, r.top + r.height / 2 - cy);
-      if (dist < bestDist) { best = el; bestDist = dist; }
-    }
-    return best;
+    return nearestVisible(scope.querySelectorAll(`[data-still-id="${CSS.escape(id)}"]`));
   }
 
   function finishClose() {

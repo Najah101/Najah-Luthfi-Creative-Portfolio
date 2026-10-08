@@ -21,6 +21,22 @@ const ARROW = (d) => `
     <path d="${d}" />
   </svg>`;
 
+// Where a viewer closes to after paging: of `els` (every copy of the current
+// page's tile), the one on screen nearest the screen centre, or null.
+export function nearestVisible(els) {
+  const cx = window.innerWidth / 2;
+  const cy = window.innerHeight / 2;
+  let best = null;
+  let bestDist = Infinity;
+  for (const el of els) {
+    const r = el.getBoundingClientRect();
+    if (!r.width || r.right <= 0 || r.left >= window.innerWidth || r.bottom <= 0 || r.top >= window.innerHeight) continue;
+    const dist = Math.hypot(r.left + r.width / 2 - cx, r.top + r.height / 2 - cy);
+    if (dist < bestDist) { best = el; bestDist = dist; }
+  }
+  return best;
+}
+
 // `noun` names the arrows for screen readers ("Previous still"); `blurId` is
 // the slide's SVG filter id, unique per viewer. Controls start transparent:
 // each viewer fades them in with its own entrance.
