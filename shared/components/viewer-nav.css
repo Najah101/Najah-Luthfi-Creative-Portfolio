@@ -30,7 +30,7 @@
   color: var(--color-alabaster-grey);
   cursor: pointer;
   opacity: 0;
-  transition: translate 0.35s cubic-bezier(0.25, 1, 0.5, 1);
+  transition: translate 0.35s var(--ease-out-quart);
 }
 
 .viewer-arrow.is-prev { left: calc(2vw + 24px); }
