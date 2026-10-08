@@ -151,7 +151,7 @@ Najah runs `/impeccable critique <target>` and `/impeccable audit <target>` on e
   - [x] P1 Keyboard: All Works tiles, stills row and All Stills tiles reachable and openable (roving focus, pan follows focus)
   - [x] P1 Overlay focus: All Works, All Stills and the video detail move focus in, keep the page behind `inert`, return focus on close; dialog roles. The still viewer is the model
   - [x] P1 Reduced motion: carousel slide and entrance, both View Alls (open, filter, close), stills row auto-scroll
-  - [ ] P2 `aria-pressed` on pills; sort and aspect toggles announce their state
+  - [x] P2 `aria-pressed` on pills; sort and aspect toggles announce their state
   - [x] P2 Carousel ←/→ ignored while a View All is open
   - [ ] P2 Shared wrapping-canvas helper for both View All pans; shared `findTile` for both viewers
   - [ ] P3 Polish: off-palette literals, easing tokens, raw spacing, stale comments, stills-row glow read
