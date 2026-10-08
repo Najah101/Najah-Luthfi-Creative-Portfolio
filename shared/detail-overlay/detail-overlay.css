@@ -191,6 +191,14 @@
   transition-delay: 0.3s;
 }
 
+/* Reduced motion: the info column fades without sliding in */
+@media (prefers-reduced-motion: reduce) {
+  .detail-info-container {
+    transform: none;
+    transition: opacity 0.4s ease;
+  }
+}
+
 /* Detail Typography */
 .detail-title {
   font-family: var(--font-display);

@@ -6,6 +6,8 @@ import { decoratePill } from '../../shared/components/filter-pill.js';
 import { createEmptyNote } from '../../shared/components/empty-note.js';
 import { createDialogFocus } from '../../shared/components/dialog-focus.js';
 
+const reduceMotion = window.matchMedia('(prefers-reduced-motion: reduce)');
+
 // Grid tiles are cloned from these templates on every rebuild, so media
 // flags must be attributes: cloneNode copies attributes, not properties
 // (a property-only `muted` would be lost on the clones).
@@ -240,6 +242,20 @@ export function initViewAll(lenis) {
     renderPan(); // Apply wrap instantly
     setRoving(nearestCentreItem());
 
+    // Reduced motion: the overlay fades in over the page, tiles already in place
+    if (reduceMotion.matches) {
+      gsap.killTweensOf(viewAllSection);
+      gsap.set(viewAllSection, { y: 0 });
+      gsap.set(items.map(item => item.el), { opacity: 1, scale: 1 });
+      gsap.fromTo(viewAllSection, { opacity: 0 }, {
+        opacity: 1,
+        duration: 0.3,
+        ease: 'power1.out',
+        onComplete: () => { isPanActive = true; }
+      });
+      return;
+    }
+
     // Wipe overlay up from bottom
     gsap.to(viewAllSection, {
       y: 0,
@@ -283,6 +299,21 @@ export function initViewAll(lenis) {
     if (lenis) lenis.start();
 
     window.dispatchEvent(new CustomEvent('viewAllStateChange', { detail: { isOpen: false, id: 'works' } }));
+
+    // Reduced motion: fades out, then parks off screen for the next open
+    if (reduceMotion.matches) {
+      gsap.to(viewAllSection, {
+        opacity: 0,
+        duration: 0.25,
+        ease: 'power1.in',
+        onComplete: () => {
+          if (isOpen) return;
+          gsap.set(viewAllSection, { y: '100%', opacity: 1 });
+          viewAllSection.classList.remove('is-open');
+        }
+      });
+      return;
+    }
 
     gsap.to(viewAllSection, {
       y: '100%',
@@ -343,13 +374,15 @@ export function initViewAll(lenis) {
     items.filter(item => !isOnScreen(item)).forEach(removeTile);
     oldItemsForPan.push(...oldShown); // Keep panning old items while animating
 
-    // 0.02 per tile keeps the old cadence of ~0.08s per visible row
+    // Reduced motion: the old set fades as one and the new one fades in, no
+    // scale and no cascade. Otherwise 0.02 per tile keeps the old cadence of
+    // ~0.08s per visible row.
+    const calm = reduceMotion.matches;
     gsap.to(sortedEls(oldShown), {
       opacity: 0,
-      scale: 0.8,
-      duration: 0.6,
-      stagger: 0.02,
-      ease: 'power3.inOut',
+      ...(calm
+        ? { duration: 0.2, ease: 'power1.in' }
+        : { scale: 0.8, duration: 0.6, stagger: 0.02, ease: 'power3.inOut' }),
       onComplete: () => {
         oldShown.forEach(removeTile);
         oldItemsForPan = oldItemsForPan.filter(item => !oldShown.includes(item));
@@ -363,14 +396,10 @@ export function initViewAll(lenis) {
 
     // Fresh clones start fully visible, so off-screen ones need nothing
     gsap.fromTo(sortedEls(items.filter(isOnScreen)),
-      { opacity: 0, scale: 0.8 },
-      {
-        opacity: 1, scale: 1,
-        duration: 0.8,
-        stagger: 0.02,
-        ease: 'power3.out',
-        delay: 0.3
-      }
+      { opacity: 0, scale: calm ? 1 : 0.8 },
+      calm
+        ? { opacity: 1, duration: 0.3, ease: 'power1.out', delay: 0.15 }
+        : { opacity: 1, scale: 1, duration: 0.8, stagger: 0.02, ease: 'power3.out', delay: 0.3 }
     );
   }
 
@@ -598,10 +627,12 @@ export function initViewAll(lenis) {
     return best;
   }
 
-  // From the tile's on-screen spot now, so a pan still gliding is overtaken
+  // From the tile's on-screen spot now, so a pan still gliding is overtaken.
+  // Reduced motion: the canvas jumps there instead of gliding.
   function centreOn(item) {
     targetPanX = window.innerWidth / 2 - item.wrappedX - itemWidth / 2;
     targetPanY = window.innerHeight / 2 - item.wrappedY - itemHeight / 2;
+    if (reduceMotion.matches) { panX = targetPanX; panY = targetPanY; }
   }
 
   const KEY_STEPS = { ArrowLeft: [-1, 0], ArrowRight: [1, 0], ArrowUp: [0, -1], ArrowDown: [0, 1] };

@@ -2,6 +2,8 @@ import gsap from 'gsap';
 import { stills, stillUrl } from '../../shared/content/stills.js';
 import { openStill } from './still-viewer.js';
 
+const reduceMotion = window.matchMedia('(prefers-reduced-motion: reduce)');
+
 export function initStills() {
   const stillsSection = document.querySelector('.stills-section');
   if (!stillsSection) return;
@@ -225,6 +227,8 @@ export function initStills() {
     const rowLeft = wrapperContainer.getBoundingClientRect().left;
     const offset = rowLeft + box.left + box.width / 2 - window.innerWidth / 2;
     targetVirtualScroll += gsap.utils.wrap(-W / 2, W / 2, offset - gsap.utils.wrap(0, W, targetVirtualScroll));
+    // Reduced motion: jump there instead of gliding
+    if (reduceMotion.matches) virtualScroll = previousVirtualScroll = targetVirtualScroll;
     const landed = gsap.utils.wrap(0, W, targetVirtualScroll);
     let best = items[k];
     let bestDist = Infinity;
@@ -347,7 +351,8 @@ export function initStills() {
 
     const dr = gsap.ticker.deltaRatio(60);
 
-    if (!isDragging && !hasFocus) {
+    // Reduced motion: no drift; the row moves only when dragged
+    if (!isDragging && !hasFocus && !reduceMotion.matches) {
       targetVirtualScroll += autoScrollSpeed * dr;
     }
 
@@ -357,7 +362,7 @@ export function initStills() {
     const velocity = (virtualScroll - previousVirtualScroll) / dr;
     previousVirtualScroll = virtualScroll;
 
-    renderBlur(Math.min(Math.abs(velocity) * 0.3, 15));
+    renderBlur(reduceMotion.matches ? 0 : Math.min(Math.abs(velocity) * 0.3, 15));
 
     const wrappedScroll = gsap.utils.wrap(0, originalWidth, virtualScroll);
     setRowX(-wrappedScroll);

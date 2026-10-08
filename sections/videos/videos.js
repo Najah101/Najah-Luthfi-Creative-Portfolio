@@ -6,6 +6,8 @@ import { createProjectMedia, observeProjectVideos, bindHoverPreview, stopPreview
 
 gsap.registerPlugin(ScrollTrigger);
 
+const reduceMotion = window.matchMedia('(prefers-reduced-motion: reduce)');
+
 function createCarouselItem(project) {
   const item = document.createElement('div');
   item.className = 'video-item';
@@ -136,6 +138,29 @@ export function initVideos(lenis) {
     // from under the pointer without a pointerout to stop its loop.
     track.querySelectorAll('video').forEach(stopPreview);
 
+    // The tiles shift one slot and the track snaps back under them, so every
+    // tile lands in an identical physical position
+    const land = () => {
+      if (direction === 'next') {
+        track.appendChild(track.firstElementChild);
+      } else {
+        track.prepend(track.lastElementChild);
+      }
+      gsap.set(track, { x: 0 });
+      isAnimating = false;
+      syncZoneHover();
+      syncFocusable();
+    };
+
+    // Reduced motion: no travel and no blur, a quick dip to the next cut
+    if (reduceMotion.matches) {
+      gsap.timeline()
+        .to(track, { opacity: 0, duration: 0.18, ease: 'power1.in' })
+        .call(land)
+        .to(track, { opacity: 1, duration: 0.26, ease: 'power1.out' });
+      return;
+    }
+
     if (blurElement) {
       track.style.filter = 'url(#motion-blur)';
       const proxy = { blur: 0 };
@@ -153,17 +178,8 @@ export function initVideos(lenis) {
       duration: 1,
       ease: "expo.inOut", // Increased animation curve as requested
       onComplete: () => {
-        if (direction === 'next') {
-          track.appendChild(track.firstElementChild);
-        } else {
-          track.prepend(track.lastElementChild);
-        }
-        
-        gsap.set(track, { x: 0 });
         if (blurElement) track.style.filter = 'none';
-        isAnimating = false;
-        syncZoneHover();
-        syncFocusable();
+        land();
       }
     });
   }
@@ -229,19 +245,19 @@ export function initVideos(lenis) {
   });
 
   // 1. Staggered Entrance Animation
+  // Reduced motion: the tiles only fade up, together
   const items = track.querySelectorAll('.video-item');
+  const calm = reduceMotion.matches;
   gsap.from(items, {
     scrollTrigger: {
       trigger: section,
       start: "top 75%",
       once: true
     },
-    y: 60,
+    ...(calm ? {} : { y: 60, scale: 0.9, stagger: 0.1 }),
     opacity: 0,
-    scale: 0.9,
-    duration: 1.2,
-    stagger: 0.1,
-    ease: "power3.out"
+    duration: calm ? 0.5 : 1.2,
+    ease: calm ? 'power1.out' : "power3.out"
   });
 
   // 2. Keyboard Navigation
