@@ -147,7 +147,7 @@ Najah runs `/impeccable critique <target>` and `/impeccable audit <target>` on e
 - [x] Critique (2026-10-04; `.impeccable/critique/`)
 - [x] Fix the critique issues (2026-10-06, fdb0857 → 84311c0)
 - [x] Audit (2026-10-06: 11/16 Good, responsive not scored; `.impeccable/audit/2026-10-06__videos-stills.md`)
-- [ ] Fix the audit issues (Najah picks each; P1 first)
+- [x] Fix the audit issues (Najah picks each; P1 first; 2026-10-08, 8459a40 → 40d1e27; the drag-hint contrast stays, Najah's choice)
   - [x] P1 Keyboard: All Works tiles, stills row and All Stills tiles reachable and openable (roving focus, pan follows focus)
   - [x] P1 Overlay focus: All Works, All Stills and the video detail move focus in, keep the page behind `inert`, return focus on close; dialog roles. The still viewer is the model
   - [x] P1 Reduced motion: carousel slide and entrance, both View Alls (open, filter, close), stills row auto-scroll
