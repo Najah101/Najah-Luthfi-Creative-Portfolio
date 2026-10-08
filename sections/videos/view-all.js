@@ -567,6 +567,27 @@ export function initViewAll(lenis) {
     });
   }
 
+  // The toggles show their state only through the arrow and the aspect box,
+  // so each one's name carries it for screen readers. Follows the state
+  // attribute, which both the clicks and CLEAR ALL write.
+  const TOGGLE_LABELS = [
+    [aspectToggle, 'data-aspect-state', {
+      default: 'Aspect ratio: all', '16:9': 'Aspect ratio: horizontal only', '9:16': 'Aspect ratio: vertical only',
+    }],
+    [yearToggle, 'data-sort-state', {
+      none: 'Sort by year', desc: 'Year, newest first', asc: 'Year, oldest first',
+    }],
+    [durationToggle, 'data-sort-state', {
+      none: 'Sort by duration', asc: 'Duration, shortest first', desc: 'Duration, longest first',
+    }],
+  ];
+  TOGGLE_LABELS.forEach(([toggle, attr, labels]) => {
+    if (!toggle) return;
+    const sync = () => toggle.setAttribute('aria-label', labels[toggle.getAttribute(attr)]);
+    sync();
+    new MutationObserver(sync).observe(toggle, { attributes: true, attributeFilter: [attr] });
+  });
+
   // ── 4. Drag-to-Pan Mechanics ─────────────────────────────────────
   if (gridWrapper) {
     gridWrapper.addEventListener('pointerdown', (e) => {
