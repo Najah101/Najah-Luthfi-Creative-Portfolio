@@ -17,6 +17,21 @@
         ],
         "createdAt": "2026-10-03T14:23:25.626Z",
         "reason": "opus: dev-only tuning panel, not in the production build; findings predate this session (only a settings array entry was edited)"
+      },
+      {
+        "rule": "bounce-easing",
+        "value": "cubic-bezier(0.34, 1.56, 0.64, 1)",
+        "createdAt": "2026-10-03T15:26:53.591Z",
+        "reason": "Najah's contact line-wipe bounce, tuned in /prototypes/contact-line-wipe/ (bounce physics controls) and documented in WAYFINDER as the grid's snappy bounce; moved unchanged to shared/components/line-wipe.css"
+      },
+      {
+        "rule": "broken-image",
+        "value": "*",
+        "files": [
+          "sections/stills/still-viewer.js"
+        ],
+        "createdAt": "2026-10-03T15:50:11.171Z",
+        "reason": "Claude: viewer img gets its src in open() before the viewer is made visible; it is visibility:hidden until then"
       }
     ]
   }
