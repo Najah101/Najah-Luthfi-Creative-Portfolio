@@ -7,6 +7,8 @@ import { decoratePill } from '../../shared/components/filter-pill.js';
 import { createEmptyNote } from '../../shared/components/empty-note.js';
 import { createDialogFocus } from '../../shared/components/dialog-focus.js';
 
+const reduceMotion = window.matchMedia('(prefers-reduced-motion: reduce)');
+
 // --- Background Grid Shader ---
 // Created on first open: a WebGL context at page load costs GPU memory for an
 // overlay most visitors may never open.
@@ -416,6 +418,25 @@ export function initViewAllStills(lenis) {
       items.filter(item => !isOnScreen(item)).forEach(item => item.el.remove());
       oldItemsForPan.push(...oldShown);
 
+      // Reduced motion: the old set fades as one, the new one fades in
+      if (reduceMotion.matches) {
+        gsap.to(framesOf(oldShown), {
+          opacity: 0,
+          duration: 0.2,
+          ease: 'power1.in',
+          onComplete: () => {
+            oldShown.forEach(item => item.el.remove());
+            oldItemsForPan = oldItemsForPan.filter(item => !oldShown.includes(item));
+          }
+        });
+        buildGrid(filtersArray);
+        updatePositions();
+        setRoving(nearestCentreItem());
+        if (hadFocus && rovingItem) rovingItem.el.focus({ preventScroll: true });
+        gsap.fromTo(framesOf(items.filter(isOnScreen)), { opacity: 0 }, { opacity: 1, duration: 0.3, ease: 'power1.out', delay: 0.15 });
+        return;
+      }
+
       // Animate out from top to bottom
       gsap.to(framesOf(oldShown), {
         clipPath: "inset(100% 0% 0% 0%)",
@@ -519,11 +540,12 @@ export function initViewAllStills(lenis) {
   });
 
   // From the tile's on-screen spot now, so a pan still gliding (or coasting)
-  // is overtaken
+  // is overtaken. Reduced motion: the board jumps there instead of gliding.
   function centreOn(item) {
     velocityX = velocityY = 0;
     targetPanX = window.innerWidth / 2 - item.wrappedX - baseWidth / 2;
     targetPanY = window.innerHeight / 2 - item.wrappedY - baseHeight / 2;
+    if (reduceMotion.matches) { panX = targetPanX; panY = targetPanY; }
   }
 
   // Tab onto the board lands on whichever tile held the tab stop, which a
@@ -636,6 +658,13 @@ export function initViewAllStills(lenis) {
     const shown = items.filter(isOnScreen);
     const frames = framesOf(shown);
 
+    // Reduced motion: the board fades in whole, tiles already in place
+    if (reduceMotion.matches) {
+      gsap.set(frames, { clearProps: 'y,clipPath,opacity' });
+      gsap.fromTo(overlay, { opacity: 0, y: 0, clipPath: 'inset(0% 0% 0% 0%)' }, { opacity: 1, duration: 0.3, ease: 'power1.out' });
+      return;
+    }
+
     gsap.set(overlay, {
       opacity: 1,
       y: "100%",
@@ -679,6 +708,21 @@ export function initViewAllStills(lenis) {
     gsap.killTweensOf(allFrames);
     gsap.killTweensOf(overlay);
 
+    const finish = () => {
+      overlay.classList.remove('active');
+      isActive = false;
+      gsap.set(overlay, { clearProps: "y,clipPath,opacity" });
+      gsap.set(allFrames, { clearProps: "y,clipPath" });
+      if (lenis) lenis.start();
+    };
+
+    // Reduced motion: the board fades out whole
+    if (reduceMotion.matches) {
+      gsap.to(overlay, { opacity: 0, duration: 0.25, ease: 'power1.in', onComplete: finish });
+      window.dispatchEvent(new CustomEvent('viewAllStateChange', { detail: { isOpen: false, id: 'stills' } }));
+      return;
+    }
+
     // Close items sequentially from top to bottom
     gsap.to(framesOf(shown), {
       clipPath: "inset(100% 0% 0% 0%)",
@@ -695,13 +739,7 @@ export function initViewAllStills(lenis) {
       duration: 1.2,
       ease: 'expo.inOut',
       delay: 0.3,
-      onComplete: () => {
-        overlay.classList.remove('active');
-        isActive = false;
-        gsap.set(overlay, { clearProps: "y,clipPath,opacity" });
-        gsap.set(allFrames, { clearProps: "y,clipPath" });
-        if (lenis) lenis.start();
-      }
+      onComplete: finish
     });
     window.dispatchEvent(new CustomEvent('viewAllStateChange', { detail: { isOpen: false, id: 'stills' } }));
   };

@@ -158,8 +158,11 @@ export function initDetailOverlay() {
     window.dispatchEvent(new CustomEvent('detailStateChange', { detail: { isOpen: true, id: 'video' } }));
 
     hasLanded = false;
+    // Reduced motion: no flight; the video is placed at once and fades up
+    // as the backdrop does
+    const calm = reduceMotion.matches;
     Flip.from(state, {
-      duration: 0.9,
+      duration: calm ? 0 : 0.9,
       ease: 'power4.inOut',
       absolute: true,
       scale: true,
@@ -169,6 +172,7 @@ export function initDetailOverlay() {
         if (current.video) playFullCut(current.video);
       }
     });
+    if (calm) gsap.fromTo(media, { opacity: 0 }, { opacity: 1, duration: 0.35, ease: 'power1.out' });
     // With the close X (CSS): after the flight has mostly landed
     gsap.fromTo(nav.controls, { opacity: 0 }, { opacity: 1, duration: 0.4, ease: 'power2.out', delay: 0.5, stagger: 0.05 });
   }
@@ -326,13 +330,15 @@ export function initDetailOverlay() {
     const target = findTile();
 
     // Paged to a project with no tile on screen: nothing to fly back to, so
-    // it sinks away as the backdrop lifts
-    if (!target) {
+    // it sinks away as the backdrop lifts. Reduced motion: never a flight,
+    // just a fade, and the tile is whole again behind the backdrop.
+    const calm = reduceMotion.matches;
+    if (!target || calm) {
       gsap.to(page.media, {
         opacity: 0,
-        scale: 0.96,
-        duration: 0.45,
-        ease: 'power2.in',
+        scale: calm ? 1 : 0.96,
+        duration: calm ? 0.3 : 0.45,
+        ease: calm ? 'power1.in' : 'power2.in',
         onComplete: () => { retire(page); finishClose(); },
       });
       return;
