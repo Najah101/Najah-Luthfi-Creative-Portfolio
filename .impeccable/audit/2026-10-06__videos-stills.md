@@ -121,6 +121,7 @@ The detector found 3 things:
 
 **P3-6. Detail overlay heading level**
 - The detail title is an `h3` inside an overlay with no h2. It should become the dialog's label (see P1-3).
+- Resolved 2026-10-08: the title is now the dialog's label (aria-labelledby). Najah set its size down on purpose; the level stays as is.
 
 ## Working well
 

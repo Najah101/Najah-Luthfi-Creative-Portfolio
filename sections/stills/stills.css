@@ -22,12 +22,13 @@
 }
 
 .stills-header h2 {
-  font-size: 2.55rem;
+  font-size: var(--text-heading);
   color: var(--text-primary);
-  text-shadow: 0 4px 24px rgba(0, 0, 0, 0.6), 0 1px 4px rgba(0, 0, 0, 0.3);
+  text-shadow: 0 4px 24px color-mix(in srgb, var(--color-cod-gray) 60%, transparent),
+    0 1px 4px color-mix(in srgb, var(--color-cod-gray) 30%, transparent);
   margin: 0;
   line-height: 1;
-  letter-spacing: -0.02em;
+  letter-spacing: var(--tracking-display);
 }
 
 .stills-row-wrapper {

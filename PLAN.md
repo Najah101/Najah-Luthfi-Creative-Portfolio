@@ -154,7 +154,7 @@ Najah runs `/impeccable critique <target>` and `/impeccable audit <target>` on e
   - [x] P2 `aria-pressed` on pills; sort and aspect toggles announce their state
   - [x] P2 Carousel ←/→ ignored while a View All is open
   - [x] P2 Shared wrapping-canvas helper for both View All pans; shared `findTile` for both viewers
-  - [ ] P3 Polish: off-palette literals, easing tokens, raw spacing, stale comments, stills-row glow read
+  - [x] P3 Polish: off-palette literals, easing tokens, raw spacing, stale comments, stills-row glow read
 
 **Contact** (`sections/contact`)
 - [ ] Critique

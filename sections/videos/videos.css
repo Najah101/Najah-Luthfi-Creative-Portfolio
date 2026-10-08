@@ -44,13 +44,13 @@
 .carousel-track {
   display: flex;
   align-items: center;
-  gap: var(--space-lg); /* Slightly reduced padding between videos */
+  gap: var(--space-lg);
   width: max-content;
   will-change: transform;
 }
 
 .video-item {
-  width: 63.25vw; /* Increased by 15% */
+  width: 63.25vw;
   max-width: 920px;
   min-width: 320px;
   aspect-ratio: 16 / 9;
@@ -109,11 +109,11 @@
   color: var(--text-secondary);
   font-family: var(--font-body);
   text-transform: uppercase;
-  letter-spacing: 0.1em;
+  letter-spacing: var(--tracking-label);
   font-size: 0.8rem;
 }
 
-/* Nav Zones for Magnetic Tracking */
+/* Nav zones: the click targets over the two side tiles */
 .nav-zone {
   position: absolute;
   top: 0;
@@ -127,4 +127,3 @@
   outline: none;
 }
 
-/* .magnetic-arrow logic was removed in favor of the global custom cursor */

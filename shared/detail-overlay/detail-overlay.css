@@ -149,7 +149,7 @@
   flex: 0 0 30%;
   display: flex;
   flex-direction: column;
-  gap: 24px;
+  gap: 24px; /* No token between --space-sm and --space-md */
   opacity: 0;
   transform: translateX(30px);
   transition: opacity 0.6s ease, transform 0.6s ease;
@@ -212,11 +212,11 @@
 .detail-meta {
   display: flex;
   flex-direction: column;
-  gap: 8px;
+  gap: var(--space-xs);
   /* No line token: Alabaster at the old 20%, so the rules stay warm like the text */
   border-top: 1px solid color-mix(in srgb, var(--text-primary) 20%, transparent);
   border-bottom: 1px solid color-mix(in srgb, var(--text-primary) 20%, transparent);
-  padding: 16px 0;
+  padding: var(--space-sm) 0;
 }
 
 .detail-meta-item {

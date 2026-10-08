@@ -334,8 +334,9 @@ export function initStills() {
 
   // The border glow follows the pointer (opacity 0 unless hovered, see CSS), so
   // it is only worth writing while hovered, and only for tiles on screen.
-  function renderGlow(wrappedScroll) {
-    const rect = wrapperContainer.getBoundingClientRect();
+  // `rect` is the wrapper's, read at the top of the frame: read after this
+  // frame's row and glow writes, it would force a style recalc every tick.
+  function renderGlow(rect, wrappedScroll) {
     for (const box of itemBoxes) {
       const left = rect.left + box.left - wrappedScroll;
       if (left + box.width < 0 || left > window.innerWidth) continue;
@@ -350,6 +351,7 @@ export function initStills() {
     if (originalWidth === 0) return;
 
     const dr = gsap.ticker.deltaRatio(60);
+    const glowRect = isHovering ? wrapperContainer.getBoundingClientRect() : null;
 
     // Reduced motion: no drift; the row moves only when dragged
     if (!isDragging && !hasFocus && !reduceMotion.matches) {
@@ -367,6 +369,6 @@ export function initStills() {
     const wrappedScroll = gsap.utils.wrap(0, originalWidth, virtualScroll);
     setRowX(-wrappedScroll);
 
-    if (isHovering) renderGlow(wrappedScroll);
+    if (glowRect) renderGlow(glowRect, wrappedScroll);
   });
 }

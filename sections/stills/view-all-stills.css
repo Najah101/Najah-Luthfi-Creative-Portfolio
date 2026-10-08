@@ -6,7 +6,9 @@
   width: 100vw;
   height: 100vh;
   z-index: 900; /* Behind the #main-nav */
-  background-color: #f4f5f4; /* Light grey base for the drafting grid */
+  /* The drafting grid's own base, so the board never shows a second grey
+     before the shader draws */
+  background-color: var(--color-alabaster-grey);
   display: flex;
   flex-direction: column;
   pointer-events: none;
@@ -166,7 +168,7 @@
 .moodboard-lift {
   width: 100%;
   height: 100%;
-  transition: scale 0.4s cubic-bezier(0.16, 1, 0.3, 1);
+  transition: scale 0.4s var(--ease-out-expo);
 }
 
 /* Owns the reveal tweens (clip-path + y) */

@@ -176,7 +176,9 @@ export function initVideos(lenis) {
     gsap.to(track, {
       x: xMove,
       duration: 1,
-      ease: "expo.inOut", // Increased animation curve as requested
+      // Slow off the mark, fast through the middle (where the blur peaks), slow
+      // into the slot: the slide reads as one decisive pull
+      ease: 'expo.inOut',
       onComplete: () => {
         if (blurElement) track.style.filter = 'none';
         land();
