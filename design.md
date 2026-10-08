@@ -20,7 +20,7 @@ Screens and states it covers:
 - **Custom cursor:** trails the native cursor and shows context labels (VIEW, DRAG, SEND…) and arrow states.
 - **Background:** full-screen WebGL "liquid mercury" shader behind everything.
 
-Not covered yet (see PLAN.md): the About section (to be planned with Najah), form success/error states, 404, video-load failure, and empty filter results. New states are proposed in the existing style and approved before they are built.
+Not covered yet (see PLAN.md): the About section (to be planned with Najah), form success/error states, and 404. New states are proposed in the existing style and approved before they are built.
 
 ## Layout principles
 
@@ -47,8 +47,10 @@ Not covered yet (see PLAN.md): the About section (to be planned with Najah), for
 
 - **`<industrial-btn>`** is the only button. It's a web component with frosted glass, an animated SVG and a cursor-tracking ripple. Don't build ad-hoc buttons.
 - **Custom cursor:** set labels with `data-cursor`. Any overlay that closes must reset the cursor state.
-- **Detail overlay:** the full-screen viewer for videos. Open it with the `open-video-detail` event.
+- **Detail overlay:** the full-screen viewer for videos. Open it with the `open-video-detail` event. Pages through videos with the same arrows, counter and filmstrip slide as the stills viewer (`shared/components/viewer-nav.js`), the slide clipped to the video frame because the info column sits beside it.
 - **Stills viewer:** `openStill(tile)` from `sections/stills/still-viewer.js`. Photos only ever scale uniformly and fit inside the viewport, at any ratio.
+- **Empty filter note:** `createEmptyNote(root, { text, action, onAction })` from `shared/components/empty-note.js`. When a filter leaves no tiles, the grid stays empty and one mono line rises in at the centre (NO TAKES MATCH / NO FRAMES MATCH) with its way back under it (Works: a copy of the header's CLEAR ALL (n); Stills: SHOW ALL). Never fall back to showing everything.
+- **Video failure:** a full cut that fails to load keeps its poster and gets a SIGNAL LOST slate tag in the frame's lower-left corner (red edge, Cod Gray 80%), controls off.
 - **Inline inputs:** fixed `ch`-width text inputs inside a sentence. The sentence layout never reflows while typing.
 
 ## Interaction and motion
@@ -57,4 +59,4 @@ Not covered yet (see PLAN.md): the About section (to be planned with Najah), for
 - Each animation has its own curve and duration. Curves come from the tokens (CSS) or are chosen per animation (GSAP).
 - Reveals vary: mask wipes, circular reveals, trim-path draws, Flip flights, staggered grid sweeps. Never uniform fade-ups.
 - Staggers follow on-screen position, not DOM order.
-- Overlays close with the red logo button, and later with Escape as well. Closing restores the scroll position and the cursor state.
+- Overlays close with their X or Escape; Escape closes only the top layer. Closing restores the scroll position and the cursor state.

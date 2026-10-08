@@ -29,18 +29,7 @@
   box-sizing: border-box;
 }
 
-/* --------------------------------------------------------------------------
-   Panel 1: Stills Section (Dark/Transparent Canvas)
-   -------------------------------------------------------------------------- */
-#stills.runway-panel {
-  width: 100vw;
-  display: flex;
-  flex-direction: column;
-  justify-content: center;
-  padding: 10vh 0;
-  overflow: hidden;
-  background-color: transparent;
-}
+/* Panel 1 is the Stills section (#stills): it styles itself in stills.css */
 
 /* --------------------------------------------------------------------------
    Panel 2: The Typographic Runway (Alabaster Grey Background)

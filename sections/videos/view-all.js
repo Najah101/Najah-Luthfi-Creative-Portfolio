@@ -3,6 +3,11 @@ import { projects, projectDetailData } from '../../shared/content/projects.js';
 import { createProjectMedia, observeProjectVideos, releaseProjectVideos, bindHoverPreview } from '../../shared/media/video-playback.js';
 import { resetCursorHover } from '../../shared/cursor/cursor.js';
 import { decoratePill } from '../../shared/components/filter-pill.js';
+import { createEmptyNote } from '../../shared/components/empty-note.js';
+import { createDialogFocus } from '../../shared/components/dialog-focus.js';
+import { createWrappingCanvas } from '../../shared/components/wrapping-canvas.js';
+
+const reduceMotion = window.matchMedia('(prefers-reduced-motion: reduce)');
 
 // Grid tiles are cloned from these templates on every rebuild, so media
 // flags must be attributes: cloneNode copies attributes, not properties
@@ -14,6 +19,11 @@ function createGridTemplate(project, index) {
   item.dataset.aspectRatio = project.aspect;
   item.dataset.originalIndex = String(index);
   item.dataset.cursor = 'VIEW';
+  // Keyboard: attributes, so the clones keep them. One tile at a time takes
+  // the tab stop (see Keyboard below).
+  item.setAttribute('role', 'button');
+  item.setAttribute('aria-label', `Open ${project.title}`);
+  item.setAttribute('tabindex', '-1');
 
   if (project.videoUrl) {
     item.appendChild(createProjectMedia(project));
@@ -39,58 +49,37 @@ export function initViewAll(lenis) {
   let items = [];
   let oldItemsForPan = [];
 
-  let itemWidth = 0;
-  let itemHeight = 0;
-  const gap = 4;
-  let colWidth = 0;
-  let rowHeight = 0;
-
   // 8x8 grid ensures enough items to wrap completely around any screen size
   const cols = 8;
   const rows = 8;
-  let canvasWidth = 0;
-  let canvasHeight = 0;
 
-  // ── Drag-to-Pan State ────────────────────────────────────────────
+  // Drag-to-pan (shared/components/wrapping-canvas.js). The canvas follows
+  // the pointer 1:1, gliding after the hand; no momentum, so it stops where
+  // the drag ends. Tiles count as on screen one tile past each edge, so a
+  // pan still gliding animates the tiles it brings in.
   let isPanActive = false;
-  let isDragging = false;
-  let panX = 0, panY = 0;
-  let targetPanX = 0, targetPanY = 0;
-  let dragStartPanX = 0, dragStartPanY = 0;
-  let lastPointerX = 0, lastPointerY = 0;
-  // Last pan written to the DOM, so a resting grid costs nothing per frame
-  let renderedPanX = NaN, renderedPanY = NaN;
-
-  // The canvas follows the pointer 1:1 in distance, eased by this lerp so it
-  // glides after the hand; no momentum, so it stops where the drag ends.
-  // Tuned at 60fps and scaled by deltaRatio so it feels the same at 120Hz.
-  const PAN_LERP = 0.12;
-
-  // The canvas moves as one composited layer (transform only); tiles are
-  // placed with GSAP x/y so the entrance and filter scale tweens compose
-  // with their position instead of overwriting it.
-  const setPanX = gsap.quickSetter(gridContainer, 'x', 'px');
-  const setPanY = gsap.quickSetter(gridContainer, 'y', 'px');
+  const board = createWrappingCanvas(gridContainer, {
+    root: viewAllSection,
+    cols, rows,
+    tiles: () => items,
+    leaving: () => oldItemsForPan,
+    isLive: () => isPanActive,
+    lerp: 0.12,
+    margin: 1,
+    dragSurface: gridWrapper,
+    ignoreDrag: (target) => !!target.closest('.view-all-header, .sort-controls'),
+    onOpen: (item) => openTile(item.el),
+    // The detail view leaves focus on the tile it opened from, so its ←/→
+    // would reach this grid too
+    keysBlocked: () => isDetailOpen,
+  });
 
   function resizeGrid() {
-    itemWidth = window.innerWidth * 0.24; // 24vw
-    itemHeight = window.innerWidth * 0.135; // 13.5vw
-    colWidth = itemWidth + gap;
-    rowHeight = itemHeight + gap;
-    canvasWidth = cols * colWidth;
-    canvasHeight = rows * rowHeight;
-
-    // Tiles are sized in vw by CSS, so their slots must follow
-    [...items, ...oldItemsForPan].forEach(placeInSlot);
-
+    // Tiles are sized in vw by CSS (24vw × 13.5vw), so their slots follow
+    board.setTileSize(window.innerWidth * 0.24, window.innerWidth * 0.135, 4);
     // Center on init if closed
-    if (!isPanActive) {
-      targetPanX = -canvasWidth / 2 + window.innerWidth / 2;
-      targetPanY = -canvasHeight / 2 + window.innerHeight / 2;
-      panX = targetPanX;
-      panY = targetPanY;
-    }
-    renderPan();
+    if (!isPanActive) board.centre();
+    board.render();
   }
 
   let resizeFrame = 0;
@@ -103,6 +92,7 @@ export function initViewAll(lenis) {
   let activeFilters = new Set();
   let activeAspect = 'default';
   let sortState = { key: 'none', dir: 'none' };
+  let shownIds = [];
 
   function buildGrid(clearDOM = true) {
     if (clearDOM) {
@@ -148,8 +138,14 @@ export function initViewAll(lenis) {
       return parseInt(a.getAttribute('data-original-index'), 10) - parseInt(b.getAttribute('data-original-index'), 10);
     });
 
-    // Fallback if empty
-    if (filteredData.length === 0) filteredData = allTemplates;
+    if (filteredData.length === 0) {
+      shownIds = [];
+      emptyNote.show();
+      return;
+    }
+    emptyNote.hide();
+    // What the detail view's arrows page through: this filter and sort
+    shownIds = filteredData.map(template => template.dataset.projectId);
 
     let index = 0;
     for (let r = 0; r < rows; r++) {
@@ -160,15 +156,7 @@ export function initViewAll(lenis) {
         gridContainer.appendChild(itemClone);
         observeProjectVideos(itemClone, { prime: 'hover' });
 
-        const item = {
-          el: itemClone,
-          col: c,
-          row: r,
-          setX: gsap.quickSetter(itemClone, 'x', 'px'),
-          setY: gsap.quickSetter(itemClone, 'y', 'px'),
-        };
-        placeInSlot(item);
-        items.push(item);
+        items.push(board.tile(itemClone, c, r));
         index++;
       }
     }
@@ -185,17 +173,24 @@ export function initViewAll(lenis) {
 
   bindHoverPreview(gridContainer, '.grid-item');
 
+  const openTile = (item) => {
+    window.dispatchEvent(new CustomEvent('open-video-detail', { detail: { item, ids: shownIds } }));
+  };
+
   // One delegated listener survives every rebuild. A drag that moved the
   // canvas more than a few px is a pan, not a click.
   gridContainer.addEventListener('click', (e) => {
     const item = e.target.closest('.grid-item');
-    if (!item) return;
-    if (Math.abs(targetPanX - dragStartPanX) > 5 || Math.abs(targetPanY - dragStartPanY) > 5) return;
-    window.dispatchEvent(new CustomEvent('open-video-detail', { detail: { item } }));
+    if (!item || board.wasDragged()) return;
+    openTile(item);
   });
 
   // ── Open / Close ─────────────────────────────────────────────────
   let isOpen = false;
+  const dialog = createDialogFocus(viewAllSection, {
+    label: 'All works',
+    initial: () => viewAllSection.querySelector('.view-all-close'),
+  });
 
   function openViewAll(e) {
     if (e) e.preventDefault();
@@ -203,6 +198,7 @@ export function initViewAll(lenis) {
     ensureGrid();
     isOpen = true;
     viewAllSection.classList.add('is-open');
+    dialog.open();
 
     document.body.style.overflow = 'hidden';
     if (lenis) lenis.stop();
@@ -210,11 +206,23 @@ export function initViewAll(lenis) {
     window.dispatchEvent(new CustomEvent('viewAllStateChange', { detail: { isOpen: true, id: 'works' } }));
 
     // Reset pan to center
-    targetPanX = -canvasWidth / 2 + window.innerWidth / 2;
-    targetPanY = -canvasHeight / 2 + window.innerHeight / 2;
-    panX = targetPanX;
-    panY = targetPanY;
-    renderPan(); // Apply wrap instantly
+    board.centre();
+    board.render(); // Apply wrap instantly
+    board.rove();
+
+    // Reduced motion: the overlay fades in over the page, tiles already in place
+    if (reduceMotion.matches) {
+      gsap.killTweensOf(viewAllSection);
+      gsap.set(viewAllSection, { y: 0 });
+      gsap.set(items.map(item => item.el), { opacity: 1, scale: 1 });
+      gsap.fromTo(viewAllSection, { opacity: 0 }, {
+        opacity: 1,
+        duration: 0.3,
+        ease: 'power1.out',
+        onComplete: () => { isPanActive = true; }
+      });
+      return;
+    }
 
     // Wipe overlay up from bottom
     gsap.to(viewAllSection, {
@@ -248,8 +256,9 @@ export function initViewAll(lenis) {
     }
 
     isPanActive = false;
-    isDragging = false;
+    board.endDrag();
     isOpen = false;
+    dialog.close();
 
     // LEARNED: clear cursor state on every overlay close
     resetCursorHover();
@@ -258,6 +267,21 @@ export function initViewAll(lenis) {
     if (lenis) lenis.start();
 
     window.dispatchEvent(new CustomEvent('viewAllStateChange', { detail: { isOpen: false, id: 'works' } }));
+
+    // Reduced motion: fades out, then parks off screen for the next open
+    if (reduceMotion.matches) {
+      gsap.to(viewAllSection, {
+        opacity: 0,
+        duration: 0.25,
+        ease: 'power1.in',
+        onComplete: () => {
+          if (isOpen) return;
+          gsap.set(viewAllSection, { y: '100%', opacity: 1 });
+          viewAllSection.classList.remove('is-open');
+        }
+      });
+      return;
+    }
 
     gsap.to(viewAllSection, {
       y: '100%',
@@ -271,27 +295,22 @@ export function initViewAll(lenis) {
 
   viewAllBtn.addEventListener('click', openViewAll);
   viewAllSection.querySelector('.view-all-close')?.addEventListener('click', () => window.closeViewAll());
+  // Escape, like the X: closeViewAll() closes an open project first, so a
+  // project over this overlay takes the first press either way. A press the
+  // detail overlay already handled is skipped.
+  window.addEventListener('keydown', (e) => {
+    if (e.key !== 'Escape' || e.repeat || e.defaultPrevented || !isOpen) return;
+    e.preventDefault();
+    window.closeViewAll();
+  });
   // The scroll rail's ALL WORKS item (GEMINI.md contract)
   window.addEventListener('open-view-all', (e) => { if (e.detail.id === 'works') openViewAll(); });
 
   // ── Grid Update Animation (Out/In) ───────────────────────────────
-  // Only tiles on screen (plus one tile of margin for a coasting pan) are
-  // worth animating; the rest of the 8×8 canvas sits behind the vignette or
-  // off screen. Reads the wrap cache, so call after updatePositions().
-  const isOnScreen = (item) => {
-    const sx = panX + item.wrappedX;
-    const sy = panY + item.wrappedY;
-    return sx < window.innerWidth + colWidth && sx > -2 * colWidth &&
-      sy < window.innerHeight + rowHeight && sy > -2 * rowHeight;
-  };
-
-  // Top-to-bottom, left-to-right by on-screen position, so staggers read
-  // across the visible grid (LEARNED: never stagger a wrapping grid by DOM order)
-  const sortedEls = (list) => [...list]
-    .sort((a, b) => Math.abs(a.wrappedY - b.wrappedY) < 10
-      ? a.wrappedX - b.wrappedX
-      : a.wrappedY - b.wrappedY)
-    .map(i => i.el);
+  // Only tiles on screen are worth animating; the rest of the 8×8 canvas
+  // sits behind the vignette or off screen.
+  const isOnScreen = board.isOnScreen;
+  const sortedEls = (list) => board.inScreenOrder(list).map(i => i.el);
 
   const removeTile = (item) => {
     releaseProjectVideos(item.el);
@@ -302,19 +321,23 @@ export function initViewAll(lenis) {
   // is. The current set (perhaps still fading in) fades out from its current
   // opacity and scale; sets already fading out finish on their own.
   function updateGridAnimated() {
+    // The focused tile is about to fade out; focus moves to the new set
+    const hadFocus = gridContainer.contains(document.activeElement);
     gsap.killTweensOf(items.map(item => item.el));
 
     const oldShown = items.filter(isOnScreen);
     items.filter(item => !isOnScreen(item)).forEach(removeTile);
     oldItemsForPan.push(...oldShown); // Keep panning old items while animating
 
-    // 0.02 per tile keeps the old cadence of ~0.08s per visible row
+    // Reduced motion: the old set fades as one and the new one fades in, no
+    // scale and no cascade. Otherwise 0.02 per tile keeps the old cadence of
+    // ~0.08s per visible row.
+    const calm = reduceMotion.matches;
     gsap.to(sortedEls(oldShown), {
       opacity: 0,
-      scale: 0.8,
-      duration: 0.6,
-      stagger: 0.02,
-      ease: 'power3.inOut',
+      ...(calm
+        ? { duration: 0.2, ease: 'power1.in' }
+        : { scale: 0.8, duration: 0.6, stagger: 0.02, ease: 'power3.inOut' }),
       onComplete: () => {
         oldShown.forEach(removeTile);
         oldItemsForPan = oldItemsForPan.filter(item => !oldShown.includes(item));
@@ -322,18 +345,15 @@ export function initViewAll(lenis) {
     });
 
     buildGrid(false);
-    updatePositions();
+    board.render();
+    board.rove({ focus: hadFocus });
 
     // Fresh clones start fully visible, so off-screen ones need nothing
     gsap.fromTo(sortedEls(items.filter(isOnScreen)),
-      { opacity: 0, scale: 0.8 },
-      {
-        opacity: 1, scale: 1,
-        duration: 0.8,
-        stagger: 0.02,
-        ease: 'power3.out',
-        delay: 0.3
-      }
+      { opacity: 0, scale: calm ? 1 : 0.8 },
+      calm
+        ? { opacity: 1, duration: 0.3, ease: 'power1.out', delay: 0.15 }
+        : { opacity: 1, scale: 1, duration: 0.8, stagger: 0.02, ease: 'power3.out', delay: 0.3 }
     );
   }
 
@@ -342,6 +362,18 @@ export function initViewAll(lenis) {
   const filterPills = viewAllSection.querySelectorAll('.filter-pill');
   const clearBtn = viewAllSection.querySelector('.filter-clear');
   const clearCountSpan = clearBtn ? clearBtn.querySelector('.clear-count') : null;
+
+  // A category + aspect mix with no videos shows this, not every video. Its
+  // action is a copy of the header's CLEAR ALL (n), count kept in step by
+  // updateClearButton(). Only used once the grid is built, on first open.
+  const noteClear = clearBtn.cloneNode(true);
+  noteClear.classList.add('is-visible');
+  const noteClearCount = noteClear.querySelector('.clear-count');
+  const emptyNote = createEmptyNote(viewAllSection, {
+    text: 'No takes match',
+    action: noteClear,
+    onAction: () => resetControls(),
+  });
 
   function hasActiveState() {
     return activeFilters.size > 0 || activeAspect !== 'default' || sortState.key !== 'none';
@@ -359,6 +391,7 @@ export function initViewAll(lenis) {
     const count = getActiveCount();
     if (count > 0) {
       if (clearCountSpan) clearCountSpan.textContent = `(${count})`;
+      if (noteClearCount) noteClearCount.textContent = `(${count})`;
       clearBtn.classList.add('is-visible');
     } else {
       clearBtn.classList.remove('is-visible');
@@ -488,83 +521,32 @@ export function initViewAll(lenis) {
     });
   }
 
-  // ── 4. Drag-to-Pan Mechanics ─────────────────────────────────────
-  if (gridWrapper) {
-    gridWrapper.addEventListener('pointerdown', (e) => {
-      if (!isPanActive) return;
-      if (e.target.closest('.view-all-header') || e.target.closest('.sort-controls')) return;
+  // The toggles show their state only through the arrow and the aspect box,
+  // so each one's name carries it for screen readers. Follows the state
+  // attribute, which both the clicks and CLEAR ALL write.
+  const TOGGLE_LABELS = [
+    [aspectToggle, 'data-aspect-state', {
+      default: 'Aspect ratio: all', '16:9': 'Aspect ratio: horizontal only', '9:16': 'Aspect ratio: vertical only',
+    }],
+    [yearToggle, 'data-sort-state', {
+      none: 'Sort by year', desc: 'Year, newest first', asc: 'Year, oldest first',
+    }],
+    [durationToggle, 'data-sort-state', {
+      none: 'Sort by duration', asc: 'Duration, shortest first', desc: 'Duration, longest first',
+    }],
+  ];
+  TOGGLE_LABELS.forEach(([toggle, attr, labels]) => {
+    if (!toggle) return;
+    const sync = () => toggle.setAttribute('aria-label', labels[toggle.getAttribute(attr)]);
+    sync();
+    new MutationObserver(sync).observe(toggle, { attributes: true, attributeFilter: [attr] });
+  });
 
-      isDragging = true;
-      gridContainer.classList.add('is-dragging');
-      lastPointerX = e.clientX;
-      lastPointerY = e.clientY;
-      dragStartPanX = targetPanX;
-      dragStartPanY = targetPanY;
-    });
-
-    window.addEventListener('pointermove', (e) => {
-      if (!isDragging || !isPanActive) return;
-      targetPanX += e.clientX - lastPointerX;
-      targetPanY += e.clientY - lastPointerY;
-      lastPointerX = e.clientX;
-      lastPointerY = e.clientY;
-    });
-
-    window.addEventListener('pointerup', () => {
-      if (!isDragging) return;
-      isDragging = false;
-      gridContainer.classList.remove('is-dragging');
-    });
-
-    window.addEventListener('pointercancel', () => {
-      isDragging = false;
-      gridContainer.classList.remove('is-dragging');
-    });
-  }
-
-  // A tile's home slot on the unwrapped canvas. Clearing the cached wrap
-  // forces the next updatePositions() to write it.
-  function placeInSlot(item) {
-    item.x = item.col * colWidth;
-    item.y = item.row * rowHeight;
-    item.wrappedX = NaN;
-    item.wrappedY = NaN;
-  }
-
-  // wrap() only ever shifts a tile by whole canvas widths, so its wrapped
-  // position changes on the few frames it crosses an edge. Writing only then
-  // keeps per-frame work to the canvas transform: no layout, no tile restyle.
-  function applyWrap(item) {
-    const nx = gsap.utils.wrap(-panX - colWidth, -panX + canvasWidth - colWidth, item.x);
-    const ny = gsap.utils.wrap(-panY - rowHeight, -panY + canvasHeight - rowHeight, item.y);
-    if (nx !== item.wrappedX) { item.setX(nx); item.wrappedX = nx; }
-    if (ny !== item.wrappedY) { item.setY(ny); item.wrappedY = ny; }
-  }
-
-  function updatePositions() {
-    items.forEach(applyWrap);
-    oldItemsForPan.forEach(applyWrap);
-  }
-
-  function renderPan() {
-    setPanX(panX);
-    setPanY(panY);
-    renderedPanX = panX;
-    renderedPanY = panY;
-    updatePositions();
-  }
-
-  gsap.ticker.add(() => {
-    if (!isPanActive) return;
-
-    const dr = gsap.ticker.deltaRatio(60);
-
-    // Smooth lerp, snapped once it's within a twentieth of a px
-    const lerp = 1 - Math.pow(1 - PAN_LERP, dr);
-    panX = Math.abs(targetPanX - panX) < 0.05 ? targetPanX : panX + (targetPanX - panX) * lerp;
-    panY = Math.abs(targetPanY - panY) < 0.05 ? targetPanY : panY + (targetPanY - panY) * lerp;
-
-    if (panX === renderedPanX && panY === renderedPanY) return;
-    renderPan();
+  // ── 4. Keyboard ──────────────────────────────────────────────────
+  // Roving tab stop and arrow keys live in the wrapping canvas; focus shows
+  // the hover hairline (videos.css).
+  let isDetailOpen = false;
+  window.addEventListener('detailStateChange', (e) => {
+    if (e.detail.id === 'video') isDetailOpen = e.detail.isOpen;
   });
 }

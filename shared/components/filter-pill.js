@@ -14,4 +14,11 @@ export function decoratePill(pill) {
     ripple.style.left = `${e.clientX - rect.left}px`;
     ripple.style.top = `${e.clientY - rect.top}px`;
   });
+
+  // Screen readers hear on/off through aria-pressed. It follows `.active`
+  // rather than each overlay's click logic, because `.active` also changes
+  // off-click (CLEAR ALL's staggered reset, the Stills All pill).
+  const syncPressed = () => pill.setAttribute('aria-pressed', pill.classList.contains('active'));
+  syncPressed();
+  new MutationObserver(syncPressed).observe(pill, { attributes: true, attributeFilter: ['class'] });
 }

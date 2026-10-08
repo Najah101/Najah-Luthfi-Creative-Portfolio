@@ -3,13 +3,15 @@
   width: 100vw;
   height: 100vh;
   overflow: hidden;
-  padding: var(--space-lg) var(--space-md);
+  /* No side padding: the header sets its own inset, and the carousel bleeds edge to edge */
+  padding: var(--space-lg) 0;
   background: transparent;
   display: flex;
   flex-direction: column;
   align-items: center;
   justify-content: center;
-  gap: var(--space-md);
+  /* Same title-to-media gap as the stills header (3rem has no token yet) */
+  gap: 3rem;
   z-index: 5;
   opacity: 0;
   pointer-events: none;
@@ -17,7 +19,8 @@
 
 .video-header {
   width: 100%;
-  /* margin-bottom removed since we rely on the flex gap */
+  /* The same 4vw inset as the stills header, so the title holds its line between the two */
+  padding: 0 4vw;
   display: flex;
   justify-content: space-between;
   align-items: flex-end;
@@ -41,17 +44,17 @@
 .carousel-track {
   display: flex;
   align-items: center;
-  gap: var(--space-lg); /* Slightly reduced padding between videos */
+  gap: var(--space-lg);
   width: max-content;
   will-change: transform;
 }
 
 .video-item {
-  width: 63.25vw; /* Increased by 15% */
+  width: 63.25vw;
   max-width: 920px;
   min-width: 320px;
   aspect-ratio: 16 / 9;
-  background: #111; /* Dark grey placeholder */
+  background: var(--color-cod-gray); /* Empty until the poster loads; same as stills */
   display: flex;
   justify-content: center;
   align-items: center;
@@ -59,15 +62,58 @@
   flex-shrink: 0; /* Prevent flexbox from squishing the height and breaking 16:9 */
 }
 
+/* Video tiles, carousel and All Works alike: the 2px corner stills share, and
+   one red hairline on hover. The hairline is an inset ring on a layer over
+   the media: an outline or shadow on the tile itself is painted under the
+   video (it fades, so it gets its own compositor layer), and an outer ring
+   would be clipped by the carousel wrapper, which is exactly a tile tall. */
+.video-item {
+  position: relative;
+}
+
+.video-item,
+.grid-item {
+  border-radius: var(--radius-xs);
+}
+
+.video-item::after,
+.grid-item::after {
+  content: '';
+  position: absolute;
+  inset: 0;
+  z-index: 3; /* over .grid-item .video-placeholder (2) */
+  border-radius: inherit;
+  box-shadow: inset 0 0 0 1px color-mix(in srgb, var(--color-accent) 40%, transparent);
+  opacity: 0;
+  transition: opacity 0.5s var(--ease-out-quint);
+  pointer-events: none;
+}
+
+/* .is-hovered: a side carousel tile under its arrow zone (videos.js), hovered
+   or keyboard-focused. A focused tile (carousel centre, All Works) shows the
+   same hairline as its focus ring. */
+.video-item:focus-visible,
+.grid-item:focus-visible {
+  outline: none;
+}
+
+.video-item:focus-visible::after,
+.video-item:hover::after,
+.video-item.is-hovered::after,
+.grid-item:focus-visible::after,
+.grid-item:hover::after {
+  opacity: 1;
+}
+
 .video-placeholder {
   color: var(--text-secondary);
   font-family: var(--font-body);
   text-transform: uppercase;
-  letter-spacing: 0.1em;
+  letter-spacing: var(--tracking-label);
   font-size: 0.8rem;
 }
 
-/* Nav Zones for Magnetic Tracking */
+/* Nav zones: the click targets over the two side tiles */
 .nav-zone {
   position: absolute;
   top: 0;
@@ -76,4 +122,8 @@
   z-index: 10;
 }
 
-/* .magnetic-arrow logic was removed in favor of the global custom cursor */
+/* A focused zone lights the tile under it instead (videos.js) */
+.nav-zone:focus-visible {
+  outline: none;
+}
+

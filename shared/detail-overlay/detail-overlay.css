@@ -10,12 +10,16 @@
   align-items: center;
   justify-content: center;
   pointer-events: none;
-  padding: 5vw;
+  /* Sides clear the paging arrows (viewer-nav.css: 2vw + 24px inset + 48px
+     hit area + 16px air), as the stills viewer's photo does */
+  padding: 5vw max(5vw, calc(2vw + 88px));
 }
 
 .detail-overlay-bg {
   position: absolute;
   inset: 0;
+  /* Pitch black, off-palette by choice (Najah): lights down for the film.
+     The stills viewer uses the same black at 95% */
   background-color: #000;
   opacity: 0;
   transition: opacity 0.6s ease 0.3s; /* Delays the fade out so the text disappears first */
@@ -41,11 +45,70 @@
 
 /* 9:16 projects keep the same 16:9 frame as everything else, so the layout
    never shifts between projects; the shot sits whole inside it, pillarboxed,
-   never zoomed to fill. Holds through the flight back (the media stays in the
-   overlay until it lands) so the tile only re-crops once it's home. */
-.project-detail-overlay.is-portrait .project-media > .project-media-poster,
-.project-detail-overlay.is-portrait .project-media > video {
+   never zoomed to fill. Set per media element (detail-overlay.js), since two
+   share the frame mid-slide. Holds through the flight back (the media stays
+   in the overlay until it lands) so the tile only re-crops once it's home. */
+.detail-video-container .project-media.is-portrait > .project-media-poster,
+.detail-video-container .project-media.is-portrait > video {
   object-fit: contain;
+}
+
+/* Nothing may show beside the playing video. Under display scaling the GPU
+   video layer can round a pixel narrower than the poster and the media box
+   under it, leaving a 1px slit of poster or Cod Gray at the frame's edge,
+   bright against the black backdrop. So the box is see-through here, and the
+   poster hides once the video has faded in over it (project-media.css: 0.22s);
+   it is back the instant .is-playing goes, since the base rule has no delay. */
+/* Outranks project-media.css's div.project-media.video-placeholder */
+.detail-video-container div.project-media.video-placeholder {
+  background: transparent;
+}
+
+/* The poster still sits under the video while it fades in, and the slit
+   showed through that moment (Najah), so it is also trimmed 1px inside the
+   frame: it can't reach past a video layer rounded a pixel short. Against the
+   black backdrop the trimmed pixel doesn't read. */
+.detail-video-container .project-media > .project-media-poster {
+  clip-path: inset(1px);
+}
+
+.detail-video-container .project-media.is-playing > .project-media-poster {
+  visibility: hidden;
+  transition: visibility 0s linear 0.25s;
+}
+
+/* The full cut failed to load (video-playback.js): a slate tag on the
+   poster's lower-left corner, so a dead file never reads as a frozen video.
+   The Instagram row beside it is the way to still watch it. */
+.detail-video-container .project-media.is-failed::after {
+  content: 'Signal lost';
+  grid-area: 1 / 1;
+  align-self: end;
+  justify-self: start;
+  margin: var(--space-sm);
+  padding: 4px 8px;
+  border-left: 2px solid var(--color-accent);
+  background: color-mix(in srgb, var(--color-cod-gray) 80%, transparent);
+  color: var(--text-primary);
+  font-family: var(--font-mono);
+  font-size: var(--text-label);
+  text-transform: uppercase;
+  letter-spacing: var(--tracking-label);
+  z-index: 1;
+}
+
+/* A paged-in project's media fills the same frame, over the one sliding out */
+.detail-video-container > .detail-paged-media {
+  position: absolute;
+  inset: 0;
+}
+
+/* While paging, the strip is pulled through the frame, not across the screen:
+   the info column sits beside it, and a full-width slide smeared the video
+   over the incoming title. Only during the slide, so the open and close
+   flights (which leave the frame) are never clipped. */
+.detail-video-container.is-paging {
+  overflow: hidden;
 }
 
 .detail-video-container .video-placeholder {
@@ -86,7 +149,7 @@
   flex: 0 0 30%;
   display: flex;
   flex-direction: column;
-  gap: 24px;
+  gap: 24px; /* No token between --space-sm and --space-md */
   opacity: 0;
   transform: translateX(30px);
   transition: opacity 0.6s ease, transform 0.6s ease;
@@ -128,10 +191,18 @@
   transition-delay: 0.3s;
 }
 
+/* Reduced motion: the info column fades without sliding in */
+@media (prefers-reduced-motion: reduce) {
+  .detail-info-container {
+    transform: none;
+    transition: opacity 0.4s ease;
+  }
+}
+
 /* Detail Typography */
 .detail-title {
   font-family: var(--font-display);
-  font-size: 3.5rem;
+  font-size: 2.625rem; /* 3.5rem less 25% (Najah); no token at this size */
   font-weight: 400;
   color: var(--text-primary);
   line-height: 1.1;
@@ -141,10 +212,11 @@
 .detail-meta {
   display: flex;
   flex-direction: column;
-  gap: 8px;
-  border-top: 1px solid rgba(255, 255, 255, 0.2);
-  border-bottom: 1px solid rgba(255, 255, 255, 0.2);
-  padding: 16px 0;
+  gap: var(--space-xs);
+  /* No line token: Alabaster at the old 20%, so the rules stay warm like the text */
+  border-top: 1px solid color-mix(in srgb, var(--text-primary) 20%, transparent);
+  border-bottom: 1px solid color-mix(in srgb, var(--text-primary) 20%, transparent);
+  padding: var(--space-sm) 0;
 }
 
 .detail-meta-item {
@@ -152,12 +224,12 @@
   justify-content: space-between;
   font-family: var(--font-mono);
   font-size: 0.75rem;
-  letter-spacing: 0.05em;
+  letter-spacing: var(--tracking-label);
   text-transform: uppercase;
 }
 
 .meta-label {
-  color: rgba(255, 255, 255, 0.5);
+  color: var(--text-secondary);
 }
 
 .meta-val {
@@ -167,7 +239,7 @@
 .detail-description {
   font-family: var(--font-body);
   font-size: 1rem;
-  color: rgba(255, 255, 255, 0.8);
+  color: var(--text-secondary);
   line-height: 1.6;
   margin: 0;
 }

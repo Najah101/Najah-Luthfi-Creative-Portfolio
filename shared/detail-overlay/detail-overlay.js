@@ -1,19 +1,40 @@
 import gsap from 'gsap';
 import { Flip } from 'gsap/Flip';
-import { loadFullCut, playFullCut, returnToPreview } from '../media/video-playback.js';
+import { projects, projectDetailData } from '../content/projects.js';
+import { createProjectMedia, loadFullCut, playFullCut, returnToPreview, releaseProjectVideos } from '../media/video-playback.js';
 import { resetCursorHover } from '../cursor/cursor.js';
+import { createViewerNav, nearestVisible } from '../components/viewer-nav.js';
+import { createDialogFocus } from '../components/dialog-focus.js';
 
 gsap.registerPlugin(Flip);
 
 // Full-screen viewer for videos (stills have their own, sections/stills/still-viewer.js).
-// A section opens it by dispatching `open-video-detail` with { item }; it never imports this file.
+// A section opens it by dispatching `open-video-detail` with { item, ids? }; it never imports this file.
 // The media element is physically moved into the overlay and Flip-animated
 // from its old box, then Flip.fit back on close.
+//
+// Once landed, the arrows (and ←/→) page through `ids` (default: the
+// featured projects, as the carousel shows them). Paging slides the current
+// video off one side as the next comes in from the other (shared/components/
+// viewer-nav.js, the same slide as the stills viewer). A paged-in project
+// gets fresh media built from its content entry; the opening tile's own
+// element goes home the moment it slides out. Closing flies to a visible tile
+// of the current project among the opening tile's siblings, or fades out.
+
+const byId = new Map(projects.map(project => [project.id, project]));
+// The carousel's tiles: up to the first 5 featured, in array order
+const FEATURED_IDS = projects.filter(p => p.featured).slice(0, 5).map(p => p.id);
+const reduceMotion = window.matchMedia('(prefers-reduced-motion: reduce)');
+// Black gap between two videos on the strip while paging (px), like the
+// gutter between frames on film; clears the blur's spill at the slide's peak
+const PAGE_GUTTER = 64;
+
 export function initDetailOverlay() {
   const detailOverlay = document.querySelector('.project-detail-overlay');
   const detailVideoContainer = document.querySelector('.detail-video-container');
   const detailOverlayBg = document.querySelector('.detail-overlay-bg');
   const detailTitle = document.querySelector('.detail-title');
+  const detailMeta = document.querySelector('.detail-meta');
   const detailDuration = document.querySelector('.detail-duration-val');
   const detailYear = document.querySelector('.detail-year-val');
   const detailRole = document.querySelector('.detail-role-val');
@@ -23,10 +44,24 @@ export function initDetailOverlay() {
 
   if (!detailOverlay || !detailVideoContainer) return;
 
-  let activeGridItem = null;
-  let activePlaceholder = null;
-  let activeVideo = null; // the full-cut <video> inside the project tile
-  let isPortrait = false; // 9:16 project: shown whole (pillarboxed) in the 16:9 frame
+  const nav = createViewerNav(detailOverlay, { noun: 'video', blurId: 'detail-motion-blur' });
+  // Named by the project's title; focus lands on the close X
+  detailTitle.id ||= 'detail-title';
+  const dialog = createDialogFocus(detailOverlay, {
+    labelledBy: detailTitle,
+    initial: () => detailOverlay.querySelector('.detail-close'),
+  });
+  // The info column's parts swap together when paging
+  const infoParts = [detailTitle, detailMeta, detailDescription].filter(Boolean);
+
+  let activeGridItem = null; // the tile the detail opened from
+  // What the frame shows now: { media, video, fresh }. `fresh` = built for a
+  // paged-in project; otherwise it is the opening tile's own element.
+  let current = null;
+  let ids = [];
+  let idx = 0;
+  let hasLanded = false;
+  let slideTween = null;
 
   // Optional fields: an empty value hides its row.
   function fillOptional(el, value) {
@@ -74,60 +109,197 @@ export function initDetailOverlay() {
     detailInstagram.replaceChildren(link);
   }
 
-  function openDetailFromElement(item) {
+  // `data` has the data-* field names: a tile's dataset, or projectDetailData()
+  function fillInfo(data) {
+    detailTitle.textContent = data.title || '';
+    detailDuration.textContent = formatDuration(data.duration);
+    fillOptional(detailYear, data.year);
+    fillOptional(detailRole, data.role);
+    fillOptional(detailSoftware, data.tools);
+    fillOptional(detailDescription, data.description);
+    fillInstagram(data.instagramUrl, data.instagramViews);
+  }
+
+  // Portrait video shares the 16:9 frame; CSS (.is-portrait) fits it whole
+  // inside, pillarboxed, rather than zooming it to fill. Per media element,
+  // since two can share the frame mid-slide.
+  const markPortrait = (media, aspect) => media.classList.toggle('is-portrait', aspect === '9:16');
+
+  function openDetailFromElement(item, sequence) {
     if (activeGridItem) return;
 
+    const media = item.querySelector('.video-placeholder') || item.querySelector('video');
+    if (!media) return;
     activeGridItem = item;
-    activePlaceholder = item.querySelector('.video-placeholder') || item.querySelector('video');
-    if (!activePlaceholder) return;
+    const video = media.querySelector?.('video[data-full-src]') || null;
+    current = { media, video, fresh: false };
 
-    detailTitle.textContent = item.getAttribute('data-title') || '';
-    detailDuration.textContent = formatDuration(item.getAttribute('data-duration'));
-    fillOptional(detailYear, item.dataset.year);
-    fillOptional(detailRole, item.dataset.role);
-    fillOptional(detailSoftware, item.dataset.tools);
-    fillOptional(detailDescription, item.dataset.description);
-    fillInstagram(item.dataset.instagramUrl, item.dataset.instagramViews);
+    const id = item.dataset.projectId;
+    const list = sequence || FEATURED_IDS;
+    ids = list.includes(id) ? list : [id];
+    idx = ids.indexOf(id);
+    nav.setTotal(ids.length);
+    nav.setCount(idx + 1);
 
-    activeVideo = activePlaceholder.querySelector?.('video[data-full-src]') || null;
-    if (activeVideo) loadFullCut(activeVideo);
+    gsap.killTweensOf([...infoParts, ...nav.controls]);
+    gsap.set(infoParts, { clearProps: 'opacity,transform' });
+    fillInfo(item.dataset);
 
-    // Portrait video shares the 16:9 frame; CSS (.is-portrait) fits it whole
-    // inside, pillarboxed, rather than zooming it to fill.
-    isPortrait = item.dataset.aspect === '9:16';
-    detailOverlay.classList.toggle('is-portrait', isPortrait);
+    if (video) loadFullCut(video);
+
+    markPortrait(media, item.dataset.aspect);
     detailVideoContainer.style.aspectRatio = '16 / 9';
     detailVideoContainer.style.flex = '0 0 65%';
 
-    const state = Flip.getState(activePlaceholder);
-    detailVideoContainer.appendChild(activePlaceholder);
+    const state = Flip.getState(media);
+    detailVideoContainer.appendChild(media);
     detailOverlay.classList.add('is-active');
+    dialog.open();
     window.dispatchEvent(new CustomEvent('detailStateChange', { detail: { isOpen: true, id: 'video' } }));
 
+    hasLanded = false;
+    // Reduced motion: no flight; the video is placed at once and fades up
+    // as the backdrop does
+    const calm = reduceMotion.matches;
     Flip.from(state, {
-      duration: 0.9,
+      duration: calm ? 0 : 0.9,
       ease: 'power4.inOut',
       absolute: true,
       scale: true,
       zIndex: 1001,
       onComplete: () => {
-        if (activeVideo) playFullCut(activeVideo);
+        hasLanded = true;
+        if (current.video) playFullCut(current.video);
       }
     });
+    if (calm) gsap.fromTo(media, { opacity: 0 }, { opacity: 1, duration: 0.35, ease: 'power1.out' });
+    // With the close X (CSS): after the flight has mostly landed
+    gsap.fromTo(nav.controls, { opacity: 0 }, { opacity: 1, duration: 0.4, ease: 'power2.out', delay: 0.5, stagger: 0.05 });
   }
 
   window.addEventListener('open-video-detail', (e) => {
     if (e.detail && e.detail.item) {
-      openDetailFromElement(e.detail.item);
+      openDetailFromElement(e.detail.item, e.detail.ids);
     }
   });
 
-  function closeDetail() {
-    if (!activeGridItem || !activePlaceholder) return;
+  // The page that slid out. The opening tile's element goes home now, behind
+  // the backdrop, so the grid is whole again; fresh media is thrown away.
+  function retire(page) {
+    if (page.video) page.video.controls = false;
+    if (!page.fresh) {
+      gsap.set(page.media, { clearProps: 'all' });
+      page.media.classList.remove('is-portrait');
+      activeGridItem.appendChild(page.media);
+      if (page.video) returnToPreview(page.video);
+      return;
+    }
+    releaseProjectVideos(page.media);
+    page.media.remove();
+  }
 
-    if (activeVideo) {
-      activeVideo.controls = false;
-      activeVideo.pause();
+  // The info column follows the strip: out the way the video leaves, in the
+  // way the next arrives, swapping while the frame is mid-pull
+  function swapInfo(data, dir) {
+    gsap.killTweensOf(infoParts);
+    if (reduceMotion.matches) {
+      gsap.timeline()
+        .to(infoParts, { opacity: 0, duration: 0.15, ease: 'power1.in' })
+        .call(() => fillInfo(data))
+        .to(infoParts, { opacity: 1, duration: 0.25, ease: 'power1.out' });
+      return;
+    }
+    // .set, not .fromTo: a fromTo in a timeline renders its from-values the
+    // moment the timeline is built, which jerked the old text sideways before
+    // it had faded
+    gsap.timeline()
+      .to(infoParts, { opacity: 0, x: 24 * dir, duration: 0.28, ease: 'power2.in', stagger: 0.04 })
+      .call(() => fillInfo(data))
+      .set(infoParts, { x: -24 * dir })
+      .to(infoParts, { opacity: 1, x: 0, duration: 0.55, ease: 'power3.out', stagger: 0.06 });
+  }
+
+  function go(dir) {
+    if (!activeGridItem || !hasLanded || ids.length < 2) return;
+    // A click mid-slide lands the running one first, then starts from there
+    if (slideTween) slideTween.progress(1);
+
+    idx = (idx + dir + ids.length) % ids.length;
+    nav.setCount(idx + 1, dir);
+    const project = byId.get(ids[idx]);
+    if (!project) return;
+
+    const out = current;
+    if (out.video) out.video.pause();
+
+    let media;
+    if (project.videoUrl) {
+      media = createProjectMedia(project);
+    } else {
+      media = document.createElement('span');
+      media.className = 'video-placeholder';
+      media.textContent = project.title;
+    }
+    media.classList.add('detail-paged-media');
+    markPortrait(media, project.aspect);
+    detailVideoContainer.appendChild(media);
+    const video = media.querySelector?.('video[data-full-src]') || null;
+    // The poster covers the frame while the full cut buffers through the slide
+    if (video) loadFullCut(video);
+    current = { media, video, fresh: true };
+
+    swapInfo(projectDetailData(project), dir);
+
+    const page = current;
+    detailVideoContainer.classList.add('is-paging');
+    slideTween = nav.slide({
+      out: out.media,
+      inc: media,
+      dir,
+      // One frame plus a gutter: butted edge to edge, the slow start of the
+      // pull left a sliver of the next video (and its blur spill) at the
+      // frame's edge before it moved
+      distance: detailVideoContainer.offsetWidth + PAGE_GUTTER,
+      onComplete: () => {
+        slideTween = null;
+        detailVideoContainer.classList.remove('is-paging');
+        retire(out);
+        // Sound on once it has landed, unless a newer page took over meanwhile
+        if (current === page && page.video) playFullCut(page.video);
+      },
+    });
+  }
+
+  // The current project's tile to land on: the visible copy nearest the
+  // screen centre among the opening tile's siblings (the carousel track, the
+  // View All grid). The opening tile itself while it still lends its media.
+  function findTile() {
+    if (!current.fresh) return activeGridItem;
+    const scope = activeGridItem.parentElement;
+    if (!scope || !document.contains(scope)) return null;
+    return nearestVisible(scope.querySelectorAll(`[data-project-id="${CSS.escape(ids[idx])}"]`));
+  }
+
+  function finishClose() {
+    detailVideoContainer.style.width = '';
+    detailVideoContainer.style.height = '';
+    detailVideoContainer.style.aspectRatio = '';
+    detailVideoContainer.style.flex = '';
+    activeGridItem = null;
+    current = null;
+  }
+
+  function closeDetail() {
+    if (!activeGridItem || !current) return;
+
+    // Land any slide, so close starts from one still frame
+    if (slideTween) slideTween.progress(1);
+    hasLanded = false;
+
+    const page = current;
+    if (page.video) {
+      page.video.controls = false;
+      page.video.pause();
     }
 
     // Freeze the container at its current size so the flight back isn't
@@ -137,33 +309,47 @@ export function initDetailOverlay() {
     detailVideoContainer.style.height = rect.height + 'px';
 
     detailOverlay.classList.remove('is-active');
+    dialog.close();
     // The X fades out under a still pointer (LEARNED: clear cursor on close)
     resetCursorHover();
     window.dispatchEvent(new CustomEvent('detailStateChange', { detail: { isOpen: false, id: 'video' } }));
+    gsap.killTweensOf(nav.controls);
+    gsap.to(nav.controls, { opacity: 0, duration: 0.15, ease: 'power1.in' });
+
+    const target = findTile();
+
+    // Paged to a project with no tile on screen: nothing to fly back to, so
+    // it sinks away as the backdrop lifts. Reduced motion: never a flight,
+    // just a fade, and the tile is whole again behind the backdrop.
+    const calm = reduceMotion.matches;
+    if (!target || calm) {
+      gsap.to(page.media, {
+        opacity: 0,
+        scale: calm ? 1 : 0.96,
+        duration: calm ? 0.3 : 0.45,
+        ease: calm ? 'power1.in' : 'power2.in',
+        onComplete: () => { retire(page); finishClose(); },
+      });
+      return;
+    }
+
+    // A fresh copy lands over the tile's own media, which stays hidden under
+    // it until the copy is gone, so the tile never shows twice
+    const tileMedia = page.fresh ? target.querySelector('.video-placeholder') : null;
+    if (tileMedia) tileMedia.style.visibility = 'hidden';
 
     // Flip.fit rather than reparent-then-Flip.from: reparenting first would
     // let the small target's overflow crop the media mid-flight.
-    Flip.fit(activePlaceholder, activeGridItem, {
+    Flip.fit(page.media, target, {
       duration: 0.8,
       ease: 'power3.inOut',
       scale: true,
       absolute: true,
       zIndex: 1001,
       onComplete: () => {
-        activeGridItem.appendChild(activePlaceholder);
-        gsap.set(activePlaceholder, { clearProps: 'all' });
-        // Back in its tile, so the observer measures where it actually landed.
-        if (activeVideo) returnToPreview(activeVideo);
-
-        detailVideoContainer.style.width = '';
-        detailVideoContainer.style.height = '';
-        detailVideoContainer.style.aspectRatio = '';
-        detailVideoContainer.style.flex = '';
-        detailOverlay.classList.remove('is-portrait');
-
-        activeGridItem = null;
-        activePlaceholder = null;
-        activeVideo = null;
+        retire(page);
+        if (tileMedia) tileMedia.style.visibility = '';
+        finishClose();
       }
     });
   }
@@ -173,4 +359,28 @@ export function initDetailOverlay() {
   window.closeDetailOverlay = closeDetail;
   if (detailOverlayBg) detailOverlayBg.addEventListener('click', closeDetail);
   detailOverlay.querySelector('.detail-close')?.addEventListener('click', closeDetail);
+  nav.prev.addEventListener('click', () => go(-1));
+  nav.next.addEventListener('click', () => go(1));
+
+  // Escape closes only the top layer: whoever handles it marks it handled
+  // (preventDefault), and Works View All skips a handled one, whichever
+  // listener runs first. Held-key repeats never reach a second layer.
+  window.addEventListener('keydown', (e) => {
+    if (e.key !== 'Escape' || e.repeat || e.defaultPrevented) return;
+    if (!detailOverlay.classList.contains('is-active')) return;
+    e.preventDefault();
+    closeDetail();
+  });
+
+  // ←/→ page while open. The carousel behind slides on the same keys; this
+  // listener is registered first (main.js inits the overlay before the
+  // sections), so stopping it here keeps the carousel still. Inside the
+  // video's own controls the arrows keep seeking (their default action).
+  window.addEventListener('keydown', (e) => {
+    if (e.key !== 'ArrowLeft' && e.key !== 'ArrowRight') return;
+    if (!detailOverlay.classList.contains('is-active')) return;
+    e.stopImmediatePropagation();
+    if (e.target instanceof HTMLMediaElement) return;
+    go(e.key === 'ArrowRight' ? 1 : -1);
+  });
 }

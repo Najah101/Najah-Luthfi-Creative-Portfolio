@@ -16,8 +16,9 @@ Finished phases (0 docs restructure, 2 structural cleanup, 3 contact form, 6b sc
 
 Propose first, build after approval, in the same style.
 - [ ] 404 page
-- [ ] Video failed to load / still failed to load
-- [ ] A filter with zero results in both view-all overlays
+- [x] Video failed to load: SIGNAL LOST tag on the detail frame (2026-10-06)
+- [ ] Still failed to load
+- [x] A filter with zero results in both view-all overlays: centred empty note (2026-10-06)
 
 ## Phase 5: Media pipeline [O]
 
@@ -140,17 +141,20 @@ Najah runs `/impeccable critique <target>` and `/impeccable audit <target>` on e
 - [ ] Audit
 - [ ] Fix the issues raised
   - [x] Reduced motion: no parallax or zoom, crossfade over a one-screen pin, instant jump to Works (`d74bb66`, checked by Najah)
-  - [ ] **Later:** site-wide pause control for self-running motion (WCAG 2.2.2). Covers the WebGL background, the hero chevron, About's light drift and flicker, and future autoplaying videos. Starts paused under reduced motion and remembers the choice. Needs a `motionPauseChange` event in the GEMINI.md contract, `data-motion="paused"` on `<html>` and a small shared module. Open: where the control lives (scroll rail, nav or a corner chip) and its wording (PLAY / HOLD or MOTION ON / OFF)
+  - [ ] **Later:** site-wide pause control for self-running motion (WCAG 2.2.2). Covers the WebGL background, the hero chevron, About's light drift and flicker, the stills row's auto-scroll, and future autoplaying videos. Starts paused under reduced motion and remembers the choice. Needs a `motionPauseChange` event in the GEMINI.md contract, `data-motion="paused"` on `<html>` and a small shared module. Open: where the control lives (scroll rail, nav or a corner chip) and its wording (PLAY / HOLD or MOTION ON / OFF)
 
-**Videos** (`sections/videos`)
-- [ ] Critique
-- [ ] Audit
-- [ ] Fix the issues raised
-
-**Stills** (`sections/stills`)
-- [ ] Critique
-- [ ] Audit
-- [ ] Fix the issues raised
+**Videos + Stills** (`sections/videos`, `sections/stills`, reviewed together with their shared parts)
+- [x] Critique (2026-10-04; `.impeccable/critique/`)
+- [x] Fix the critique issues (2026-10-06, fdb0857 → 84311c0)
+- [x] Audit (2026-10-06: 11/16 Good, responsive not scored; `.impeccable/audit/2026-10-06__videos-stills.md`)
+- [x] Fix the audit issues (Najah picks each; P1 first; 2026-10-08, 8459a40 → 40d1e27; the drag-hint contrast stays, Najah's choice)
+  - [x] P1 Keyboard: All Works tiles, stills row and All Stills tiles reachable and openable (roving focus, pan follows focus)
+  - [x] P1 Overlay focus: All Works, All Stills and the video detail move focus in, keep the page behind `inert`, return focus on close; dialog roles. The still viewer is the model
+  - [x] P1 Reduced motion: carousel slide and entrance, both View Alls (open, filter, close), stills row auto-scroll
+  - [x] P2 `aria-pressed` on pills; sort and aspect toggles announce their state
+  - [x] P2 Carousel ←/→ ignored while a View All is open
+  - [x] P2 Shared wrapping-canvas helper for both View All pans; shared `findTile` for both viewers
+  - [x] P3 Polish: off-palette literals, easing tokens, raw spacing, stale comments, stills-row glow read
 
 **Contact** (`sections/contact`)
 - [ ] Critique

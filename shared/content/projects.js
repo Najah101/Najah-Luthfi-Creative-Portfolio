@@ -623,6 +623,8 @@ export const projects = [
 // open-video-detail). Empty fields are left out so the overlay hides their rows.
 export function projectDetailData(project) {
   const data = {
+    // Lets the detail view page by id and find this project's tile on close
+    projectId: project.id,
     title: project.title,
     duration: String(project.durationSec),
     categories: project.categories.join(','),

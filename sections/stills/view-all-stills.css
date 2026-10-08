@@ -6,7 +6,9 @@
   width: 100vw;
   height: 100vh;
   z-index: 900; /* Behind the #main-nav */
-  background-color: #f4f5f4; /* Light grey base for the drafting grid */
+  /* The drafting grid's own base, so the board never shows a second grey
+     before the shader draws */
+  background-color: var(--color-alabaster-grey);
   display: flex;
   flex-direction: column;
   pointer-events: none;
@@ -51,8 +53,8 @@
   pointer-events: none; /* Let you drag underneath the header text */
 }
 
+/* Size comes from .view-all-title, shared with All Works */
 .view-all-stills-header h2 {
-  font-size: 2.5rem;
   margin: 0;
 }
 
@@ -65,7 +67,14 @@
   pointer-events: auto;
 }
 
-/* Same mono label as Works' hint, in dark ink for the light drafting grid */
+/* Empty filter note (shared/components/empty-note.css): it sits mid-screen
+   on the bare light grid, away from the darkened edges, so dark ink */
+#view-all-stills .empty-note,
+#view-all-stills .empty-note-action {
+  color: var(--text-on-light);
+}
+
+/* Same mono label and colour as Works' hint; the edge darkening keeps it legible over the light grid (Najah) */
 .view-all-stills-drag-hint {
   position: absolute;
   left: 2vw;
@@ -75,8 +84,8 @@
   font-family: var(--font-mono);
   font-size: var(--text-label);
   text-transform: uppercase;
-  letter-spacing: 0.05em;
-  color: var(--color-alabaster-grey);
+  letter-spacing: var(--tracking-label);
+  color: var(--text-secondary);
   pointer-events: none;
 }
 
@@ -152,15 +161,23 @@
   cursor: grabbing;
 }
 
-/* Owns the reveal tweens (clip-path + y). The hover uses the separate `scale`
-   property so it composes with GSAP's transform instead of fighting it, and
-   it lives here rather than on the tile so the tile's placement never eases. */
+/* Owns the hover grow, between the tile (GSAP placement) and the frame (GSAP
+   reveal). Neither of those can carry it: GSAP sets `scale: none` inline on
+   anything it transforms. A wrapper of its own also keeps the placement from
+   ever easing. */
+.moodboard-lift {
+  width: 100%;
+  height: 100%;
+  transition: scale 0.4s var(--ease-out-expo);
+}
+
+/* Owns the reveal tweens (clip-path + y) */
 .moodboard-frame {
   width: 100%;
   height: 100%;
-  border-radius: var(--radius-sm);
+  /* Same 2px corner as the video tiles */
+  border-radius: var(--radius-xs);
   overflow: hidden;
-  transition: scale 0.4s cubic-bezier(0.16, 1, 0.3, 1);
 }
 
 .moodboard-item img {
@@ -173,10 +190,25 @@
   -webkit-user-select: none;
 }
 
-.moodboard-item:hover {
+.moodboard-item:hover,
+.moodboard-item:focus-visible {
   z-index: 100;
 }
 
-.moodboard-item:hover .moodboard-frame {
+.moodboard-item:hover .moodboard-lift,
+.moodboard-item:focus-visible .moodboard-lift {
   scale: 1.05;
+}
+
+/* Keyboard focus (view-all-stills.js): the hover lift plus a red ring, the
+   video tiles' focus colour. On the lift, since the frame's reveal clip-path
+   would cut a ring drawn on it */
+.moodboard-item:focus-visible {
+  outline: none;
+}
+
+.moodboard-item:focus-visible .moodboard-lift {
+  border-radius: var(--radius-xs);
+  outline: 1px solid var(--color-accent);
+  outline-offset: 3px;
 }

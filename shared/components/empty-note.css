@@ -1,0 +1,73 @@
+/*
+  Empty filter note (empty-note.js). Centred in the space the tiles left,
+  the action under the line (Najah). Colour comes from the overlay: Dust
+  Grey here, Stills sets its own ink for the light grid.
+*/
+.empty-note {
+  position: absolute;
+  left: 50%;
+  top: 50%;
+  translate: -50% -50%;
+  z-index: 10;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: var(--space-xs);
+  font-family: var(--font-mono);
+  font-size: var(--text-label);
+  text-transform: uppercase;
+  letter-spacing: var(--tracking-label);
+  color: var(--text-secondary);
+  pointer-events: none;
+}
+
+.empty-note[hidden] {
+  display: none;
+}
+
+.empty-note-mask {
+  display: inline-block;
+  overflow: hidden;
+  /* Room for the rise without clipping the glyphs at rest */
+  padding-block: 2px;
+}
+
+.empty-note-line {
+  display: inline-block;
+}
+
+.empty-note-action {
+  position: relative;
+  padding: 0;
+  background: none;
+  border: none;
+  font: inherit;
+  letter-spacing: inherit;
+  text-transform: inherit;
+  color: var(--text-primary);
+  cursor: pointer;
+  pointer-events: auto;
+}
+
+/* The red trim line draws in under the action, left to right */
+.empty-note-action::after {
+  content: '';
+  position: absolute;
+  left: 0;
+  right: 0;
+  bottom: -3px;
+  height: 1px;
+  background: var(--color-accent);
+  transform: scaleX(0);
+  transform-origin: left;
+  transition: transform 0.45s var(--ease-out-quart);
+}
+
+.empty-note-action:hover::after,
+.empty-note-action:focus-visible::after {
+  transform: scaleX(1);
+}
+
+.empty-note-action:focus-visible {
+  outline: none;
+}

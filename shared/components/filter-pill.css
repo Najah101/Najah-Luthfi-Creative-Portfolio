@@ -28,7 +28,7 @@
   font-family: var(--font-mono);
   font-size: var(--text-label);
   text-transform: uppercase;
-  letter-spacing: 0.05em;
+  letter-spacing: var(--tracking-label);
   cursor: pointer;
   white-space: nowrap;
   flex-shrink: 0;
@@ -57,7 +57,7 @@
   background: var(--text-primary);
   border-radius: var(--radius-round);
   transform: translate(-50%, -50%) scale(0);
-  transition: transform 0.4s cubic-bezier(0.16, 1, 0.3, 1);
+  transition: transform 0.4s var(--ease-out-expo);
   z-index: 1;
   pointer-events: none;
 }

@@ -6,6 +6,8 @@ import { createProjectMedia, observeProjectVideos, bindHoverPreview, stopPreview
 
 gsap.registerPlugin(ScrollTrigger);
 
+const reduceMotion = window.matchMedia('(prefers-reduced-motion: reduce)');
+
 function createCarouselItem(project) {
   const item = document.createElement('div');
   item.className = 'video-item';
@@ -124,6 +126,7 @@ export function initVideos(lenis) {
   function slide(direction) {
     if (isAnimating) return;
     isAnimating = true;
+    syncZoneHover();
 
     const item = track.querySelector('.video-item');
     const gap = parseFloat(window.getComputedStyle(track).gap) || 0;
@@ -134,6 +137,29 @@ export function initVideos(lenis) {
     // Nothing should decode under the blur, and the centre tile slides out
     // from under the pointer without a pointerout to stop its loop.
     track.querySelectorAll('video').forEach(stopPreview);
+
+    // The tiles shift one slot and the track snaps back under them, so every
+    // tile lands in an identical physical position
+    const land = () => {
+      if (direction === 'next') {
+        track.appendChild(track.firstElementChild);
+      } else {
+        track.prepend(track.lastElementChild);
+      }
+      gsap.set(track, { x: 0 });
+      isAnimating = false;
+      syncZoneHover();
+      syncFocusable();
+    };
+
+    // Reduced motion: no travel and no blur, a quick dip to the next cut
+    if (reduceMotion.matches) {
+      gsap.timeline()
+        .to(track, { opacity: 0, duration: 0.18, ease: 'power1.in' })
+        .call(land)
+        .to(track, { opacity: 1, duration: 0.26, ease: 'power1.out' });
+      return;
+    }
 
     if (blurElement) {
       track.style.filter = 'url(#motion-blur)';
@@ -150,17 +176,12 @@ export function initVideos(lenis) {
     gsap.to(track, {
       x: xMove,
       duration: 1,
-      ease: "expo.inOut", // Increased animation curve as requested
+      // Slow off the mark, fast through the middle (where the blur peaks), slow
+      // into the slot: the slide reads as one decisive pull
+      ease: 'expo.inOut',
       onComplete: () => {
-        if (direction === 'next') {
-          track.appendChild(track.firstElementChild);
-        } else {
-          track.prepend(track.lastElementChild);
-        }
-        
-        gsap.set(track, { x: 0 });
         if (blurElement) track.style.filter = 'none';
-        isAnimating = false;
+        land();
       }
     });
   }
@@ -168,36 +189,92 @@ export function initVideos(lenis) {
   rightZone.addEventListener('click', () => slide('next'));
   leftZone.addEventListener('click', () => slide('prev'));
 
+  // The side tiles sit under the arrow zones, so CSS :hover never reaches
+  // them; the zone lights the tile under it (.is-hovered, same red hairline).
+  // Cleared for the slide, then re-lit on whichever tile lands under the
+  // pointer, since the slide reorders the track.
+  let hoveredOffset = 0; // -1 left zone, 1 right zone, 0 none
+  function syncZoneHover() {
+    const lit = !isAnimating && hoveredOffset ? track.children[center + hoveredOffset] : null;
+    for (const item of track.children) item.classList.toggle('is-hovered', item === lit);
+  }
+  [[leftZone, -1, 'Previous video'], [rightZone, 1, 'Next video']].forEach(([zone, offset, label]) => {
+    zone.addEventListener('pointerenter', () => { hoveredOffset = offset; syncZoneHover(); });
+    zone.addEventListener('pointerleave', () => { hoveredOffset = 0; syncZoneHover(); });
+    // Keyboard: the zone is a button, and focusing it lights its tile the
+    // way hovering does, so the focus ring is the same red hairline.
+    Object.assign(zone, { tabIndex: 0 });
+    zone.setAttribute('role', 'button');
+    zone.setAttribute('aria-label', label);
+    zone.addEventListener('focus', () => { hoveredOffset = offset; syncZoneHover(); });
+    zone.addEventListener('blur', () => { hoveredOffset = 0; syncZoneHover(); });
+    zone.addEventListener('keydown', (e) => {
+      if (e.key !== 'Enter' && e.key !== ' ') return;
+      e.preventDefault();
+      zone.click();
+    });
+  });
+
+  function openCentre(item) {
+    if (Array.from(track.children).indexOf(item) !== center) return;
+    window.dispatchEvent(new CustomEvent('open-video-detail', { detail: { item } }));
+  }
+
+  // Only the centre tile opens, so it's the only one Tab reaches. Re-run
+  // after every slide (which reorders the track); if the focused tile slid
+  // out of the centre, focus follows the one that landed.
+  function syncFocusable() {
+    const hadFocus = track.contains(document.activeElement);
+    Array.from(track.children).forEach((item, i) => { item.tabIndex = i === center ? 0 : -1; });
+    if (hadFocus) track.children[center].focus({ preventScroll: true });
+  }
+  Array.from(track.children).forEach((item) => {
+    item.setAttribute('role', 'button');
+    item.setAttribute('aria-label', `Open ${item.dataset.title}`);
+  });
+  syncFocusable();
+
   track.addEventListener('click', (e) => {
     const item = e.target.closest('.video-item');
+    if (item) openCentre(item);
+  });
+  track.addEventListener('keydown', (e) => {
+    if (e.key !== 'Enter' && e.key !== ' ') return;
+    const item = e.target.closest('.video-item');
     if (!item) return;
-    
-    const items = Array.from(track.children);
-    if (items.indexOf(item) === center) {
-      window.dispatchEvent(new CustomEvent('open-video-detail', { detail: { item } }));
-    }
+    e.preventDefault();
+    openCentre(item);
   });
 
   // 1. Staggered Entrance Animation
+  // Reduced motion: the tiles only fade up, together
   const items = track.querySelectorAll('.video-item');
+  const calm = reduceMotion.matches;
   gsap.from(items, {
     scrollTrigger: {
       trigger: section,
       start: "top 75%",
       once: true
     },
-    y: 60,
+    ...(calm ? {} : { y: 60, scale: 0.9, stagger: 0.1 }),
     opacity: 0,
-    scale: 0.9,
-    duration: 1.2,
-    stagger: 0.1,
-    ease: "power3.out"
+    duration: calm ? 0.5 : 1.2,
+    ease: calm ? 'power1.out' : "power3.out"
   });
 
   // 2. Keyboard Navigation
+  // Not under a View All: the section still counts as on screen behind the
+  // fixed overlay, and All Works' own arrows move its grid. A key another
+  // control already used (preventDefault) is left alone too.
+  const openViewAlls = new Set();
+  window.addEventListener('viewAllStateChange', (e) => {
+    if (e.detail.isOpen) openViewAlls.add(e.detail.id);
+    else openViewAlls.delete(e.detail.id);
+  });
   window.addEventListener('keydown', (e) => {
+    if (e.defaultPrevented || openViewAlls.size) return;
     if (e.target.tagName === 'INPUT' || e.target.tagName === 'TEXTAREA') return;
-    
+
     const rect = section.getBoundingClientRect();
     const isVisible = rect.top < window.innerHeight && rect.bottom > 0;
     

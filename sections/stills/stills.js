@@ -2,6 +2,8 @@ import gsap from 'gsap';
 import { stills, stillUrl } from '../../shared/content/stills.js';
 import { openStill } from './still-viewer.js';
 
+const reduceMotion = window.matchMedia('(prefers-reduced-motion: reduce)');
+
 export function initStills() {
   const stillsSection = document.querySelector('.stills-section');
   if (!stillsSection) return;
@@ -32,6 +34,11 @@ export function initStills() {
       img.loading = 'lazy';
       img.decoding = 'async';
       img.draggable = false;
+
+      // Keyboard: one tile at a time takes the tab stop (see Keyboard below)
+      wrapper.setAttribute('role', 'button');
+      wrapper.setAttribute('aria-label', `Open ${img.alt}`);
+      wrapper.tabIndex = -1;
 
       wrapper.appendChild(img);
       rowContainer.appendChild(wrapper);
@@ -65,6 +72,9 @@ export function initStills() {
   let moveTimeout = null;
   let isDragging = false;
 
+  // Driven by hand on purpose (Najah), not through data-cursor: the label
+  // flips to DRAG while the pointer moves so visitors discover the row
+  // drags, then settles back to VIEW once it stops.
   wrapperContainer.addEventListener('mouseenter', () => {
     isHovering = true;
     if (cursor) {
@@ -158,7 +168,10 @@ export function initStills() {
     if (Math.abs(targetVirtualScroll - dragStartX) > 5) return;
 
     const item = e.target.closest('.still-item');
-    if (!item) return;
+    if (item) openTile(item);
+  });
+
+  function openTile(item) {
     // detailStateChange reports closed as the close flight starts, but the photo
     // is still flying back to this tile then; a row that moved under it would
     // make it chase a moving target. Hold the row from the click until it lands.
@@ -168,7 +181,7 @@ export function initStills() {
       scope: wrapperContainer,
       onClosed: () => openOverlays.delete('still-flight'),
     });
-  });
+  }
 
   // Layout is read here only (load, resize), never per frame. offsetLeft ignores
   // the row's transform, so `left` is each tile's home position in the row (the
@@ -186,6 +199,89 @@ export function initStills() {
       width: item.offsetWidth,
     }));
   }
+
+  // ── Keyboard ──
+  // One tab stop in the row (roving tabindex). While focus is in the row it
+  // stops drifting; ←/→ glide to the next still and centre it, Enter or Space
+  // opens it. Focus shows the hover ring, whole (stills.css).
+  let hasFocus = false;
+  let rovingTile = items[0];
+  if (rovingTile) rovingTile.tabIndex = 0;
+
+  function rove(tile) {
+    if (rovingTile !== tile) rovingTile.tabIndex = -1;
+    rovingTile = tile;
+    tile.tabIndex = 0;
+    tile.focus({ preventScroll: true });
+  }
+
+  // Glides the row so still `k` (0-based, in row order) sits mid-screen, the
+  // short way round, and returns the copy of it that will land there: the
+  // row is three sets and scrolls modulo one, so which copy that is depends
+  // on where the scroll wraps.
+  function centreStill(k) {
+    if (originalWidth === 0) measure();
+    const n = rowStills.length;
+    const W = originalWidth;
+    const box = itemBoxes[k];
+    const rowLeft = wrapperContainer.getBoundingClientRect().left;
+    const offset = rowLeft + box.left + box.width / 2 - window.innerWidth / 2;
+    targetVirtualScroll += gsap.utils.wrap(-W / 2, W / 2, offset - gsap.utils.wrap(0, W, targetVirtualScroll));
+    // Reduced motion: jump there instead of gliding
+    if (reduceMotion.matches) virtualScroll = previousVirtualScroll = targetVirtualScroll;
+    const landed = gsap.utils.wrap(0, W, targetVirtualScroll);
+    let best = items[k];
+    let bestDist = Infinity;
+    for (let set = 0; set * n + k < items.length; set++) {
+      const dist = Math.abs(offset + set * W - landed);
+      if (dist < bestDist) { best = items[set * n + k]; bestDist = dist; }
+    }
+    return best;
+  }
+
+  // The tile nearest mid-screen right now
+  function nearestCentreIndex() {
+    if (originalWidth === 0) measure();
+    const rowLeft = wrapperContainer.getBoundingClientRect().left;
+    const scrolled = gsap.utils.wrap(0, originalWidth, virtualScroll);
+    let best = 0;
+    let bestDist = Infinity;
+    itemBoxes.forEach((box, i) => {
+      const dist = Math.abs(rowLeft + box.left + box.width / 2 - scrolled - window.innerWidth / 2);
+      if (dist < bestDist) { best = i; bestDist = dist; }
+    });
+    return best % rowStills.length;
+  }
+
+  wrapperContainer.addEventListener('keydown', (e) => {
+    const tile = e.target.closest('.still-item');
+    if (!tile) return;
+    if (e.key === 'Enter' || e.key === ' ') {
+      e.preventDefault();
+      openTile(tile);
+      return;
+    }
+    if (e.key !== 'ArrowLeft' && e.key !== 'ArrowRight') return;
+    e.preventDefault();
+    const n = rowStills.length;
+    const k = (items.indexOf(tile) + (e.key === 'ArrowRight' ? 1 : -1) + n) % n;
+    rove(centreStill(k));
+  });
+
+  // Tab lands on whichever copy held the tab stop, maybe off screen by now,
+  // and focusing it scrolls the clipped wrapper. Undo that, and move focus to
+  // the still nearest mid-screen, centred. Keyboard focus only: a click
+  // focuses its tile too, and must neither stop the drift nor move the row.
+  wrapperContainer.addEventListener('focusin', (e) => {
+    wrapperContainer.scrollLeft = 0;
+    if (!e.target.matches(':focus-visible')) return;
+    hasFocus = true;
+    if (wrapperContainer.contains(e.relatedTarget) || !rowStills.length) return;
+    rove(centreStill(nearestCentreIndex()));
+  });
+  wrapperContainer.addEventListener('focusout', (e) => {
+    if (!wrapperContainer.contains(e.relatedTarget)) hasFocus = false;
+  });
 
   let resizeFrame = 0;
   window.addEventListener('resize', () => {
@@ -238,8 +334,9 @@ export function initStills() {
 
   // The border glow follows the pointer (opacity 0 unless hovered, see CSS), so
   // it is only worth writing while hovered, and only for tiles on screen.
-  function renderGlow(wrappedScroll) {
-    const rect = wrapperContainer.getBoundingClientRect();
+  // `rect` is the wrapper's, read at the top of the frame: read after this
+  // frame's row and glow writes, it would force a style recalc every tick.
+  function renderGlow(rect, wrappedScroll) {
     for (const box of itemBoxes) {
       const left = rect.left + box.left - wrappedScroll;
       if (left + box.width < 0 || left > window.innerWidth) continue;
@@ -254,8 +351,10 @@ export function initStills() {
     if (originalWidth === 0) return;
 
     const dr = gsap.ticker.deltaRatio(60);
+    const glowRect = isHovering ? wrapperContainer.getBoundingClientRect() : null;
 
-    if (!isDragging) {
+    // Reduced motion: no drift; the row moves only when dragged
+    if (!isDragging && !hasFocus && !reduceMotion.matches) {
       targetVirtualScroll += autoScrollSpeed * dr;
     }
 
@@ -265,11 +364,11 @@ export function initStills() {
     const velocity = (virtualScroll - previousVirtualScroll) / dr;
     previousVirtualScroll = virtualScroll;
 
-    renderBlur(Math.min(Math.abs(velocity) * 0.3, 15));
+    renderBlur(reduceMotion.matches ? 0 : Math.min(Math.abs(velocity) * 0.3, 15));
 
     const wrappedScroll = gsap.utils.wrap(0, originalWidth, virtualScroll);
     setRowX(-wrappedScroll);
 
-    if (isHovering) renderGlow(wrappedScroll);
+    if (glowRect) renderGlow(glowRect, wrappedScroll);
   });
 }

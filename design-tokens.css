@@ -2,13 +2,9 @@
   Design tokens — the single source of design values.
   Rules for using them live in design.md; the law is in GEMINI.md.
 
-  NOT YET WIRED: nothing imports this file. The live site still reads
-  /shared/styles/tokens.css plus hardcoded values. PLAN.md Phase 1 switches
-  the site over and applies the Brown Red recolour. Until then this file is
-  the target; it does not affect rendering.
-
-  Values were extracted from the built site. The one deliberate change:
-  the accent is Brown Red #A32D29 (the live site uses #BB342F).
+  Live: imported by /shared/styles/global.css, so every section reads these.
+  Set colours, type, spacing and easing here only; a value with no token is
+  flagged in progress.md, not hardcoded. The accent is Brown Red #A32D29.
 */
 
 :root {

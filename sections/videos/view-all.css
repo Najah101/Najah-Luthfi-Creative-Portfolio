@@ -60,7 +60,7 @@
 
 /* Sort Arrow SVG Animation */
 .sort-arrow-svg {
-  margin-left: 8px;
+  margin-left: var(--space-xs);
   vertical-align: middle;
 }
 
@@ -71,7 +71,7 @@
   font-family: var(--font-mono);
   font-size: var(--text-label);
   text-transform: uppercase;
-  letter-spacing: 0.05em;
+  letter-spacing: var(--tracking-label);
   cursor: pointer;
   display: flex;
   align-items: center;
@@ -84,7 +84,7 @@
 .sort-arrow-svg .sort-head-down-2 {
   stroke-dasharray: 10;
   stroke-dashoffset: 10;
-  transition: stroke-dashoffset 0.4s cubic-bezier(0.25, 1, 0.5, 1);
+  transition: stroke-dashoffset 0.4s var(--ease-out-quart);
 }
 
 .sort-toggle[data-sort-state="asc"] .sort-head-up-1,
@@ -116,7 +116,7 @@
   font-family: var(--font-mono);
   font-size: var(--text-label);
   text-transform: uppercase;
-  letter-spacing: 0.06em;
+  letter-spacing: var(--tracking-label);
   cursor: pointer;
   white-space: nowrap;
   flex-shrink: 0;
@@ -189,7 +189,7 @@
   font-family: var(--font-mono);
   font-size: var(--text-label);
   text-transform: uppercase;
-  letter-spacing: 0.05em;
+  letter-spacing: var(--tracking-label);
   color: var(--text-secondary);
   pointer-events: none;
 }
@@ -250,14 +250,13 @@
   top: 0;
   width: 24vw; /* Reduced by 25% from original 32vw */
   height: 13.5vw; /* 16:9 aspect ratio */
-  background-color: #1a1a1a;
+  background-color: var(--color-cod-gray); /* Empty until the poster loads; same as stills */
   overflow: hidden;
-  transition: box-shadow 0.5s cubic-bezier(0.22, 1, 0.36, 1);
+  /* Corner and hover outline: shared with the carousel tiles in videos.css */
 }
 
-/* Hover: accent border glow — pops the tile out visually */
-.grid-item:hover {
-  box-shadow: 0 0 0 1px color-mix(in srgb, var(--color-accent) 40%, transparent);
+.grid-item:hover,
+.grid-item:focus-visible {
   z-index: 3;
 }
 
@@ -266,31 +265,25 @@
   inset: 0;
   width: 100%;
   height: 100%;
-  object-fit: cover;
   display: flex;
   align-items: center;
   justify-content: center;
   font-family: var(--font-mono);
-  font-size: 0.85rem;
-  color: #fff;
-  border: 1px solid rgba(255, 255, 255, 0.08);
+  font-size: var(--text-small);
+  color: var(--text-primary);
+  border: 1px solid color-mix(in srgb, var(--text-primary) 8%, transparent);
   z-index: 2;
   pointer-events: none;
-  transition: color 0.4s ease;
 }
 
-/* Aspect Toggle UI */
-.aspect-toggle {
-  /* Spacing handled by .sort-controls gap */
-}
-
+/* Aspect Toggle UI (spacing comes from the .sort-controls gap) */
 .aspect-box-container {
   display: inline-flex;
   align-items: center;
   justify-content: center;
   width: 26px;
   height: 26px;
-  margin-left: 8px;
+  margin-left: var(--space-xs);
   vertical-align: middle;
 }
 
@@ -305,7 +298,7 @@
   font-size: 0.45rem;
   color: var(--text-primary);
   white-space: nowrap;
-  transition: width 0.4s cubic-bezier(0.25, 1, 0.5, 1), height 0.4s cubic-bezier(0.25, 1, 0.5, 1), background-color 0.4s ease;
+  transition: width 0.4s var(--ease-out-quart), height 0.4s var(--ease-out-quart), background-color 0.4s ease;
 }
 
 .aspect-toggle[data-aspect-state="16:9"] .aspect-box {

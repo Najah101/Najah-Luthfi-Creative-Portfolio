@@ -22,12 +22,13 @@
 }
 
 .stills-header h2 {
-  font-size: 2.55rem;
-  color: #ffffff;
-  text-shadow: 0 4px 24px rgba(0, 0, 0, 0.6), 0 1px 4px rgba(0, 0, 0, 0.3);
+  font-size: var(--text-heading);
+  color: var(--text-primary);
+  text-shadow: 0 4px 24px color-mix(in srgb, var(--color-cod-gray) 60%, transparent),
+    0 1px 4px color-mix(in srgb, var(--color-cod-gray) 30%, transparent);
   margin: 0;
   line-height: 1;
-  letter-spacing: -0.02em;
+  letter-spacing: var(--tracking-display);
 }
 
 .stills-row-wrapper {
@@ -62,7 +63,9 @@
   flex: 0 0 auto;
   height: 60vh;
   aspect-ratio: 3 / 4;
-  border-radius: var(--radius-none);
+  /* The glow ring's outer corner: the photo's 2px plus the 2px padding, so the
+     ring keeps one thickness around the photo's rounded corner */
+  border-radius: calc(var(--radius-xs) + 2px);
   /* 2px outline thickness */
   padding: 2px;
   background: transparent;
@@ -91,6 +94,18 @@
   opacity: 1;
 }
 
+/* Keyboard focus (stills.js): the hover ring, whole and steady (no pointer for
+   it to follow) and in the red the video tiles focus in; Alabaster vanished
+   against the light backdrop */
+.still-item:focus-visible {
+  outline: none;
+}
+
+.still-item:focus-visible::before {
+  opacity: 1;
+  background: var(--color-accent);
+}
+
 .still-item img {
   position: relative;
   width: 100%;
@@ -98,7 +113,8 @@
   object-fit: cover;
   display: block;
   z-index: 1;
-  border-radius: var(--radius-sm);
+  /* Same 2px corner as the video tiles */
+  border-radius: var(--radius-xs);
   background-color: var(--color-cod-gray);
   pointer-events: none; 
 }
