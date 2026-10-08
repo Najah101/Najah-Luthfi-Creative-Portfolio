@@ -5,6 +5,7 @@ import { resetCursorHover } from '../../shared/cursor/cursor.js';
 import { decoratePill } from '../../shared/components/filter-pill.js';
 import { createEmptyNote } from '../../shared/components/empty-note.js';
 import { createDialogFocus } from '../../shared/components/dialog-focus.js';
+import { createWrappingCanvas } from '../../shared/components/wrapping-canvas.js';
 
 const reduceMotion = window.matchMedia('(prefers-reduced-motion: reduce)');
 
@@ -48,58 +49,37 @@ export function initViewAll(lenis) {
   let items = [];
   let oldItemsForPan = [];
 
-  let itemWidth = 0;
-  let itemHeight = 0;
-  const gap = 4;
-  let colWidth = 0;
-  let rowHeight = 0;
-
   // 8x8 grid ensures enough items to wrap completely around any screen size
   const cols = 8;
   const rows = 8;
-  let canvasWidth = 0;
-  let canvasHeight = 0;
 
-  // ── Drag-to-Pan State ────────────────────────────────────────────
+  // Drag-to-pan (shared/components/wrapping-canvas.js). The canvas follows
+  // the pointer 1:1, gliding after the hand; no momentum, so it stops where
+  // the drag ends. Tiles count as on screen one tile past each edge, so a
+  // pan still gliding animates the tiles it brings in.
   let isPanActive = false;
-  let isDragging = false;
-  let panX = 0, panY = 0;
-  let targetPanX = 0, targetPanY = 0;
-  let dragStartPanX = 0, dragStartPanY = 0;
-  let lastPointerX = 0, lastPointerY = 0;
-  // Last pan written to the DOM, so a resting grid costs nothing per frame
-  let renderedPanX = NaN, renderedPanY = NaN;
-
-  // The canvas follows the pointer 1:1 in distance, eased by this lerp so it
-  // glides after the hand; no momentum, so it stops where the drag ends.
-  // Tuned at 60fps and scaled by deltaRatio so it feels the same at 120Hz.
-  const PAN_LERP = 0.12;
-
-  // The canvas moves as one composited layer (transform only); tiles are
-  // placed with GSAP x/y so the entrance and filter scale tweens compose
-  // with their position instead of overwriting it.
-  const setPanX = gsap.quickSetter(gridContainer, 'x', 'px');
-  const setPanY = gsap.quickSetter(gridContainer, 'y', 'px');
+  const board = createWrappingCanvas(gridContainer, {
+    root: viewAllSection,
+    cols, rows,
+    tiles: () => items,
+    leaving: () => oldItemsForPan,
+    isLive: () => isPanActive,
+    lerp: 0.12,
+    margin: 1,
+    dragSurface: gridWrapper,
+    ignoreDrag: (target) => !!target.closest('.view-all-header, .sort-controls'),
+    onOpen: (item) => openTile(item.el),
+    // The detail view leaves focus on the tile it opened from, so its ←/→
+    // would reach this grid too
+    keysBlocked: () => isDetailOpen,
+  });
 
   function resizeGrid() {
-    itemWidth = window.innerWidth * 0.24; // 24vw
-    itemHeight = window.innerWidth * 0.135; // 13.5vw
-    colWidth = itemWidth + gap;
-    rowHeight = itemHeight + gap;
-    canvasWidth = cols * colWidth;
-    canvasHeight = rows * rowHeight;
-
-    // Tiles are sized in vw by CSS, so their slots must follow
-    [...items, ...oldItemsForPan].forEach(placeInSlot);
-
+    // Tiles are sized in vw by CSS (24vw × 13.5vw), so their slots follow
+    board.setTileSize(window.innerWidth * 0.24, window.innerWidth * 0.135, 4);
     // Center on init if closed
-    if (!isPanActive) {
-      targetPanX = -canvasWidth / 2 + window.innerWidth / 2;
-      targetPanY = -canvasHeight / 2 + window.innerHeight / 2;
-      panX = targetPanX;
-      panY = targetPanY;
-    }
-    renderPan();
+    if (!isPanActive) board.centre();
+    board.render();
   }
 
   let resizeFrame = 0;
@@ -176,15 +156,7 @@ export function initViewAll(lenis) {
         gridContainer.appendChild(itemClone);
         observeProjectVideos(itemClone, { prime: 'hover' });
 
-        const item = {
-          el: itemClone,
-          col: c,
-          row: r,
-          setX: gsap.quickSetter(itemClone, 'x', 'px'),
-          setY: gsap.quickSetter(itemClone, 'y', 'px'),
-        };
-        placeInSlot(item);
-        items.push(item);
+        items.push(board.tile(itemClone, c, r));
         index++;
       }
     }
@@ -209,8 +181,7 @@ export function initViewAll(lenis) {
   // canvas more than a few px is a pan, not a click.
   gridContainer.addEventListener('click', (e) => {
     const item = e.target.closest('.grid-item');
-    if (!item) return;
-    if (Math.abs(targetPanX - dragStartPanX) > 5 || Math.abs(targetPanY - dragStartPanY) > 5) return;
+    if (!item || board.wasDragged()) return;
     openTile(item);
   });
 
@@ -235,12 +206,9 @@ export function initViewAll(lenis) {
     window.dispatchEvent(new CustomEvent('viewAllStateChange', { detail: { isOpen: true, id: 'works' } }));
 
     // Reset pan to center
-    targetPanX = -canvasWidth / 2 + window.innerWidth / 2;
-    targetPanY = -canvasHeight / 2 + window.innerHeight / 2;
-    panX = targetPanX;
-    panY = targetPanY;
-    renderPan(); // Apply wrap instantly
-    setRoving(nearestCentreItem());
+    board.centre();
+    board.render(); // Apply wrap instantly
+    board.rove();
 
     // Reduced motion: the overlay fades in over the page, tiles already in place
     if (reduceMotion.matches) {
@@ -288,7 +256,7 @@ export function initViewAll(lenis) {
     }
 
     isPanActive = false;
-    isDragging = false;
+    board.endDrag();
     isOpen = false;
     dialog.close();
 
@@ -339,23 +307,10 @@ export function initViewAll(lenis) {
   window.addEventListener('open-view-all', (e) => { if (e.detail.id === 'works') openViewAll(); });
 
   // ── Grid Update Animation (Out/In) ───────────────────────────────
-  // Only tiles on screen (plus one tile of margin for a coasting pan) are
-  // worth animating; the rest of the 8×8 canvas sits behind the vignette or
-  // off screen. Reads the wrap cache, so call after updatePositions().
-  const isOnScreen = (item) => {
-    const sx = panX + item.wrappedX;
-    const sy = panY + item.wrappedY;
-    return sx < window.innerWidth + colWidth && sx > -2 * colWidth &&
-      sy < window.innerHeight + rowHeight && sy > -2 * rowHeight;
-  };
-
-  // Top-to-bottom, left-to-right by on-screen position, so staggers read
-  // across the visible grid (LEARNED: never stagger a wrapping grid by DOM order)
-  const sortedEls = (list) => [...list]
-    .sort((a, b) => Math.abs(a.wrappedY - b.wrappedY) < 10
-      ? a.wrappedX - b.wrappedX
-      : a.wrappedY - b.wrappedY)
-    .map(i => i.el);
+  // Only tiles on screen are worth animating; the rest of the 8×8 canvas
+  // sits behind the vignette or off screen.
+  const isOnScreen = board.isOnScreen;
+  const sortedEls = (list) => board.inScreenOrder(list).map(i => i.el);
 
   const removeTile = (item) => {
     releaseProjectVideos(item.el);
@@ -390,9 +345,8 @@ export function initViewAll(lenis) {
     });
 
     buildGrid(false);
-    updatePositions();
-    setRoving(nearestCentreItem());
-    if (hadFocus && rovingItem) rovingItem.el.focus({ preventScroll: true });
+    board.render();
+    board.rove({ focus: hadFocus });
 
     // Fresh clones start fully visible, so off-screen ones need nothing
     gsap.fromTo(sortedEls(items.filter(isOnScreen)),
@@ -588,163 +542,11 @@ export function initViewAll(lenis) {
     new MutationObserver(sync).observe(toggle, { attributes: true, attributeFilter: [attr] });
   });
 
-  // ── 4. Drag-to-Pan Mechanics ─────────────────────────────────────
-  if (gridWrapper) {
-    gridWrapper.addEventListener('pointerdown', (e) => {
-      if (!isPanActive) return;
-      if (e.target.closest('.view-all-header') || e.target.closest('.sort-controls')) return;
-
-      isDragging = true;
-      gridContainer.classList.add('is-dragging');
-      lastPointerX = e.clientX;
-      lastPointerY = e.clientY;
-      dragStartPanX = targetPanX;
-      dragStartPanY = targetPanY;
-    });
-
-    window.addEventListener('pointermove', (e) => {
-      if (!isDragging || !isPanActive) return;
-      targetPanX += e.clientX - lastPointerX;
-      targetPanY += e.clientY - lastPointerY;
-      lastPointerX = e.clientX;
-      lastPointerY = e.clientY;
-    });
-
-    window.addEventListener('pointerup', () => {
-      if (!isDragging) return;
-      isDragging = false;
-      gridContainer.classList.remove('is-dragging');
-    });
-
-    window.addEventListener('pointercancel', () => {
-      isDragging = false;
-      gridContainer.classList.remove('is-dragging');
-    });
-  }
-
-  // ── 5. Keyboard ──────────────────────────────────────────────────
-  // One tab stop in the grid (roving tabindex): the tile nearest the screen
-  // centre. Arrows step to the neighbouring tile, wrapping like the canvas
-  // does, and the pan glides to centre it; Enter or Space opens it. Focus
-  // shows the hover hairline (videos.css).
-  let rovingItem = null;
-  function setRoving(item) {
-    if (rovingItem && rovingItem !== item) rovingItem.el.tabIndex = -1;
-    rovingItem = item;
-    if (item) item.el.tabIndex = 0;
-  }
-
-  // Reads the wrap cache, so call after updatePositions()
-  function nearestCentreItem() {
-    let best = null;
-    let bestDist = Infinity;
-    for (const item of items) {
-      const dist = Math.hypot(
-        panX + item.wrappedX + itemWidth / 2 - window.innerWidth / 2,
-        panY + item.wrappedY + itemHeight / 2 - window.innerHeight / 2,
-      );
-      if (dist < bestDist) { best = item; bestDist = dist; }
-    }
-    return best;
-  }
-
-  // From the tile's on-screen spot now, so a pan still gliding is overtaken.
-  // Reduced motion: the canvas jumps there instead of gliding.
-  function centreOn(item) {
-    targetPanX = window.innerWidth / 2 - item.wrappedX - itemWidth / 2;
-    targetPanY = window.innerHeight / 2 - item.wrappedY - itemHeight / 2;
-    if (reduceMotion.matches) { panX = targetPanX; panY = targetPanY; }
-  }
-
-  const KEY_STEPS = { ArrowLeft: [-1, 0], ArrowRight: [1, 0], ArrowUp: [0, -1], ArrowDown: [0, 1] };
-
-  // The detail view leaves focus on the tile it opened from, so its ←/→
-  // would reach this grid too
+  // ── 4. Keyboard ──────────────────────────────────────────────────
+  // Roving tab stop and arrow keys live in the wrapping canvas; focus shows
+  // the hover hairline (videos.css).
   let isDetailOpen = false;
   window.addEventListener('detailStateChange', (e) => {
     if (e.detail.id === 'video') isDetailOpen = e.detail.isOpen;
-  });
-
-  gridContainer.addEventListener('keydown', (e) => {
-    if (isDetailOpen) return;
-    const item = items.find(i => i.el === e.target);
-    if (!item) return;
-    if (e.key === 'Enter' || e.key === ' ') {
-      e.preventDefault();
-      openTile(item.el);
-      return;
-    }
-    const step = KEY_STEPS[e.key];
-    if (!step) return;
-    e.preventDefault();
-    const col = (item.col + step[0] + cols) % cols;
-    const row = (item.row + step[1] + rows) % rows;
-    const next = items.find(i => i.col === col && i.row === row);
-    if (!next) return;
-    setRoving(next);
-    next.el.focus({ preventScroll: true });
-    centreOn(next);
-  });
-
-  // Tab into the grid lands on whichever tile held the tab stop, which a drag
-  // may since have carried off screen, and focusing it scrolls the clipped
-  // wrapper. Undo that, and hand focus to the tile nearest the centre,
-  // centred. Keyboard focus only: a click focuses its tile too, and must not
-  // move the canvas.
-  gridContainer.addEventListener('focusin', (e) => {
-    if (gridWrapper) gridWrapper.scrollLeft = gridWrapper.scrollTop = 0;
-    viewAllSection.scrollLeft = viewAllSection.scrollTop = 0;
-    if (gridContainer.contains(e.relatedTarget) || !e.target.matches(':focus-visible')) return;
-    const centre = nearestCentreItem();
-    if (!centre) return;
-    setRoving(centre);
-    if (centre.el !== e.target) centre.el.focus({ preventScroll: true });
-    centreOn(centre);
-  });
-
-  // A tile's home slot on the unwrapped canvas. Clearing the cached wrap
-  // forces the next updatePositions() to write it.
-  function placeInSlot(item) {
-    item.x = item.col * colWidth;
-    item.y = item.row * rowHeight;
-    item.wrappedX = NaN;
-    item.wrappedY = NaN;
-  }
-
-  // wrap() only ever shifts a tile by whole canvas widths, so its wrapped
-  // position changes on the few frames it crosses an edge. Writing only then
-  // keeps per-frame work to the canvas transform: no layout, no tile restyle.
-  function applyWrap(item) {
-    const nx = gsap.utils.wrap(-panX - colWidth, -panX + canvasWidth - colWidth, item.x);
-    const ny = gsap.utils.wrap(-panY - rowHeight, -panY + canvasHeight - rowHeight, item.y);
-    if (nx !== item.wrappedX) { item.setX(nx); item.wrappedX = nx; }
-    if (ny !== item.wrappedY) { item.setY(ny); item.wrappedY = ny; }
-  }
-
-  function updatePositions() {
-    items.forEach(applyWrap);
-    oldItemsForPan.forEach(applyWrap);
-  }
-
-  function renderPan() {
-    setPanX(panX);
-    setPanY(panY);
-    renderedPanX = panX;
-    renderedPanY = panY;
-    updatePositions();
-  }
-
-  gsap.ticker.add(() => {
-    if (!isPanActive) return;
-
-    const dr = gsap.ticker.deltaRatio(60);
-
-    // Smooth lerp, snapped once it's within a twentieth of a px
-    const lerp = 1 - Math.pow(1 - PAN_LERP, dr);
-    panX = Math.abs(targetPanX - panX) < 0.05 ? targetPanX : panX + (targetPanX - panX) * lerp;
-    panY = Math.abs(targetPanY - panY) < 0.05 ? targetPanY : panY + (targetPanY - panY) * lerp;
-
-    if (panX === renderedPanX && panY === renderedPanY) return;
-    renderPan();
   });
 }

@@ -6,6 +6,7 @@ import { resetCursorHover } from '../../shared/cursor/cursor.js';
 import { decoratePill } from '../../shared/components/filter-pill.js';
 import { createEmptyNote } from '../../shared/components/empty-note.js';
 import { createDialogFocus } from '../../shared/components/dialog-focus.js';
+import { createWrappingCanvas } from '../../shared/components/wrapping-canvas.js';
 
 const reduceMotion = window.matchMedia('(prefers-reduced-motion: reduce)');
 
@@ -184,15 +185,9 @@ export function initViewAllStills(lenis) {
   const baseHeight = baseWidth * (4/3); // 3:4 aspect ratio
   const gap = 24; // Equal padding between items
 
-  const colWidth = baseWidth + gap;
-  const rowHeight = baseHeight + gap;
-
   // Make the grid large enough (15x12) so it wraps flawlessly even on 4K ultrawide monitors
   const cols = 15;
   const rows = 12;
-
-  const canvasWidth = cols * colWidth;
-  const canvasHeight = rows * rowHeight;
 
   // Tile size reaches the CSS through these, set once rather than on 180 inline styles
   moodboard.style.setProperty('--tile-w', `${baseWidth}px`);
@@ -200,6 +195,27 @@ export function initViewAllStills(lenis) {
 
   let items = [];
   let oldItemsForPan = [];
+
+  // Drag-to-pan (shared/components/wrapping-canvas.js). The board moves 1.5×
+  // the hand, glides after it, and a released drag coasts on, losing 8% speed
+  // a frame. It keeps its place between opens. Drawing the background grid
+  // rides the same frame.
+  const board = createWrappingCanvas(moodboard, {
+    root: overlay,
+    cols, rows,
+    tiles: () => items,
+    leaving: () => oldItemsForPan,
+    isLive: () => isActive,
+    lerp: 0.1,
+    friction: 0.92,
+    dragScale: 1.5,
+    endDragOnLeave: true,
+    onFrame: (dr) => gridBg.tick(dr),
+    onOpen: (item) => openFrame(item.frame),
+  });
+  board.setTileSize(baseWidth, baseHeight, gap);
+  board.centre();
+
   // The stills the current grid repeats, in grid order: the viewer pages through these
   let currentData = stillsData;
 
@@ -257,18 +273,7 @@ export function initViewAllStills(lenis) {
         item.appendChild(lift);
         fragment.appendChild(item);
 
-        items.push({
-          el: item,
-          frame,
-          col: c,
-          row: r,
-          x: c * colWidth,
-          y: r * rowHeight,
-          wrappedX: NaN,
-          wrappedY: NaN,
-          setX: gsap.quickSetter(item, 'x', 'px'),
-          setY: gsap.quickSetter(item, 'y', 'px'),
-        });
+        items.push(board.tile(item, c, r, { frame }));
 
         index++;
       }
@@ -285,74 +290,15 @@ export function initViewAllStills(lenis) {
     isGridBuilt = true;
   }
 
-  // Panning State
-  let targetPanX = -canvasWidth / 2 + window.innerWidth / 2;
-  let targetPanY = -canvasHeight / 2 + window.innerHeight / 2;
-  let panX = targetPanX;
-  let panY = targetPanY;
-  // Last pan written to the DOM, so a resting moodboard costs nothing per frame
-  let renderedPanX = NaN;
-  let renderedPanY = NaN;
-
-  let isDragging = false;
-  let lastPointerX = 0;
-  let lastPointerY = 0;
-  let velocityX = 0;
-  let velocityY = 0;
-  let lastTargetPanX = targetPanX;
-  let lastTargetPanY = targetPanY;
-  let dragStartPanX = targetPanX;
-  let dragStartPanY = targetPanY;
-
-  // Tuned at 60fps, scaled by deltaRatio: the canvas glides after the hand
-  // (PAN_LERP) and a released drag coasts on, losing 8% speed a frame (FRICTION).
-  const PAN_LERP = 0.1;
-  const FRICTION = 0.92;
-
-  const setPanX = gsap.quickSetter(moodboard, 'x', 'px');
-  const setPanY = gsap.quickSetter(moodboard, 'y', 'px');
-
-  // wrap() only shifts a tile by whole canvas widths, so its wrapped position
-  // changes on the few frames it crosses an edge. Writing only then keeps the
-  // per-frame work to the canvas transform: no layout, no tile restyle
-  // (LEARNED: View All panned by writing left/top every frame).
-  const applyWrap = (item) => {
-    const nx = gsap.utils.wrap(-panX - colWidth, -panX + canvasWidth - colWidth, item.x);
-    const ny = gsap.utils.wrap(-panY - rowHeight, -panY + canvasHeight - rowHeight, item.y);
-    if (nx !== item.wrappedX) { item.setX(nx); item.wrappedX = nx; }
-    if (ny !== item.wrappedY) { item.setY(ny); item.wrappedY = ny; }
-  };
-
-  const updatePositions = () => {
-    setPanX(panX);
-    setPanY(panY);
-    renderedPanX = panX;
-    renderedPanY = panY;
-    items.forEach(applyWrap);
-    oldItemsForPan.forEach(applyWrap);
-  };
-
   // Only tiles on screen are worth animating; the rest of the 15×12 canvas is
-  // out of frame. Reads the wrap cache, so call after updatePositions().
-  const isOnScreen = (item) => {
-    const sx = panX + item.wrappedX;
-    const sy = panY + item.wrappedY;
-    return sx < window.innerWidth && sx > -colWidth &&
-      sy < window.innerHeight && sy > -rowHeight;
-  };
-
-  // Top to bottom, left to right by on-screen position (LEARNED: never stagger
-  // a wrapping grid by DOM order)
-  const framesOf = (list) => [...list]
-    .sort((a, b) => Math.abs(a.wrappedY - b.wrappedY) < 10
-      ? a.wrappedX - b.wrappedX
-      : a.wrappedY - b.wrappedY)
-    .map(item => item.frame);
+  // out of frame.
+  const isOnScreen = board.isOnScreen;
+  const framesOf = (list) => board.inScreenOrder(list).map(item => item.frame);
 
   // Row-by-row stagger over the on-screen tiles: `perRow` seconds a row, or
   // `amount` spread across all visible rows; fromEnd starts at the bottom row.
   function rowStagger(list, { amount, perRow, fromEnd = false }) {
-    const rowOf = new Map(list.map(item => [item.frame, Math.round((panY + item.wrappedY) / rowHeight)]));
+    const rowOf = new Map(list.map(item => [item.frame, board.screenRow(item)]));
     const rowIndexes = [...rowOf.values()];
     const first = Math.min(...rowIndexes);
     const last = Math.max(...rowIndexes);
@@ -430,9 +376,8 @@ export function initViewAllStills(lenis) {
           }
         });
         buildGrid(filtersArray);
-        updatePositions();
-        setRoving(nearestCentreItem());
-        if (hadFocus && rovingItem) rovingItem.el.focus({ preventScroll: true });
+        board.render();
+        board.rove({ focus: hadFocus });
         gsap.fromTo(framesOf(items.filter(isOnScreen)), { opacity: 0 }, { opacity: 1, duration: 0.3, ease: 'power1.out', delay: 0.15 });
         return;
       }
@@ -452,9 +397,8 @@ export function initViewAllStills(lenis) {
 
       // Build new grid immediately to overlap the animation
       buildGrid(filtersArray);
-      updatePositions(); // Apply current wrap math to new items
-      setRoving(nearestCentreItem());
-      if (hadFocus && rovingItem) rovingItem.el.focus({ preventScroll: true });
+      board.render(); // Apply current wrap math to new items
+      board.rove({ focus: hadFocus });
 
       // Fresh tiles start fully visible, so off-screen ones need nothing
       const newShown = items.filter(isOnScreen);
@@ -472,115 +416,17 @@ export function initViewAllStills(lenis) {
     });
   });
 
-  overlay.addEventListener('pointerdown', (e) => {
-    isDragging = true;
-    lastPointerX = e.clientX;
-    lastPointerY = e.clientY;
-    dragStartPanX = targetPanX;
-    dragStartPanY = targetPanY;
-    velocityX = 0;
-    velocityY = 0;
-  });
-
   const openFrame = (frame) => openStill(frame, { ids: currentData.map(still => still.id), scope: moodboard });
 
   moodboard.addEventListener('click', (e) => {
-    if (Math.abs(targetPanX - dragStartPanX) > 5 || Math.abs(targetPanY - dragStartPanY) > 5) return;
+    if (board.wasDragged()) return;
 
     const frame = e.target.closest('.moodboard-frame');
     if (frame) openFrame(frame);
   });
 
-  // ── Keyboard ──
-  // One tab stop on the board (roving tabindex): the tile nearest the screen
-  // centre. Arrows step to the neighbouring tile, wrapping like the canvas,
-  // and the pan glides to centre it (any coast is dropped); Enter or Space
-  // opens it. Focus shows the hover lift plus a red ring (view-all-stills.css).
-  let rovingItem = null;
-  function setRoving(item) {
-    if (rovingItem && rovingItem !== item) rovingItem.el.tabIndex = -1;
-    rovingItem = item;
-    if (item) item.el.tabIndex = 0;
-  }
-
-  // Reads the wrap cache, so call after updatePositions()
-  function nearestCentreItem() {
-    let best = null;
-    let bestDist = Infinity;
-    for (const item of items) {
-      const dist = Math.hypot(
-        panX + item.wrappedX + baseWidth / 2 - window.innerWidth / 2,
-        panY + item.wrappedY + baseHeight / 2 - window.innerHeight / 2,
-      );
-      if (dist < bestDist) { best = item; bestDist = dist; }
-    }
-    return best;
-  }
-
-  const KEY_STEPS = { ArrowLeft: [-1, 0], ArrowRight: [1, 0], ArrowUp: [0, -1], ArrowDown: [0, 1] };
-
-  moodboard.addEventListener('keydown', (e) => {
-    const item = items.find(i => i.el === e.target);
-    if (!item) return;
-    if (e.key === 'Enter' || e.key === ' ') {
-      e.preventDefault();
-      openFrame(item.frame);
-      return;
-    }
-    const step = KEY_STEPS[e.key];
-    if (!step) return;
-    e.preventDefault();
-    const col = (item.col + step[0] + cols) % cols;
-    const row = (item.row + step[1] + rows) % rows;
-    const next = items.find(i => i.col === col && i.row === row);
-    if (!next) return;
-    setRoving(next);
-    next.el.focus({ preventScroll: true });
-    centreOn(next);
-  });
-
-  // From the tile's on-screen spot now, so a pan still gliding (or coasting)
-  // is overtaken. Reduced motion: the board jumps there instead of gliding.
-  function centreOn(item) {
-    velocityX = velocityY = 0;
-    targetPanX = window.innerWidth / 2 - item.wrappedX - baseWidth / 2;
-    targetPanY = window.innerHeight / 2 - item.wrappedY - baseHeight / 2;
-    if (reduceMotion.matches) { panX = targetPanX; panY = targetPanY; }
-  }
-
-  // Tab onto the board lands on whichever tile held the tab stop, which a
-  // drag may since have carried off screen, and focusing it scrolls the
-  // clipped container. Undo that, and hand focus to the tile nearest the
-  // centre, centred. Keyboard focus only: a click focuses its tile too, and
-  // must not move the board.
-  moodboard.addEventListener('focusin', (e) => {
-    const container = moodboard.parentElement;
-    container.scrollLeft = container.scrollTop = 0;
-    overlay.scrollLeft = overlay.scrollTop = 0;
-    if (moodboard.contains(e.relatedTarget) || !e.target.matches(':focus-visible')) return;
-    const centre = nearestCentreItem();
-    if (!centre) return;
-    setRoving(centre);
-    if (centre.el !== e.target) centre.el.focus({ preventScroll: true });
-    centreOn(centre);
-  });
-
-  window.addEventListener('pointermove', (e) => {
-    if (!isDragging) return;
-    const dx = e.clientX - lastPointerX;
-    const dy = e.clientY - lastPointerY;
-
-    targetPanX += dx * 1.5;
-    targetPanY += dy * 1.5;
-
-    lastPointerX = e.clientX;
-    lastPointerY = e.clientY;
-  });
-
-  const endDrag = () => { isDragging = false; };
-  window.addEventListener('pointerup', endDrag);
-  window.addEventListener('pointercancel', endDrag);
-  overlay.addEventListener('mouseleave', endDrag);
+  // Keyboard: the roving tab stop and arrow keys live in the board; focus
+  // shows the hover lift plus a red ring (view-all-stills.css).
 
   // Cursor labels come from data-cursor (VIEW on the moodboard, FILTER on the
   // pills, CLOSE on the X) through shared/cursor; nothing to drive from here.
@@ -597,38 +443,6 @@ export function initViewAllStills(lenis) {
     if (e.key !== 'Escape' || e.repeat || e.defaultPrevented || !isActive || stillOpen) return;
     e.preventDefault();
     window.closeViewAllStills();
-  });
-
-  // Render Loop: nothing while closed; at rest it only confirms that nothing
-  // moved (pan settled, coast spent, crosshairs caught up) and returns.
-  gsap.ticker.add(() => {
-    if (!isActive) return;
-
-    const dr = gsap.ticker.deltaRatio(60);
-
-    // Physics / Momentum, as per-60fps-frame velocity
-    if (isDragging) {
-      velocityX = (targetPanX - lastTargetPanX) / dr;
-      velocityY = (targetPanY - lastTargetPanY) / dr;
-    } else if (velocityX || velocityY) {
-      targetPanX += velocityX * dr;
-      targetPanY += velocityY * dr;
-      const friction = Math.pow(FRICTION, dr);
-      velocityX *= friction;
-      velocityY *= friction;
-      if (Math.abs(velocityX) < 0.01 && Math.abs(velocityY) < 0.01) velocityX = velocityY = 0;
-    }
-    lastTargetPanX = targetPanX;
-    lastTargetPanY = targetPanY;
-
-    // Lerp towards target, snapped once it's within a twentieth of a px
-    const lerp = 1 - Math.pow(1 - PAN_LERP, dr);
-    panX = Math.abs(targetPanX - panX) < 0.05 ? targetPanX : panX + (targetPanX - panX) * lerp;
-    panY = Math.abs(targetPanY - panY) < 0.05 ? targetPanY : panY + (targetPanY - panY) * lerp;
-
-    if (panX !== renderedPanX || panY !== renderedPanY) updatePositions();
-
-    gridBg.tick(dr);
   });
 
   // --- Open / Close Logic ---
@@ -651,8 +465,8 @@ export function initViewAllStills(lenis) {
 
     overlay.classList.add('active');
     dialog.open();
-    updatePositions();
-    setRoving(nearestCentreItem());
+    board.render();
+    board.rove();
 
     // Only the visible tiles get the entrance; the rest are simply in place
     const shown = items.filter(isOnScreen);
@@ -698,7 +512,7 @@ export function initViewAllStills(lenis) {
 
   window.closeViewAllStills = function() {
     if (!isActive) return;
-    isDragging = false;
+    board.endDrag();
     dialog.close();
     // The overlay wipes away under a still pointer, so no mouseout clears the label
     resetCursorHover();
