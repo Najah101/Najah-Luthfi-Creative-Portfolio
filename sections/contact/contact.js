@@ -1,5 +1,6 @@
 import gsap from 'gsap';
 import { ScrollTrigger } from 'gsap/ScrollTrigger';
+import { createWindowLight } from './window-light.js';
 
 gsap.registerPlugin(ScrollTrigger);
 
@@ -184,7 +185,14 @@ export function initContact(lenis) {
           y: '0%',
           duration: 0.75,
           stagger: 0.08,
-          ease: 'power3.out'
+          ease: 'power3.out',
+          // A revealed beat stays revealed, so its masks open up and stop clipping
+          // the word's shadow. The form's masks stay shut: its success swap uses them.
+          onComplete: () => {
+            if (item.classList.contains('runway-beat')) {
+              item.querySelectorAll('.mask-box').forEach((mask) => mask.classList.add('is-open'));
+            }
+          }
         });
       }
     });
@@ -272,6 +280,19 @@ export function initContact(lenis) {
   // is capped at one viewport of pan: by then the runway covers the whole screen.
   const STILLS_LAG = 0.45;
 
+  // Window light over the runway and form, with the words' and tiles' shadows
+  // (window-light.js). Rebuilt on every refresh, after the runway is laid out.
+  const windowLight = createWindowLight({
+    stack,
+    track,
+    runway,
+    contact,
+    words: beats,
+    tiles: contact.querySelectorAll('.contact-info-item')
+  });
+  windowLight.layout();
+  ScrollTrigger.addEventListener('refresh', windowLight.layout);
+
   // Track translates uniformly — camera dolly across the world
   tl.to(track, {
     x: getScrollAmount,
@@ -282,6 +303,7 @@ export function initContact(lenis) {
       const lead = Math.max(0, stills.offsetWidth - window.innerWidth);
       const overlap = gsap.utils.clamp(0, window.innerWidth, panX - lead);
       gsap.set(stills, { x: overlap * STILLS_LAG });
+      windowLight.update();
     }
   }, 0);
 

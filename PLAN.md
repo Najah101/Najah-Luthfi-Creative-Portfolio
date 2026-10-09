@@ -61,6 +61,7 @@ Najah runs `/impeccable critique <target>` and `/impeccable audit <target>` on e
 - [x] Critique, audit and all fixes done (2026-10-04 → 10-08; reports in `.impeccable/`)
 
 **Contact** (`sections/contact`)
+- [x] Window light, shadows and paper grain on the runway and form (2026-10-09; tuned in `/prototypes/contact-light/`)
 - [ ] Critique
 - [ ] Audit
 - [ ] Fix the issues raised

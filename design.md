@@ -15,7 +15,7 @@ Screens and states it covers:
 - **Stills viewer:** stills have no details, so they open in their own viewer: the photo uncrops from its tile to the whole frame at its own ratio, with crop marks riding its corners.
 - **Stills:** horizontal preview row.
 - **Stills View All:** infinite 2D draggable moodboard with inertia and filter pills.
-- **Contact runway:** horizontal pin-scroll from dark to Alabaster. Four typographic beats, a scroll-drawn accent wave, and word underlines.
+- **Contact runway:** horizontal pin-scroll from dark to Alabaster. Four typographic beats, a scroll-drawn accent wave, and word underlines. Sunlight through a French window falls across the grained paper, travels with the camera and lands its middle four panes on the contact tiles; the words and tiles cast shadows only where the light hits.
 - **Contact:** split layout. On the left, a 2×2 grid of links with corner markers. On the right, the mad-libs sentence form. On success, the sentence slides down out of view and the confirmation drops in from above in its place, with a Send Another button that slides both back up.
 - **Custom cursor:** trails the native cursor and shows context labels (VIEW, DRAG, SEND…) and arrow states.
 - **Background:** full-screen WebGL "liquid mercury" shader behind everything.

@@ -1,0 +1,159 @@
+import gsap from 'gsap';
+import { grainTileURL } from '../../shared/effects/grain-tile.js';
+
+// Window light over the contact runway and form: sun through a French window
+// falls across the paper, travels with the camera (lagging it a little), and
+// lands its middle four lites on the contact grid's four tiles when the camera
+// reaches the form. Words and tiles cast shadows away from it, only where the
+// light actually hits. Tuned in /prototypes/contact-light/ (Najah, 2026-10-09).
+
+// ---- Tuned values -------------------------------------------------------------
+const LIGHT_STRENGTH = 0.16; // how far the shade greys the paper (multiply alpha)
+const WARMTH = 0.08; // gold tint inside the lit panes
+const EDGE_BLUR = 6; // px; low = window close to the wall in hard sun, crisp frame
+const SKEW_DEG = 28; // sun falling down-right: the lites' bottoms land further right
+// The light shares the camera's rig but lags it, the way the sun creeps across a
+// room: it drifts by this fraction of the pan. Off for reduced motion.
+const DRIFT = 0.06;
+const GRAIN = 0.08; // paper grain; About's 0.035 vanishes on Alabaster
+// Shadow length in px at the light's centre line; softness and strength are in
+// contact.css (--word-shadow-*, --tile-shadow-*).
+const SHADOW_LENGTH = { word: 9, tile: 3 };
+
+// The light layer overshoots the frame on both sides so it can drift without
+// showing an edge: it starts 30vw left of the frame and is 160vw wide.
+const OVERSHOOT = 0.3;
+
+export function createWindowLight({ stack, track, runway, contact, words, tiles }) {
+  const drift = window.matchMedia('(prefers-reduced-motion: reduce)').matches ? 0 : DRIFT;
+
+  // Clipped to the runway and the form, so the light never falls on the stills
+  // panel and its per-frame transform can't stretch the track's scroll width.
+  const clip = document.createElement('div');
+  clip.className = 'window-light';
+  clip.setAttribute('aria-hidden', 'true');
+  clip.innerHTML = '<svg class="window-light-svg"></svg>';
+  track.appendChild(clip);
+  const svg = clip.firstElementChild;
+
+  stack.style.setProperty('--grain-tile', `url(${grainTileURL(GRAIN)})`);
+  stack.style.setProperty('--shade-rgb', shadeColour().join(' '));
+
+  const casters = [
+    ...[...words].map((el) => ({ el, length: SHADOW_LENGTH.word })),
+    ...[...tiles].map((el) => ({ el, length: SHADOW_LENGTH.tile })),
+  ];
+  let lightSource = { x: 0, y: 0 };
+  let lastTrackX = null;
+
+  // Where the runway's left edge sits in the frame, from the track's pan.
+  const runwayX = (trackX) => trackX + runway.offsetLeft;
+  // ...and where it sits once the pin has finished (form fully on screen).
+  const runwayEndX = () => runway.offsetLeft - (track.scrollWidth - window.innerWidth);
+
+  function layout() {
+    const W = window.innerWidth, H = window.innerHeight;
+    clip.style.left = `${runway.offsetLeft}px`;
+    clip.style.width = `${runway.offsetWidth + contact.offsetWidth}px`;
+    svg.setAttribute('viewBox', `0 0 ${W * (1 + OVERSHOOT * 2)} ${H}`);
+
+    // The contact grid's lines in frame coordinates at the end of the pin, read
+    // from the four tiles relative to their panel.
+    const panel = contact.getBoundingClientRect();
+    const cells = [...tiles].map((el) => {
+      const r = el.getBoundingClientRect();
+      return { l: r.left - panel.left, r: r.right - panel.left, t: r.top - panel.top, b: r.bottom - panel.top };
+    });
+    const contactEndX = runwayEndX() + (contact.offsetLeft - runway.offsetLeft);
+    const g = {
+      left: contactEndX + Math.min(...cells.map((c) => c.l)),
+      right: contactEndX + Math.max(...cells.map((c) => c.r)),
+      top: Math.min(...cells.map((c) => c.t)),
+      bottom: Math.max(...cells.map((c) => c.b)),
+      centre: contactEndX + cells[0].r, // the first tile (Email) ends on the centre line
+      middle: cells[0].b, // ...and on the middle line
+    };
+
+    // A French window: two casements split by a thick centre mullion, glazing bars
+    // into four lites each. The middle four lites are built from the grid, so on
+    // landing the bars sit on its top, middle and bottom lines (skewX leaves
+    // horizontals horizontal, so these match exactly), the mullion crosses its
+    // centre point, and each lite is one tile wide and tall, slanted. The top and
+    // bottom lites run off screen, so the window has no visible edge.
+    const mullion = W * 0.03, bar = W * 0.012;
+    // Built back by the drift it will have gathered by the end of the pin.
+    const endDrift = runwayEndX() * drift;
+    const ox = W * OVERSHOOT - endDrift;
+    const rows = [
+      [-H * 0.2, g.top - bar / 2],
+      [g.top + bar / 2, g.middle - bar / 2],
+      [g.middle + bar / 2, g.bottom - bar / 2],
+      [g.bottom + bar / 2, H * 1.2],
+    ];
+    const cols = [
+      [g.left, g.centre - mullion / 2],
+      [g.centre + mullion / 2, g.right],
+    ];
+    const lites = rows.flatMap(([t, b]) => cols.map(([l, r]) => `M ${ox + l},${t} H ${ox + r} V ${b} H ${ox + l} Z`)).join(' ');
+    // Skew about the grid's centre point, so it stays put and lands on the grid.
+    const cx = ox + g.centre, cy = g.middle;
+    const skew = `translate(${cx} ${cy}) skewX(${SKEW_DEG}) translate(${-cx} ${-cy})`;
+
+    // The shade is one shape: a sheet far bigger than the frame with the lites cut
+    // out (even-odd), blurred as a whole. The blur region is set in user space and
+    // overshoots the sheet, or Chrome clips the blur to the shape's bounding box.
+    const SW = W * (1 + OVERSHOOT * 2), pad = W;
+    svg.innerHTML = `
+      <defs>
+        <filter id="window-light-soft" filterUnits="userSpaceOnUse" x="${-pad}" y="${-pad}" width="${SW + pad * 2}" height="${H + pad * 2}">
+          <feGaussianBlur stdDeviation="${EDGE_BLUR}" />
+        </filter>
+      </defs>
+      <g filter="url(#window-light-soft)">
+        <path class="window-light-shade" fill-rule="evenodd" opacity="${LIGHT_STRENGTH}" transform="${skew}"
+          d="M ${-pad},${-pad} H ${SW + pad} V ${H + pad} H ${-pad} Z ${lites}" />
+        <path class="window-light-warm" opacity="${WARMTH}" transform="${skew}" d="${lites}" />
+      </g>`;
+
+    // The sun sits far up and to the left along the skew, so shadows fall down-right.
+    lightSource = { x: g.centre - endDrift - H * Math.tan(SKEW_DEG * Math.PI / 180) * 1.6, y: -H * 1.6 };
+    lastTrackX = null;
+    update();
+  }
+
+  // Per frame of the pan: hold the light still against the camera (it lives in
+  // the track, so undo the pan, then add the drift), and point every caster's
+  // shadow from the sun through its centre. Far from the sun a shadow lengthens a
+  // little (up to +40%), so words sliding away stretch.
+  function update() {
+    const trackX = gsap.getProperty(track, 'x');
+    if (trackX === lastTrackX) return;
+    lastTrackX = trackX;
+
+    const W = window.innerWidth;
+    const x = runwayX(trackX);
+    if (x > W) return; // the runway hasn't arrived yet
+    gsap.set(svg, { x: -x + x * drift });
+    const sunX = lightSource.x + x * drift;
+    casters.forEach(({ el, length }) => {
+      const r = el.getBoundingClientRect();
+      if (r.right < 0 || r.left > W) return;
+      const dx = r.left + r.width / 2 - sunX, dy = r.top + r.height / 2 - lightSource.y;
+      const d = Math.hypot(dx, dy);
+      const len = length * (1 + 0.4 * Math.min(1, Math.abs(dx) / (W * 2)));
+      el.style.setProperty('--shadow-x', `${(dx / d * len).toFixed(2)}px`);
+      el.style.setProperty('--shadow-y', `${(dy / d * len).toFixed(2)}px`);
+    });
+  }
+
+  return { layout, update };
+}
+
+// The shade's colour: Alabaster under the multiply layer at LIGHT_STRENGTH,
+// channel by channel. Shadows are painted in it (see contact.css on darken).
+function shadeColour() {
+  const css = getComputedStyle(document.documentElement);
+  const rgb = (name) => css.getPropertyValue(name).trim().match(/[0-9a-f]{2}/gi).map((h) => parseInt(h, 16));
+  const paper = rgb('--color-alabaster-grey'), ink = rgb('--color-cod-gray');
+  return paper.map((c, i) => Math.round(c * (1 - LIGHT_STRENGTH + LIGHT_STRENGTH * ink[i] / 255)));
+}

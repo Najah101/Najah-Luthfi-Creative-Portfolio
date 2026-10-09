@@ -41,11 +41,15 @@
   overflow: visible;
   background-color: var(--color-alabaster-grey);
   color: var(--color-cod-gray);
+  /* Paper grain (tile from window-light.js); see Window Light below */
+  background-image: var(--grain-tile, none);
+  background-size: 128px 128px;
 }
 
 /* Red splice line on the runway's leading edge. It sits inside the panel, so it's
    off screen on the stills page and only arrives with the runway (3px, matching
-   About's wipe edge). Above the curve (z 1) and beats (z 2) where they meet it. */
+   About's wipe edge). Above the curve (z 1), the window light (z 3) and the beats
+   (z 6) where they meet it. */
 .typographic-runway::before {
   content: '';
   position: absolute;
@@ -53,7 +57,7 @@
   left: 0;
   width: 3px;
   height: 100%;
-  z-index: 3;
+  z-index: 7;
   background-color: var(--color-brown-red);
   pointer-events: none;
 }
@@ -86,7 +90,8 @@
   display: flex;
   flex-direction: column;
   gap: 0.85rem;
-  z-index: 2;
+  /* Above the window light, and casts its shadow (see Window Light below) */
+  z-index: 6;
 }
 
 /* Industrial Metadata Badge */
@@ -147,6 +152,12 @@
 
 .contact-inner .mask-box {
   width: 100%;
+}
+
+/* A beat's masks open once its reveal has played (contact.js), so they stop
+   clipping the word's shadow. */
+.mask-box.is-open {
+  overflow: visible;
 }
 
 .mask-box>* {
@@ -245,8 +256,11 @@
   justify-content: center;
   background-color: var(--color-alabaster-grey);
   color: var(--color-cod-gray);
+  background-image: var(--grain-tile, none);
+  background-size: 128px 128px;
   overflow: hidden;
-  z-index: 5;
+  /* No z-index: one would isolate the panel's contents from the window light, and
+     the tiles' darken blend needs the lit paper as its backdrop. */
 }
 
 .contact-inner {
@@ -268,7 +282,8 @@
   display: flex;
   flex-direction: column;
   justify-content: center;
-  z-index: 2;
+  /* Above the window light, and its tiles cast shadows (see Window Light below) */
+  z-index: 6;
 }
 
 .contact-right {
@@ -653,4 +668,84 @@
 
 .contact-again-footer {
   clip-path: inset(0% 100% 0% 0%);
+}
+
+/* --------------------------------------------------------------------------
+   Window Light (window-light.js)
+   Sun through a French window across the runway and form. The layer lives in
+   the track at z 3: over the paper and the wave, under the beats and the tiles.
+   -------------------------------------------------------------------------- */
+.window-light {
+  position: absolute;
+  top: 0;
+  height: 100%;
+  z-index: 3;
+  overflow: clip;
+  pointer-events: none;
+  /* Multiply: the shade greys the paper, the warm lites tint it, nothing lightens.
+     On the clip box, which is the stacking context, so it blends with the paper. */
+  mix-blend-mode: multiply;
+}
+
+/* Overshoots the frame by 30vw a side so the drift never shows an edge. Drawn
+   once per refresh; JS only moves it by transform, so the blur isn't redrawn. */
+.window-light-svg {
+  position: absolute;
+  top: 0;
+  left: -30vw;
+  width: 160vw;
+  max-width: none; /* the reset caps svg at 100% */
+  height: 100%;
+  will-change: transform;
+}
+
+.window-light-shade {
+  fill: var(--color-cod-gray);
+}
+
+/* Gold is the rare highlight; here it's only the faint warmth of sunlight. */
+.window-light-warm {
+  fill: var(--color-bright-gold);
+}
+
+/* Shadows. A shadow is light that didn't arrive, so it can only darken lit paper
+   down to the shade's level, never past it. Each is painted in the shade's exact
+   colour (--shade-rgb, from window-light.js) and its caster blends with darken:
+   on lit paper it shows; on paper already in shade it matches what's there and
+   vanishes, even halfway across a word. JS points --shadow-x/-y away from the
+   sun every frame of the pan. Two layers: a tight contact shadow where the
+   letter meets the paper, and the long cast. Words and tiles have their own
+   softness and strength: a 110px serif and a 15px mono label need different
+   shadows to read as the same light (lengths are in window-light.js). */
+.runway-beat {
+  --shadow-soft: 10px;
+  --shadow-alpha: 1;
+}
+
+.contact-info-item {
+  --shadow-soft: 1.5px;
+  --shadow-alpha: 1;
+}
+
+.runway-beat,
+.contact-left {
+  mix-blend-mode: darken;
+}
+
+.runway-beat,
+.contact-info-item {
+  --shadow-x: 0px;
+  --shadow-y: 0px;
+  --shadow-ink: rgb(var(--shade-rgb) / var(--shadow-alpha));
+  --shadow-contact: rgb(var(--shade-rgb) / calc(var(--shadow-alpha) * 0.6));
+  text-shadow:
+    calc(var(--shadow-x) * 0.12) calc(var(--shadow-y) * 0.12) 1px var(--shadow-contact),
+    var(--shadow-x) var(--shadow-y) var(--shadow-soft) var(--shadow-ink);
+}
+
+/* The underlines are paper strips too. */
+.runway-beat .trim-line {
+  box-shadow:
+    calc(var(--shadow-x) * 0.12) calc(var(--shadow-y) * 0.12) 1px var(--shadow-contact),
+    var(--shadow-x) var(--shadow-y) var(--shadow-soft) var(--shadow-ink);
 }
