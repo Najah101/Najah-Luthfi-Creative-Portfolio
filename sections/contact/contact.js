@@ -1,8 +1,12 @@
 import gsap from 'gsap';
 import { ScrollTrigger } from 'gsap/ScrollTrigger';
+import { CustomEase } from 'gsap/CustomEase';
 import { createWindowLight } from './window-light.js';
 
-gsap.registerPlugin(ScrollTrigger);
+gsap.registerPlugin(ScrollTrigger, CustomEase);
+
+CustomEase.create('tileBounce', '0.34, 1.56, 0.64, 1');
+CustomEase.create('tileWipe', '0.25, 1, 0.5, 1');
 
 export function initContact(lenis) {
   const stack = document.getElementById('stills-contact-stack');
@@ -792,51 +796,121 @@ function initContactForm(form, successState) {
 // mailto does nothing visible for anyone without a mail app set up (Gmail in
 // a browser), so the click copies; mailto stays as the href for the fallback
 // and right-click "Copy email address".
+// The transition to 'Copied' and back uses the same stationary top-to-bottom
+// line-wipe and 0.88 scale bounce as all contact info tile hovers.
 // ----------------------------------------------------------------------------
 function initEmailCopy(tile, srStatus) {
   const address = tile.getAttribute('href')?.replace('mailto:', '') ?? '';
   if (!navigator.clipboard?.writeText || !address) return;
 
-  const hoverText = tile.querySelector('.layer-hover .contact-text');
-  if (!hoverText) return;
+  const scaleWrap = tile.querySelector('.scale-wrap');
+  const layerHover = tile.querySelector('.layer-hover');
+  let currentSpan = layerHover?.querySelector('.contact-text');
+  if (!layerHover || !currentSpan) return;
 
-  let originalText = '';
+  const originalText = currentSpan.textContent;
+  let currentText = originalText;
   let restoreTimer = null;
+  let activeTl = null;
+
+  const playBounce = () => {
+    if (!scaleWrap) return;
+    const isHovered = tile.matches(':hover, :focus-visible');
+    const targetScale = isHovered ? 0.88 : 1;
+    const dipScale = targetScale * 0.86;
+    settle(gsap.fromTo(
+      scaleWrap,
+      { scale: dipScale },
+      {
+        scale: targetScale,
+        duration: 0.51,
+        ease: 'tileBounce',
+        overwrite: 'auto',
+        onComplete: () => gsap.set(scaleWrap, { clearProps: 'transform' }),
+      }
+    ));
+  };
+
+  const transitionTo = (newText, animateBounce = true) => {
+    if (activeTl) {
+      activeTl.kill();
+      activeTl = null;
+      const extraSpans = layerHover.querySelectorAll('.contact-text');
+      extraSpans.forEach((s, idx) => {
+        if (idx < extraSpans.length - 1) s.remove();
+      });
+      currentSpan = layerHover.querySelector('.contact-text');
+    }
+
+    if (currentText === newText) {
+      if (animateBounce) playBounce();
+      return;
+    }
+
+    const nextSpan = document.createElement('span');
+    nextSpan.className = 'contact-text hover-text';
+    nextSpan.textContent = newText;
+
+    Object.assign(currentSpan.style, {
+      position: 'absolute',
+      inset: '0',
+      display: 'flex',
+      alignItems: 'center',
+      justifyContent: 'center',
+      clipPath: 'inset(0% 0% 0% 0%)',
+    });
+    Object.assign(nextSpan.style, {
+      position: 'absolute',
+      inset: '0',
+      display: 'flex',
+      alignItems: 'center',
+      justifyContent: 'center',
+      clipPath: 'inset(0% 0% 100% 0%)',
+    });
+    layerHover.appendChild(nextSpan);
+
+    if (animateBounce) playBounce();
+
+    activeTl = gsap.timeline({
+      onComplete: () => {
+        currentSpan.remove();
+        currentSpan = nextSpan;
+        currentText = newText;
+        activeTl = null;
+        gsap.set(nextSpan, { clearProps: 'all' });
+      },
+    });
+
+    activeTl
+      .to(currentSpan, { clipPath: 'inset(100% 0% 0% 0%)', duration: 0.51, ease: 'tileWipe' }, 0)
+      .to(nextSpan, { clipPath: 'inset(0% 0% 0% 0%)', duration: 0.51, ease: 'tileWipe' }, 0);
+
+    settle(activeTl);
+  };
 
   const restore = () => {
     restoreTimer = null;
-    hoverText.textContent = originalText;
-    settle(gsap.fromTo(
-      hoverText,
-      { clipPath: CLIP_BEFORE },
-      {
-        clipPath: CLIP_SHOWN,
-        duration: 0.4,
-        ease: 'power4.out',
-        overwrite: true,
-        onComplete: () => gsap.set(hoverText, { clearProps: 'clipPath' }),
+    const isHovered = tile.matches(':hover, :focus-visible');
+    if (isHovered) {
+      transitionTo(originalText, true);
+    } else {
+      if (activeTl) {
+        activeTl.kill();
+        activeTl = null;
       }
-    ));
+      layerHover.innerHTML = '';
+      currentSpan = document.createElement('span');
+      currentSpan.className = 'contact-text hover-text';
+      currentSpan.textContent = originalText;
+      layerHover.appendChild(currentSpan);
+      currentText = originalText;
+    }
     if (srStatus) srStatus.textContent = '';
   };
 
   const showCopied = () => {
-    if (!originalText) originalText = hoverText.textContent;
     if (restoreTimer) restoreTimer.kill();
-
-    hoverText.textContent = 'Copied';
-    settle(gsap.fromTo(
-      hoverText,
-      { clipPath: CLIP_BEFORE },
-      {
-        clipPath: CLIP_SHOWN,
-        duration: 0.4,
-        ease: 'power4.out',
-        overwrite: true,
-        onComplete: () => gsap.set(hoverText, { clearProps: 'clipPath' }),
-      }
-    ));
-
+    transitionTo('Copied', true);
     if (srStatus) srStatus.textContent = 'Email address copied';
     restoreTimer = gsap.delayedCall(1.6, restore);
   };
@@ -850,4 +924,5 @@ function initEmailCopy(tile, srStatus) {
       });
   });
 }
+
 
