@@ -597,21 +597,31 @@
 }
 
 /* The honeypot stays in the form but out of sight and out of the tab order */
-.contact-honeypot {
+/* In the DOM but off screen: the honeypot (for bots) and the status line (for
+   screen readers; contact.js writes "sending" into it) */
+.contact-honeypot,
+.contact-sr-status {
   position: absolute;
   width: 1px;
   height: 1px;
-  opacity: 0;
-  pointer-events: none;
+  margin: 0;
+  overflow: hidden;
+  white-space: nowrap;
   clip-path: inset(50%);
 }
 
+.contact-honeypot {
+  opacity: 0;
+  pointer-events: none;
+}
+
 /* Sending button: REC dot + frame timecode */
-#contact .industrial-btn:disabled {
+/* aria-disabled, not :disabled, so the button keeps keyboard focus (contact.js) */
+#contact .industrial-btn[aria-disabled="true"] {
   cursor: progress;
 }
 
-#contact .industrial-btn:disabled .btn-arrow {
+#contact .industrial-btn[aria-disabled="true"] .btn-arrow {
   display: none;
 }
 
@@ -673,6 +683,12 @@
 
 .contact-success-state.active {
   pointer-events: auto;
+}
+
+/* Focus lands here after sending only so a screen reader reads it out; it isn't
+   a control, so no ring (Send Another, next in the tab order, has one) */
+.contact-success-state:focus {
+  outline: none;
 }
 
 /* Own mask, not .mask-box: the #contact scroll reveal lifts every `.mask-box > *` */

@@ -490,6 +490,7 @@ function initContactForm(form, successState) {
   const fieldKeys = Object.keys(fields);
   const honeypot = form.elements._gotcha;
   const note = form.querySelector('.contact-note');
+  const srStatus = form.querySelector('.contact-sr-status');
   // <industrial-btn> renders its inner <button> on upgrade, so look it up lazily
   const getButton = () => form.querySelector('#contact-submit-btn button');
   const sentenceMask = form.querySelector('.mask-box');
@@ -614,8 +615,11 @@ function initContactForm(form, successState) {
     form.classList.toggle('is-sending', on);
     form.setAttribute('aria-busy', String(on));
     fieldKeys.forEach((key) => { fields[key].readOnly = on; });
-    const button = getButton();
-    if (button) button.disabled = on;
+    // aria-disabled, not disabled: disabling the focused button drops keyboard focus
+    // to <body>. isSending already blocks a second send.
+    getButton()?.setAttribute('aria-disabled', String(on));
+    // The REC timecode is visual only; this line is what a screen reader hears
+    if (srStatus) srStatus.textContent = on ? 'Sending your message' : '';
 
     if (!on) {
       stopTimecode?.();
@@ -682,6 +686,9 @@ function initContactForm(form, successState) {
     successState.inert = !on;
     sentenceMask.inert = on;
     sendFooter.inert = on;
+    // The Send button just went inert under the focus: hand focus to the
+    // confirmation, which reads out its title and the reply address
+    if (on) successState.focus({ preventScroll: true });
   };
 
   const playSuccess = () => {

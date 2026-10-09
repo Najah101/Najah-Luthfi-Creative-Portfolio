@@ -336,15 +336,17 @@
                     </p>
                   </div>
                   <p class="contact-note" role="status" aria-live="polite"></p>
+                  <!-- Screen readers only: says "sending", which the REC timecode shows -->
+                  <p class="contact-sr-status" role="status"></p>
                   <div class="contact-footer">
                     <industrial-btn type="submit" id="contact-submit-btn" data-cursor="SEND">Send Message</industrial-btn>
                   </div>
                   <!-- Inside the form so it overlays the sentence's box and Send Another lands in Send Message's slot -->
-                  <div class="contact-success-state" inert>
+                  <div class="contact-success-state" tabindex="-1" role="group" aria-labelledby="contact-success-title" aria-describedby="contact-success-subtitle" inert>
                     <div class="success-mask">
-                      <h2 class="success-title">Got it.</h2>
+                      <h2 class="success-title" id="contact-success-title">Got it.</h2>
                     </div>
-                    <p class="success-subtitle">I'll reply to you.</p>
+                    <p class="success-subtitle" id="contact-success-subtitle">I'll reply to you.</p>
                     <div class="contact-footer contact-again-footer">
                       <industrial-btn type="button" id="contact-again-btn" data-cursor="SEND">Send Another</industrial-btn>
                     </div>
