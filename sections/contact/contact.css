@@ -132,13 +132,13 @@
   left: 0;
 }
 
-/* Beat 2: "a single frame," (18vh padding from bottom, matching Beat 4) */
+/* Beat 2: "a whole SHOOT," (18vh padding from bottom, matching Beat 4) */
 .runway-beat.beat-2 {
   bottom: 18vh;
 }
 
-.runway-beat.beat-2 .runway-text-intimate {
-  font-style: italic;
+.runway-beat.beat-2 .runway-text-colossal {
+  font-weight: 700;
 }
 
 /* Text Box Mask Container */
@@ -211,13 +211,13 @@
   vertical-align: baseline;
 }
 
-/* Beat 3: "…or a whole SHOOT." */
+/* Beat 3: "…or a single frame." */
 .runway-beat.beat-3 {
   top: 18vh;
 }
 
-.runway-beat.beat-3 .runway-text-colossal {
-  font-weight: 700;
+.runway-beat.beat-3 .runway-text-intimate {
+  font-style: italic;
 }
 
 /* Red ALL-CAPS "SHOOT" (25% bigger) */
