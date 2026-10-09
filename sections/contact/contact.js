@@ -463,6 +463,25 @@ function initContactForm(form, successState) {
   let isSwapping = false; // a form ↔ confirmation swap is mid-flight
   let noteMode = null; // null | 'validation' | 'error'
 
+  // ── Overflow fade ─────────────────────────────────────────────────────────
+  // The boxes are fixed so the sentence never reflows while typing. An entry
+  // longer than its box fades out on the cut side, so it reads as "there's more".
+  const updateClip = (input) => {
+    const overflow = input.scrollWidth - input.clientWidth;
+    input.classList.toggle('is-clipped-start', overflow > 1 && input.scrollLeft > 1);
+    input.classList.toggle('is-clipped-end', overflow > 1 && input.scrollLeft < overflow - 1);
+  };
+  fieldKeys.forEach((key) => {
+    const input = fields[key];
+    const update = () => updateClip(input);
+    // change covers autofill; keyup and pointerup cover caret moves that scroll the box
+    ['input', 'change', 'focus', 'scroll', 'keyup', 'pointerup', 'select'].forEach((type) => {
+      input.addEventListener(type, update);
+    });
+    // The browser scrolls a blurred input back to its start after the blur event
+    input.addEventListener('blur', () => requestAnimationFrame(update));
+  });
+
   // ── Field + note helpers ──────────────────────────────────────────────────
   const fieldIssue = (key) => {
     const value = fields[key].value.trim();
@@ -635,6 +654,8 @@ function initContactForm(form, successState) {
         setSending(false);
         resetLabel();
         form.reset();
+        // reset() fires no input event, so clear the fades by hand
+        fieldKeys.forEach((key) => updateClip(fields[key]));
         showConfirmation(true);
       })
       // The confirmation is the payoff: a long expo tail so it lands, not snaps

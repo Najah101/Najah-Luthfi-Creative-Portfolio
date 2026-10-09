@@ -514,6 +514,26 @@
   transition: background-size 0.45s var(--ease-out-expo), border-color 0.3s ease, background-color 0.3s ease, color 0.3s ease;
 }
 
+/* Overflow fade (classes from contact.js). Only while clipped, so a short entry
+   carries no mask layer. Two layers: the fade over the text, and a solid strip over
+   the bottom 2px so the underline and the red trim line never fade with it. */
+.inline-input:is(.is-clipped-start, .is-clipped-end) {
+  mask-image:
+    linear-gradient(to right, var(--fade-start, #000), #000 1.5ch, #000 calc(100% - 1.5ch), var(--fade-end, #000)),
+    linear-gradient(#000, #000);
+  mask-size: 100% calc(100% - 2px), 100% 2px;
+  mask-position: top left, bottom left;
+  mask-repeat: no-repeat;
+}
+
+.inline-input.is-clipped-start {
+  --fade-start: transparent;
+}
+
+.inline-input.is-clipped-end {
+  --fade-end: transparent;
+}
+
 .inline-input.is-invalid::placeholder {
   color: color-mix(in srgb, var(--color-accent) 55%, transparent);
 }
