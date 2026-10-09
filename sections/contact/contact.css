@@ -534,6 +534,17 @@
   --fade-end: transparent;
 }
 
+/* Autofill: Chrome paints the box blue and forces its own text colour with
+   !important. Text fill beats the colour; a transition that never finishes keeps
+   the background from ever arriving (transitions outrank !important). Chrome also
+   forces background-image off, so an autofilled field can't show the red trim
+   line until the visitor edits it, which clears the autofill state. */
+.inline-input:-webkit-autofill {
+  -webkit-text-fill-color: var(--color-accent);
+  caret-color: var(--color-accent);
+  transition: background-color 600000s 0s, color 600000s 0s, border-color 0.3s ease;
+}
+
 .inline-input.is-invalid::placeholder {
   color: color-mix(in srgb, var(--color-accent) 55%, transparent);
 }
