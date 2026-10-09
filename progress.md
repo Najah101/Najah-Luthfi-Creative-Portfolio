@@ -314,3 +314,5 @@ FLAG: shared follow-ups for reduced motion not done here: line-wipe hover scale 
 2026-10-09 | gemini | contact: email tile 'Copied' transition updated to top-to-bottom line wipe and 0.88 scale bounce | done, build passes
 2026-10-09 | gemini | contact polish: type tokens wired, reserved error note row for short screens, Formspree rejected field messages, updated design.md | done, build passes
 TOKEN GAP: runway display tracking -0.04em has no token (--tracking-display is -0.02em)
+2026-10-09 | gemini | reverted error note room padding-bottom: restored .mad-libs-form vertical centering within contact grid drafting lines | done, build passes
+LEARNED: [2026-10-09] Adding padding-bottom to .mad-libs-form expands its flex height beyond .contact-info-grid, shifting the sentence upwards into the top horizontal drafting line; keep .mad-libs-form unpadded so the sentence remains centered within the architectural grid lines.
