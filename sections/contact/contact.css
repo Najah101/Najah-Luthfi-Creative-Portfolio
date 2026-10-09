@@ -132,7 +132,7 @@
   left: 0;
 }
 
-/* Beat 2: "doesn't matter how small," (18vh padding from bottom, matching Beat 4) */
+/* Beat 2: "a single frame," (18vh padding from bottom, matching Beat 4) */
 .runway-beat.beat-2 {
   bottom: 18vh;
 }
@@ -204,14 +204,14 @@
   border-radius: var(--radius-none);
 }
 
-/* "small" 60% smaller */
+/* "frame" 60% smaller */
 .highlight-small {
   font-size: 0.4em;
   display: inline-block;
   vertical-align: baseline;
 }
 
-/* Beat 3: "...or how BIG." */
+/* Beat 3: "…or a whole SHOOT." */
 .runway-beat.beat-3 {
   top: 18vh;
 }
@@ -220,7 +220,7 @@
   font-weight: 700;
 }
 
-/* Red ALL-CAPS "BIG" (25% bigger) */
+/* Red ALL-CAPS "SHOOT" (25% bigger) */
 .highlight-big {
   color: var(--color-accent);
   /* Tomato Jam */
@@ -702,6 +702,12 @@
   letter-spacing: 0.15em;
   text-transform: uppercase;
   clip-path: inset(0% 100% 0% 0%);
+}
+
+.success-email {
+  text-transform: none;
+  letter-spacing: normal;
+  overflow-wrap: anywhere;
 }
 
 .contact-again-footer {

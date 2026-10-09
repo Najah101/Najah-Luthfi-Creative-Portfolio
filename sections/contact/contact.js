@@ -134,7 +134,7 @@ export function initContact(lenis) {
       const lineWidth = textEl.offsetWidth;
 
       // Next text starts at 75% along this line's length
-      // Beat 4 ("talk to me." + "[ 03 // DISCOURSE ]") starts at 90% to give clean clearance for the '[' tag
+      // Beat 4 ("talk to me." + "[ 03 // ACTION ]") starts at 90% to give clean clearance for the '[' tag
       if (index < beats.length - 1) {
         const overlap = (index === 2) ? 0.90 : 0.75;
         currentX += lineWidth * overlap;
@@ -198,7 +198,7 @@ export function initContact(lenis) {
     });
   }
 
-  // Underlines for "small,", "BIG", and "talk to me": Scroll interactive when the word is completely shown on screen
+  // Underlines for "frame", "SHOOT", and "talk to me": Scroll interactive when the word is completely shown on screen
   const underlineItems = [
     {
       word: document.querySelector('.runway-beat.beat-2 .underlined-word'),
@@ -646,6 +646,9 @@ function initContactForm(form, successState) {
 
   const playSuccess = () => {
     isSwapping = true;
+    const firstName = fields.name.value.trim().split(/\s+/)[0].slice(0, 24);
+    const email = fields.email.value.trim();
+
     gsap.timeline({ onComplete: () => { isSwapping = false; } })
       // The sentence sinks into its mask: an exit, so it accelerates away (power3.in)
       .to(sentence, { y: '125%', duration: 0.45, ease: 'power3.in' })
@@ -656,6 +659,14 @@ function initContactForm(form, successState) {
         form.reset();
         // reset() fires no input event, so clear the fades by hand
         fieldKeys.forEach((key) => updateClip(fields[key]));
+
+        // the confirmation shows the address back so a typo is caught while Send Another is one click away
+        successTitle.textContent = `Got it, ${firstName}.`;
+        const address = document.createElement('span');
+        address.className = 'success-email';
+        address.textContent = email;
+        successSubtitle.replaceChildren('I\'ll reply to ', address);
+
         showConfirmation(true);
       })
       // The confirmation is the payoff: a long expo tail so it lands, not snaps
