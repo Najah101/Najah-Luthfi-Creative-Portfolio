@@ -4,6 +4,7 @@ import { SplitText } from 'gsap/SplitText';
 import { CustomEase } from 'gsap/CustomEase';
 import { experience, skills, skillAreas } from '../../shared/content/about.js';
 import { createSkillsGraph } from './skills-graph.js';
+import { grainTileURL } from '../../shared/effects/grain-tile.js';
 
 gsap.registerPlugin(ScrollTrigger, SplitText, CustomEase);
 
@@ -1251,25 +1252,7 @@ export function initAbout(lenis) {
 // (see `light` on the shots in section 4), scrubbed by the same smoothed progress as
 // the frame. The flicker is a separate veil *over* the picture, like uneven exposure.
 // Only transform and opacity animate on either layer, so both stay on the compositor.
-const GRAIN_TILE_PX = 256;
-
-// One tile of black/white specks with random alpha; the layer's own opacity sets the
-// strength. Mixed signs keep it neutral: it breaks up banding in the gradient
-// without washing it grey.
-function grainTileURL() {
-  const canvas = document.createElement('canvas');
-  canvas.width = canvas.height = GRAIN_TILE_PX;
-  const ctx = canvas.getContext('2d');
-  const img = ctx.createImageData(GRAIN_TILE_PX, GRAIN_TILE_PX);
-  for (let i = 0; i < img.data.length; i += 4) {
-    const v = Math.random();
-    const c = v > 0.5 ? 255 : 0;
-    img.data[i] = img.data[i + 1] = img.data[i + 2] = c;
-    img.data[i + 3] = Math.abs(v - 0.5) * 2 * 255;
-  }
-  ctx.putImageData(img, 0, 0);
-  return canvas.toDataURL('image/png');
-}
+// The grain tile is full strength; .backdrop-grain's own opacity sets how much shows.
 
 const prefersReducedMotion = () => window.matchMedia('(prefers-reduced-motion: reduce)').matches;
 
