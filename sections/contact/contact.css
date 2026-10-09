@@ -9,6 +9,18 @@
   overflow: hidden;
   background: transparent;
   z-index: 10;
+
+  /* Faint inks, set against the window light's shade (about #C4C6C4), the darkest
+     paper they sit on. Semi-transparent ink tracks the paper, so these are tuned
+     for the shade, and pass with more to spare in the lit panes.
+     Label: small text, 4.5:1 (~5.1). Hint: placeholders are display-size text and
+     the underline is a field boundary, both 3:1 (~3.9). Accent dim: large typed
+     text while locked, 3:1 (~3.4). Accent deep: small red text, where the
+     full accent (~4.1 in the shade) falls short of 4.5:1 (~4.8). */
+  --ink-label: color-mix(in srgb, var(--color-cod-gray) 70%, transparent);
+  --ink-hint: color-mix(in srgb, var(--color-cod-gray) 60%, transparent);
+  --accent-dim: color-mix(in srgb, var(--color-accent) 85%, transparent);
+  --accent-deep: color-mix(in srgb, var(--color-accent) 85%, var(--color-cod-gray));
 }
 
 /* Horizontal Track pinned and translated by ScrollTrigger */
@@ -100,7 +112,7 @@
   font-size: var(--text-label);
   letter-spacing: var(--tracking-label-wide);
   text-transform: uppercase;
-  color: color-mix(in srgb, var(--color-cod-gray) 45%, transparent);
+  color: var(--ink-label);
   font-weight: 600;
 }
 
@@ -241,8 +253,8 @@
 }
 
 .runway-beat.beat-4 .runway-meta-tag {
-  color: var(--color-accent);
-  /* Tomato Jam accent on tag */
+  color: var(--accent-deep);
+  /* Tomato Jam accent on tag, deepened: it's small text */
 }
 
 /* --------------------------------------------------------------------------
@@ -475,7 +487,7 @@
   font: inherit;
   background: transparent;
   border: none;
-  border-bottom: 2px solid color-mix(in srgb, var(--color-cod-gray) 35%, transparent);
+  border-bottom: 2px solid var(--ink-hint);
   border-radius: var(--radius-none);
   color: var(--color-accent);
   /* Tomato Jam */
@@ -501,7 +513,7 @@
 }
 
 .inline-input::placeholder {
-  color: color-mix(in srgb, var(--color-cod-gray) 35%, transparent);
+  color: var(--ink-hint);
   opacity: 1;
   /* Firefox reset */
 }
@@ -569,12 +581,12 @@
 }
 
 .inline-input.is-invalid::placeholder {
-  color: color-mix(in srgb, var(--color-accent) 55%, transparent);
+  color: var(--accent-dim);
 }
 
 /* Sending: the take is locked. Typed text dims but stays readable */
 .mad-libs-form.is-sending .inline-input {
-  color: color-mix(in srgb, var(--color-accent) 55%, transparent);
+  color: var(--accent-dim);
   cursor: default;
 }
 
@@ -590,7 +602,7 @@
   line-height: 1.7;
   letter-spacing: var(--tracking-label-wide);
   text-transform: uppercase;
-  color: var(--color-accent);
+  color: var(--accent-deep);
   /* Revealed by a hard left-to-right clip wipe from contact.js, never a fade */
   clip-path: inset(0 100% 0 0);
   pointer-events: none;
