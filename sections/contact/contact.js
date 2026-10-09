@@ -439,6 +439,9 @@ export function initContact(lenis) {
   const form = document.getElementById('contact-form');
   const successState = document.querySelector('.contact-success-state');
   if (form && successState) initContactForm(form, successState);
+
+  const emailTile = contact.querySelector('.contact-info-item[href^="mailto:"]');
+  if (emailTile) initEmailCopy(emailTile, form?.querySelector('.contact-sr-status'));
 }
 
 // ----------------------------------------------------------------------------
@@ -783,3 +786,68 @@ function initContactForm(form, successState) {
     }
   });
 }
+
+// ----------------------------------------------------------------------------
+// Email tile: copies the address on click instead of opening a mail app.
+// mailto does nothing visible for anyone without a mail app set up (Gmail in
+// a browser), so the click copies; mailto stays as the href for the fallback
+// and right-click "Copy email address".
+// ----------------------------------------------------------------------------
+function initEmailCopy(tile, srStatus) {
+  const address = tile.getAttribute('href')?.replace('mailto:', '') ?? '';
+  if (!navigator.clipboard?.writeText || !address) return;
+
+  const hoverText = tile.querySelector('.layer-hover .contact-text');
+  if (!hoverText) return;
+
+  let originalText = '';
+  let restoreTimer = null;
+
+  const restore = () => {
+    restoreTimer = null;
+    hoverText.textContent = originalText;
+    settle(gsap.fromTo(
+      hoverText,
+      { clipPath: CLIP_BEFORE },
+      {
+        clipPath: CLIP_SHOWN,
+        duration: 0.4,
+        ease: 'power4.out',
+        overwrite: true,
+        onComplete: () => gsap.set(hoverText, { clearProps: 'clipPath' }),
+      }
+    ));
+    if (srStatus) srStatus.textContent = '';
+  };
+
+  const showCopied = () => {
+    if (!originalText) originalText = hoverText.textContent;
+    if (restoreTimer) restoreTimer.kill();
+
+    hoverText.textContent = 'Copied';
+    settle(gsap.fromTo(
+      hoverText,
+      { clipPath: CLIP_BEFORE },
+      {
+        clipPath: CLIP_SHOWN,
+        duration: 0.4,
+        ease: 'power4.out',
+        overwrite: true,
+        onComplete: () => gsap.set(hoverText, { clearProps: 'clipPath' }),
+      }
+    ));
+
+    if (srStatus) srStatus.textContent = 'Email address copied';
+    restoreTimer = gsap.delayedCall(1.6, restore);
+  };
+
+  tile.addEventListener('click', (e) => {
+    e.preventDefault();
+    navigator.clipboard.writeText(address)
+      .then(showCopied)
+      .catch(() => {
+        window.location.href = tile.href;
+      });
+  });
+}
+
