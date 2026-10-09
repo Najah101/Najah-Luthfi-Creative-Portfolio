@@ -18,7 +18,7 @@ export function initContact(lenis) {
 
   // --------------------------------------------------------------------------
   // --------------------------------------------------------------------------
-  // 1. Dynamic 75% Text Overlap Runway Layout & Dynamic Accent Curve
+  // 1. Dynamic 90% Text Overlap Runway Layout & Dynamic Accent Curve
   // --------------------------------------------------------------------------
   const runway = document.querySelector('.typographic-runway');
   const beats = document.querySelectorAll('.runway-beat');
@@ -137,14 +137,9 @@ export function initContact(lenis) {
       const textEl = beat.querySelector('h2, p') || beat;
       const lineWidth = textEl.offsetWidth;
 
-      // Next text starts at 75% along this line's length
-      // Beat 4 ("talk to me." + "[ 03 // ACTION ]") starts at 90% to give clean clearance for the '[' tag
-      if (index < beats.length - 1) {
-        const overlap = (index === 2) ? 0.90 : 0.75;
-        currentX += lineWidth * overlap;
-      } else {
-        currentX += lineWidth;
-      }
+      // Next text starts 90% along this line's length: the beats alternate top and
+      // bottom, so a 10% overlap reads as one sentence without the lines colliding
+      currentX += lineWidth * (index < beats.length - 1 ? 0.90 : 1);
     });
 
     // Distance between "talk to me" and the end of section (where red line stops) cut in half (0.125 * innerWidth)
