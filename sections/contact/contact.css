@@ -97,8 +97,8 @@
 /* Industrial Metadata Badge */
 .runway-meta-tag {
   font-family: var(--font-mono);
-  font-size: 0.75rem;
-  letter-spacing: 0.24em;
+  font-size: var(--text-label);
+  letter-spacing: var(--tracking-label-wide);
   text-transform: uppercase;
   color: color-mix(in srgb, var(--color-cod-gray) 45%, transparent);
   font-weight: 600;
@@ -110,7 +110,7 @@
 .runway-text-colossal,
 .runway-text-action {
   font-family: var(--font-display);
-  font-size: clamp(3.35rem, 7.1vw, 8.25rem);
+  font-size: var(--text-display-xl);
   line-height: 1.08;
   letter-spacing: -0.04em;
   color: var(--color-cod-gray);
@@ -400,7 +400,7 @@
      the 40% column gives it. Viewport units overflowed the narrower tiles. */
   font-size: clamp(0.68rem, 6cqi, 1.05rem);
   white-space: nowrap;
-  letter-spacing: -0.01em;
+  letter-spacing: var(--tracking-heading);
   line-height: 1;
 }
 
@@ -451,7 +451,7 @@
 
 .mad-libs-sentence {
   font-family: var(--font-display);
-  font-size: clamp(2rem, 3.5vw, 4.5rem);
+  font-size: var(--text-display-md);
   /* Scaled down for half width */
   line-height: 1.35;
   color: var(--color-cod-gray);
@@ -728,7 +728,7 @@
   font-size: var(--text-body-lg);
   color: color-mix(in srgb, var(--color-cod-gray) 75%, transparent);
   margin: 0;
-  letter-spacing: 0.15em;
+  letter-spacing: var(--tracking-label);
   text-transform: uppercase;
   clip-path: inset(0% 100% 0% 0%);
 }
