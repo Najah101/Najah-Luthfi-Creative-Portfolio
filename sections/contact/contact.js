@@ -406,7 +406,6 @@ export function initContact(lenis) {
 // ----------------------------------------------------------------------------
 const FORMSPREE_ID = import.meta.env.VITE_FORMSPREE_ID;
 const FORMSPREE_ENDPOINT = `https://formspree.io/f/${FORMSPREE_ID}`;
-const CONTACT_EMAIL = 'najahluthfi101@gmail.com';
 const EMAIL_PATTERN = /^[^\s@]+@[^\s@]+\.[^\s@]+$/;
 // Long enough to read the REC state; a fast response would otherwise flash it for a frame
 const MIN_SENDING_MS = 700;
@@ -441,6 +440,8 @@ function gateSlip(el, delay) {
 }
 
 function initContactForm(form, successState) {
+  const contactEmail = document.querySelector('#contact a[href^="mailto:"]')?.href.replace('mailto:', '') ?? '';
+
   const fields = {
     name: form.elements.name,
     project: form.elements.project,
@@ -507,8 +508,8 @@ function initContactForm(form, successState) {
 
   const showSignalLost = () => {
     const link = document.createElement('a');
-    link.href = `mailto:${CONTACT_EMAIL}`;
-    link.textContent = CONTACT_EMAIL;
+    link.href = `mailto:${contactEmail}`;
+    link.textContent = contactEmail;
     link.dataset.cursor = 'SEND';
     showNote(['Signal lost — nothing sent. Try again, or email ', link], 'error');
   };
