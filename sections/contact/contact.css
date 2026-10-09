@@ -493,12 +493,11 @@
   width: 8ch;
 }
 
-.inline-input.input-project {
-  width: 11ch;
-}
-
-.inline-input.input-email {
-  width: 16ch;
+/* Project and email each take a whole line, so the sentence reads as a block:
+   too wide to share a line, each wraps onto its own, which also puts "You can
+   reach me at" on the fourth. The 0.35em leaves room for the full stop after. */
+.inline-input:is(.input-project, .input-email) {
+  width: calc(100% - 0.35em);
 }
 
 .inline-input::placeholder {
