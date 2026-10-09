@@ -32,6 +32,51 @@
         ],
         "createdAt": "2026-10-03T15:50:11.171Z",
         "reason": "Claude: viewer img gets its src in open() before the viewer is made visible; it is visibility:hidden until then"
+      },
+      {
+        "rule": "cramped-padding",
+        "value": "*",
+        "files": [
+          "prototypes/contact-light/index.html"
+        ],
+        "createdAt": "2026-10-09T08:45:37.417Z",
+        "reason": "Claude: full-bleed runway/contact panels copied verbatim from live index.html; the bg is the page, not a container"
+      },
+      {
+        "rule": "undersized-ui-text",
+        "value": "*",
+        "files": [
+          "prototypes/contact-light/index.html"
+        ],
+        "createdAt": "2026-10-09T08:45:37.663Z",
+        "reason": "Claude: the tiny 'small' is the runway's deliberate size-as-meaning beat (design.md Typography), copied from live"
+      },
+      {
+        "rule": "clipped-overflow-container",
+        "value": "*",
+        "files": [
+          "prototypes/contact-light/index.html"
+        ],
+        "createdAt": "2026-10-09T08:45:37.919Z",
+        "reason": "Claude: line-wipe hosts, form panel and the pan viewport are intentional clips copied from live; no popovers inside"
+      },
+      {
+        "rule": "side-tab",
+        "value": "*",
+        "files": [
+          "prototypes/contact-light/index.html"
+        ],
+        "createdAt": "2026-10-09T08:45:38.224Z",
+        "reason": "Claude: the runway's red splice line (live design, matches About's wipe edge), not a card accent"
+      },
+      {
+        "rule": "all-caps-body",
+        "value": "*",
+        "files": [
+          "prototypes/contact-light/index.html"
+        ],
+        "createdAt": "2026-10-09T09:10:38.546Z",
+        "reason": "Claude: the flagged text is the dev-only workbench panel's short mono labels and hint line; uppercase mono labels are the site convention (design.md Typography)"
       }
     ]
   }

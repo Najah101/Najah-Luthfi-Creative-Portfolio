@@ -1,0 +1,199 @@
+/* Contact light workbench: the live runway + contact panel under a window light,
+   with the runway's words casting shadows away from it, like paper cut-outs.
+   Prototype only (dev server, not in the build). */
+
+html,
+body {
+  overflow: hidden;
+  background: var(--color-alabaster-grey);
+}
+
+/* The live site reveals the beats on scroll; here they are simply shown. The
+   masks are opened up too, or they would clip the shadows. On the live site
+   that means switching a mask to overflow: visible once its reveal has played. */
+.mask-box {
+  overflow: visible;
+}
+
+.mask-box > * {
+  transform: none;
+}
+
+.trim-line {
+  transform: scaleX(1);
+}
+
+.runway-curve-path {
+  stroke-dasharray: none;
+}
+
+/* ---- Paper grain ------------------------------------------------------- */
+
+/* JS supplies the tile (About's recipe, strength baked in). Half-size like
+   About's backdrop, so the specks are fine. Over the paper colour, under
+   everything drawn on the paper. */
+.typographic-runway,
+#contact.runway-panel {
+  background-image: var(--grain-tile, none);
+  background-size: 128px 128px;
+}
+
+/* ---- Shadows ------------------------------------------------------------ */
+
+/* A shadow is light that didn't arrive, so it can only darken lit paper down to
+   the shade's level, never past it. Each shadow is painted in the shade's exact
+   colour (--shade-rgb, from JS) and the casters blend with darken: on lit paper
+   it shows; on paper already in shade it matches what's there and vanishes, even
+   halfway across a word. JS writes --shadow-x/-y per caster each frame, pointing
+   away from the light. Two layers: a tight contact shadow and the long cast. */
+#stills-contact-stack {
+  --word-shadow-soft: 14px;
+  --word-shadow-alpha: 1;
+  --tile-shadow-soft: 2px;
+  --tile-shadow-alpha: 1;
+  --shade-rgb: 196 198 196;
+}
+
+/* Words and tiles have their own settings: a 110px serif and a 15px mono label
+   need very different shadows to read as the same light. */
+.runway-beat {
+  --shadow-soft: var(--word-shadow-soft);
+  --shadow-alpha: var(--word-shadow-alpha);
+}
+
+.contact-info-item {
+  --shadow-soft: var(--tile-shadow-soft);
+  --shadow-alpha: var(--tile-shadow-alpha);
+}
+
+.runway-beat,
+.contact-info-item {
+  --shadow-x: 0px;
+  --shadow-y: 0px;
+  --shadow-ink: rgb(var(--shade-rgb) / var(--shadow-alpha));
+  --shadow-contact: rgb(var(--shade-rgb) / calc(var(--shadow-alpha) * 0.6));
+  text-shadow:
+    calc(var(--shadow-x) * 0.12) calc(var(--shadow-y) * 0.12) 1px var(--shadow-contact),
+    var(--shadow-x) var(--shadow-y) var(--shadow-soft) var(--shadow-ink);
+}
+
+/* The underlines are paper strips too. */
+.runway-beat .trim-line {
+  box-shadow:
+    calc(var(--shadow-x) * 0.12) calc(var(--shadow-y) * 0.12) 1px var(--shadow-contact),
+    var(--shadow-x) var(--shadow-y) var(--shadow-soft) var(--shadow-ink);
+}
+
+/* Stacking for the darken blend. The casters sit above the light (z 3) in the
+   track's stacking context, so their backdrop is the lit or shaded paper. The
+   form panel's own z-index would isolate its contents from the light, so it's
+   dropped here (live, it keeps the panel over the stills; revisit there). */
+.runway-beat {
+  z-index: 6;
+  mix-blend-mode: darken;
+}
+
+#contact.runway-panel {
+  z-index: auto;
+}
+
+.contact-left {
+  z-index: 6;
+  mix-blend-mode: darken;
+}
+
+/* ---- Window light ------------------------------------------------------- */
+
+/* Wider than the frame so it can drift without showing an edge. Drawn once;
+   JS only moves it with a transform (holding it against the camera, plus the
+   drift), so the blur is never redrawn per frame. Over the paper and the wave,
+   under the type. Multiply: the shade greys the paper, the warm panes tint it. */
+.window-light {
+  position: absolute;
+  top: 0;
+  left: -30vw;
+  width: 160vw;
+  max-width: none; /* the reset caps svg at 100%, which would cut the light short */
+  height: 100vh;
+  z-index: 3;
+  pointer-events: none;
+  mix-blend-mode: multiply;
+  will-change: transform;
+}
+
+.light-shade {
+  fill: var(--color-cod-gray);
+  opacity: var(--light-strength, 0.18);
+}
+
+/* Gold is the rare highlight; here it's only the warmth of sunlight, faint. */
+.light-warm {
+  fill: var(--color-bright-gold);
+  opacity: var(--light-warmth, 0.08);
+}
+
+/* ---- Workbench controls ------------------------------------------------- */
+
+.light-controls {
+  position: fixed;
+  top: var(--space-sm);
+  right: var(--space-sm);
+  z-index: 100;
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-xs);
+  padding: var(--space-sm);
+  background: var(--color-cod-gray);
+  color: var(--color-alabaster-grey);
+  font-family: var(--font-mono);
+  font-size: var(--text-label);
+  letter-spacing: var(--tracking-label);
+  text-transform: uppercase;
+}
+
+.light-controls.is-hidden {
+  display: none;
+}
+
+.light-controls-title {
+  margin: 0;
+  letter-spacing: var(--tracking-label-wide);
+  color: var(--color-dust-grey);
+}
+
+.light-controls label {
+  display: grid;
+  grid-template-columns: 1fr auto 3.5em;
+  align-items: center;
+  gap: var(--space-sm);
+}
+
+.light-controls output {
+  text-align: right;
+  color: var(--color-dust-grey);
+}
+
+.light-controls-group {
+  margin: var(--space-xs) 0 0;
+  padding-top: var(--space-xs);
+  border-top: 1px solid color-mix(in srgb, var(--color-dust-grey) 25%, transparent);
+  color: var(--color-alabaster-grey);
+  letter-spacing: var(--tracking-label-wide);
+}
+
+.light-controls button {
+  margin-top: var(--space-xs);
+  padding: var(--space-xs) 12px;
+  border: 1px solid var(--color-dust-grey);
+  background: transparent;
+  color: inherit;
+  font: inherit;
+  text-transform: inherit;
+  cursor: pointer;
+}
+
+
+.light-controls-hint {
+  margin: 0;
+  color: var(--color-dust-grey);
+}
