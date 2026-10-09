@@ -24,7 +24,7 @@ Not covered yet (see PLAN.md): 404. New states are proposed in the existing styl
 
 ## Layout principles
 
-- **Editorial, not app.** Pages read like a magazine spread or a film title sequence. Layouts are asymmetric, focal points sit off-center, and elements bleed off the edges or overlap.
+- **Editorial, not app.** Pages read like a magazine spread or a film title sequence. Layouts can be symmetric or asymmetric, chosen per scene; focal points, bleed and overlap are composed on purpose.
 - **Vary the section rhythm on purpose.** Sections differ in height, density and how they enter. Pinned, horizontal and full-screen overlay sections break up the vertical scroll.
 - **Dark by default, light on purpose.** Cod Gray is the base. Alabaster is the one light surface and is used as a deliberate scene change (the contact runway), never as a random card background.
 - **Camera logic.** When the page reads as a physical surface (the runway), everything moves 1:1 with the camera. Parallax is reserved for scenes with real depth (the hero).

@@ -86,7 +86,7 @@ Banned unless explicitly asked:
 - Even, predictable whitespace rhythm across sections.
 
 Required:
-- Break grid symmetry: asymmetric layouts, off-center focal points, bleed and overlap.
+- Compose on purpose: symmetric and asymmetric layouts are both fine (Najah, 2026-10-09). Off-center focal points, bleed and overlap are tools to reach for, not requirements.
 - Every animation gets its own easing and duration. Never one default copied everywhere.
 - Considered imperfection: cursor and mouse-reactive behaviour beyond basic parallax, transitions that surprise.
 - Dramatic type contrast. The display serif runs at editorial scale.

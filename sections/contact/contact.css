@@ -277,8 +277,7 @@
   gap: 6vw;
 }
 
-/* 40/60: the form is the conversion point, so it gets the wider column. The
-   asymmetry also keeps the split from reading as a template's even halves. */
+/* 40/60: the form is the conversion point, so it gets the wider column. */
 .contact-left {
   flex: 2;
   display: flex;
