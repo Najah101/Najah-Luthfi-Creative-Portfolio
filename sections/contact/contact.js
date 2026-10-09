@@ -473,9 +473,9 @@ const CLIP_BEFORE = 'inset(0% 100% 0% 0%)';
 const CLIP_AFTER = 'inset(0% 0% 0% 100%)';
 
 const FIELD_NOTES = {
-  name: { empty: 'Needs a name' },
-  project: { empty: 'Needs a project' },
-  email: { empty: 'Needs an email', invalid: 'Email needs an @ and a domain' },
+  name: { empty: 'Needs a name', rejected: 'That name was refused' },
+  project: { empty: 'Needs a project', rejected: 'That project was refused' },
+  email: { empty: 'Needs an email', invalid: 'Email needs an @ and a domain', rejected: 'That email was refused — check it or try another' },
 };
 
 function formatTimecode(frames) {
@@ -783,7 +783,7 @@ function initContactForm(form, successState) {
       // Formspree disagreed with a field our check passed (e.g. an email domain)
       resetLabel();
       flagFields(outcome.fieldErrors);
-      showValidation(outcome.fieldErrors.map((key) => FIELD_NOTES[key].invalid ?? FIELD_NOTES[key].empty));
+      showValidation(outcome.fieldErrors.map((key) => FIELD_NOTES[key].rejected));
     } else {
       setLabel('Retry Take');
       showSignalLost();
