@@ -822,3 +822,10 @@
     calc(var(--shadow-x) * 0.12) calc(var(--shadow-y) * 0.12) 1px var(--shadow-contact),
     var(--shadow-x) var(--shadow-y) var(--shadow-soft) var(--shadow-ink);
 }
+
+/* Reduced motion: the REC tally light holds steady, and the invalid trim line
+   appears at once instead of drawing. Colour changes stay: they aren't motion. */
+@media (prefers-reduced-motion: reduce) {
+  #contact .industrial-btn .rec-dot { animation: none; }
+  .inline-input.is-invalid { transition: border-color 0.3s ease, background-color 0.3s ease, color 0.3s ease; }
+}

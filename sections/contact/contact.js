@@ -175,7 +175,7 @@ export function initContact(lenis) {
     if (item.dataset.revealed === 'true') return;
     item.dataset.revealed = 'true';
     const maskContents = item.querySelectorAll('.mask-box > *');
-    gsap.to(maskContents, {
+    settle(gsap.to(maskContents, {
       y: '0%',
       duration: 0.75,
       stagger: 0.08,
@@ -187,7 +187,7 @@ export function initContact(lenis) {
           item.querySelectorAll('.mask-box').forEach((mask) => mask.classList.add('is-open'));
         }
       }
-    });
+    }));
   }
 
   function checkTextReveals() {
@@ -227,23 +227,23 @@ export function initContact(lenis) {
       if (rect.right <= screenWidth - 10) {
         if (!item.isActive) {
           item.isActive = true;
-          gsap.to(item.underline, {
+          settle(gsap.to(item.underline, {
             scaleX: 1,
             duration: 0.55,
             ease: 'power2.out',
             overwrite: 'auto'
-          });
+          }));
         }
       } else if (rect.right > screenWidth + 30) {
         // When scrolled backward and the word moves back off-screen to the right
         if (item.isActive) {
           item.isActive = false;
-          gsap.to(item.underline, {
+          settle(gsap.to(item.underline, {
             scaleX: 0,
             duration: 0.35,
             ease: 'power2.in',
             overwrite: 'auto'
-          });
+          }));
         }
       }
     });
@@ -279,6 +279,8 @@ export function initContact(lenis) {
   // is opaque and later in the DOM, so it covers what stills leaves behind. The lag
   // is capped at one viewport of pan: by then the runway covers the whole screen.
   const STILLS_LAG = 0.45;
+  // Parallax is the classic vestibular trigger: off for reduced motion
+  const stillsLag = prefersReducedMotion() ? 0 : STILLS_LAG;
 
   // Window light over the runway and form, with the words' and tiles' shadows
   // (window-light.js). Rebuilt on every refresh, after the runway is laid out.
@@ -302,7 +304,7 @@ export function initContact(lenis) {
       const panX = -gsap.getProperty(track, 'x');
       const lead = Math.max(0, stills.offsetWidth - window.innerWidth);
       const overlap = gsap.utils.clamp(0, window.innerWidth, panX - lead);
-      gsap.set(stills, { x: overlap * STILLS_LAG });
+      gsap.set(stills, { x: overlap * stillsLag });
       windowLight.update();
     }
   }, 0);
@@ -399,7 +401,6 @@ export function initContact(lenis) {
   // the field's mask scrolls, knocking the runway out of line. Undo that, and move
   // the camera to the focused panel instead: the form at the pin's end, the stills
   // row at its start. Keyboard only: a click can only land on what is on screen.
-  const reduceMotion = window.matchMedia('(prefers-reduced-motion: reduce)').matches;
   const unscrollAncestors = (el) => {
     for (let node = el.parentElement; node && node !== stack.parentElement; node = node.parentElement) {
       node.scrollLeft = 0;
@@ -426,8 +427,8 @@ export function initContact(lenis) {
     }
     if (target === null) return;
     // Quick but still a camera move, not a cut; a cut under reduced motion
-    if (lenis) lenis.scrollTo(target, { duration: 0.9, immediate: reduceMotion });
-    else window.scrollTo({ top: target, behavior: reduceMotion ? 'auto' : 'smooth' });
+    if (lenis) lenis.scrollTo(target, { duration: 0.9, immediate: prefersReducedMotion() });
+    else window.scrollTo({ top: target, behavior: prefersReducedMotion() ? 'auto' : 'smooth' });
   });
 
   // --------------------------------------------------------------------------
@@ -444,6 +445,14 @@ export function initContact(lenis) {
 // Contact form: validation → sending → success (in-place swap, Send Another) | error.
 // Request/response shape is the GEMINI.md "Contact form → Formspree" contract.
 // ----------------------------------------------------------------------------
+const prefersReducedMotion = () => window.matchMedia('(prefers-reduced-motion: reduce)').matches;
+// Reduced motion: jump an animation to its end. progress(1) still fires its
+// callbacks (.add() steps, onComplete), so state stays in step.
+const settle = (anim) => {
+  if (prefersReducedMotion()) anim.progress(1);
+  return anim;
+};
+
 const FORMSPREE_ID = import.meta.env.VITE_FORMSPREE_ID;
 const FORMSPREE_ENDPOINT = `https://formspree.io/f/${FORMSPREE_ID}`;
 const EMAIL_PATTERN = /^[^\s@]+@[^\s@]+\.[^\s@]+$/;
@@ -473,6 +482,8 @@ function formatTimecode(frames) {
 // Film slipping in the gate: two hard one-frame jumps, no easing between them.
 // A soft sine shake reads as a UI toy; a frame-quantised judder reads as film.
 function gateSlip(el, delay) {
+  // the judder is pure motion; the red trim line and the note still flag the field
+  if (prefersReducedMotion()) return;
   gsap.timeline({ delay })
     .set(el, { x: '-0.14em' })
     .set(el, { x: '0.07em' }, FRAME)
@@ -543,9 +554,9 @@ function initContactForm(form, successState) {
     noteMode = mode;
     if (alreadyShown) return; // on screen already: swap the text, don't re-wipe it
     // Hard left-to-right clip wipe, like a line typed onto a continuity sheet
-    gsap.fromTo(note,
+    settle(gsap.fromTo(note,
       { clipPath: CLIP_BEFORE },
-      { clipPath: CLIP_SHOWN, duration: 0.55, ease: 'power4.out', overwrite: true });
+      { clipPath: CLIP_SHOWN, duration: 0.55, ease: 'power4.out', overwrite: true }));
   };
 
   const hideNote = () => {
@@ -553,13 +564,13 @@ function initContactForm(form, successState) {
     noteMode = null;
     note.classList.remove('is-visible');
     // Exits off the right edge, the way it came in, and quicker
-    gsap.to(note, {
+    settle(gsap.to(note, {
       clipPath: CLIP_AFTER,
       duration: 0.3,
       ease: 'power2.in',
       overwrite: true,
       onComplete: () => note.replaceChildren(),
-    });
+    }));
   };
 
   const showValidation = (issues) => {
@@ -696,7 +707,7 @@ function initContactForm(form, successState) {
     const firstName = fields.name.value.trim().split(/\s+/)[0].slice(0, 24);
     const email = fields.email.value.trim();
 
-    gsap.timeline({ onComplete: () => { isSwapping = false; } })
+    settle(gsap.timeline({ onComplete: () => { isSwapping = false; } })
       // The sentence sinks into its mask: an exit, so it accelerates away (power3.in)
       .to(sentence, { y: '125%', duration: 0.45, ease: 'power3.in' })
       .to(sendFooter, { clipPath: CLIP_AFTER, duration: 0.35, ease: 'power2.in' }, 0)
@@ -719,21 +730,21 @@ function initContactForm(form, successState) {
       // The confirmation is the payoff: a long expo tail so it lands, not snaps
       .fromTo(successTitle, { y: '-125%' }, { y: '0%', duration: 0.9, ease: 'expo.out' })
       .fromTo(successSubtitle, { clipPath: CLIP_BEFORE }, { clipPath: CLIP_SHOWN, duration: 0.6, ease: 'power4.out' }, '-=0.55')
-      .fromTo(againFooter, { clipPath: CLIP_BEFORE }, { clipPath: CLIP_SHOWN, duration: 0.5, ease: 'power3.out' }, '-=0.35');
+      .fromTo(againFooter, { clipPath: CLIP_BEFORE }, { clipPath: CLIP_SHOWN, duration: 0.5, ease: 'power3.out' }, '-=0.35'));
   };
 
   // Send Another: the reverse swap, back to an empty sentence (reset on success)
   const playSendAnother = () => {
     if (isSwapping) return;
     isSwapping = true;
-    gsap.timeline({ onComplete: () => { isSwapping = false; } })
+    settle(gsap.timeline({ onComplete: () => { isSwapping = false; } })
       .to(successTitle, { y: '-125%', duration: 0.4, ease: 'power3.in' })
       .to([successSubtitle, againFooter], { clipPath: CLIP_AFTER, duration: 0.3, ease: 'power2.in' }, 0)
       .add(() => showConfirmation(false))
       // Quicker and snappier than the scroll reveal: the visitor asked for it, so answer fast
       .to(sentence, { y: '0%', duration: 0.7, ease: 'power4.out' })
       .fromTo(sendFooter, { clipPath: CLIP_BEFORE }, { clipPath: CLIP_SHOWN, duration: 0.5, ease: 'power3.out' }, '-=0.45')
-      .add(() => fields.name.focus({ preventScroll: true }));
+      .add(() => fields.name.focus({ preventScroll: true })));
   };
 
   successState.querySelector('#contact-again-btn')?.addEventListener('click', playSendAnother);
