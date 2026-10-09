@@ -306,10 +306,11 @@
   position: relative;
 }
 
-/* Extended Drafting Lines (Architectural Grid Framing) */
+/* Drafting lines. The horizontals start at the grid's left edge, where the
+   runway's red curve lands on the middle line, and run off the right of the frame. */
 .grid-horizontal-line {
   position: absolute;
-  left: -100vw;
+  left: 0;
   right: -100vw;
   height: 1px;
   background-color: color-mix(in srgb, var(--color-cod-gray) 15%, transparent);

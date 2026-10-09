@@ -23,7 +23,9 @@ export function initContact(lenis) {
   const runway = document.querySelector('.typographic-runway');
   const beats = document.querySelectorAll('.runway-beat');
   const curvePath = document.querySelector('.runway-curve-path');
+  const contactGrid = document.querySelector('.contact-info-grid');
   let curveTotalLength = 0;
+  let curveEndX = 0;
 
   function calculateRunwayCurve() {
     if (!runway || !curvePath || beats.length < 4) return;
@@ -58,7 +60,14 @@ export function initContact(lenis) {
     const b4_left = beat4.offsetLeft;
     const b4_right = b4_left + beat4.offsetWidth;
 
-    const totalWidth = runway.offsetWidth;
+    // The curve runs past the runway into the contact panel and ends on the grid's
+    // middle line at its left edge. Measured against the runway's box: both live in
+    // the panned track, so the pan cancels out.
+    const runwayBox = runway.getBoundingClientRect();
+    const gridBox = contactGrid ? contactGrid.getBoundingClientRect() : null;
+    const xEnd = gridBox ? gridBox.left - runwayBox.left : runway.offsetWidth;
+    const yEnd = gridBox ? gridBox.top + gridBox.height / 2 - runwayBox.top : yMid;
+    curveEndX = xEnd;
 
     // Waypoints for smooth organic wave weaving through the open clearances:
     // x0: Left edge of Alabaster runway panel
@@ -66,13 +75,12 @@ export function initContact(lenis) {
     // xCrest1: Cresting above Beat 2 in open top space between Beat 1 & Beat 3
     // xTrough2: Troughing under Beat 3 in open bottom space between Beat 2 & Beat 4
     // xCrest2: Cresting above Beat 4 in open top space after Beat 3
-    // xEnd: Smooth horizontal exit into the Contact form section at yMid
+    // xEnd: Smooth horizontal landing on the contact grid's middle line
     const x0 = 0;
     const x1 = b1_left + beat1.offsetWidth * 0.35;
     const xCrest1 = (b1_right + b3_left) * 0.5;
     const xTrough2 = (b2_right + b4_left) * 0.5;
     const xCrest2 = (b3_right + b4_right) * 0.5;
-    const xEnd = totalWidth;
 
     // Control handle ratio for horizontal tangents at peaks/troughs (C1 smooth continuous)
     const k = 0.44;
@@ -95,9 +103,9 @@ export function initContact(lenis) {
     const dx3 = xCrest2 - xTrough2;
     d.push(`C ${(xTrough2 + dx3 * k).toFixed(1)},${yBottom.toFixed(1)} ${(xCrest2 - dx3 * k).toFixed(1)},${yTop.toFixed(1)} ${xCrest2.toFixed(1)},${yTop.toFixed(1)}`);
 
-    // 5. Descend gracefully from Crest 2 to exit at (xEnd, yMid)
+    // 5. Descend gracefully from Crest 2 onto the grid's middle line at (xEnd, yEnd)
     const dx4 = xEnd - xCrest2;
-    d.push(`C ${(xCrest2 + dx4 * k).toFixed(1)},${yTop.toFixed(1)} ${(xEnd - dx4 * k).toFixed(1)},${yMid.toFixed(1)} ${xEnd.toFixed(1)},${yMid.toFixed(1)}`);
+    d.push(`C ${(xCrest2 + dx4 * k).toFixed(1)},${yTop.toFixed(1)} ${(xEnd - dx4 * k).toFixed(1)},${yEnd.toFixed(1)} ${xEnd.toFixed(1)},${yEnd.toFixed(1)}`);
 
     curvePath.setAttribute('d', d.join(' '));
 
@@ -117,7 +125,7 @@ export function initContact(lenis) {
     const targetScreenX = screenWidth * 0.75;
     const drawnDistance = targetScreenX - runwayRect.left;
 
-    let progress = drawnDistance / runway.offsetWidth;
+    let progress = drawnDistance / curveEndX;
     progress = Math.max(0, Math.min(1, progress));
 
     const offset = curveTotalLength * (1 - progress);
@@ -142,7 +150,7 @@ export function initContact(lenis) {
       currentX += lineWidth * (index < beats.length - 1 ? 0.90 : 1);
     });
 
-    // Distance between "talk to me" and the end of section (where red line stops) cut in half (0.125 * innerWidth)
+    // Distance between "talk to me" and the end of the runway panel (0.125 * innerWidth)
     const cushion = window.innerWidth * 0.125;
     const totalWidth = Math.ceil(currentX + cushion);
     runway.style.width = `${totalWidth}px`;
