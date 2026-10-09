@@ -466,15 +466,15 @@
 }
 
 .inline-input.input-name {
-  width: 6.0ch;
+  width: 8ch;
 }
 
 .inline-input.input-project {
-  width: 7.0ch;
+  width: 11ch;
 }
 
 .inline-input.input-email {
-  width: 6.0ch;
+  width: 16ch;
 }
 
 .inline-input::placeholder {
