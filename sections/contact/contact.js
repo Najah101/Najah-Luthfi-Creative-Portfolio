@@ -171,30 +171,30 @@ export function initContact(lenis) {
   ].filter(Boolean);
 
   // Text Mask Reveal: animates in the first time and stays revealed
+  function revealItem(item) {
+    if (item.dataset.revealed === 'true') return;
+    item.dataset.revealed = 'true';
+    const maskContents = item.querySelectorAll('.mask-box > *');
+    gsap.to(maskContents, {
+      y: '0%',
+      duration: 0.75,
+      stagger: 0.08,
+      ease: 'power3.out',
+      // A revealed beat stays revealed, so its masks open up and stop clipping
+      // the word's shadow. The form's masks stay shut: its success swap uses them.
+      onComplete: () => {
+        if (item.classList.contains('runway-beat')) {
+          item.querySelectorAll('.mask-box').forEach((mask) => mask.classList.add('is-open'));
+        }
+      }
+    });
+  }
+
   function checkTextReveals() {
     allRevealItems.forEach(item => {
       if (item.dataset.revealed === 'true') return;
-
       const rect = item.getBoundingClientRect();
-      const isVisible = rect.left < window.innerWidth * 0.90 && rect.right > 0;
-
-      if (isVisible) {
-        item.dataset.revealed = 'true';
-        const maskContents = item.querySelectorAll('.mask-box > *');
-        gsap.to(maskContents, {
-          y: '0%',
-          duration: 0.75,
-          stagger: 0.08,
-          ease: 'power3.out',
-          // A revealed beat stays revealed, so its masks open up and stop clipping
-          // the word's shadow. The form's masks stay shut: its success swap uses them.
-          onComplete: () => {
-            if (item.classList.contains('runway-beat')) {
-              item.querySelectorAll('.mask-box').forEach((mask) => mask.classList.add('is-open'));
-            }
-          }
-        });
-      }
+      if (rect.left < window.innerWidth * 0.90 && rect.right > 0) revealItem(item);
     });
   }
 
@@ -371,12 +371,15 @@ export function initContact(lenis) {
   // `contact`: the stills section has fully left the frame. `contact-form`: the pin's
   // end, form fully on screen (where the rail's Contact item lands).
   const RAIL_INSET = 24;
+  const panToScrollY = (offset) => {
+    const st = tl.scrollTrigger;
+    const pan = track.scrollWidth - window.innerWidth;
+    return st.start + (pan > 0 ? gsap.utils.clamp(0, 1, offset / pan) : 0) * (st.end - st.start);
+  };
   ScrollTrigger.addEventListener('refresh', () => {
     const st = tl.scrollTrigger;
-    const stills = document.getElementById('stills');
-    if (!st || !stills) return;
-    const pan = track.scrollWidth - window.innerWidth;
-    const toY = (offset) => st.start + (pan > 0 ? gsap.utils.clamp(0, 1, offset / pan) : 0) * (st.end - st.start);
+    if (!st) return;
+    const toY = panToScrollY;
     window.dispatchEvent(new CustomEvent('scrollMarks', {
       detail: {
         owner: 'contact',
@@ -388,6 +391,43 @@ export function initContact(lenis) {
         ]
       }
     }));
+  });
+
+  // Keyboard focus into the pinned track. Tabbing onto something the camera hasn't
+  // reached (the form's fields sit in the DOM long before the pan arrives) makes the
+  // browser scroll every clipped ancestor to show it: the stack slides sideways and
+  // the field's mask scrolls, knocking the runway out of line. Undo that, and move
+  // the camera to the focused panel instead: the form at the pin's end, the stills
+  // row at its start. Keyboard only: a click can only land on what is on screen.
+  const reduceMotion = window.matchMedia('(prefers-reduced-motion: reduce)').matches;
+  const unscrollAncestors = (el) => {
+    for (let node = el.parentElement; node && node !== stack.parentElement; node = node.parentElement) {
+      node.scrollLeft = 0;
+      node.scrollTop = 0;
+    }
+  };
+  stack.addEventListener('focusin', (e) => {
+    unscrollAncestors(e.target);
+    // Some browsers scroll after focusin fires; catch that on the next frame
+    requestAnimationFrame(() => unscrollAncestors(e.target));
+    const st = tl.scrollTrigger;
+    if (!st || !e.target.matches(':focus-visible')) return;
+
+    const y = window.scrollY;
+    let target = null;
+    if (contact.contains(e.target)) {
+      revealItem(contact);
+      // The form is only whole at the pin's end
+      if (Math.abs(y - st.end) > 2) target = st.end;
+    } else if (stills.contains(e.target)) {
+      // The stills row is whole from before the pin until the runway starts covering it
+      const coveredFrom = panToScrollY(stills.offsetWidth - window.innerWidth);
+      if (y > coveredFrom || y < st.start - window.innerHeight) target = st.start;
+    }
+    if (target === null) return;
+    // Quick but still a camera move, not a cut; a cut under reduced motion
+    if (lenis) lenis.scrollTo(target, { duration: 0.9, immediate: reduceMotion });
+    else window.scrollTo({ top: target, behavior: reduceMotion ? 'auto' : 'smooth' });
   });
 
   // --------------------------------------------------------------------------
