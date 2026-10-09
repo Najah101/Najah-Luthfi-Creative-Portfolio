@@ -447,6 +447,8 @@
 .mad-libs-form {
   position: relative;
   width: 100%;
+  /* Reserves room for the 3.5rem gap plus the taller of the button and a 3-line note (~4rem) so vertical centring accounts for them on short viewports */
+  padding-bottom: calc(3.5rem + 4rem);
 }
 
 .mad-libs-sentence {
@@ -572,10 +574,10 @@
 /* Continuity note: sits under the sentence, left of the button, so showing it never reflows the form */
 .contact-note {
   position: absolute;
-  top: 100%;
+  top: calc(100% - 4rem);
   left: 0;
   max-width: 55%;
-  margin: 3.5rem 0 0;
+  margin: 0;
   font-family: var(--font-mono);
   font-size: var(--text-label);
   line-height: 1.7;
@@ -650,9 +652,8 @@
 
 .contact-footer {
   position: absolute;
-  top: 100%;
+  top: calc(100% - 4rem);
   right: 0;
-  margin-top: 3.5rem;
 }
 
 /* Industrial Button Adaptation on Alabaster Grey */
