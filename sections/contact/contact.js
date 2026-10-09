@@ -855,22 +855,11 @@ function initEmailCopy(tile, srStatus) {
     nextSpan.className = 'contact-text hover-text';
     nextSpan.textContent = newText;
 
-    Object.assign(currentSpan.style, {
-      position: 'absolute',
-      inset: '0',
-      display: 'flex',
-      alignItems: 'center',
-      justifyContent: 'center',
-      clipPath: 'inset(0% 0% 0% 0%)',
-    });
-    Object.assign(nextSpan.style, {
-      position: 'absolute',
-      inset: '0',
-      display: 'flex',
-      alignItems: 'center',
-      justifyContent: 'center',
-      clipPath: 'inset(0% 0% 100% 0%)',
-    });
+    // Both texts stack in the layer while one wipes over the other (contact.css)
+    currentSpan.classList.add('is-swapping');
+    nextSpan.classList.add('is-swapping');
+    gsap.set(currentSpan, { clipPath: 'inset(0% 0% 0% 0%)' });
+    gsap.set(nextSpan, { clipPath: 'inset(0% 0% 100% 0%)' });
     layerHover.appendChild(nextSpan);
 
     if (animateBounce) playBounce();
@@ -881,7 +870,8 @@ function initEmailCopy(tile, srStatus) {
         currentSpan = nextSpan;
         currentText = newText;
         activeTl = null;
-        gsap.set(nextSpan, { clearProps: 'all' });
+        nextSpan.classList.remove('is-swapping');
+        gsap.set(nextSpan, { clearProps: 'clipPath' });
       },
     });
 

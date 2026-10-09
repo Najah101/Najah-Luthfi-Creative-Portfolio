@@ -411,6 +411,16 @@
   color: var(--color-accent);
 }
 
+/* Email copy (initEmailCopy): the old and new text stack in the hover layer
+   while one wipes over the other, then the survivor drops this class. */
+.contact-text.is-swapping {
+  position: absolute;
+  inset: 0;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+}
+
 /* Square Markers at corners */
 .info-marker {
   position: absolute;
