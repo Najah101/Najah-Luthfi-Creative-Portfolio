@@ -48,8 +48,10 @@ export function createWindowLight({ stack, track, runway, contact, words, tiles 
 
   // Where the runway's left edge sits in the frame, from the track's pan.
   const runwayX = (trackX) => trackX + runway.offsetLeft;
-  // ...and where it sits once the pin has finished (form fully on screen).
-  const runwayEndX = () => runway.offsetLeft - (track.scrollWidth - window.innerWidth);
+  // ...and where it sits once the pin has finished (form fully on screen): the pan
+  // ends with the contact panel's right edge on the frame's. Measured from the
+  // panels, not track.scrollWidth, which transformed children can stretch.
+  const runwayEndX = () => runway.offsetLeft - (contact.offsetLeft + contact.offsetWidth - window.innerWidth);
 
   function layout() {
     const W = window.innerWidth, H = window.innerHeight;

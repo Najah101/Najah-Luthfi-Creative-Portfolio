@@ -262,7 +262,11 @@ export function initContact(lenis) {
   // --------------------------------------------------------------------------
   // 3. Horizontal Camera Pan & Pinned Track Scrub
   // --------------------------------------------------------------------------
-  const getScrollAmount = () => -(track.scrollWidth - window.innerWidth);
+  // How far the camera pans: from the track's start to the contact panel's right
+  // edge, the last panel. Not track.scrollWidth: anything moved by transform inside
+  // the track (the stills lag, the window light) can stretch that while it moves.
+  const panLength = () => contact.offsetLeft + contact.offsetWidth - window.innerWidth;
+  const getScrollAmount = () => -panLength();
 
   const tl = gsap.timeline({
     scrollTrigger: {
@@ -379,7 +383,7 @@ export function initContact(lenis) {
   const RAIL_INSET = 24;
   const panToScrollY = (offset) => {
     const st = tl.scrollTrigger;
-    const pan = track.scrollWidth - window.innerWidth;
+    const pan = panLength();
     return st.start + (pan > 0 ? gsap.utils.clamp(0, 1, offset / pan) : 0) * (st.end - st.start);
   };
   ScrollTrigger.addEventListener('refresh', () => {
