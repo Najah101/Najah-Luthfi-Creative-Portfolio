@@ -312,3 +312,5 @@ LEARNED: [2026-10-09] A transformed child inside a scrolled/panned track extends
 FLAG: shared follow-ups for reduced motion not done here: line-wipe hover scale bounce (shared/components/line-wipe.css), industrial-btn hover bounce (shared/components/industrial-btn.css), Lenis smooth scroll (main.js); each needs a reduced-motion rule in its shared owner.
 2026-10-09 | gemini | contact: email tile copies address with clip wipe and mailto fallback | done, build passes
 2026-10-09 | gemini | contact: email tile 'Copied' transition updated to top-to-bottom line wipe and 0.88 scale bounce | done, build passes
+2026-10-09 | gemini | contact polish: type tokens wired, reserved error note row for short screens, Formspree rejected field messages, updated design.md | done, build passes
+TOKEN GAP: runway display tracking -0.04em has no token (--tracking-display is -0.02em)
