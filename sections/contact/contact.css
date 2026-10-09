@@ -380,6 +380,13 @@
   overflow: hidden;
 }
 
+/* Keyboard focus: a hairline accent frame set inside the corner markers, square
+   like the grid. :focus-visible only, so a click never draws it */
+.contact-info-item:focus-visible {
+  outline: 1px solid var(--color-accent);
+  outline-offset: -0.75rem;
+}
+
 .contact-info-item:hover {
   background-color: color-mix(in srgb, var(--color-cod-gray) 2.5%, transparent);
 }
@@ -658,6 +665,12 @@
     radial-gradient(circle at calc(100% - 10px) 10px, transparent 1.5px, var(--color-cod-gray) 1.5px, var(--color-cod-gray) 3.5px, transparent 3.5px),
     radial-gradient(circle at 10px calc(100% - 10px), transparent 1.5px, var(--color-cod-gray) 1.5px, var(--color-cod-gray) 3.5px, transparent 3.5px),
     radial-gradient(circle at calc(100% - 10px) calc(100% - 10px), transparent 1.5px, var(--color-cod-gray) 1.5px, var(--color-cod-gray) 3.5px, transparent 3.5px);
+}
+
+/* Keyboard focus: the same accent hairline as the tiles, standing off the frame */
+#contact .industrial-btn:focus-visible {
+  outline: 1px solid var(--color-accent);
+  outline-offset: 0.35rem;
 }
 
 #contact .industrial-btn:hover {
