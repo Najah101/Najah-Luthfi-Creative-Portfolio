@@ -647,10 +647,11 @@
 }
 
 /* The honeypot stays in the form but out of sight and out of the tab order */
-/* In the DOM but off screen: the honeypot (for bots) and the status line (for
-   screen readers; contact.js writes "sending" into it) */
+/* In the DOM but off screen: the honeypot (for bots), the status line (for
+   screen readers; contact.js writes "sending" into it) and the section heading */
 .contact-honeypot,
-.contact-sr-status {
+.contact-sr-status,
+.contact-sr-only {
   position: absolute;
   width: 1px;
   height: 1px;

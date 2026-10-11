@@ -548,6 +548,9 @@ function initContactForm(form, successState) {
   const setInvalid = (key, invalid) => {
     fields[key].classList.toggle('is-invalid', invalid);
     fields[key].setAttribute('aria-invalid', String(invalid));
+    // Tabbing back to a red field reads out the note saying why
+    if (invalid) fields[key].setAttribute('aria-describedby', note.id);
+    else fields[key].removeAttribute('aria-describedby');
   };
 
   const showNote = (content, mode) => {

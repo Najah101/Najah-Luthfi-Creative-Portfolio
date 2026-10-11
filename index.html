@@ -235,7 +235,9 @@
           </section>
 
           <!-- Panel 3: Contact Form Section -->
-          <section id="contact" class="contact-section runway-panel">
+          <section id="contact" class="contact-section runway-panel" aria-labelledby="contact-heading">
+            <!-- Screen readers only: the runway's sentence is the visible heading -->
+            <h2 id="contact-heading" class="contact-sr-only">Contact</h2>
             <div class="contact-inner">
               
               <div class="contact-left">
@@ -330,12 +332,12 @@
                   <input type="text" name="_gotcha" class="contact-honeypot" tabindex="-1" autocomplete="off" aria-hidden="true" />
                   <div class="mask-box">
                     <p class="mad-libs-sentence">
-                      Hello Najah, I am <input type="text" name="name" class="inline-input input-name" placeholder="[ Name ]" aria-label="Your name" autocomplete="name" /><br />
-                      and I'd love to talk about <input type="text" name="project" class="inline-input input-project" placeholder="[ Project ]" aria-label="Your project" autocomplete="off" />. 
-                      You can reach me at <input type="email" name="email" class="inline-input input-email" placeholder="[ Email ]" aria-label="Your email" autocomplete="email" />.
+                      Hello Najah, I am <input type="text" name="name" class="inline-input input-name" placeholder="[ Name ]" aria-label="Your name" aria-required="true" autocomplete="name" /><br />
+                      and I'd love to talk about <input type="text" name="project" class="inline-input input-project" placeholder="[ Project ]" aria-label="Your project" aria-required="true" autocomplete="off" />. 
+                      You can reach me at <input type="email" name="email" class="inline-input input-email" placeholder="[ Email ]" aria-label="Your email" aria-required="true" autocomplete="email" />.
                     </p>
                   </div>
-                  <p class="contact-note" role="status" aria-live="polite"></p>
+                  <p id="contact-note" class="contact-note" role="status" aria-live="polite"></p>
                   <!-- Screen readers only: says "sending", which the REC timecode shows -->
                   <p class="contact-sr-status" role="status"></p>
                   <div class="contact-footer">
@@ -344,7 +346,7 @@
                   <!-- Inside the form so it overlays the sentence's box and Send Another lands in Send Message's slot -->
                   <div class="contact-success-state" tabindex="-1" role="group" aria-labelledby="contact-success-title" aria-describedby="contact-success-subtitle" inert>
                     <div class="success-mask">
-                      <h2 class="success-title" id="contact-success-title">Got it.</h2>
+                      <h3 class="success-title" id="contact-success-title">Got it.</h3>
                     </div>
                     <p class="success-subtitle" id="contact-success-subtitle">I'll reply to you.</p>
                     <div class="contact-footer contact-again-footer">
