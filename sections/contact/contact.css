@@ -93,7 +93,6 @@
   stroke-linecap: round;
   stroke-linejoin: round;
   vector-effect: non-scaling-stroke;
-  will-change: stroke-dashoffset;
 }
 
 .runway-beat {
@@ -173,8 +172,8 @@
 }
 
 .mask-box>* {
+  /* No will-change: each lifts once, and the browser promotes it while it moves */
   transform: translateY(125%);
-  will-change: transform;
 }
 
 /* Underline with Animated Trim Line */
@@ -195,7 +194,6 @@
   border-radius: var(--radius-xs);
   transform-origin: left center;
   transform: scaleX(0);
-  will-change: transform;
   pointer-events: none;
 }
 
@@ -764,7 +762,6 @@
   letter-spacing: var(--tracking-display);
   /* Parked above its mask: it drops in on success (contact.js playSuccess) */
   transform: translateY(-125%);
-  will-change: transform;
 }
 
 .success-subtitle {
