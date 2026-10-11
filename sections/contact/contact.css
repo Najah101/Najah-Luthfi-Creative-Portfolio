@@ -420,8 +420,9 @@
   color: var(--color-cod-gray);
 }
 
+/* Small red text: deepened, the full accent falls short of 4.5:1 in the shade */
 .hover-text {
-  color: var(--color-accent);
+  color: var(--accent-deep);
 }
 
 /* Email copy (initEmailCopy): the old and new text stack in the hover layer
