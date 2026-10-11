@@ -21,6 +21,8 @@
   --ink-hint: color-mix(in srgb, var(--color-cod-gray) 60%, transparent);
   --accent-dim: color-mix(in srgb, var(--color-accent) 85%, transparent);
   --accent-deep: color-mix(in srgb, var(--color-accent) 85%, var(--color-cod-gray));
+  /* The contact grid's drafting lines: decorative, so no contrast target */
+  --ink-rule: color-mix(in srgb, var(--color-cod-gray) 15%, transparent);
 }
 
 /* Horizontal Track pinned and translated by ScrollTrigger */
@@ -344,7 +346,7 @@
   left: 0;
   right: -100vw;
   height: 1px;
-  background-color: color-mix(in srgb, var(--color-cod-gray) 15%, transparent);
+  background-color: var(--ink-rule);
   pointer-events: none;
   z-index: 1;
 }
@@ -364,7 +366,7 @@
   left: 0;
   right: 0;
   height: 1px;
-  background-color: color-mix(in srgb, var(--color-cod-gray) 15%, transparent);
+  background-color: var(--ink-rule);
   pointer-events: none;
   z-index: 1;
 }
@@ -375,7 +377,7 @@
   top: -100vh;
   bottom: -100vh;
   width: 1px;
-  background-color: color-mix(in srgb, var(--color-cod-gray) 15%, transparent);
+  background-color: var(--ink-rule);
   pointer-events: none;
   z-index: 1;
 }
