@@ -803,13 +803,12 @@
   mix-blend-mode: multiply;
 }
 
-/* Overshoots the frame by 30vw a side so the drift never shows an edge. Drawn
-   once per refresh; JS only moves it by transform, so the blur isn't redrawn. */
+/* Overshoots the frame so the drift and the slant never show an edge; its left
+   and width are set by window-light.js. Drawn once per refresh; JS only moves
+   and skews it by transform, so the blur isn't redrawn. */
 .window-light-svg {
   position: absolute;
   top: 0;
-  left: -30vw;
-  width: 160vw;
   max-width: none; /* the reset caps svg at 100% */
   height: 100%;
   will-change: transform;

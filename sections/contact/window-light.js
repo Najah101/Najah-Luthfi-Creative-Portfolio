@@ -11,7 +11,11 @@ import { grainTileURL } from '../../shared/effects/grain-tile.js';
 const LIGHT_STRENGTH = 0.16; // how far the shade greys the paper (multiply alpha)
 const WARMTH = 0.08; // gold tint inside the lit panes
 const EDGE_BLUR = 6; // px; low = window close to the wall in hard sun, crisp frame
-const SKEW_DEG = 28; // sun falling down-right: the lites' bottoms land further right
+// Sun falling down-right: the lites' bottoms land further right. The slant eases
+// from START, as the runway arrives, to END as the camera lands on the tiles: the
+// sun climbing while you read.
+const SKEW_START = 28;
+const SKEW_END = 10;
 // The light shares the camera's rig but lags it, the way the sun creeps across a
 // room: it drifts by this fraction of the pan. Off for reduced motion.
 const DRIFT = 0.06;
@@ -21,8 +25,9 @@ const GRAIN = 0.08; // paper grain; About's 0.035 vanishes on Alabaster
 const SHADOW_LENGTH = { word: 9, tile: 3 };
 
 // The light layer overshoots the frame on both sides so it can drift without
-// showing an edge: it starts 30vw left of the frame and is 160vw wide.
+// showing an edge: 30vw a side, plus what the slant swings its corners by.
 const OVERSHOOT = 0.3;
+const rad = (deg) => deg * Math.PI / 180;
 
 export function createWindowLight({ stack, track, runway, contact, words, tiles }) {
   const drift = window.matchMedia('(prefers-reduced-motion: reduce)').matches ? 0 : DRIFT;
@@ -43,7 +48,7 @@ export function createWindowLight({ stack, track, runway, contact, words, tiles 
     ...[...words].map((el) => ({ el, length: SHADOW_LENGTH.word })),
     ...[...tiles].map((el) => ({ el, length: SHADOW_LENGTH.tile })),
   ];
-  let lightSource = { x: 0, y: 0 };
+  let lightSource = { x: 0, y: 0 }; // x before the slant's share (see update)
   let lastTrackX = null;
 
   // Where the runway's left edge sits in the frame, from the track's pan.
@@ -57,8 +62,6 @@ export function createWindowLight({ stack, track, runway, contact, words, tiles 
     const W = window.innerWidth, H = window.innerHeight;
     clip.style.left = `${runway.offsetLeft}px`;
     clip.style.width = `${runway.offsetWidth + contact.offsetWidth}px`;
-    svg.setAttribute('viewBox', `0 0 ${W * (1 + OVERSHOOT * 2)} ${H}`);
-
     // The contact grid's lines in frame coordinates at the end of the pin, read
     // from the four tiles relative to their panel.
     const panel = contact.getBoundingClientRect();
@@ -85,7 +88,16 @@ export function createWindowLight({ stack, track, runway, contact, words, tiles 
     const mullion = W * 0.03, bar = W * 0.012;
     // Built back by the drift it will have gathered by the end of the pin.
     const endDrift = runwayEndX() * drift;
-    const ox = W * OVERSHOOT - endDrift;
+    // The slant is a CSS skew of the whole layer about the grid's centre point
+    // (update), so its corners swing out by up to this much: the layer is sized
+    // to cover it at the steepest angle.
+    const slant = Math.max(g.middle, H - g.middle) * Math.tan(rad(Math.max(SKEW_START, SKEW_END)));
+    const margin = W * OVERSHOOT + slant;
+    const SW = W + margin * 2, pad = W;
+    svg.style.left = `${-margin}px`;
+    svg.style.width = `${SW}px`;
+    svg.setAttribute('viewBox', `0 0 ${SW} ${H}`);
+    const ox = margin - endDrift;
     const rows = [
       [-H * 0.2, g.top - bar / 2],
       [g.top + bar / 2, g.middle - bar / 2],
@@ -98,13 +110,12 @@ export function createWindowLight({ stack, track, runway, contact, words, tiles 
     ];
     const lites = rows.flatMap(([t, b]) => cols.map(([l, r]) => `M ${ox + l},${t} H ${ox + r} V ${b} H ${ox + l} Z`)).join(' ');
     // Skew about the grid's centre point, so it stays put and lands on the grid.
-    const cx = ox + g.centre, cy = g.middle;
-    const skew = `translate(${cx} ${cy}) skewX(${SKEW_DEG}) translate(${-cx} ${-cy})`;
+    // The viewBox is 1:1 with the layer's pixels, so the origin is in px.
+    gsap.set(svg, { transformOrigin: `${ox + g.centre}px ${g.middle}px` });
 
     // The shade is one shape: a sheet far bigger than the frame with the lites cut
     // out (even-odd), blurred as a whole. The blur region is set in user space and
     // overshoots the sheet, or Chrome clips the blur to the shape's bounding box.
-    const SW = W * (1 + OVERSHOOT * 2), pad = W;
     svg.innerHTML = `
       <defs>
         <filter id="window-light-soft" filterUnits="userSpaceOnUse" x="${-pad}" y="${-pad}" width="${SW + pad * 2}" height="${H + pad * 2}">
@@ -112,13 +123,14 @@ export function createWindowLight({ stack, track, runway, contact, words, tiles 
         </filter>
       </defs>
       <g filter="url(#window-light-soft)">
-        <path class="window-light-shade" fill-rule="evenodd" opacity="${LIGHT_STRENGTH}" transform="${skew}"
+        <path class="window-light-shade" fill-rule="evenodd" opacity="${LIGHT_STRENGTH}"
           d="M ${-pad},${-pad} H ${SW + pad} V ${H + pad} H ${-pad} Z ${lites}" />
-        <path class="window-light-warm" opacity="${WARMTH}" transform="${skew}" d="${lites}" />
+        <path class="window-light-warm" opacity="${WARMTH}" d="${lites}" />
       </g>`;
 
     // The sun sits far up and to the left along the skew, so shadows fall down-right.
-    lightSource = { x: g.centre - endDrift - H * Math.tan(SKEW_DEG * Math.PI / 180) * 1.6, y: -H * 1.6 };
+    // update() moves it left by the current slant's share.
+    lightSource = { x: g.centre - endDrift, y: -H * 1.6 };
     lastTrackX = null;
     update();
   }
@@ -132,11 +144,15 @@ export function createWindowLight({ stack, track, runway, contact, words, tiles 
     if (trackX === lastTrackX) return;
     lastTrackX = trackX;
 
-    const W = window.innerWidth;
+    const W = window.innerWidth, H = window.innerHeight;
     const x = runwayX(trackX);
     if (x > W) return; // the runway hasn't arrived yet
-    gsap.set(svg, { x: -x + x * drift });
-    const sunX = lightSource.x + x * drift;
+    // 0 as the runway enters the frame, 1 when the camera lands on the tiles.
+    // Skewing the composited layer, not the SVG, so the blur is never redrawn.
+    const landed = gsap.utils.clamp(0, 1, (W - x) / (W - runwayEndX()));
+    const skew = SKEW_START + (SKEW_END - SKEW_START) * landed;
+    gsap.set(svg, { x: -x + x * drift, skewX: skew, skewType: 'simple' });
+    const sunX = lightSource.x - H * Math.tan(rad(skew)) * 1.6 + x * drift;
     // Every read before any write: a write between reads would force the browser
     // to recompute style for each caster's measurement, every frame of the pan.
     const boxes = casters.map(({ el }) => el.getBoundingClientRect());
