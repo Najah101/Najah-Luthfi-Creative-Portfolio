@@ -30,8 +30,8 @@
   height: 100%;
   transform: scale(1);
   transform-origin: center center;
+  /* No will-change: it only moves on hover, and the browser promotes it while it does */
   transition: transform 0.51s var(--ease-tile-bounce);
-  will-change: transform;
 }
 
 .wipe-host:hover .scale-wrap,
