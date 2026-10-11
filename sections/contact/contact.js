@@ -5,10 +5,16 @@ import { createWindowLight } from './window-light.js';
 
 gsap.registerPlugin(ScrollTrigger, CustomEase);
 
-CustomEase.create('tileBounce', '0.34, 1.56, 0.64, 1');
-CustomEase.create('tileWipe', '0.25, 1, 0.5, 1');
+// The email tile's GSAP bounce and wipe match the CSS hover's curves, so both
+// read the same tokens. "cubic-bezier(a, b, c, d)" → "a,b,c,d" for CustomEase.
+const tokenEase = (name) =>
+  getComputedStyle(document.documentElement).getPropertyValue(name).match(/-?[\d.]+/g).join(',');
 
 export function initContact(lenis) {
+  // Here, not at import: the token stylesheet has to be applied first
+  CustomEase.create('tileBounce', tokenEase('--ease-tile-bounce'));
+  CustomEase.create('tileWipe', tokenEase('--ease-out-quart'));
+
   const stack = document.getElementById('stills-contact-stack');
   const track = document.querySelector('.horizontal-track');
   const stills = document.getElementById('stills');
