@@ -162,11 +162,8 @@ export function initContact(lenis) {
   layoutRunwayBeats();
 
   if (document.fonts) {
-    document.fonts.ready.then(() => {
-      layoutRunwayBeats();
-      ScrollTrigger.refresh();
-      onScrollUpdate();
-    });
+    // The refresh re-lays the runway with the real fonts' widths (refreshInit below)
+    document.fonts.ready.then(() => ScrollTrigger.refresh());
   }
 
   // --------------------------------------------------------------------------
@@ -323,12 +320,12 @@ export function initContact(lenis) {
   // Initial check once DOM is ready
   onScrollUpdate();
 
-  // Recalculate layout and scroll amounts on resize
-  window.addEventListener('resize', () => {
-    layoutRunwayBeats();
-    ScrollTrigger.refresh();
-    onScrollUpdate();
-  });
+  // Lay the runway out at the start of every refresh, so the pin measures its new
+  // width, and re-sync once it's done. ScrollTrigger already refreshes itself on
+  // resize (debounced), so no resize listener of our own: one refreshed on every
+  // resize event, on top of ScrollTrigger's own.
+  ScrollTrigger.addEventListener('refreshInit', layoutRunwayBeats);
+  ScrollTrigger.addEventListener('refresh', onScrollUpdate);
 
   // --------------------------------------------------------------------------
   // 4. Cursor Adaptation over Alabaster Grey Background
