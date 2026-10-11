@@ -278,6 +278,9 @@
 .contact-inner {
   width: 100%;
   max-width: 1600px;
+  /* Never taller than the panel, so on a short window the form's top spacer
+     gives way instead of the note being clipped (see .contact-right) */
+  max-height: 100%;
   padding: 0 5vw;
   position: relative;
   box-sizing: border-box;
@@ -307,6 +310,24 @@
   /* Vertically center the form within the stretched height */
   position: relative;
   z-index: 2;
+  /* The note and the button hang below the sentence (absolute, so showing the
+     note never reflows it). This reserves their row: room for the button or a
+     three-line note. */
+  --footer-gap: 3.5rem;
+  --footer-reserve: calc(var(--footer-gap) + 3 * var(--text-label) * 1.7);
+}
+
+/* The reserved row (::after) and a matching empty one above (::before) keep the
+   sentence centred exactly where it was. On a short window the top one gives way
+   first, lifting the sentence so the row below stays in frame. */
+.contact-right::before,
+.contact-right::after {
+  content: '';
+  height: var(--footer-reserve);
+}
+
+.contact-right::after {
+  flex-shrink: 0;
 }
 
 /* Contact Info Grid (Left Side) */
@@ -597,7 +618,7 @@
   top: 100%;
   left: 0;
   max-width: 55%;
-  margin: 3.5rem 0 0;
+  margin: var(--footer-gap) 0 0;
   font-family: var(--font-mono);
   font-size: var(--text-label);
   line-height: 1.7;
@@ -674,7 +695,7 @@
   position: absolute;
   top: 100%;
   right: 0;
-  margin-top: 3.5rem;
+  margin-top: var(--footer-gap);
 }
 
 /* Industrial Button Adaptation on Alabaster Grey */
