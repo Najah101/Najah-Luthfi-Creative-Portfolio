@@ -347,31 +347,24 @@ export function initContact(lenis) {
   // --------------------------------------------------------------------------
   // 5. Seamless Anchor Navigation for Pinned Runway
   // --------------------------------------------------------------------------
+  // The jump is a long sideways camera move, so it cuts under reduced motion
+  const jumpTo = (targetScroll, duration) => {
+    const cut = prefersReducedMotion();
+    if (lenis) lenis.scrollTo(targetScroll, { duration, immediate: cut });
+    else window.scrollTo({ top: targetScroll, behavior: cut ? 'auto' : 'smooth' });
+  };
+
   document.querySelectorAll('a[href="#contact"], industrial-btn[href="#contact"]').forEach(link => {
     link.addEventListener('click', (e) => {
       e.preventDefault();
-      if (tl.scrollTrigger) {
-        const targetScroll = tl.scrollTrigger.end;
-        if (lenis) {
-          lenis.scrollTo(targetScroll, { duration: 1.8 });
-        } else {
-          window.scrollTo({ top: targetScroll, behavior: 'smooth' });
-        }
-      }
+      if (tl.scrollTrigger) jumpTo(tl.scrollTrigger.end, 1.8);
     });
   });
 
   document.querySelectorAll('a[href="#stills"]').forEach(link => {
     link.addEventListener('click', (e) => {
       e.preventDefault();
-      if (tl.scrollTrigger) {
-        const targetScroll = tl.scrollTrigger.start;
-        if (lenis) {
-          lenis.scrollTo(targetScroll, { duration: 1.5 });
-        } else {
-          window.scrollTo({ top: targetScroll, behavior: 'smooth' });
-        }
-      }
+      if (tl.scrollTrigger) jumpTo(tl.scrollTrigger.start, 1.5);
     });
   });
 
@@ -435,8 +428,7 @@ export function initContact(lenis) {
     }
     if (target === null) return;
     // Quick but still a camera move, not a cut; a cut under reduced motion
-    if (lenis) lenis.scrollTo(target, { duration: 0.9, immediate: prefersReducedMotion() });
-    else window.scrollTo({ top: target, behavior: prefersReducedMotion() ? 'auto' : 'smooth' });
+    jumpTo(target, 0.9);
   });
 
   // --------------------------------------------------------------------------
