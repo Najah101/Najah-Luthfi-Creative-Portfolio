@@ -137,8 +137,11 @@ export function createWindowLight({ stack, track, runway, contact, words, tiles 
     if (x > W) return; // the runway hasn't arrived yet
     gsap.set(svg, { x: -x + x * drift });
     const sunX = lightSource.x + x * drift;
-    casters.forEach(({ el, length }) => {
-      const r = el.getBoundingClientRect();
+    // Every read before any write: a write between reads would force the browser
+    // to recompute style for each caster's measurement, every frame of the pan.
+    const boxes = casters.map(({ el }) => el.getBoundingClientRect());
+    casters.forEach(({ el, length }, i) => {
+      const r = boxes[i];
       if (r.right < 0 || r.left > W) return;
       const dx = r.left + r.width / 2 - sunX, dy = r.top + r.height / 2 - lightSource.y;
       const d = Math.hypot(dx, dy);
