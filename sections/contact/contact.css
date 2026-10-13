@@ -395,96 +395,21 @@
   right: 0;
 }
 
-/* The Box Cell (clickable and full hit-area) */
+/* The Box Cell (full hit area). Structure, markers, type and the copy swap are
+   the shared link tile (shared/components/link-tile.css); this sets size and ink. */
 .contact-info-item {
-  position: relative;
-  display: flex;
-  align-items: center;
-  justify-content: center;
+  --link-tile-ink: var(--color-cod-gray);
+  /* Small red text: deepened, the full accent falls short of 4.5:1 in the shade */
+  --link-tile-value: var(--accent-deep);
   padding: 4.5rem 1rem;
-  /* Tile text sizes from the tile, not the viewport (see .contact-text) */
-  container-type: inline-size;
-  text-decoration: none;
-  color: var(--color-cod-gray);
-  cursor: pointer;
   background: transparent;
   transition: background-color 0.3s ease;
   z-index: 2;
   overflow: hidden;
 }
 
-/* Keyboard focus: a hairline accent frame set inside the corner markers, square
-   like the grid. :focus-visible only, so a click never draws it */
-.contact-info-item:focus-visible {
-  outline: 1px solid var(--color-accent);
-  outline-offset: -0.75rem;
-}
-
 .contact-info-item:hover {
   background-color: color-mix(in srgb, var(--color-cod-gray) 2.5%, transparent);
-}
-
-/* The wipe mechanics (.wipe-stage, .scale-wrap, .text-layer) live in
-   shared/components/line-wipe.css; the grid supplies only ink and type. */
-.contact-text {
-  font-family: var(--font-mono);
-  /* The longest handle (instagram.com/najaahluthfi, 26 chars at Space Mono's
-     ~0.61em advance) is ~16em wide, so 6cqi keeps it inside the tile at any width
-     the 40% column gives it. Viewport units overflowed the narrower tiles. */
-  font-size: clamp(0.68rem, 6cqi, 1.05rem);
-  white-space: nowrap;
-  letter-spacing: var(--tracking-heading);
-  line-height: 1;
-}
-
-.default-text {
-  color: var(--color-cod-gray);
-}
-
-/* Small red text: deepened, the full accent falls short of 4.5:1 in the shade */
-.hover-text {
-  color: var(--accent-deep);
-}
-
-/* Email copy (initEmailCopy): the old and new text stack in the hover layer
-   while one wipes over the other, then the survivor drops this class. */
-.contact-text.is-swapping {
-  position: absolute;
-  inset: 0;
-  display: flex;
-  align-items: center;
-  justify-content: center;
-}
-
-/* Square Markers at corners */
-.info-marker {
-  position: absolute;
-  width: 4px;
-  height: 4px;
-  background-color: var(--color-cod-gray);
-  /* z-index slightly above the borders */
-  z-index: 3;
-}
-
-/* Place markers exactly on the border intersections */
-.info-marker.top-left {
-  top: -2px;
-  left: -2px;
-}
-
-.info-marker.top-right {
-  top: -2px;
-  right: -2px;
-}
-
-.info-marker.bottom-left {
-  bottom: -2px;
-  left: -2px;
-}
-
-.info-marker.bottom-right {
-  bottom: -2px;
-  right: -2px;
 }
 
 

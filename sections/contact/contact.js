@@ -1,26 +1,27 @@
 import gsap from 'gsap';
 import { ScrollTrigger } from 'gsap/ScrollTrigger';
-import { CustomEase } from 'gsap/CustomEase';
 import { createWindowLight } from './window-light.js';
+import { contactLinks } from '../../shared/content/contact-links.js';
+import { renderLinkTiles } from '../../shared/components/link-tile.js';
 
-gsap.registerPlugin(ScrollTrigger, CustomEase);
-
-// The email tile's GSAP bounce and wipe match the CSS hover's curves, so both
-// read the same tokens. "cubic-bezier(a, b, c, d)" → "a,b,c,d" for CustomEase.
-const tokenEase = (name) =>
-  getComputedStyle(document.documentElement).getPropertyValue(name).match(/-?[\d.]+/g).join(',');
+gsap.registerPlugin(ScrollTrigger);
 
 export function initContact(lenis) {
-  // Here, not at import: the token stylesheet has to be applied first
-  CustomEase.create('tileBounce', tokenEase('--ease-tile-bounce'));
-  CustomEase.create('tileWipe', tokenEase('--ease-out-quart'));
-
   const stack = document.getElementById('stills-contact-stack');
   const track = document.querySelector('.horizontal-track');
   const stills = document.getElementById('stills');
   const contact = document.getElementById('contact');
   
   if (!stack || !track || !stills || !contact) return;
+
+  // Built first: the runway curve and the window light measure the tiles
+  const contactGrid = contact.querySelector('.contact-info-grid');
+  if (contactGrid) {
+    renderLinkTiles(contactGrid, contactLinks, {
+      className: 'contact-info-item',
+      srStatus: contact.querySelector('.contact-sr-status')
+    });
+  }
 
   // --------------------------------------------------------------------------
   // --------------------------------------------------------------------------
@@ -29,7 +30,6 @@ export function initContact(lenis) {
   const runway = document.querySelector('.typographic-runway');
   const beats = document.querySelectorAll('.runway-beat');
   const curvePath = document.querySelector('.runway-curve-path');
-  const contactGrid = document.querySelector('.contact-info-grid');
   let curveTotalLength = 0;
   let curveEndX = 0;
 
@@ -446,8 +446,6 @@ export function initContact(lenis) {
   const successState = document.querySelector('.contact-success-state');
   if (form && successState) initContactForm(form, successState);
 
-  const emailTile = contact.querySelector('.contact-info-item[href^="mailto:"]');
-  if (emailTile) initEmailCopy(emailTile, form?.querySelector('.contact-sr-status'));
 }
 
 // ----------------------------------------------------------------------------
@@ -795,129 +793,3 @@ function initContactForm(form, successState) {
     }
   });
 }
-
-// ----------------------------------------------------------------------------
-// Email tile: copies the address on click instead of opening a mail app.
-// mailto does nothing visible for anyone without a mail app set up (Gmail in
-// a browser), so the click copies; mailto stays as the href for the fallback
-// and right-click "Copy email address".
-// The transition to 'Copied' and back uses the same stationary top-to-bottom
-// line-wipe and 0.88 scale bounce as all contact info tile hovers.
-// ----------------------------------------------------------------------------
-function initEmailCopy(tile, srStatus) {
-  const address = tile.getAttribute('href')?.replace('mailto:', '') ?? '';
-  if (!navigator.clipboard?.writeText || !address) return;
-
-  const scaleWrap = tile.querySelector('.scale-wrap');
-  const layerHover = tile.querySelector('.layer-hover');
-  let currentSpan = layerHover?.querySelector('.contact-text');
-  if (!layerHover || !currentSpan) return;
-
-  const originalText = currentSpan.textContent;
-  let currentText = originalText;
-  let restoreTimer = null;
-  let activeTl = null;
-
-  const playBounce = () => {
-    if (!scaleWrap) return;
-    const isHovered = tile.matches(':hover, :focus-visible');
-    const targetScale = isHovered ? 0.88 : 1;
-    const dipScale = targetScale * 0.86;
-    settle(gsap.fromTo(
-      scaleWrap,
-      { scale: dipScale },
-      {
-        scale: targetScale,
-        duration: 0.51,
-        ease: 'tileBounce',
-        overwrite: 'auto',
-        onComplete: () => gsap.set(scaleWrap, { clearProps: 'transform' }),
-      }
-    ));
-  };
-
-  const transitionTo = (newText, animateBounce = true) => {
-    if (activeTl) {
-      activeTl.kill();
-      activeTl = null;
-      const extraSpans = layerHover.querySelectorAll('.contact-text');
-      extraSpans.forEach((s, idx) => {
-        if (idx < extraSpans.length - 1) s.remove();
-      });
-      currentSpan = layerHover.querySelector('.contact-text');
-    }
-
-    if (currentText === newText) {
-      if (animateBounce) playBounce();
-      return;
-    }
-
-    const nextSpan = document.createElement('span');
-    nextSpan.className = 'contact-text hover-text';
-    nextSpan.textContent = newText;
-
-    // Both texts stack in the layer while one wipes over the other (contact.css)
-    currentSpan.classList.add('is-swapping');
-    nextSpan.classList.add('is-swapping');
-    gsap.set(currentSpan, { clipPath: 'inset(0% 0% 0% 0%)' });
-    gsap.set(nextSpan, { clipPath: 'inset(0% 0% 100% 0%)' });
-    layerHover.appendChild(nextSpan);
-
-    if (animateBounce) playBounce();
-
-    activeTl = gsap.timeline({
-      onComplete: () => {
-        currentSpan.remove();
-        currentSpan = nextSpan;
-        currentText = newText;
-        activeTl = null;
-        nextSpan.classList.remove('is-swapping');
-        gsap.set(nextSpan, { clearProps: 'clipPath' });
-      },
-    });
-
-    activeTl
-      .to(currentSpan, { clipPath: 'inset(100% 0% 0% 0%)', duration: 0.51, ease: 'tileWipe' }, 0)
-      .to(nextSpan, { clipPath: 'inset(0% 0% 0% 0%)', duration: 0.51, ease: 'tileWipe' }, 0);
-
-    settle(activeTl);
-  };
-
-  const restore = () => {
-    restoreTimer = null;
-    const isHovered = tile.matches(':hover, :focus-visible');
-    if (isHovered) {
-      transitionTo(originalText, true);
-    } else {
-      if (activeTl) {
-        activeTl.kill();
-        activeTl = null;
-      }
-      layerHover.innerHTML = '';
-      currentSpan = document.createElement('span');
-      currentSpan.className = 'contact-text hover-text';
-      currentSpan.textContent = originalText;
-      layerHover.appendChild(currentSpan);
-      currentText = originalText;
-    }
-    if (srStatus) srStatus.textContent = '';
-  };
-
-  const showCopied = () => {
-    if (restoreTimer) restoreTimer.kill();
-    transitionTo('Copied', true);
-    if (srStatus) srStatus.textContent = 'Email address copied';
-    restoreTimer = gsap.delayedCall(1.6, restore);
-  };
-
-  tile.addEventListener('click', (e) => {
-    e.preventDefault();
-    navigator.clipboard.writeText(address)
-      .then(showCopied)
-      .catch(() => {
-        window.location.href = tile.href;
-      });
-  });
-}
-
-

@@ -1,0 +1,70 @@
+/* ============================================================================
+   Link tile (link-tile.js): a full-cell link with 4px corner markers and the
+   shared line wipe (line-wipe.css) from label to value.
+   The section sets size, padding, overflow, lines between cells and inks:
+     --link-tile-ink     label + markers
+     --link-tile-value   value shown on hover
+     --link-tile-marker  markers (defaults to the label ink)
+   ============================================================================ */
+
+.link-tile {
+  position: relative;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  /* Tile text sizes from the tile, not the viewport (see .link-tile-text) */
+  container-type: inline-size;
+  text-decoration: none;
+  color: var(--link-tile-ink);
+  cursor: pointer;
+}
+
+/* Keyboard focus: a hairline accent frame set inside the corner markers, square
+   like the grid. :focus-visible only, so a click never draws it */
+.link-tile:focus-visible {
+  outline: 1px solid var(--color-accent);
+  outline-offset: -0.75rem;
+}
+
+.link-tile-text {
+  font-family: var(--font-mono);
+  /* The longest handle (instagram.com/najaahluthfi, 26 chars at Space Mono's
+     ~0.61em advance) is ~16em wide, so 6cqi keeps it inside the tile at any
+     width. Viewport units overflowed the narrower tiles. */
+  font-size: clamp(0.68rem, 6cqi, 1.05rem);
+  white-space: nowrap;
+  letter-spacing: var(--tracking-heading);
+  line-height: 1;
+}
+
+.link-tile-text.is-label {
+  color: var(--link-tile-ink);
+}
+
+.link-tile-text.is-value {
+  color: var(--link-tile-value);
+}
+
+/* Copy tile: the old and new text stack in the hover layer while one wipes
+   over the other, then the survivor drops this class. */
+.link-tile-text.is-swapping {
+  position: absolute;
+  inset: 0;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+}
+
+/* Markers sit centred on the cell's corners, over the lines between cells */
+.link-tile-marker {
+  position: absolute;
+  width: 4px;
+  height: 4px;
+  background-color: var(--link-tile-marker, var(--link-tile-ink));
+  z-index: 3;
+}
+
+.link-tile-marker.top-left { top: -2px; left: -2px; }
+.link-tile-marker.top-right { top: -2px; right: -2px; }
+.link-tile-marker.bottom-left { bottom: -2px; left: -2px; }
+.link-tile-marker.bottom-right { bottom: -2px; right: -2px; }
