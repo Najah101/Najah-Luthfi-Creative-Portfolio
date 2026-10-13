@@ -537,6 +537,7 @@ export function initAbout(lenis) {
     const specBits = [...slateClone.querySelectorAll('.spec-label, .spec-val')].map(wrapInMask);
     const logo = slateClone.querySelector('.about-logo');
     cutLogo = logo;
+    const portrait = slateClone.querySelector('.about-portrait');
     const eyebrow = wrapInMask(slateClone.querySelector('.slate-eyebrow'));
     const headline = slateClone.querySelector('.slate-headline');
     const lead = [...slateClone.querySelectorAll('.slate-lead-text')];
@@ -551,6 +552,13 @@ export function initAbout(lenis) {
         const tl = gsap.timeline({ paused: true });
         // The whole frame drifts up into place under the wipe
         tl.fromTo(slateClone, { y: '12vh' }, { y: 0, duration: 1, ease: 'power2.out' }, 0);
+        // The portrait is exposed first and slowest, top down against the wipe, like a
+        // print coming up in the tray; clip only, since its transform holds the tuning
+        if (portrait) {
+          tl.fromTo(portrait,
+            { clipPath: 'inset(0% 0% 100% 0%)' },
+            { clipPath: 'inset(0% 0% 0% 0%)', duration: 0.6, ease: 'power1.inOut' }, 0.04);
+        }
         tl.fromTo(logo,
           { clipPath: 'inset(100% 0% 0% 0%)', yPercent: 16 },
           { clipPath: 'inset(0% 0% 0% 0%)', yPercent: 0, duration: 0.42, ease: 'power3.out' }, 0.1);

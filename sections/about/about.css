@@ -405,29 +405,60 @@
   position: relative;
 }
 
-/* The liquid logo loop (16:9, mark in the middle, streaks running to the frame's
-   corners), framed hard against the screen: left edge on the screen edge, top on
-   the header rule, bottom on the part's bottom (through its bottom padding). Its
-   width follows from 16:9, so it runs on under the text column, which sits above.
-   The black is keyed out by #about-logo-key (about.js §9, beside the motion blur).
-   Tuned in /prototypes/about-slate/: x/y nudge it from that anchor (vw, vh) and
-   scale multiplies its height, growing from the top-left corner. Layout properties,
-   not transforms: the wipe's entrance animates this element's transform. */
+/* Left column, back to front: Najah's portrait, then the liquid logo glowing over it.
+   Both are tuned in /prototypes/about-slate/ (Copy values gives this block).
+   x/y nudge each from its anchor (vw, vh); scale grows it about its own centre, so
+   the logo's mark stays put while the streaks reach further. */
 .about-slate {
   --logo-x: 0vw;
   --logo-y: 0vh;
   --logo-scale: 1;
+  --portrait-x: 0vw;
+  --portrait-y: 0vh;
+  --portrait-scale: 1;
+  --portrait-opacity: 0.85;
+  --portrait-fade: 0.3; /* share of each side that melts into the black */
 }
 
-.about-logo {
+/* Anchored to the column's top-left and the part's full height under the header
+   rule; the B&W photo melts into the black on every side so it has no box. */
+.about-portrait {
   position: absolute;
-  top: var(--logo-y);
-  left: calc(var(--logo-x) - var(--about-gutter));
-  height: calc((100% + var(--space-lg)) * var(--logo-scale));
+  top: 0;
+  left: 0;
+  height: calc(100% + var(--space-lg));
   width: auto;
-  aspect-ratio: 16 / 9;
-  display: block;
+  aspect-ratio: 1122 / 1402;
   object-fit: cover;
+  opacity: var(--portrait-opacity);
+  transform: translate(var(--portrait-x), var(--portrait-y)) scale(var(--portrait-scale));
+  --fade-edge: calc(var(--portrait-fade) * 50%);
+  mask-image:
+    linear-gradient(to right, transparent, #000 var(--fade-edge), #000 calc(100% - var(--fade-edge)), transparent),
+    linear-gradient(to bottom, transparent, #000 var(--fade-edge), #000 calc(100% - var(--fade-edge)), transparent);
+  mask-composite: intersect;
+}
+
+/* The liquid logo loop (16:9, mark in the middle, streaks running to the frame's
+   corners), anchored hard against the screen: left edge on the screen edge, top on
+   the header rule, bottom on the part's bottom (through its bottom padding). Its
+   width follows from 16:9, so it runs on under the text column, which sits above.
+   The frame takes the tuning transform; the wipe's entrance animates the video
+   inside it, so the two never overwrite each other (LEARNED: GSAP owns transform). */
+.about-logo-frame {
+  position: absolute;
+  top: 0;
+  left: calc(-1 * var(--about-gutter));
+  height: calc(100% + var(--space-lg));
+  aspect-ratio: 16 / 9;
+  transform: translate(var(--logo-x), var(--logo-y)) scale(var(--logo-scale));
+}
+
+/* The black is keyed out by #about-logo-key (about.js §9, beside the motion blur) */
+.about-logo {
+  display: block;
+  width: 100%;
+  height: 100%;
   filter: url(#about-logo-key);
 }
 

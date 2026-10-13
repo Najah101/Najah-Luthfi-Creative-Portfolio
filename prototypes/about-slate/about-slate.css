@@ -6,7 +6,18 @@
   height: 0;
 }
 
-.slate-logo-outline .about-logo {
+/* On the live page the parts after the slate give the logo room to grow down; here
+   the slate is alone, so the section must not clip it (the viewport still does) */
+.about-section {
+  overflow: visible;
+}
+
+body {
+  overflow-x: hidden;
+}
+
+.slate-logo-outline .about-logo-frame,
+.slate-logo-outline .about-portrait {
   outline: 1px dashed var(--color-bright-gold);
   outline-offset: -1px;
 }

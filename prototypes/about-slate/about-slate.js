@@ -1,7 +1,7 @@
 // About slate workbench: the live slate on its own, with sliders for the liquid
-// logo's place and size. Values go into about.css's `.about-slate` custom
-// properties (--logo-x, --logo-y, --logo-scale), so Copy values gives a block
-// to paste straight over the defaults there.
+// logo's and the portrait's place and size (and the portrait's opacity and fade).
+// Values go into about.css's `.about-slate` custom properties, so Copy values
+// gives a block to paste straight over the defaults there.
 import { mediaUrl } from '/shared/media/video-playback.js';
 
 const STORAGE_KEY = 'about-slate-workbench';
@@ -47,6 +47,11 @@ const bind = (id, apply) => {
 bind('logo-x', (v) => slate.style.setProperty('--logo-x', `${v}vw`));
 bind('logo-y', (v) => slate.style.setProperty('--logo-y', `${v}vh`));
 bind('logo-scale', (v) => slate.style.setProperty('--logo-scale', v));
+bind('portrait-x', (v) => slate.style.setProperty('--portrait-x', `${v}vw`));
+bind('portrait-y', (v) => slate.style.setProperty('--portrait-y', `${v}vh`));
+bind('portrait-scale', (v) => slate.style.setProperty('--portrait-scale', v));
+bind('portrait-opacity', (v) => slate.style.setProperty('--portrait-opacity', v));
+bind('portrait-fade', (v) => slate.style.setProperty('--portrait-fade', v));
 bind('headline-serif', (v) => slate.style.setProperty('--slate-headline-font', v ? 'var(--font-display)' : 'var(--font-body)'));
 bind('logo-outline', (v) => slate.classList.toggle('slate-logo-outline', v));
 
@@ -58,6 +63,11 @@ copyButton.addEventListener('click', async () => {
     `  --logo-x: ${values['logo-x']}vw;`,
     `  --logo-y: ${values['logo-y']}vh;`,
     `  --logo-scale: ${values['logo-scale']};`,
+    `  --portrait-x: ${values['portrait-x']}vw;`,
+    `  --portrait-y: ${values['portrait-y']}vh;`,
+    `  --portrait-scale: ${values['portrait-scale']};`,
+    `  --portrait-opacity: ${values['portrait-opacity']};`,
+    `  --portrait-fade: ${values['portrait-fade']};`,
   ];
   if (!values['headline-serif']) lines.push('  --slate-headline-font: var(--font-body);');
   lines.push('}');
