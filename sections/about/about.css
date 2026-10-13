@@ -388,79 +388,50 @@
 /* --------------------------------------------------------------------------
    Part 1: Slate (Logo + Intro)
    -------------------------------------------------------------------------- */
-/* Fills the part under the header, so its top edge is the header's rule */
+/* A two-page spread about the screen's centre line: the portrait set against it from
+   the left, the text from the right, both bottoms on one line. The grid fills the
+   part under the header so the portrait can take the full height left. */
 .slate-grid {
-  position: relative;
   flex: 1;
   min-height: 0;
   display: grid;
-  grid-template-columns: 1.15fr 1fr;
-  gap: clamp(2rem, 6vw, 6rem);
-  align-items: center;
+  grid-template-columns: 1fr 1fr;
+  grid-template-rows: minmax(0, 1fr); /* the row is the space left, so height: 100% resolves */
+  column-gap: var(--space-xl);
+  align-items: end;
+  padding-top: var(--space-lg);
 }
 
-/* Left column, back to front: Najah's portrait filling a landscape frame, then the
-   liquid logo glowing over it, low and left (Najah's reference, 2026-10-13). The
-   frame is centred against the text column and inset by the gutter like the text.
-   Tuned in /prototypes/about-slate/ (Copy values gives the .about-slate block):
-   x/y nudge each from its anchor (vw, vh); scale grows it about its own centre. */
-.about-slate {
-  --logo-x: -10vw;
-  --logo-y: 14vh;
-  --logo-scale: 0.75;
-  --logo-blend: lighten;
-  --portrait-x: 0vw;
-  --portrait-y: 0vh;
-  --portrait-scale: 1;
-  --portrait-opacity: 0.85;
-  --portrait-fade: 0; /* share of each side that melts into the black; 0 = hard frame */
-}
-
+/* Portrait and liquid logo share one box at the portrait's own 4:5, so neither is
+   cropped: the photo fills it exactly, and the 16:9 logo is as wide as the photo and
+   centred on it, its streaks ending on the photo's side edges. Height drives the size
+   (the full row), width follows from the ratio. */
 .slate-logo-col {
+  --logo-scale: 1; /* tuned in /prototypes/about-slate/ */
+  --portrait-opacity: 0.85;
   position: relative;
-  aspect-ratio: 3 / 2;
+  justify-self: end;
+  height: 100%;
+  aspect-ratio: 1122 / 1402;
+  max-width: 100%;
 }
 
-/* The portrait is cropped to the frame; the logo is not, so its streaks can run
-   out over the black past the frame's edges */
-.slate-portrait-crop {
-  position: absolute;
-  inset: 0;
-  overflow: hidden;
-}
-
-/* A 4:5 portrait in a 3:2 frame shows about half its height: 25% down keeps the
-   hair and the camera in, the jacket goes */
 .about-portrait {
   display: block;
   width: 100%;
   height: 100%;
-  object-fit: cover;
-  object-position: 50% 25%;
   opacity: var(--portrait-opacity);
-  transform: translate(var(--portrait-x), var(--portrait-y)) scale(var(--portrait-scale));
-  --fade-edge: calc(var(--portrait-fade) * 50%);
-  mask-image:
-    linear-gradient(to right, transparent, #000 var(--fade-edge), #000 calc(100% - var(--fade-edge)), transparent),
-    linear-gradient(to bottom, transparent, #000 var(--fade-edge), #000 calc(100% - var(--fade-edge)), transparent);
-  mask-composite: intersect;
 }
 
-/* The liquid logo loop (16:9, mark in the middle, streaks running to its corners),
-   as wide as the frame and centred on it before tuning. The frame element takes the
-   tuning transform; the wipe's entrance animates the video inside it, so the two
-   never overwrite each other (LEARNED: GSAP owns an element's transform). */
+/* The frame takes the centring and scale; the wipe's entrance animates the video
+   inside it, so the two never overwrite each other (LEARNED: GSAP owns transform) */
 .about-logo-frame {
   position: absolute;
   left: 0;
   top: 50%;
   width: 100%;
   aspect-ratio: 16 / 9;
-  transform: translate(var(--logo-x), calc(-50% + var(--logo-y))) scale(var(--logo-scale));
-  /* Over the photo the key alone leaves the glow's soft grey edge as a dark halo;
-     lighten keeps only what's brighter than the photo. Off the photo the section's
-     group is transparent, so the key is what clears the black there. */
-  mix-blend-mode: var(--logo-blend);
+  transform: translateY(-50%) scale(var(--logo-scale));
 }
 
 /* The black is keyed out by #about-logo-key (about.js §9, beside the motion blur) */
@@ -476,8 +447,14 @@
    and the spec rule spans exactly the text above it. */
 .slate-intro-col {
   position: relative;
-  z-index: 1; /* above the logo, which runs on under the column */
-  max-width: 40rem; /* ~60 characters of body a line, as in the reference */
+  z-index: 1;
+  /* The column spans the portrait's height: the headline hangs from its top edge,
+     the body and specs stand on its bottom edge, and the gap between them is the
+     breath of the spread. Width grows a little with the screen, ~60 body chars. */
+  align-self: stretch;
+  display: flex;
+  flex-direction: column;
+  max-width: clamp(34rem, 34vw, 44rem);
 }
 
 .slate-eyebrow {
@@ -491,12 +468,18 @@
 
 .slate-headline {
   font-family: var(--slate-headline-font, var(--font-display));
-  font-size: var(--text-heading);
+  font-size: var(--text-display-md);
   font-weight: 400;
-  line-height: 1.18;
+  line-height: 1.08;
+  text-wrap: balance;
   letter-spacing: var(--tracking-display);
   color: var(--color-alabaster-grey);
   margin-bottom: var(--space-md);
+}
+
+/* The body drops to the bottom edge; everything after it follows on */
+.slate-headline + .slate-lead-text {
+  margin-top: auto;
 }
 
 .slate-lead-text {

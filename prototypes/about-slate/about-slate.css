@@ -17,7 +17,7 @@ body {
 }
 
 .slate-logo-outline .about-logo-frame,
-.slate-logo-outline .slate-portrait-crop {
+.slate-logo-outline .about-portrait {
   outline: 1px dashed var(--color-bright-gold);
   outline-offset: -1px;
 }

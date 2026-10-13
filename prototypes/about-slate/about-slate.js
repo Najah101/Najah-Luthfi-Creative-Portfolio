@@ -1,11 +1,10 @@
-// About slate workbench: the live slate on its own, with sliders for the liquid
-// logo's and the portrait's place and size (and the portrait's opacity and fade).
-// Values go into about.css's `.about-slate` custom properties, so Copy values
-// gives a block to paste straight over the defaults there.
+// About slate workbench: the live slate on its own, with the liquid logo's scale
+// and the portrait's opacity. Values go into about.css's `.slate-logo-col` custom
+// properties, so Copy values gives a block to paste over the defaults there.
 import { mediaUrl } from '/shared/media/video-playback.js';
 
-// Keyed to the framed layout: values saved for the earlier full-height layout don't apply
-const STORAGE_KEY = 'about-slate-framed';
+// Keyed to the spread layout: values saved for earlier layouts don't apply
+const STORAGE_KEY = 'about-slate-spread';
 const section = document.getElementById('about');
 
 // Lift the slate out of the live page so the markup is never copied by hand
@@ -49,35 +48,22 @@ const bind = (id, apply) => {
   run();
 };
 
-bind('logo-x', (v) => slate.style.setProperty('--logo-x', `${v}vw`));
-bind('logo-y', (v) => slate.style.setProperty('--logo-y', `${v}vh`));
-bind('logo-scale', (v) => slate.style.setProperty('--logo-scale', v));
-bind('logo-blend', (v) => slate.style.setProperty('--logo-blend', v));
-bind('portrait-x', (v) => slate.style.setProperty('--portrait-x', `${v}vw`));
-bind('portrait-y', (v) => slate.style.setProperty('--portrait-y', `${v}vh`));
-bind('portrait-scale', (v) => slate.style.setProperty('--portrait-scale', v));
-bind('portrait-opacity', (v) => slate.style.setProperty('--portrait-opacity', v));
-bind('portrait-fade', (v) => slate.style.setProperty('--portrait-fade', v));
+const media = slate.querySelector('.slate-logo-col');
+bind('logo-scale', (v) => media.style.setProperty('--logo-scale', v));
+bind('portrait-opacity', (v) => media.style.setProperty('--portrait-opacity', v));
 bind('headline-serif', (v) => slate.style.setProperty('--slate-headline-font', v ? 'var(--font-display)' : 'var(--font-body)'));
 bind('logo-outline', (v) => slate.classList.toggle('slate-logo-outline', v));
 
-// Copies the CSS to paste over `.about-slate { … }` in about.css
+// Copies the CSS to paste over the `.slate-logo-col` defaults in about.css
 const copyButton = document.getElementById('copy-values');
 copyButton.addEventListener('click', async () => {
   const lines = [
-    '.about-slate {',
-    `  --logo-x: ${values['logo-x']}vw;`,
-    `  --logo-y: ${values['logo-y']}vh;`,
+    '.slate-logo-col {',
     `  --logo-scale: ${values['logo-scale']};`,
-    `  --logo-blend: ${values['logo-blend']};`,
-    `  --portrait-x: ${values['portrait-x']}vw;`,
-    `  --portrait-y: ${values['portrait-y']}vh;`,
-    `  --portrait-scale: ${values['portrait-scale']};`,
     `  --portrait-opacity: ${values['portrait-opacity']};`,
-    `  --portrait-fade: ${values['portrait-fade']};`,
+    '}',
   ];
-  if (!values['headline-serif']) lines.push('  --slate-headline-font: var(--font-body);');
-  lines.push('}');
+  if (!values['headline-serif']) lines.push('.slate-headline { --slate-headline-font: var(--font-body); }');
   const text = lines.join('\n');
   try {
     await navigator.clipboard.writeText(text);
@@ -96,6 +82,9 @@ document.getElementById('reset-values').addEventListener('click', () => {
     run();
   });
 });
+
+// ?clean starts with the panel hidden (for screenshots)
+if (new URLSearchParams(location.search).has('clean')) document.querySelector('.slate-controls').classList.add('is-hidden');
 
 window.addEventListener('keydown', (e) => {
   if (e.key === 'h' || e.key === 'H') document.querySelector('.slate-controls').classList.toggle('is-hidden');
