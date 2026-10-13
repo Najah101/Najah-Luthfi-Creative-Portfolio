@@ -464,14 +464,14 @@
   filter: url(#about-logo-key);
 }
 
-/* The shutter's curtain: about.js runs it down over the frame and back off from the
-   bottom, the way a focal-plane shutter crosses the film gate */
-.slate-shutter {
+/* The flash: about.js snaps it on and lets it decay. Alabaster burns the frame out
+   and the soft shadow is its spill onto the black around the photo. */
+.slate-flash {
   position: absolute;
   inset: 0;
-  background: var(--color-black);
-  transform: scaleY(0);
-  transform-origin: top;
+  background: var(--color-alabaster-grey);
+  box-shadow: 0 0 8rem 2rem color-mix(in srgb, var(--color-alabaster-grey) 35%, transparent);
+  opacity: 0;
   pointer-events: none;
 }
 

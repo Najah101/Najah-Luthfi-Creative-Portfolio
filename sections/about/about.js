@@ -585,7 +585,7 @@ export function initAbout(lenis) {
 
   // Bound on the in-flow slate only, after it was copied, so the wipe's copy carries
   // neither the label nor the click
-  initShutter(aboutSlate?.querySelector('.slate-photo'));
+  initFlash(aboutSlate?.querySelector('.slate-photo'));
 
   function setWipe(p) {
     wipeProgress = p;
@@ -1302,24 +1302,22 @@ export function initAbout(lenis) {
 
 const prefersReducedMotion = () => window.matchMedia('(prefers-reduced-motion: reduce)').matches;
 
-// Click the portrait and the shutter fires: a black curtain runs down over the frame
-// and a second one uncovers it from the top, like a focal-plane shutter crossing the
-// gate. The first curtain is quick and linear (a spring-driven blade), the second
-// slower and easing out, so the photo comes back as if exposed. Clicks during a
-// firing are ignored, which also caps it well under three flashes a second.
-// Off under reduced motion: no label, no curtain.
-function initShutter(photo) {
-  const curtain = photo?.querySelector('.slate-shutter');
-  if (!curtain || prefersReducedMotion()) return;
+// Click the portrait and the flash fires. A real flash is near-instant on and decays
+// fast with a long tail, so it snaps to full in two frames and fades out on expo.out.
+// The frame burns out to Alabaster while its glow spills onto the black around it,
+// the way a flash lights the room as well as the subject. Clicks during a firing are
+// ignored, so it can't flash more than about once a second (WCAG 2.3.1 allows three).
+// Off under reduced motion: no label, no flash.
+function initFlash(photo) {
+  const flash = photo?.querySelector('.slate-flash');
+  if (!flash || prefersReducedMotion()) return;
   photo.setAttribute('data-cursor', 'SHOOT');
   let firing = null;
   photo.addEventListener('click', () => {
     if (firing?.isActive()) return;
     firing = gsap.timeline()
-      .set(curtain, { transformOrigin: 'top', scaleY: 0 })
-      .to(curtain, { scaleY: 1, duration: 0.07, ease: 'none' })
-      .set(curtain, { transformOrigin: 'bottom' }, '+=0.05')
-      .to(curtain, { scaleY: 0, duration: 0.32, ease: 'expo.out' });
+      .fromTo(flash, { opacity: 0 }, { opacity: 1, duration: 0.03, ease: 'none' })
+      .to(flash, { opacity: 0, duration: 0.9, ease: 'expo.out' }, '+=0.04');
   });
 }
 
