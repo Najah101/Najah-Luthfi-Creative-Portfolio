@@ -526,7 +526,7 @@ export function initAbout(lenis) {
     const headerBits = [...slateClone.querySelectorAll('.about-part-header > span')].map(wrapInMask);
     const specBits = [...slateClone.querySelectorAll('.spec-label, .spec-val')].map(wrapInMask);
     const logo = slateClone.querySelector('.about-logo');
-    const lead = slateClone.querySelector('.slate-lead-text');
+    const lead = [...slateClone.querySelectorAll('.slate-lead-text')];
 
     // autoSplit re-splits the lines after fonts load and on resize; returning the
     // timeline lets SplitText kill the old one, and we restore the wipe's progress.
@@ -688,8 +688,6 @@ export function initAbout(lenis) {
 
   const tcVal = vf.querySelector('.tc-val');
   const targetLabelEl = vf.querySelector('.viewfinder-target-name');
-  const inFlowTc = section.querySelector('.slate-tc');
-  const cutTc = cutSlate.querySelector('.slate-tc');
 
   // Timecode calculation (00:03:24:18 at 24 FPS)
   const TOTAL_FRAMES = 4914;
@@ -706,8 +704,6 @@ export function initAbout(lenis) {
     const tcStr = `${String(hh).padStart(2, '0')}:${String(mm).padStart(2, '0')}:${String(ss).padStart(2, '0')}:${String(ff).padStart(2, '0')}`;
 
     if (tcVal) tcVal.textContent = tcStr;
-    if (inFlowTc) inFlowTc.textContent = tcStr;
-    if (cutTc) cutTc.textContent = tcStr;
   }
 
   const scrollY = () => (lenis ? lenis.scroll : window.scrollY);
@@ -891,7 +887,9 @@ export function initAbout(lenis) {
     frameProgress += (targetProgress - frameProgress) * (1 - Math.pow(1 - 0.14, dt));
     frameTl.progress(frameProgress);
     lightTl.progress(frameProgress);
-    updateTimecode(frameProgress);
+    // The tape rolls from the slate, not from the wipe: 00:00:00:00 while the slate holds
+    const slateProgress = (stops[1] - stops[0]) / (stops[stops.length - 1] - stops[0]);
+    updateTimecode((frameProgress - slateProgress) / (1 - slateProgress));
 
     // The key leans toward the pointer and the ember away from it, like two lamps
     // at different depths. Slower than the frame's drift: lights are heavier than

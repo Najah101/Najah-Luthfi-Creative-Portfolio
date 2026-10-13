@@ -388,11 +388,6 @@
 /* --------------------------------------------------------------------------
    Part 1: Slate (Logo + Intro)
    -------------------------------------------------------------------------- */
-.slate-tc {
-  color: var(--color-brown-red);
-  font-variant-numeric: tabular-nums;
-}
-
 .slate-grid {
   display: grid;
   grid-template-columns: 1.15fr 1fr;
@@ -421,6 +416,11 @@
   color: var(--color-dust-grey);
   max-width: 46ch;
   margin-bottom: var(--space-md);
+}
+
+/* Two paragraphs read as one statement, so they sit closer than the text sits to the specs */
+.slate-lead-text:has(+ .slate-lead-text) {
+  margin-bottom: var(--space-sm);
 }
 
 /* fit-content keeps the rule above the specs inside the frame, which hugs the text */
