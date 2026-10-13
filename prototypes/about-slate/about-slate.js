@@ -4,7 +4,8 @@
 // gives a block to paste straight over the defaults there.
 import { mediaUrl } from '/shared/media/video-playback.js';
 
-const STORAGE_KEY = 'about-slate-workbench';
+// Keyed to the framed layout: values saved for the earlier full-height layout don't apply
+const STORAGE_KEY = 'about-slate-framed';
 const section = document.getElementById('about');
 
 // Lift the slate out of the live page so the markup is never copied by hand
@@ -27,19 +28,23 @@ const inputs = [];
 const bind = (id, apply) => {
   const input = document.getElementById(id);
   const readout = input.parentElement.querySelector('output');
-  const defaultValue = input.type === 'checkbox' ? input.checked : Number(input.value);
+  const read = () => {
+    if (input.type === 'checkbox') return input.checked;
+    return input.tagName === 'SELECT' ? input.value : Number(input.value);
+  };
+  const defaultValue = read();
   if (id in saved) {
     if (input.type === 'checkbox') input.checked = saved[id];
     else input.value = saved[id];
   }
   const run = () => {
-    const v = input.type === 'checkbox' ? input.checked : Number(input.value);
+    const v = read();
     values[id] = v;
     if (readout) readout.textContent = input.type === 'checkbox' ? (v ? 'on' : 'off') : input.value;
     apply(v);
     try { localStorage.setItem(STORAGE_KEY, JSON.stringify(values)); } catch { /* private window */ }
   };
-  input.addEventListener('input', run);
+  input.addEventListener(input.tagName === 'SELECT' ? 'change' : 'input', run);
   inputs.push({ input, defaultValue, run });
   run();
 };
@@ -47,6 +52,7 @@ const bind = (id, apply) => {
 bind('logo-x', (v) => slate.style.setProperty('--logo-x', `${v}vw`));
 bind('logo-y', (v) => slate.style.setProperty('--logo-y', `${v}vh`));
 bind('logo-scale', (v) => slate.style.setProperty('--logo-scale', v));
+bind('logo-blend', (v) => slate.style.setProperty('--logo-blend', v));
 bind('portrait-x', (v) => slate.style.setProperty('--portrait-x', `${v}vw`));
 bind('portrait-y', (v) => slate.style.setProperty('--portrait-y', `${v}vh`));
 bind('portrait-scale', (v) => slate.style.setProperty('--portrait-scale', v));
@@ -63,6 +69,7 @@ copyButton.addEventListener('click', async () => {
     `  --logo-x: ${values['logo-x']}vw;`,
     `  --logo-y: ${values['logo-y']}vh;`,
     `  --logo-scale: ${values['logo-scale']};`,
+    `  --logo-blend: ${values['logo-blend']};`,
     `  --portrait-x: ${values['portrait-x']}vw;`,
     `  --portrait-y: ${values['portrait-y']}vh;`,
     `  --portrait-scale: ${values['portrait-scale']};`,

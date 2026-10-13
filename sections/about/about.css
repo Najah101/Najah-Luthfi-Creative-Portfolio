@@ -399,37 +399,44 @@
   align-items: center;
 }
 
-/* Holds the column's place; the logo inside is positioned against the part's edges */
-.slate-logo-col {
-  align-self: stretch;
-  position: relative;
-}
-
-/* Left column, back to front: Najah's portrait, then the liquid logo glowing over it.
-   Both are tuned in /prototypes/about-slate/ (Copy values gives this block).
-   x/y nudge each from its anchor (vw, vh); scale grows it about its own centre, so
-   the logo's mark stays put while the streaks reach further. */
+/* Left column, back to front: Najah's portrait filling a landscape frame, then the
+   liquid logo glowing over it, low and left (Najah's reference, 2026-10-13). The
+   frame is centred against the text column and inset by the gutter like the text.
+   Tuned in /prototypes/about-slate/ (Copy values gives the .about-slate block):
+   x/y nudge each from its anchor (vw, vh); scale grows it about its own centre. */
 .about-slate {
-  --logo-x: 0vw;
-  --logo-y: 0vh;
-  --logo-scale: 1;
+  --logo-x: -10vw;
+  --logo-y: 14vh;
+  --logo-scale: 0.75;
+  --logo-blend: lighten;
   --portrait-x: 0vw;
   --portrait-y: 0vh;
   --portrait-scale: 1;
   --portrait-opacity: 0.85;
-  --portrait-fade: 0.3; /* share of each side that melts into the black */
+  --portrait-fade: 0; /* share of each side that melts into the black; 0 = hard frame */
 }
 
-/* Anchored to the column's top-left and the part's full height under the header
-   rule; the B&W photo melts into the black on every side so it has no box. */
-.about-portrait {
+.slate-logo-col {
+  position: relative;
+  aspect-ratio: 3 / 2;
+}
+
+/* The portrait is cropped to the frame; the logo is not, so its streaks can run
+   out over the black past the frame's edges */
+.slate-portrait-crop {
   position: absolute;
-  top: 0;
-  left: 0;
-  height: calc(100% + var(--space-lg));
-  width: auto;
-  aspect-ratio: 1122 / 1402;
+  inset: 0;
+  overflow: hidden;
+}
+
+/* A 4:5 portrait in a 3:2 frame shows about half its height: 25% down keeps the
+   hair and the camera in, the jacket goes */
+.about-portrait {
+  display: block;
+  width: 100%;
+  height: 100%;
   object-fit: cover;
+  object-position: 50% 25%;
   opacity: var(--portrait-opacity);
   transform: translate(var(--portrait-x), var(--portrait-y)) scale(var(--portrait-scale));
   --fade-edge: calc(var(--portrait-fade) * 50%);
@@ -439,19 +446,21 @@
   mask-composite: intersect;
 }
 
-/* The liquid logo loop (16:9, mark in the middle, streaks running to the frame's
-   corners), anchored hard against the screen: left edge on the screen edge, top on
-   the header rule, bottom on the part's bottom (through its bottom padding). Its
-   width follows from 16:9, so it runs on under the text column, which sits above.
-   The frame takes the tuning transform; the wipe's entrance animates the video
-   inside it, so the two never overwrite each other (LEARNED: GSAP owns transform). */
+/* The liquid logo loop (16:9, mark in the middle, streaks running to its corners),
+   as wide as the frame and centred on it before tuning. The frame element takes the
+   tuning transform; the wipe's entrance animates the video inside it, so the two
+   never overwrite each other (LEARNED: GSAP owns an element's transform). */
 .about-logo-frame {
   position: absolute;
-  top: 0;
-  left: calc(-1 * var(--about-gutter));
-  height: calc(100% + var(--space-lg));
+  left: 0;
+  top: 50%;
+  width: 100%;
   aspect-ratio: 16 / 9;
-  transform: translate(var(--logo-x), var(--logo-y)) scale(var(--logo-scale));
+  transform: translate(var(--logo-x), calc(-50% + var(--logo-y))) scale(var(--logo-scale));
+  /* Over the photo the key alone leaves the glow's soft grey edge as a dark halo;
+     lighten keeps only what's brighter than the photo. Off the photo the section's
+     group is transparent, so the key is what clears the black there. */
+  mix-blend-mode: var(--logo-blend);
 }
 
 /* The black is keyed out by #about-logo-key (about.js §9, beside the motion blur) */
