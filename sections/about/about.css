@@ -388,38 +388,47 @@
 /* --------------------------------------------------------------------------
    Part 1: Slate (Logo + Intro)
    -------------------------------------------------------------------------- */
-/* A two-page spread about the screen's centre line: the portrait set against it from
-   the left, the text from the right, both bottoms on one line. The grid fills the
-   part under the header so the portrait can take the full height left. */
+/* Photo left, text right, both centred in the space under the header so neither
+   column is stretched to the other's height. The text column keeps a reading
+   measure; the photo takes the rest, its left edge on the header's gutter. */
 .slate-grid {
   flex: 1;
   min-height: 0;
   display: grid;
-  grid-template-columns: 1fr 1fr;
-  grid-template-rows: minmax(0, 1fr); /* the row is the space left, so height: 100% resolves */
+  grid-template-columns: minmax(0, 1fr) clamp(34rem, 34vw, 44rem);
+  grid-template-rows: minmax(0, 1fr); /* the row is the space left, so the cell's height resolves */
   column-gap: var(--space-xl);
-  align-items: end;
+  align-items: center;
   padding-top: var(--space-lg);
 }
 
-/* Portrait and liquid logo share one box at the portrait's own 4:5, so neither is
-   cropped: the photo fills it exactly, and the 16:9 logo is as wide as the photo and
-   centred on it, its streaks ending on the photo's side edges. Height drives the size
-   (the full row), width follows from the ratio. */
+/* The cell is the space the photo may fill; the photo fits 4:3 inside it by whichever
+   side runs out first, so it is never cropped or stretched (a height + max-width pair
+   breaks the ratio once the width caps). Tuning vars inherit into the photo. */
 .slate-logo-col {
   --logo-scale: 1; /* tuned in /prototypes/about-slate/ */
   --portrait-opacity: 0.85;
-  position: relative;
-  justify-self: end;
+  container-type: size;
   height: 100%;
-  aspect-ratio: 1122 / 1402;
-  max-width: 100%;
+  display: grid;
+  align-items: center;
+  /* When height is the limit (very wide screens) the photo stays against the text */
+  justify-items: end;
+}
+
+/* Portrait and liquid logo share one 4:3 box: the photo fills it, and the 16:9 logo
+   is as wide as the photo and centred on it */
+.slate-photo {
+  position: relative;
+  width: min(100cqw, 100cqh * 4 / 3);
+  aspect-ratio: 4 / 3;
 }
 
 .about-portrait {
   display: block;
   width: 100%;
   height: 100%;
+  object-fit: cover; /* the source is exact 4:3; this only guards a future swap */
   opacity: var(--portrait-opacity);
 }
 
@@ -448,13 +457,10 @@
 .slate-intro-col {
   position: relative;
   z-index: 1;
-  /* The column spans the portrait's height: the headline hangs from its top edge,
-     the body and specs stand on its bottom edge, and the gap between them is the
-     breath of the spread. Width grows a little with the screen, ~60 body chars. */
-  align-self: stretch;
+  /* One block: a short step to the headline, the widest breath after it, a short
+     step between the paragraphs, a medium one before the spec rule */
   display: flex;
   flex-direction: column;
-  max-width: clamp(34rem, 34vw, 44rem);
 }
 
 .slate-eyebrow {
@@ -474,12 +480,7 @@
   text-wrap: balance;
   letter-spacing: var(--tracking-display);
   color: var(--color-alabaster-grey);
-  margin-bottom: var(--space-md);
-}
-
-/* The body drops to the bottom edge; everything after it follows on */
-.slate-headline + .slate-lead-text {
-  margin-top: auto;
+  margin-bottom: var(--space-lg);
 }
 
 .slate-lead-text {
