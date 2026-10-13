@@ -538,8 +538,9 @@ export function initAbout(lenis) {
     const logo = slateClone.querySelector('.about-logo');
     cutLogo = logo;
     const portrait = slateClone.querySelector('.about-portrait');
-    const eyebrow = wrapInMask(slateClone.querySelector('.slate-eyebrow'));
+    const caption = wrapInMask(slateClone.querySelector('.slate-caption > span'));
     const headline = slateClone.querySelector('.slate-headline');
+    const feelsLine = slateClone.querySelector('.slate-feels-line');
     const lead = [...slateClone.querySelectorAll('.slate-lead-text')];
 
     // autoSplit re-splits the lines after fonts load and on resize; returning the
@@ -567,7 +568,12 @@ export function initAbout(lenis) {
         const bodyLines = split.lines.filter(line => !headline.contains(line));
         tl.fromTo(headLines, { yPercent: 110 }, { yPercent: 0, duration: 0.44, ease: 'expo.out', stagger: 0.09 }, 0.16);
         tl.fromTo(bodyLines, { yPercent: 110 }, { yPercent: 0, duration: 0.34, ease: 'power4.out', stagger: 0.05 }, 0.24);
-        tl.fromTo(eyebrow, { yPercent: 110 }, { yPercent: 0, duration: 0.24, ease: 'power2.out' }, 0.4);
+        // "feels" is underlined once its line has settled, a pen stroke rather than a
+        // slide: slow in, fast through the middle, easing onto the word's end
+        if (feelsLine) {
+          tl.fromTo(feelsLine, { scaleX: 0 }, { scaleX: 1, duration: 0.22, ease: 'power3.inOut' }, 0.5);
+        }
+        tl.fromTo(caption, { yPercent: 110 }, { yPercent: 0, duration: 0.24, ease: 'power2.out' }, 0.4);
         tl.fromTo(specBits, { yPercent: 110 }, { yPercent: 0, duration: 0.3, ease: 'expo.out', stagger: 0.035 }, 0.48);
         tl.fromTo(headerBits, { yPercent: 110 }, { yPercent: 0, duration: 0.26, ease: 'back.out(1.4)', stagger: 0.08 }, 0.66);
         tl.progress(wipeProgress);
@@ -576,6 +582,10 @@ export function initAbout(lenis) {
       }
     });
   }
+
+  // Bound on the in-flow slate only, after it was copied, so the wipe's copy carries
+  // neither the label nor the click
+  initShutter(aboutSlate?.querySelector('.slate-photo'));
 
   function setWipe(p) {
     wipeProgress = p;
@@ -1291,6 +1301,27 @@ export function initAbout(lenis) {
 // The grain tile is full strength; .backdrop-grain's own opacity sets how much shows.
 
 const prefersReducedMotion = () => window.matchMedia('(prefers-reduced-motion: reduce)').matches;
+
+// Click the portrait and the shutter fires: a black curtain runs down over the frame
+// and a second one uncovers it from the top, like a focal-plane shutter crossing the
+// gate. The first curtain is quick and linear (a spring-driven blade), the second
+// slower and easing out, so the photo comes back as if exposed. Clicks during a
+// firing are ignored, which also caps it well under three flashes a second.
+// Off under reduced motion: no label, no curtain.
+function initShutter(photo) {
+  const curtain = photo?.querySelector('.slate-shutter');
+  if (!curtain || prefersReducedMotion()) return;
+  photo.setAttribute('data-cursor', 'SHOOT');
+  let firing = null;
+  photo.addEventListener('click', () => {
+    if (firing?.isActive()) return;
+    firing = gsap.timeline()
+      .set(curtain, { transformOrigin: 'top', scaleY: 0 })
+      .to(curtain, { scaleY: 1, duration: 0.07, ease: 'none' })
+      .set(curtain, { transformOrigin: 'bottom' }, '+=0.05')
+      .to(curtain, { scaleY: 0, duration: 0.32, ease: 'expo.out' });
+  });
+}
 
 // A muted loop plays only while it can be seen; under reduced motion it stays on its poster
 function setLoopPlaying(video, playing) {

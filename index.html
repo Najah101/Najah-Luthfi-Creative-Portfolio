@@ -370,7 +370,8 @@
             <span>[ 01 // ABOUT ]</span>
           </div>
           <div class="slate-grid">
-            <div class="slate-logo-col">
+            <figure class="slate-logo-col">
+              <!-- about.js gives it the SHOOT cursor and the shutter (not under reduced motion) -->
               <div class="slate-photo">
                 <img class="about-portrait" src="/about/portrait.webp" alt="Najah Luthfi raising a Canon film camera"
                   width="1600" height="1200" loading="lazy" decoding="async" />
@@ -380,11 +381,12 @@
                   <video class="about-logo" data-media-key="videos/liquid-logo.mp4" poster="/posters/liquid-logo.webp"
                     muted loop playsinline preload="none" role="img" aria-label="Najah Luthfi logo"></video>
                 </div>
+                <span class="slate-shutter" aria-hidden="true"></span>
               </div>
-            </div>
+              <figcaption class="slate-caption"><span>THE PERSON BEHIND THE FRAME</span></figcaption>
+            </figure>
             <div class="slate-intro-col">
-              <span class="slate-eyebrow">THE PERSON BEHIND THE FRAME</span>
-              <h2 class="slate-headline">I care about how a moment feels, not just how it looks.</h2>
+              <h2 class="slate-headline">I care about how a moment <em class="slate-feels">feels<span class="slate-feels-line" aria-hidden="true"></span></em>,<br>not just how it looks.</h2>
               <p class="slate-lead-text">
                 I love every kind of editing, and I'm always teaching myself something new. I make content whenever I get the chance, for anyone who'll let me, mostly for the love of the game. In every edit I try to hold on to the feeling of the moment, what it was actually like to be there.
               </p>

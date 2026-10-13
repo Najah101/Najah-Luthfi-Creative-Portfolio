@@ -388,39 +388,52 @@
 /* --------------------------------------------------------------------------
    Part 1: Slate (Logo + Intro)
    -------------------------------------------------------------------------- */
-/* Photo left, text right, both centred in the space under the header so neither
-   column is stretched to the other's height. The text column keeps a reading
-   measure; the photo takes the rest, its left edge on the header's gutter. */
+/* Photo left, text right, standing on one shared bottom line: the photo's caption
+   and the spec values sit on the same baseline, so the two columns read as a pair
+   without either being stretched to the other's height. The text column keeps a
+   reading measure; the photo takes the rest, its left edge on the header's gutter.
+   The grid is a size container so both columns can work out the photo's size and
+   lift that shared line by the same amount (below). */
 .slate-grid {
+  --text-col: clamp(34rem, 38vw, 48rem);
+  --caption-line: 1.5;
+  --caption-space: calc(var(--text-label) * var(--caption-line) + var(--space-sm));
   flex: 1;
   min-height: 0;
+  container-type: size;
   display: grid;
-  grid-template-columns: minmax(0, 1fr) clamp(34rem, 34vw, 44rem);
+  grid-template-columns: minmax(0, 1fr) var(--text-col);
   grid-template-rows: minmax(0, 1fr); /* the row is the space left, so the cell's height resolves */
-  column-gap: var(--space-xl);
-  align-items: center;
-  padding-top: var(--space-lg);
+  column-gap: var(--space-lg);
+  align-items: end;
+  padding-top: var(--space-md);
 }
 
-/* The cell is the space the photo may fill; the photo fits 4:3 inside it by whichever
-   side runs out first, so it is never cropped or stretched (a height + max-width pair
-   breaks the ratio once the width caps). Tuning vars inherit into the photo. */
+/* The photo fits 4:3 beside the text column and above its caption, by whichever side
+   runs out first, so it is never cropped or stretched. On most screens width runs out
+   and height is left over; both columns rise by just over half of it, so the pair sits
+   a little above true centre (where centred things look centred) instead of sinking to
+   the bottom. cq units here are the grid's, since neither child queries its own size. */
+.slate-grid > * {
+  --photo-w: min(100cqw - var(--text-col) - var(--space-lg), (100cqh - var(--caption-space)) * 4 / 3);
+  margin-bottom: calc((100cqh - var(--caption-space) - var(--photo-w) * 3 / 4) * 0.55);
+}
+
+/* Photo over caption; the caption starts at the photo's left edge. When height is the
+   limit (very wide screens) the pair sits against the text. Tuning vars inherit into
+   the photo. */
 .slate-logo-col {
   --logo-scale: 1; /* tuned in /prototypes/about-slate/ */
   --portrait-opacity: 0.85;
-  container-type: size;
-  height: 100%;
-  display: grid;
-  align-items: center;
-  /* When height is the limit (very wide screens) the photo stays against the text */
-  justify-items: end;
+  margin-inline: 0;
+  justify-self: end;
 }
 
 /* Portrait and liquid logo share one 4:3 box: the photo fills it, and the 16:9 logo
    is as wide as the photo and centred on it */
 .slate-photo {
   position: relative;
-  width: min(100cqw, 100cqh * 4 / 3);
+  width: var(--photo-w);
   aspect-ratio: 4 / 3;
 }
 
@@ -451,36 +464,79 @@
   filter: url(#about-logo-key);
 }
 
-/* Eyebrow → headline → body → specs, each step a size and a colour down (Najah's
-   reference, 2026-10-13). The column is capped so the body keeps a reading measure
-   and the spec rule spans exactly the text above it. */
+/* The shutter's curtain: about.js runs it down over the frame and back off from the
+   bottom, the way a focal-plane shutter crosses the film gate */
+.slate-shutter {
+  position: absolute;
+  inset: 0;
+  background: var(--color-black);
+  transform: scaleY(0);
+  transform-origin: top;
+  pointer-events: none;
+}
+
+/* A short red lead-in marks it as the frame's slate line; the words stay grey so the
+   small mono reads at AA (the red alone is under 3:1 on black) */
+.slate-caption {
+  display: flex;
+  align-items: center;
+  gap: var(--space-sm);
+  margin-top: var(--space-sm);
+  font-family: var(--font-mono);
+  font-size: var(--text-label);
+  line-height: var(--caption-line);
+  letter-spacing: var(--tracking-label);
+  color: var(--text-secondary);
+}
+
+.slate-caption::before {
+  content: "";
+  width: var(--space-md);
+  height: 1px;
+  background: var(--color-accent);
+}
+
+/* Headline → body → specs, each step a size and a colour down. The column is an
+   inline-size container so the headline can be sized to it (below). */
 .slate-intro-col {
   position: relative;
   z-index: 1;
-  /* One block: a short step to the headline, the widest breath after it, a short
-     step between the paragraphs, a medium one before the spec rule */
+  container-type: inline-size;
+  /* One block: the widest steps after the headline and before the spec rule, a short
+     one between the paragraphs */
   display: flex;
   flex-direction: column;
 }
 
-.slate-eyebrow {
-  display: block;
-  font-family: var(--font-mono);
-  font-size: var(--text-label);
-  letter-spacing: var(--tracking-label);
-  color: var(--color-brown-red);
-  margin-bottom: var(--space-sm);
-}
-
+/* Two lines, broken by hand after "feels,": the size is fitted to the column so the
+   first line (15.9em of Libre Baskerville, measured) always fits with a little air,
+   capped at the display token so wide screens don't blow it up */
 .slate-headline {
   font-family: var(--slate-headline-font, var(--font-display));
-  font-size: var(--text-display-md);
+  font-size: min(var(--text-display-md), 6.1cqi);
   font-weight: 400;
   line-height: 1.08;
-  text-wrap: balance;
   letter-spacing: var(--tracking-display);
   color: var(--color-alabaster-grey);
-  margin-bottom: var(--space-lg);
+  margin-bottom: var(--space-md);
+}
+
+/* The feel-vs-look turn carried by the type: italic, and the site's red trim line
+   under it (drawn by the wipe entrance in about.js; at rest it's simply there). Kept
+   just under the baseline so the line masks never clip it. */
+.slate-feels {
+  position: relative;
+  font-style: italic;
+}
+
+.slate-feels-line {
+  position: absolute;
+  left: 0.04em; /* the italic leans right; start under the stem, not before it */
+  right: 0;
+  bottom: 0.1em;
+  height: max(2px, 0.055em);
+  background: var(--color-accent);
+  transform-origin: left center;
 }
 
 .slate-lead-text {
