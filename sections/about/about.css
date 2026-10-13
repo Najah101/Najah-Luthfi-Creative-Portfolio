@@ -443,35 +443,34 @@
   height: 100%;
   object-fit: cover; /* the source is exact 4:3; this only guards a future swap */
   opacity: var(--portrait-opacity);
-  /* Out of focus is quick (the lens slips the moment you move), back into focus is
-     slower and settles, like a focus ring being found again */
-  transition: filter 0.6s var(--ease-out-quart);
 }
 
-/* Only the photo goes soft; the logo above it stays sharp, so the two read as
-   separate planes */
-.slate-photo.is-moving .about-portrait {
-  filter: blur(3px);
-  transition: filter 0.18s ease-out;
-}
-
-/* Edge glow on hover: light pooling just inside the frame's edges, and a faint spill
-   onto the black around it. Sits over the photo and logo, under the flash. */
-.slate-photo::after {
+/* The Stills row's hover ring (same light, size and fade as .still-item::before): a
+   2px band just outside the photo, lit by a soft Alabaster spot that follows the
+   pointer (--mouse-x/y, set by about.js), so the edge nearest the cursor glows.
+   The photo is translucent (--portrait-opacity), so unlike the opaque stills the
+   light can't simply sit behind it: a content-box mask cuts the middle out and
+   leaves only the 2px band. */
+.slate-photo::before {
   content: "";
   position: absolute;
-  inset: 0;
-  box-shadow:
-    inset 0 0 3rem color-mix(in srgb, var(--color-alabaster-grey) 30%, transparent),
-    0 0 5rem color-mix(in srgb, var(--color-alabaster-grey) 12%, transparent);
+  inset: -2px;
+  padding: 2px;
+  -webkit-mask: linear-gradient(var(--color-black) 0 0) content-box, linear-gradient(var(--color-black) 0 0);
+  -webkit-mask-composite: xor;
+  mask: linear-gradient(var(--color-black) 0 0) content-box exclude, linear-gradient(var(--color-black) 0 0);
+  background: radial-gradient(
+    400px circle at var(--mouse-x, 50%) var(--mouse-y, 50%),
+    color-mix(in srgb, var(--color-alabaster-grey) 90%, transparent),
+    transparent 50%
+  );
   opacity: 0;
+  transition: opacity 0.4s ease;
   pointer-events: none;
-  transition: opacity 0.5s var(--ease-out-quart);
 }
 
-.slate-photo:hover::after {
+.slate-photo:hover::before {
   opacity: 1;
-  transition-duration: 0.3s;
 }
 
 /* The frame takes the centring and scale; the wipe's entrance animates the video
@@ -502,7 +501,6 @@
   box-shadow: 0 0 8rem 2rem color-mix(in srgb, var(--color-alabaster-grey) 35%, transparent);
   opacity: 0;
   pointer-events: none;
-  z-index: 1; /* above the edge glow */
 }
 
 /* A short red lead-in marks it as the frame's slate line; the words stay grey so the

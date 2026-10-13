@@ -582,7 +582,7 @@ export function initAbout(lenis) {
   // Bound on the in-flow slate only, after it was copied, so the wipe's copy carries
   // neither the label nor the click
   initFlash(aboutSlate?.querySelector('.slate-photo'));
-  initSoftFocusOnMove(aboutSlate?.querySelector('.slate-photo'));
+  initEdgeGlow(aboutSlate?.querySelector('.slate-photo'));
 
   function setWipe(p) {
     wipeProgress = p;
@@ -1300,33 +1300,24 @@ export function initAbout(lenis) {
 
 const prefersReducedMotion = () => window.matchMedia('(prefers-reduced-motion: reduce)').matches;
 
+// The edge ring's light follows the pointer, as on the Stills row: the spot's centre
+// is written in the photo's own pixels, so the ring lights nearest the cursor. Only
+// while the pointer is over it; the ring is invisible otherwise (about.css).
+function initEdgeGlow(photo) {
+  if (!photo) return;
+  photo.addEventListener('pointermove', (e) => {
+    const rect = photo.getBoundingClientRect();
+    photo.style.setProperty('--mouse-x', `${e.clientX - rect.left}px`);
+    photo.style.setProperty('--mouse-y', `${e.clientY - rect.top}px`);
+  });
+}
+
 // Click the portrait and the flash fires. A real flash is near-instant on and decays
 // fast with a long tail, so it snaps to full in two frames and fades out on expo.out.
 // The frame burns out to Alabaster while its glow spills onto the black around it,
 // the way a flash lights the room as well as the subject. Clicks during a firing are
 // ignored, so it can't flash more than about once a second (WCAG 2.3.1 allows three).
 // Off under reduced motion: no label, no flash.
-// While the pointer moves over the portrait the photo drifts slightly out of focus, and
-// it comes back once the pointer rests (about.css times both ways). A short rest is
-// enough to count as still, so it refocuses between gestures, not only on leaving.
-// Off under reduced motion.
-const SOFT_FOCUS_REST_MS = 140;
-
-function initSoftFocusOnMove(photo) {
-  if (!photo || prefersReducedMotion()) return;
-  let rest = 0;
-  const settle = () => photo.classList.remove('is-moving');
-  photo.addEventListener('pointermove', () => {
-    photo.classList.add('is-moving');
-    clearTimeout(rest);
-    rest = setTimeout(settle, SOFT_FOCUS_REST_MS);
-  });
-  photo.addEventListener('pointerleave', () => {
-    clearTimeout(rest);
-    settle();
-  });
-}
-
 function initFlash(photo) {
   const flash = photo?.querySelector('.slate-flash');
   if (!flash || prefersReducedMotion()) return;
