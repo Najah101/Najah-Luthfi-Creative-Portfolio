@@ -1,43 +1,70 @@
 // Experience and skills content: single source for the About section EDL and Skills cluster.
 // Shape is defined in GEMINI.md → API / data contract → Experience, Skill.
-// Placeholder entries until PLAN.md Phase 7 (real content); null = not supplied yet.
+// Experience is Najah's real history (2026-10-13), newest first; null = not supplied.
 
 export const experience = [
   {
-    id: 'freelance-film',
-    org: 'Independent / Freelance',
-    role: 'Filmmaker & Editor',
-    start: 2024,
+    id: 'cu-societies',
+    org: 'AI & Aerospace Societies, CU',
+    role: 'Content Creator',
+    start: 2026,
     end: null,
-    link: 'https://www.instagram.com/najaahluthfi/',
-    description: 'Shooting and cutting brand films, music videos and short docs end to end, from the first call sheet to the final grade.'
+    link: null,
+    description: 'Covering events for two Coventry University student societies, in reels, stories and posters.'
   },
   {
-    id: 'creative-studio',
-    org: 'Studio Collective',
-    role: 'Lead Video Editor',
+    id: 'french-oven',
+    org: 'French Oven, Kerala',
+    role: 'Social Media Manager',
+    start: 2026,
+    end: null,
+    link: null,
+    description: "Shooting, editing and posting all of the café's social content. Started on site in Kerala over the term break and have run it remotely from the UK since."
+  },
+  {
+    id: 'creative-house',
+    org: 'Creative House',
+    role: 'Video Editor',
+    start: 2026,
+    end: 2026,
+    link: null,
+    description: 'Editing footage the team shot into social cuts, walkthrough tours and cinematic pieces: close to 30 videos in five months.'
+  },
+  {
+    id: 'coventry-su',
+    org: "Coventry Students' Union",
+    role: 'Communications & Insights',
+    start: 2025,
+    end: null,
+    link: null,
+    description: 'Shooting and editing for the union: event photography, model shoots, commercial content for the Leaf café, study tips, and videos on what the SU does.'
+  },
+  {
+    id: 'reslife-futureworks',
+    org: 'TheFutureWorks, Coventry University',
+    role: 'Student Ambassador, ResLife',
+    start: 2025,
+    end: null,
+    link: null,
+    description: "Running the accommodation's social media on my own, from the idea to the post: covering events, shooting and editing reels and stories, and making videos about living there."
+  },
+  {
+    id: 'nss-mes',
+    org: 'National Service Scheme (NSS)',
+    role: 'Media Convener',
     start: 2023,
-    end: 2024,
-    link: null,
-    description: 'Led the edit on campaign spots and social cutdowns, shaping pace and structure with directors and handing off locked cuts to colour and sound.'
+    end: 2025,
+    link: 'https://www.instagram.com/nss__mes/',
+    description: 'Ran media for a volunteering community: the social accounts, posters, and coverage of its events and community work, plus finding ways to get that work in front of more people.'
   },
   {
-    id: 'production-house',
-    org: 'Visual Works Co.',
-    role: 'Director of Photography',
-    start: 2022,
-    end: 2023,
-    link: 'https://www.instagram.com/najaahluthfi/',
-    description: 'Lit and shot commercial and event work, building the look on set so the edit and grade had something to push against.'
-  },
-  {
-    id: 'media-lab',
-    org: 'Digital Media Lab',
-    role: 'Assistant Editor & Colorist',
-    start: 2021,
-    end: 2022,
-    link: null,
-    description: 'Organised footage, synced dailies and prepped timelines for the lead editor, then took first passes at colour on short-form pieces.'
+    id: 'mes-school-accounts',
+    org: 'MES Higher Secondary School',
+    role: 'Content Creator',
+    start: 2023,
+    end: 2025,
+    link: 'https://www.instagram.com/tm.vatta/',
+    description: "Making and posting content for my school's account and for class and friend-group pages, three accounts in all."
   }
 ];
 
