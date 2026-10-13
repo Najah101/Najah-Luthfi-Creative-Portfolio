@@ -502,8 +502,7 @@
   position: relative;
   z-index: 1;
   container-type: inline-size;
-  /* One block: the widest steps after the headline and before the spec rule, a short
-     one between the paragraphs */
+  /* One block: the same medium step after the headline and before the spec rule */
   display: flex;
   flex-direction: column;
 }
@@ -544,11 +543,6 @@
   font-size: var(--text-body-lg);
   line-height: 1.6;
   color: var(--color-dust-grey);
-  margin-bottom: var(--space-sm);
-}
-
-/* The body ends with more air before the rule than between its two paragraphs */
-.slate-lead-text:not(:has(+ .slate-lead-text)) {
   margin-bottom: var(--space-md);
 }
 
