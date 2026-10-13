@@ -649,13 +649,13 @@ export function initAbout(lenis) {
     { el: aboutSlate, mark: 'about-slate', frame: textOf('.slate-intro-col'), label: 'TAKE 01 // SLATE',
       // key high behind the logo, ember banked low right, all a touch dim
       light: { key: [0.2, 0.18, 1, 0.8], ember: [0.88, 0.95, 0.8, 0.5], fill: [0.62, 0.08, 0.8, 0.3] } },
-    { el: q('.scene-1'), mark: 'about-scene-1', centre: true, frame: textOf('.scene-1'), label: 'SC 01 // INDIA', ease: 'power2.inOut',  // reframe
+    { el: q('.scene-1'), mark: 'about-scene-1', centre: true, frame: textOf('.scene-1'), label: 'SC 01 // FIRST CUTS', ease: 'power2.inOut',  // reframe
       // warm: the ember swells up into the frame
       light: { key: [0.08, 0.1, 0.9, 0.45], ember: [0.7, 0.62, 1.25, 1], fill: [0.35, 0.92, 0.8, 0.25] } },
-    { el: q('.scene-2'), mark: 'about-scene-2', centre: true, frame: textOf('.scene-2'), label: 'SC 02 // UK', ease: 'power3.out',  // cut on action
+    { el: q('.scene-2'), mark: 'about-scene-2', centre: true, frame: textOf('.scene-2'), label: 'SC 02 // INDIA', ease: 'power3.out',  // cut on action
       // cool: the ember sinks out, the grey key takes over
       light: { key: [0.76, 0.3, 1.15, 1], ember: [1.05, 1.05, 0.7, 0.3], fill: [0.2, 0.7, 0.9, 0.4] } },
-    { el: q('.scene-3'), mark: 'about-scene-3', centre: true, frame: textOf('.scene-3'), label: 'SC 03 // THE CUT', ease: 'expo.out',
+    { el: q('.scene-3'), mark: 'about-scene-3', centre: true, frame: textOf('.scene-3'), label: 'SC 03 // UK', ease: 'expo.out',
       // both lights meet behind the text
       light: { key: [0.44, 0.36, 1, 0.8], ember: [0.58, 0.62, 1, 0.8], fill: [0.5, 0.08, 0.7, 0.3] } },
     { el: q('#about-edl'), mark: 'about-experience', frame: () => boxBounds([q('.edl-table-wrap')]), label: `EXPERIENCE // ${String(experience.length).padStart(2, '0')} ENTRIES`, ease: 'power2.inOut',  // logging
