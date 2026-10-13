@@ -4,6 +4,7 @@ import { SplitText } from 'gsap/SplitText';
 import { CustomEase } from 'gsap/CustomEase';
 import { experience, skills, skillAreas } from '../../shared/content/about.js';
 import { createSkillsGraph } from './skills-graph.js';
+import { createDust } from './about-dust.js';
 import { grainTileURL } from '../../shared/effects/grain-tile.js';
 import { mediaUrl } from '../../shared/media/video-playback.js';
 
@@ -912,11 +913,17 @@ export function initAbout(lenis) {
   ScrollTrigger.addEventListener('refresh', measureLayout);
   if (document.fonts) document.fonts.ready.then(() => ScrollTrigger.refresh());
 
+  let dustLastY = scrollY();
+
   // Normalise lerps with deltaRatio so frame rate differences don't affect feel
   gsap.ticker.add(() => {
     if (!stops.length) return;
     const dt = gsap.ticker.deltaRatio();
     const y = scrollY();
+
+    // Scroll moves the camera past the dust, so it parallaxes by depth
+    backdrop.dust.nudge(y - dustLastY);
+    dustLastY = y;
 
     vf.classList.toggle('is-active', y >= frameActiveY);
 
@@ -1374,6 +1381,10 @@ const LIGHT_DRIFT = {
   fill: { x: '4vw', y: '6vh', scale: 1.08, duration: 37 }
 };
 
+// How much each lamp lights the dust, from its glow's peak alpha in about.css
+// (key 20% Dust Grey, ember 26% Brown Red, fill 8% Alabaster)
+const LIGHT_DUST_GAIN = { key: 1, ember: 0.9, fill: 0.45 };
+
 // setup = { key: [x, y, scale, opacity], … } with x/y as fractions of the viewport
 function lightVars(setup, W, H) {
   const out = {};
@@ -1387,6 +1398,7 @@ function lightVars(setup, W, H) {
 function createBackdrop(parent) {
   const layer = fixedLayer(parent, 'about-backdrop', `
     ${LIGHT_NAMES.map(n => `<div class="backdrop-light is-${n}"><div class="backdrop-glow"></div></div>`).join('')}
+    <canvas class="about-dust"></canvas>
     <div class="backdrop-grain"></div>
   `);
   layer.style.setProperty('--grain-tile', `url(${grainTileURL()})`);
@@ -1401,10 +1413,27 @@ function createBackdrop(parent) {
     }));
   }
 
+  // The dust reads the lamps off the DOM each frame, so the per-shot relight, the
+  // drift and the pointer lean all reach it without being told
+  const dust = createDust(layer.querySelector('.about-dust'), {
+    reduceMotion: prefersReducedMotion(),
+    getLights: () => LIGHT_NAMES.map((name) => {
+      const rect = lights[name].firstElementChild.getBoundingClientRect();
+      return {
+        x: rect.left + rect.width / 2,
+        y: rect.top + rect.height / 2,
+        r: rect.width / 2,
+        strength: gsap.getProperty(lights[name], 'opacity') * LIGHT_DUST_GAIN[name],
+        warm: name === 'ember'
+      };
+    })
+  });
+
   let active = false;
 
   return {
     lights,
+    dust,
 
     // Rides in under the wipe copy with the same clip, then drops behind the in-flow
     // section once the wipe lands (the copy and the in-flow slate are pixel-identical
@@ -1415,6 +1444,7 @@ function createBackdrop(parent) {
         active = on;
         layer.classList.toggle('is-active', on);
         drift.forEach(t => (on && !prefersReducedMotion() ? t.play() : t.pause()));
+        dust.setActive(on);
       }
       const wiping = on && p < 1;
       layer.classList.toggle('is-wiping', wiping);

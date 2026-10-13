@@ -1,0 +1,62 @@
+<!DOCTYPE html>
+<html lang="en">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <title>About Dust Workbench — Najah Luthfi</title>
+
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600&family=Libre+Baskerville:ital,wght@0,400;0,700;1,400&family=Space+Mono:ital,wght@0,400;0,700;1,400;1,700&display=swap" rel="stylesheet">
+
+    <link rel="stylesheet" href="/shared/styles/global.css" />
+    <link rel="stylesheet" href="/sections/about/about.css" />
+    <link rel="stylesheet" href="./workbench.css" />
+  </head>
+  <body>
+    <!-- The backdrop (lights + grain) is built by workbench.js with the live about.css
+         classes; the dust canvas goes inside it, above the lights, under the grain. -->
+
+    <!-- Optional: the live slate over the dust, to judge legibility -->
+    <section id="about" class="about-section has-backdrop"></section>
+
+    <svg class="about-fx-defs" aria-hidden="true">
+      <filter id="about-logo-key" color-interpolation-filters="sRGB">
+        <feColorMatrix type="matrix" values="1 0 0 0 0  0 1 0 0 0  0 0 1 0 0  2.4 1.6 0.6 0 0" />
+      </filter>
+    </svg>
+
+    <p class="dust-shot" aria-live="polite"></p>
+
+    <aside class="dust-controls" aria-label="Dust controls">
+      <p class="dust-controls-title">[ DUST // WORKBENCH ]</p>
+
+      <p class="dust-controls-group">Scene</p>
+      <label>Shot <select id="shot"></select><output></output></label>
+      <label>Slate on top <input type="checkbox" id="show-slate" checked><output></output></label>
+      <label>Lamps visible <input type="checkbox" id="show-lamps" checked><output></output></label>
+
+      <p class="dust-controls-group">Motes</p>
+      <label>Count <input type="range" id="count" min="0" max="900" step="10" value="260"><output></output></label>
+      <label>Size <input type="range" id="size" min="0.4" max="3" step="0.05" value="1"><output></output></label>
+      <label>Brightness <input type="range" id="brightness" min="0" max="4" step="0.05" value="1"><output></output></label>
+      <label>In the dark <input type="range" id="ambient" min="0" max="0.4" step="0.01" value="0.05"><output></output></label>
+      <label>Glint <input type="range" id="glint" min="0" max="2" step="0.05" value="0.6"><output></output></label>
+      <label>Bokeh <input type="range" id="bokeh" min="0" max="3" step="0.1" value="1"><output></output></label>
+
+      <p class="dust-controls-group">Air</p>
+      <label>Drift <input type="range" id="drift" min="0" max="4" step="0.05" value="1"><output></output></label>
+      <label>Updraft <input type="range" id="updraft" min="-1" max="2" step="0.05" value="0.35"><output></output></label>
+      <label>Turbulence <input type="range" id="turbulence" min="0" max="4" step="0.05" value="1"><output></output></label>
+      <label>Wake <input type="range" id="wake" min="0" max="3" step="0.05" value="1"><output></output></label>
+      <label>Wake radius <input type="range" id="wakeRadius" min="40" max="600" step="10" value="220"><output></output></label>
+      <label>Parallax <input type="range" id="parallax" min="0" max="3" step="0.05" value="1"><output></output></label>
+
+      <button type="button" id="copy-values">Copy values</button>
+      <button type="button" id="reset-values">Reset</button>
+      <p class="dust-controls-hint">Wheel / ↑↓ steps shots · H hides this panel</p>
+    </aside>
+
+    <script type="module" src="./workbench.js"></script>
+  </body>
+</html>

@@ -141,6 +141,15 @@
       transparent);
 }
 
+/* Dust (about-dust.js): above the lights, under the grain, so the grain sits over
+   the motes too */
+.about-dust {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+}
+
 /* Static and fine: a 256px tile drawn at half size. It only has to break up
    banding in the gradients and give them a surface; it sits under the text. */
 .backdrop-grain {
