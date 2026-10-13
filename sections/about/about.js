@@ -518,6 +518,9 @@ export function initAbout(lenis) {
   // what the wipe uncovers first; every group has its own curve and they overlap.
   let slateReveal = null;
   let wipeProgress = 0;
+  // The entrance plays once per visit (Najah): scrubbed by the first wipe in, then held
+  // at rest, so later passes between contact and About wipe over a settled slate
+  let slateLanded = false;
   let cutLogo = null;
 
   if (aboutSlate) {
@@ -537,7 +540,6 @@ export function initAbout(lenis) {
     const specBits = [...slateClone.querySelectorAll('.spec-label, .spec-val')].map(wrapInMask);
     const logo = slateClone.querySelector('.about-logo');
     cutLogo = logo;
-    const portrait = slateClone.querySelector('.about-portrait');
     const caption = wrapInMask(slateClone.querySelector('.slate-caption > span'));
     const headline = slateClone.querySelector('.slate-headline');
     const feelsLine = slateClone.querySelector('.slate-feels-line');
@@ -553,13 +555,7 @@ export function initAbout(lenis) {
         const tl = gsap.timeline({ paused: true });
         // The whole frame drifts up into place under the wipe
         tl.fromTo(slateClone, { y: '12vh' }, { y: 0, duration: 1, ease: 'power2.out' }, 0);
-        // The portrait is exposed first and slowest, top down against the wipe, like a
-        // print coming up in the tray; clip only, since its transform holds the tuning
-        if (portrait) {
-          tl.fromTo(portrait,
-            { clipPath: 'inset(0% 0% 100% 0%)' },
-            { clipPath: 'inset(0% 0% 0% 0%)', duration: 0.6, ease: 'power1.inOut' }, 0.04);
-        }
+        // The portrait has no reveal of its own (Najah): it rides in with the frame
         tl.fromTo(logo,
           { clipPath: 'inset(100% 0% 0% 0%)', yPercent: 16 },
           { clipPath: 'inset(0% 0% 0% 0%)', yPercent: 0, duration: 0.42, ease: 'power3.out' }, 0.1);
@@ -576,7 +572,7 @@ export function initAbout(lenis) {
         tl.fromTo(caption, { yPercent: 110 }, { yPercent: 0, duration: 0.24, ease: 'power2.out' }, 0.4);
         tl.fromTo(specBits, { yPercent: 110 }, { yPercent: 0, duration: 0.3, ease: 'expo.out', stagger: 0.035 }, 0.48);
         tl.fromTo(headerBits, { yPercent: 110 }, { yPercent: 0, duration: 0.26, ease: 'back.out(1.4)', stagger: 0.08 }, 0.66);
-        tl.progress(wipeProgress);
+        tl.progress(slateLanded ? 1 : wipeProgress);
         slateReveal = tl;
         return tl;
       }
@@ -589,7 +585,8 @@ export function initAbout(lenis) {
 
   function setWipe(p) {
     wipeProgress = p;
-    if (slateReveal) slateReveal.progress(p);
+    if (p >= 1) slateLanded = true;
+    if (slateReveal) slateReveal.progress(slateLanded ? 1 : p);
 
     // visibility (not display) so the copy keeps its layout and SplitText can measure it
     const visible = p > 0 && p < 1;
@@ -1311,7 +1308,7 @@ const prefersReducedMotion = () => window.matchMedia('(prefers-reduced-motion: r
 function initFlash(photo) {
   const flash = photo?.querySelector('.slate-flash');
   if (!flash || prefersReducedMotion()) return;
-  photo.setAttribute('data-cursor', 'SHOOT');
+  photo.setAttribute('data-cursor', 'CLICK');
   let firing = null;
   photo.addEventListener('click', () => {
     if (firing?.isActive()) return;
