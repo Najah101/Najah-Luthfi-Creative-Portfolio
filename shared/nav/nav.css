@@ -2,6 +2,8 @@
   --nav-bg-alpha: 0.85;
   /* 0 = shown, 1 = scrolled away; tweened by the hero fly-through */
   --nav-scroll-hide: 0;
+  /* 0..1: brings it back at the end, whatever the hero left (nav.js) */
+  --nav-end-show: 0;
   position: fixed;
   top: 0;
   left: 0;
@@ -30,8 +32,24 @@
 .nav-name,
 .nav-links,
 .nav-logo {
-  translate: 0 calc(var(--nav-scroll-hide) * -100px);
-  opacity: calc(1 - var(--nav-scroll-hide));
+  --nav-hide: max(0, var(--nav-scroll-hide) - var(--nav-end-show));
+  translate: 0 calc(var(--nav-hide) * -100px);
+  opacity: calc(1 - var(--nav-hide));
+}
+
+/* The end is Alabaster: dark ink, no dark scrim, and no logo (the name is
+   already on the page) */
+#main-nav.is-at-end {
+  background: none;
+}
+
+#main-nav.is-at-end .nav-name,
+#main-nav.is-at-end .nav-links a {
+  color: var(--color-cod-gray);
+}
+
+#main-nav.is-at-end .nav-logo {
+  visibility: hidden;
 }
 
 /* A View All owns the top of the screen (its header sits there), so the nav

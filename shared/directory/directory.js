@@ -11,6 +11,7 @@ import { resetCursorHover } from '../cursor/cursor.js';
 // lands exactly where the rail would put it (overlays closed first, parent
 // section before its View All).
 //   in:   scrollMarks { owner: 'hero', marks: [works] }  (the show point)
+//         scrollMarks { owner: 'about', marks: [end] }   (the hide point: the end has the top nav)
 //   uses: rail.goToSection(id), rail.openViewAll(id)
 // ============================================================================
 
@@ -96,6 +97,7 @@ export function initDirectory(lenis, rail) {
   // Show / hide with scroll
   // --------------------------------------------------------------------------
   let showY = Infinity;
+  let endY = Infinity;
 
   function setVisible(next) {
     if (next === visible) return;
@@ -119,13 +121,17 @@ export function initDirectory(lenis, rail) {
     }
   }
 
-  const update = () => setVisible(lenis.scroll >= showY);
+  const update = () => setVisible(lenis.scroll >= showY && lenis.scroll < endY);
   lenis.on('scroll', update);
   window.addEventListener('scrollMarks', (e) => {
-    if (e.detail.owner !== 'hero') return;
-    const works = e.detail.marks.find(m => m.id === 'works');
-    if (!works) return;
-    showY = works.y * SHOW_AT;
+    const { owner, marks } = e.detail;
+    if (owner === 'hero') {
+      const works = marks.find(m => m.id === 'works');
+      if (works) showY = works.y * SHOW_AT;
+    } else if (owner === 'about') {
+      const end = marks.find(m => m.id === 'end');
+      if (end) endY = end.y;
+    }
     update();
   });
 

@@ -44,7 +44,7 @@ console.log("App initialized with GSAP and Lenis.")
 initCursor();
 const rail = initScrollRail(lenis); // before the sections: About emits its scroll marks during init
 initDirectory(lenis, rail); // navigates through the rail
-initNav()
+initNav(lenis)
 initDetailOverlay();
 initHero('hero', lenis);
 initVideos(lenis);
