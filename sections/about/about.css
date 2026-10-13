@@ -685,7 +685,7 @@
 
 .scene-serif-text {
   font-family: var(--font-display);
-  font-size: clamp(2rem, 2.7vw, 3.2rem);
+  font-size: clamp(1.8rem, 2.43vw, 2.88rem);
   line-height: 1.25;
   letter-spacing: var(--tracking-display);
   color: var(--color-alabaster-grey);
