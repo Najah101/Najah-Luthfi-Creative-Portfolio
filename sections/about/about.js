@@ -3,6 +3,8 @@ import { ScrollTrigger } from 'gsap/ScrollTrigger';
 import { SplitText } from 'gsap/SplitText';
 import { CustomEase } from 'gsap/CustomEase';
 import { experience, skills, skillAreas } from '../../shared/content/about.js';
+import { contactLinks } from '../../shared/content/contact-links.js';
+import { renderLinkTiles } from '../../shared/components/link-tile.js';
 import { createSkillsGraph } from './skills-graph.js';
 import { createDust } from './about-dust.js';
 import { grainTileURL } from '../../shared/effects/grain-tile.js';
@@ -632,7 +634,7 @@ export function initAbout(lenis) {
   setWipe(wipeTrigger.progress);
 
   // --------------------------------------------------------------------------
-  // 4. Shots, Stops, Travelling Viewfinder Frame & Timecode
+  // 4. Shots, Stops & Travelling Viewfinder Frame
   // --------------------------------------------------------------------------
   // A shot is one place the stepper lands and what the frame hugs there. Panel shots
   // land with the panel's top at the top of the viewport; the three story paragraphs
@@ -647,28 +649,27 @@ export function initAbout(lenis) {
   const q = (sel) => section.querySelector(sel);
   const textOf = (sel) => () => textBounds(q(sel));
   const shots = [
-    { el: aboutSlate, mark: 'about-slate', frame: textOf('.slate-intro-col'), label: 'TAKE 01 // SLATE',
+    { el: aboutSlate, mark: 'about-slate', frame: textOf('.slate-intro-col'),
       // key high behind the logo, ember banked low right, all a touch dim
       light: { key: [0.2, 0.18, 1, 0.8], ember: [0.88, 0.95, 0.8, 0.5], fill: [0.62, 0.08, 0.8, 0.3] } },
-    { el: q('.scene-1'), mark: 'about-scene-1', centre: true, frame: textOf('.scene-1'), label: 'SC 01 // FIRST CUTS', ease: 'power2.inOut',  // reframe
+    { el: q('.scene-1'), mark: 'about-scene-1', centre: true, frame: textOf('.scene-1'), ease: 'power2.inOut',  // reframe
       // neutral: both lights meet behind the text, before the story picks a side
       light: { key: [0.44, 0.36, 1, 0.8], ember: [0.58, 0.62, 1, 0.8], fill: [0.5, 0.08, 0.7, 0.3] } },
-    { el: q('.scene-2'), mark: 'about-scene-2', centre: true, frame: textOf('.scene-2'), label: 'SC 02 // INDIA', ease: 'power3.out',  // cut on action
+    { el: q('.scene-2'), mark: 'about-scene-2', centre: true, frame: textOf('.scene-2'), ease: 'power3.out',  // cut on action
       // warm: the ember swells up into the frame
       light: { key: [0.08, 0.1, 0.9, 0.45], ember: [0.7, 0.62, 1.25, 1], fill: [0.35, 0.92, 0.8, 0.25] } },
-    { el: q('.scene-3'), mark: 'about-scene-3', centre: true, frame: textOf('.scene-3'), label: 'SC 03 // UK', ease: 'expo.out',
+    { el: q('.scene-3'), mark: 'about-scene-3', centre: true, frame: textOf('.scene-3'), ease: 'expo.out',
       // cool: the ember sinks out, the grey key takes over
       light: { key: [0.76, 0.3, 1.15, 1], ember: [1.05, 1.05, 0.7, 0.3], fill: [0.2, 0.7, 0.9, 0.4] } },
-    { el: q('#about-edl'), mark: 'about-experience', frame: () => boxBounds([q('.edl-table-wrap')]), label: `EXPERIENCE // ${String(experience.length).padStart(2, '0')} ENTRIES`, ease: 'power2.inOut',  // logging
+    { el: q('#about-edl'), mark: 'about-experience', frame: () => boxBounds([q('.edl-table-wrap')]), ease: 'power2.inOut',  // logging
       // pulled back and low so the mono columns read cleanly
       light: { key: [0.5, 1.08, 1.2, 0.45], ember: [0.08, 1.1, 0.9, 0.35], fill: [0.92, -0.05, 0.8, 0.2] } },
-    { el: q('#about-skills'), mark: 'about-skills', frame: () => boxBounds([q('.skills-graph-stage')]), label: 'BIN // SKILL GRAPH', ease: 'back.out(1.2)',  // into the bin
+    { el: q('#about-skills'), mark: 'about-skills', frame: () => boxBounds([q('.skills-graph-stage')]), ease: 'back.out(1.2)',  // into the bin
       // one soft pool under the graph
       light: { key: [0.5, 0.52, 0.7, 0.7], ember: [0.5, 0.6, 0.55, 0.6], fill: [0.5, 0.45, 0.5, 0.2] } },
-    { el: q('#about-tagline'), mark: 'about-tagline', frame: textOf('.tagline-editorial'), label: 'MASTER // 2.39:1', ease: 'power3.in',  // letterbox
-      // fading out with the picture; a heavy ease-in like the letterbox itself
-      lightEase: 'power3.in',
-      light: { key: [0.5, 0.5, 0.6, 0.1], ember: [0.5, 0.55, 0.5, 0.18], fill: [0.5, 0.5, 0.4, 0] } }
+    { el: q('#about-tagline'), mark: 'about-tagline', frame: () => boxBounds([q('.closing-links')]), ease: 'expo.inOut',  // opens out to the full width
+      // lamps low behind the name, so the dust drifts across it; the rest goes dark
+      light: { key: [0.3, 1.0, 1.1, 0.45], ember: [0.85, 1.05, 0.9, 0.4], fill: [0.5, 0.2, 0.5, 0] } }
   ];
 
   // stops[0] = where the contact runway's pin ends (#about's top at the viewport
@@ -690,10 +691,6 @@ export function initAbout(lenis) {
         <span class="viewfinder-rec-dot"></span>
         <span class="viewfinder-rec-text">REC</span>
       </div>
-      <div class="viewfinder-timecode">
-        <span class="tc-val">00:00:00:00</span>
-      </div>
-      <div class="viewfinder-fps">24 FPS</div>
     </div>
 
     <div class="viewfinder-corner top-left">
@@ -716,34 +713,9 @@ export function initAbout(lenis) {
       <span class="corner-tick tick-v"></span>
       <span class="corner-square"></span>
     </div>
-
-    <div class="viewfinder-footer">
-      <span class="viewfinder-aspect">2.39 : 1 CINE</span>
-      <span class="viewfinder-target-name">TAKE 01 // LOGO</span>
-    </div>
   `;
 
   app.appendChild(vf);
-
-  const tcVal = vf.querySelector('.tc-val');
-  const targetLabelEl = vf.querySelector('.viewfinder-target-name');
-
-  // Timecode calculation (00:03:24:18 at 24 FPS)
-  const TOTAL_FRAMES = 4914;
-  function updateTimecode(progress) {
-    const clamped = Math.min(1, Math.max(0, progress));
-    const currentFrame = Math.floor(clamped * TOTAL_FRAMES);
-
-    const ff = currentFrame % 24;
-    const totalSec = Math.floor(currentFrame / 24);
-    const ss = totalSec % 60;
-    const mm = Math.floor(totalSec / 60);
-    const hh = Math.floor(mm / 60);
-
-    const tcStr = `${String(hh).padStart(2, '0')}:${String(mm).padStart(2, '0')}:${String(ss).padStart(2, '0')}:${String(ff).padStart(2, '0')}`;
-
-    if (tcVal) tcVal.textContent = tcStr;
-  }
 
   const scrollY = () => (lenis ? lenis.scroll : window.scrollY);
 
@@ -758,7 +730,7 @@ export function initAbout(lenis) {
     mouseY = e.clientY;
   });
 
-  const frameState = { x: 0, y: 0, w: 320, h: 240, label: 'TAKE 01 // SLATE' };
+  const frameState = { x: 0, y: 0, w: 320, h: 240 };
   let frameTl = null;
   let lightTl = null;
   let frameProgress = 0;
@@ -780,9 +752,6 @@ export function initAbout(lenis) {
       width: frameState.w,
       height: frameState.h
     });
-    if (targetLabelEl && targetLabelEl.textContent !== frameState.label) {
-      targetLabelEl.textContent = frameState.label;
-    }
   }
 
   const docTop = (el) => el.getBoundingClientRect().top + window.scrollY;
@@ -833,8 +802,7 @@ export function initAbout(lenis) {
   }
 
   // Frame rect around a content rect as it will sit in the viewport at stopY.
-  // Numbers only: GSAP interpolates digits inside strings, so the label is set
-  // separately from the nearest stop instead of being tweened.
+  // Numbers only: GSAP interpolates digits inside strings, so never tween text here.
   function frameAround(rect, stopY) {
     return {
       x: rect.left - FRAME_PAD,
@@ -932,9 +900,6 @@ export function initAbout(lenis) {
     frameProgress += (targetProgress - frameProgress) * (1 - Math.pow(1 - 0.14, dt));
     frameTl.progress(frameProgress);
     lightTl.progress(frameProgress);
-    // The tape rolls from the slate, not from the wipe: 00:00:00:00 while the slate holds
-    const slateProgress = (stops[1] - stops[0]) / (stops[stops.length - 1] - stops[0]);
-    updateTimecode((frameProgress - slateProgress) / (1 - slateProgress));
 
     // The key leans toward the pointer and the ember away from it, like two lamps
     // at different depths. Slower than the frame's drift: lights are heavier than
@@ -948,12 +913,6 @@ export function initAbout(lenis) {
       setEmberLeanX(leanX * -3);
       setEmberLeanY(leanY * -2.5);
     }
-
-    let shotIndex = 0;
-    for (let i = 1; i < shots.length; i++) {
-      if (Math.abs(stops[i + 1] - y) < Math.abs(stops[shotIndex + 1] - y)) shotIndex = i;
-    }
-    frameState.label = shots[shotIndex].label;
 
     if (!vf.classList.contains('is-active')) return;
 
@@ -1062,38 +1021,65 @@ export function initAbout(lenis) {
   }
 
   // --------------------------------------------------------------------------
-  // 8. 4 → 5 Cinema Widescreen Tagline & Fade Out (Closing wipe removed)
+  // 8. Sign-off: contact links, the name edge to edge, legal line
   // --------------------------------------------------------------------------
-  const cinemaLetterbox = section.querySelector('.cinema-letterbox');
-  const barTop = section.querySelector('.letterbox-bar.bar-top');
-  const barBottom = section.querySelector('.letterbox-bar.bar-bottom');
-  const fadeoutFooter = section.querySelector('.about-fadeout-footer');
+  const closingBody = q('.closing-body');
+  const closingLinks = q('.closing-links');
+  const closingName = q('.closing-name-text');
+  if (closingLinks) {
+    renderLinkTiles(closingLinks, contactLinks, { srStatus: q('.closing-sr-status') });
+  }
 
-  if (cinemaLetterbox && barTop && barBottom) {
-    const letterboxTl = gsap.timeline({
-      scrollTrigger: {
-        trigger: cinemaLetterbox,
-        start: 'top 65%',
-        end: 'bottom bottom',
-        scrub: 1.0,
-        invalidateOnRefresh: true,
+  if (closingBody && closingName) {
+    // Size the name so it spans the part's content width exactly. Width scales
+    // linearly with font-size, so one measure gives the fit.
+    const fitClosingName = () => {
+      const target = closingName.parentElement.clientWidth;
+      const width = closingName.getBoundingClientRect().width;
+      if (!target || !width) return;
+      const size = parseFloat(getComputedStyle(closingName).fontSize);
+      closingName.parentElement.style.setProperty('--closing-name-size', `${(size * target / width).toFixed(2)}px`);
+    };
+    fitClosingName();
+    document.fonts?.ready.then(fitClosingName);
+    window.addEventListener('resize', fitClosingName);
+
+    let shown = false;
+    let chars = [];
+    SplitText.create(closingName, {
+      type: 'chars,lines',
+      mask: 'lines',
+      linesClass: 'closing-name-line',
+      autoSplit: true,
+      onSplit: (split) => {
+        chars = split.chars;
+        gsap.set(chars, { yPercent: shown ? 0 : 110 });
       }
     });
 
-    // 1. Matte bars frame tagline in 2.39:1 widescreen band (stays open; closing wipe removed)
-    letterboxTl.to([barTop, barBottom], {
-      height: '10vh',
-      ease: 'power2.out',
-      duration: 1.5
+    // Plays once, as the step onto this stop lands. The rules, dividers and labels
+    // are CSS transitions keyed off .is-shown; the letters come up through their
+    // mask from the middle out, slow and heavy, under the links as they draw.
+    ScrollTrigger.create({
+      trigger: q('#about-tagline'),
+      start: 'top 60%',
+      once: true,
+      onEnter: () => {
+        shown = true;
+        closingBody.classList.add('is-shown');
+        if (reduceMotion) {
+          gsap.set(chars, { yPercent: 0 });
+          return;
+        }
+        gsap.to(chars, {
+          yPercent: 0,
+          duration: 1.5,
+          ease: 'expo.out',
+          stagger: { each: 0.045, from: 'center' },
+          delay: 0.2
+        });
+      }
     });
-
-    if (fadeoutFooter) {
-      letterboxTl.fromTo(fadeoutFooter,
-        { opacity: 0.4 },
-        { opacity: 1, duration: 1.0, ease: 'power2.out' },
-        '-=0.8'
-      );
-    }
   }
 
   // --------------------------------------------------------------------------

@@ -30,7 +30,7 @@ Propose first, build after approval, in the same style.
 
 ## Phase 6: About section "Final Cut" [G, O for content data]
 
-- [x] Built: slate, origin scenes, EDL experience with split-wipe expand (Revision 4), skills graph (Revision 7), letterbox tagline, travelling viewfinder frame, angled wipe in, stepped scroll (Revisions 1–3), lit backdrop. The full spec and revision notes that code comments cite are in `PLAN.md` at commit `9418376`
+- [x] Built: slate, origin scenes, EDL experience with split-wipe expand (Revision 4), skills graph (Revision 7), sign-off (tagline, contact links row, full-width name, legal), travelling viewfinder frame, angled wipe in, stepped scroll (Revisions 1–3), lit backdrop. The full spec and revision notes that code comments cite are in `PLAN.md` at commit `9418376`
 - [ ] Najah checks in the dev run: the wipe, the step feel (trackpad and mouse wheel), padding and per-stop framing, the EDL expand
 - [ ] Najah tunes the lighting: light alphas, grain (0.035), setup positions per shot; the EDL panel's flat Cod Gray against the lit backdrop
 - [ ] Content from Najah (placeholders until then): intro line, origin story in 2–3 scenes, 4 roles (org, role, years, Instagram link where there is one)
