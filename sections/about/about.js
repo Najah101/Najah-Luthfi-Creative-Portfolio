@@ -5,6 +5,7 @@ import { CustomEase } from 'gsap/CustomEase';
 import { experience, skills, skillAreas } from '../../shared/content/about.js';
 import { createSkillsGraph } from './skills-graph.js';
 import { grainTileURL } from '../../shared/effects/grain-tile.js';
+import { mediaUrl } from '../../shared/media/video-playback.js';
 
 gsap.registerPlugin(ScrollTrigger, SplitText, CustomEase);
 
@@ -15,6 +16,14 @@ export function initAbout(lenis) {
   const aboutSlate = section.querySelector('#about-slate');
   const edlList = section.querySelector('.edl-list');
   const skillsStage = section.querySelector('.skills-graph-stage');
+
+  // The liquid logo's src is set before section 3 clones the slate for the wipe, so
+  // the copy carries it too (as an attribute: LEARNED, cloneNode copies attributes)
+  const logoLoop = aboutSlate?.querySelector('.about-logo');
+  if (logoLoop) {
+    logoLoop.setAttribute('src', mediaUrl(logoLoop.dataset.mediaKey));
+    new IntersectionObserver(([entry]) => setLoopPlaying(logoLoop, entry.isIntersecting)).observe(logoLoop);
+  }
 
   // --------------------------------------------------------------------------
   // 1. Populate EDL (Experience) & Split-Wipe Expand Panel (Revision 4)
@@ -509,6 +518,7 @@ export function initAbout(lenis) {
   // what the wipe uncovers first; every group has its own curve and they overlap.
   let slateReveal = null;
   let wipeProgress = 0;
+  let cutLogo = null;
 
   if (aboutSlate) {
     const slateClone = aboutSlate.cloneNode(true);
@@ -526,6 +536,7 @@ export function initAbout(lenis) {
     const headerBits = [...slateClone.querySelectorAll('.about-part-header > span')].map(wrapInMask);
     const specBits = [...slateClone.querySelectorAll('.spec-label, .spec-val')].map(wrapInMask);
     const logo = slateClone.querySelector('.about-logo');
+    cutLogo = logo;
     const lead = [...slateClone.querySelectorAll('.slate-lead-text')];
 
     // autoSplit re-splits the lines after fonts load and on resize; returning the
@@ -561,6 +572,10 @@ export function initAbout(lenis) {
     if (cutSlate.style.visibility !== visibility) {
       cutSlate.style.visibility = visibility;
       wipeEdge.style.visibility = visibility;
+      // Whichever logo takes over picks up the other's frame, so the handover stays seamless
+      const [from, to] = visible ? [logoLoop, cutLogo] : [cutLogo, logoLoop];
+      if (from && to && from.readyState > 0 && to.readyState > 0) to.currentTime = from.currentTime;
+      setLoopPlaying(cutLogo, visible);
     }
     // The light and flicker belong to About's footage: they ride in under the same
     // front and then stay for the whole section, never lying over the light runway.
@@ -1067,6 +1082,14 @@ export function initAbout(lenis) {
     <filter id="about-motion-blur" x="0" y="-10%" width="100%" height="120%" color-interpolation-filters="sRGB">
       <feGaussianBlur in="SourceGraphic" stdDeviation="0 0" />
     </filter>
+    <filter id="about-logo-key" color-interpolation-filters="sRGB">
+      <!-- Luma key for the liquid logo, which is on black: alpha comes from brightness,
+           weighted to red because the logo is red-gold, so the black goes fully clear,
+           the red body stays solid and only the glow's falloff turns translucent.
+           A blend mode can't do this here: #about is its own transparent stacking
+           context, so lighten would blend with nothing and show the black. -->
+      <feColorMatrix type="matrix" values="1 0 0 0 0  0 1 0 0 0  0 0 1 0 0  2.4 1.6 0.6 0 0" />
+    </filter>
   `;
   section.appendChild(fxDefs);
   const blurFe = fxDefs.querySelector('feGaussianBlur');
@@ -1253,6 +1276,13 @@ export function initAbout(lenis) {
 // The grain tile is full strength; .backdrop-grain's own opacity sets how much shows.
 
 const prefersReducedMotion = () => window.matchMedia('(prefers-reduced-motion: reduce)').matches;
+
+// A muted loop plays only while it can be seen; under reduced motion it stays on its poster
+function setLoopPlaying(video, playing) {
+  if (!video || prefersReducedMotion()) return;
+  if (playing) video.play().catch(() => {});
+  else video.pause();
+}
 
 // Fixed layer created by JS (appended outside the section, like the wipe copy).
 // If one already exists from a previous init, replace it.

@@ -401,12 +401,21 @@
   align-items: center;
 }
 
+/* The liquid logo loop (16:9, mark in the middle, streaks running to the frame's
+   corners). It bleeds through the gutter so the lower streak leaves by the screen
+   edge, and the masks melt the other tails before they reach the video's own edge.
+   The black is keyed out by #about-logo-key (about.js §9, beside the motion blur). */
 .about-logo {
-  width: 100%;
-  max-width: 440px;
-  height: auto;
   display: block;
-  filter: brightness(0.95);
+  width: calc(100% + var(--about-gutter));
+  margin-left: calc(-1 * var(--about-gutter));
+  aspect-ratio: 16 / 9;
+  object-fit: cover;
+  filter: url(#about-logo-key);
+  mask-image:
+    linear-gradient(to right, #000 72%, transparent),
+    linear-gradient(to bottom, transparent, #000 18%, #000 82%, transparent);
+  mask-composite: intersect;
 }
 
 .slate-lead-text {
