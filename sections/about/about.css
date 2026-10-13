@@ -14,7 +14,7 @@
   position: relative;
   width: 100vw;
   max-width: 100vw;
-  background-color: var(--color-cod-gray);
+  background-color: var(--color-black);
   color: var(--color-alabaster-grey);
   overflow: hidden;
   z-index: 5;
@@ -33,7 +33,7 @@
 
 .about-cut-slate {
   z-index: 50;
-  background-color: var(--color-cod-gray);
+  background-color: var(--color-black);
   color: var(--color-alabaster-grey);
   overflow: hidden;
 }
@@ -60,7 +60,7 @@
    Film Light: soft practicals behind the story, and the exposure flicker
    -------------------------------------------------------------------------- */
 /* about.js adds .has-backdrop once the lit backdrop exists; until then (or without
-   JS) the flat Cod Gray stays. The letterbox is a full part, so it opens up too or
+   JS) the flat black stays. The letterbox is a full part, so it opens up too or
    the lights would end on a hard edge as it scrolls in. */
 .about-section.has-backdrop,
 .about-cut-slate.has-backdrop,
@@ -78,7 +78,7 @@
   overflow: hidden;
   pointer-events: none;
   visibility: hidden;
-  background-color: var(--color-cod-gray);
+  background-color: var(--color-black);
 }
 
 .about-backdrop.is-wiping {
@@ -388,34 +388,43 @@
 /* --------------------------------------------------------------------------
    Part 1: Slate (Logo + Intro)
    -------------------------------------------------------------------------- */
+/* Fills the part under the header, so its top edge is the header's rule */
 .slate-grid {
+  position: relative;
+  flex: 1;
+  min-height: 0;
   display: grid;
   grid-template-columns: 1.15fr 1fr;
   gap: clamp(2rem, 6vw, 6rem);
   align-items: center;
-  margin: auto 0;
 }
 
+/* Holds the column's place; the logo inside is positioned against the part's edges */
 .slate-logo-col {
-  display: flex;
-  align-items: center;
+  align-self: stretch;
+  position: relative;
 }
 
 /* The liquid logo loop (16:9, mark in the middle, streaks running to the frame's
-   corners). It bleeds through the gutter so the lower streak leaves by the screen
-   edge, and the masks melt the other tails before they reach the video's own edge.
+   corners), framed hard against the screen: left edge on the screen edge, top on
+   the header rule, bottom on the part's bottom (through its bottom padding). Its
+   width follows from 16:9, so it runs on under the text column, which sits above.
    The black is keyed out by #about-logo-key (about.js §9, beside the motion blur). */
 .about-logo {
-  display: block;
-  width: calc(100% + var(--about-gutter));
-  margin-left: calc(-1 * var(--about-gutter));
+  position: absolute;
+  top: 0;
+  left: calc(-1 * var(--about-gutter));
+  height: calc(100% + var(--space-lg));
+  width: auto;
   aspect-ratio: 16 / 9;
+  display: block;
   object-fit: cover;
   filter: url(#about-logo-key);
-  mask-image:
-    linear-gradient(to right, #000 72%, transparent),
-    linear-gradient(to bottom, transparent, #000 18%, #000 82%, transparent);
-  mask-composite: intersect;
+}
+
+.slate-intro-col {
+  position: relative;
+  z-index: 1;
 }
 
 .slate-lead-text {
@@ -799,7 +808,7 @@
 .edl-expand {
   position: absolute;
   inset: 0;
-  background-color: var(--color-cod-gray);
+  background-color: var(--color-black);
   z-index: 8;
   visibility: hidden;
   overflow: hidden;
@@ -1061,7 +1070,7 @@
   display: grid;
   place-items: center;
   border-radius: var(--radius-round);
-  background: var(--color-cod-gray);
+  background: var(--color-black);
   border: 1px solid color-mix(in srgb, var(--color-dust-grey) 45%, transparent);
   transition: border-color 0.25s;
 }
@@ -1132,7 +1141,7 @@
 
 /* Hubs */
 .skills-node--hub .skills-node-disc {
-  background: color-mix(in srgb, var(--color-dust-grey) 6%, var(--color-cod-gray));
+  background: color-mix(in srgb, var(--color-dust-grey) 6%, var(--color-black));
   border-color: color-mix(in srgb, var(--color-dust-grey) 70%, transparent);
 }
 .skills-node--hub .skills-node-icon { color: var(--text-primary); }
@@ -1267,13 +1276,13 @@
   align-items: center;
   justify-content: center;
   overflow: hidden;
-  background-color: var(--color-cod-gray);
+  background-color: var(--color-black);
 }
 
 .letterbox-bar {
   width: 100vw;
   height: 0;
-  background-color: #050505;
+  background-color: var(--color-black);
   flex-shrink: 0;
   position: absolute;
   left: 0;

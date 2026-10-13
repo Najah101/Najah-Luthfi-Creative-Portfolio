@@ -10,6 +10,8 @@
 :root {
   /* ── Palette (the only colours allowed) ── */
   --color-cod-gray: #141414;
+  /* Pitch black: About's surface (Najah, 2026-10-13) */
+  --color-black: #000000;
   --color-dust-grey: #CED0CE;
   --color-alabaster-grey: #E6E8E6;
   --color-brown-red: #A32D29;

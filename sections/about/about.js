@@ -505,7 +505,7 @@ export function initAbout(lenis) {
   app.appendChild(cutSlate);
 
   // Created before the first setWipe() call, which drives their clips (see section 11).
-  // .has-backdrop drops the flat Cod Gray so the lit backdrop shows through; without
+  // .has-backdrop drops the flat black so the lit backdrop shows through; without
   // JS the flat surface stays as the fallback.
   const filmstock = createFilmstock(app);
   const backdrop = createBackdrop(app);
@@ -1268,7 +1268,7 @@ export function initAbout(lenis) {
 // --------------------------------------------------------------------------
 // 11. Film Light: out-of-focus practicals behind the story, plus the flicker
 // --------------------------------------------------------------------------
-// The backdrop is three huge soft lights (key, ember, fill) on Cod Gray with a fine
+// The backdrop is three huge soft lights (key, ember, fill) on pitch black with a fine
 // static grain, sitting *behind* the text. Each shot has its own lighting setup
 // (see `light` on the shots in section 4), scrubbed by the same smoothed progress as
 // the frame. The flicker is a separate veil *over* the picture, like uneven exposure.
