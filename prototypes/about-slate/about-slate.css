@@ -1,0 +1,74 @@
+/* Workbench chrome only; the slate's look comes from the live about.css. */
+
+.about-fx-defs {
+  position: absolute;
+  width: 0;
+  height: 0;
+}
+
+.slate-logo-outline .about-logo {
+  outline: 1px dashed var(--color-bright-gold);
+  outline-offset: -1px;
+}
+
+.slate-controls {
+  position: fixed;
+  top: var(--space-sm);
+  right: var(--space-sm);
+  z-index: 100;
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-xs);
+  padding: var(--space-sm);
+  background: var(--color-cod-gray);
+  color: var(--color-alabaster-grey);
+  font-family: var(--font-mono);
+  font-size: var(--text-label);
+  letter-spacing: var(--tracking-label);
+  text-transform: uppercase;
+}
+
+.slate-controls.is-hidden {
+  display: none;
+}
+
+.slate-controls-title {
+  margin: 0;
+  letter-spacing: var(--tracking-label-wide);
+  color: var(--color-dust-grey);
+}
+
+.slate-controls label {
+  display: grid;
+  grid-template-columns: 1fr auto 3.5em;
+  align-items: center;
+  gap: var(--space-sm);
+}
+
+.slate-controls output {
+  text-align: right;
+  color: var(--color-dust-grey);
+}
+
+.slate-controls-group {
+  margin: var(--space-xs) 0 0;
+  padding-top: var(--space-xs);
+  border-top: 1px solid color-mix(in srgb, var(--color-dust-grey) 25%, transparent);
+  letter-spacing: var(--tracking-label-wide);
+}
+
+.slate-controls button {
+  margin-top: var(--space-xs);
+  padding: var(--space-xs) 12px;
+  border: 1px solid var(--color-dust-grey);
+  background: transparent;
+  color: inherit;
+  font: inherit;
+  text-transform: inherit;
+  cursor: pointer;
+}
+
+.slate-controls-hint {
+  margin: 0;
+  color: var(--color-dust-grey);
+}

@@ -409,12 +409,21 @@
    corners), framed hard against the screen: left edge on the screen edge, top on
    the header rule, bottom on the part's bottom (through its bottom padding). Its
    width follows from 16:9, so it runs on under the text column, which sits above.
-   The black is keyed out by #about-logo-key (about.js §9, beside the motion blur). */
+   The black is keyed out by #about-logo-key (about.js §9, beside the motion blur).
+   Tuned in /prototypes/about-slate/: x/y nudge it from that anchor (vw, vh) and
+   scale multiplies its height, growing from the top-left corner. Layout properties,
+   not transforms: the wipe's entrance animates this element's transform. */
+.about-slate {
+  --logo-x: 0vw;
+  --logo-y: 0vh;
+  --logo-scale: 1;
+}
+
 .about-logo {
   position: absolute;
-  top: 0;
-  left: calc(-1 * var(--about-gutter));
-  height: calc(100% + var(--space-lg));
+  top: var(--logo-y);
+  left: calc(var(--logo-x) - var(--about-gutter));
+  height: calc((100% + var(--space-lg)) * var(--logo-scale));
   width: auto;
   aspect-ratio: 16 / 9;
   display: block;
@@ -422,9 +431,32 @@
   filter: url(#about-logo-key);
 }
 
+/* Eyebrow → headline → body → specs, each step a size and a colour down (Najah's
+   reference, 2026-10-13). The column is capped so the body keeps a reading measure
+   and the spec rule spans exactly the text above it. */
 .slate-intro-col {
   position: relative;
-  z-index: 1;
+  z-index: 1; /* above the logo, which runs on under the column */
+  max-width: 40rem; /* ~60 characters of body a line, as in the reference */
+}
+
+.slate-eyebrow {
+  display: block;
+  font-family: var(--font-mono);
+  font-size: var(--text-label);
+  letter-spacing: var(--tracking-label);
+  color: var(--color-brown-red);
+  margin-bottom: var(--space-sm);
+}
+
+.slate-headline {
+  font-family: var(--slate-headline-font, var(--font-display));
+  font-size: var(--text-heading);
+  font-weight: 400;
+  line-height: 1.18;
+  letter-spacing: var(--tracking-display);
+  color: var(--color-alabaster-grey);
+  margin-bottom: var(--space-md);
 }
 
 .slate-lead-text {
@@ -432,30 +464,28 @@
   font-size: var(--text-body-lg);
   line-height: 1.6;
   color: var(--color-dust-grey);
-  max-width: 46ch;
-  margin-bottom: var(--space-md);
-}
-
-/* Two paragraphs read as one statement, so they sit closer than the text sits to the specs */
-.slate-lead-text:has(+ .slate-lead-text) {
   margin-bottom: var(--space-sm);
 }
 
-/* fit-content keeps the rule above the specs inside the frame, which hugs the text */
+/* The body ends with more air before the rule than between its two paragraphs */
+.slate-lead-text:not(:has(+ .slate-lead-text)) {
+  margin-bottom: var(--space-md);
+}
+
 .slate-specs {
-  width: fit-content;
-  display: flex;
-  gap: var(--space-lg);
+  display: grid;
+  grid-template-columns: 1fr 1.35fr 1fr;
+  gap: var(--space-md);
   font-family: var(--font-mono);
   font-size: var(--text-label);
-  border-top: 1px solid color-mix(in srgb, var(--color-alabaster-grey) 8%, transparent);
-  padding-top: var(--space-sm);
+  border-top: 1px solid color-mix(in srgb, var(--color-alabaster-grey) 12%, transparent);
+  padding-top: var(--space-md);
 }
 
 .spec-item {
   display: flex;
   flex-direction: column;
-  gap: var(--space-xs);
+  gap: var(--space-sm);
 }
 
 .spec-label {

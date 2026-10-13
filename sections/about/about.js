@@ -537,11 +537,13 @@ export function initAbout(lenis) {
     const specBits = [...slateClone.querySelectorAll('.spec-label, .spec-val')].map(wrapInMask);
     const logo = slateClone.querySelector('.about-logo');
     cutLogo = logo;
+    const eyebrow = wrapInMask(slateClone.querySelector('.slate-eyebrow'));
+    const headline = slateClone.querySelector('.slate-headline');
     const lead = [...slateClone.querySelectorAll('.slate-lead-text')];
 
     // autoSplit re-splits the lines after fonts load and on resize; returning the
     // timeline lets SplitText kill the old one, and we restore the wipe's progress.
-    SplitText.create(lead, {
+    SplitText.create([headline, ...lead], {
       type: 'lines',
       mask: 'lines',
       autoSplit: true,
@@ -552,7 +554,12 @@ export function initAbout(lenis) {
         tl.fromTo(logo,
           { clipPath: 'inset(100% 0% 0% 0%)', yPercent: 16 },
           { clipPath: 'inset(0% 0% 0% 0%)', yPercent: 0, duration: 0.42, ease: 'power3.out' }, 0.1);
-        tl.fromTo(split.lines, { yPercent: 110 }, { yPercent: 0, duration: 0.34, ease: 'power4.out', stagger: 0.07 }, 0.24);
+        // The headline is the heaviest type, so its lines take longer to settle
+        const headLines = split.lines.filter(line => headline.contains(line));
+        const bodyLines = split.lines.filter(line => !headline.contains(line));
+        tl.fromTo(headLines, { yPercent: 110 }, { yPercent: 0, duration: 0.44, ease: 'expo.out', stagger: 0.09 }, 0.16);
+        tl.fromTo(bodyLines, { yPercent: 110 }, { yPercent: 0, duration: 0.34, ease: 'power4.out', stagger: 0.05 }, 0.24);
+        tl.fromTo(eyebrow, { yPercent: 110 }, { yPercent: 0, duration: 0.24, ease: 'power2.out' }, 0.4);
         tl.fromTo(specBits, { yPercent: 110 }, { yPercent: 0, duration: 0.3, ease: 'expo.out', stagger: 0.035 }, 0.48);
         tl.fromTo(headerBits, { yPercent: 110 }, { yPercent: 0, duration: 0.26, ease: 'back.out(1.4)', stagger: 0.08 }, 0.66);
         tl.progress(wipeProgress);

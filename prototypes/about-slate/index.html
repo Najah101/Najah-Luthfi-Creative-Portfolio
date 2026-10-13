@@ -1,0 +1,49 @@
+<!DOCTYPE html>
+<html lang="en">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <title>About Slate Workbench — Najah Luthfi</title>
+
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600&family=Libre+Baskerville:ital,wght@0,400;0,700;1,400&family=Space+Mono:ital,wght@0,400;0,700;1,400;1,700&display=swap" rel="stylesheet">
+
+    <link rel="stylesheet" href="/shared/styles/global.css" />
+    <link rel="stylesheet" href="/sections/about/about.css" />
+    <link rel="stylesheet" href="./about-slate.css" />
+  </head>
+  <body>
+    <!-- The slate itself is not copied here: about-slate.js lifts #about-slate out of
+         the live index.html, so the workbench always shows the current markup. -->
+    <section id="about" class="about-section"></section>
+
+    <!-- Same luma key as about.js §9 (the live one is built in JS) -->
+    <svg class="about-fx-defs" aria-hidden="true">
+      <filter id="about-logo-key" color-interpolation-filters="sRGB">
+        <feColorMatrix type="matrix" values="1 0 0 0 0  0 1 0 0 0  0 0 1 0 0  2.4 1.6 0.6 0 0" />
+      </filter>
+    </svg>
+
+    <aside class="slate-controls" aria-label="Slate controls">
+      <p class="slate-controls-title">[ SLATE // WORKBENCH ]</p>
+
+      <p class="slate-controls-group">Logo video</p>
+      <label>X (vw) <input type="range" id="logo-x" min="-60" max="60" step="0.5" value="0"><output></output></label>
+      <label>Y (vh) <input type="range" id="logo-y" min="-60" max="60" step="0.5" value="0"><output></output></label>
+      <label>Scale <input type="range" id="logo-scale" min="0.2" max="2.5" step="0.01" value="1"><output></output></label>
+
+      <p class="slate-controls-group">Headline</p>
+      <label>Serif (on) / Sans <input type="checkbox" id="headline-serif" checked><output></output></label>
+
+      <p class="slate-controls-group">Guides</p>
+      <label>Logo outline <input type="checkbox" id="logo-outline"><output></output></label>
+
+      <button type="button" id="copy-values">Copy values</button>
+      <button type="button" id="reset-values">Reset</button>
+      <p class="slate-controls-hint">Saved in this browser · H hides this panel</p>
+    </aside>
+
+    <script type="module" src="./about-slate.js"></script>
+  </body>
+</html>
