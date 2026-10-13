@@ -1,25 +1,25 @@
 // Experience and skills content: single source for the About section EDL and Skills cluster.
 // Shape is defined in GEMINI.md → API / data contract → Experience, Skill.
-// Experience is Najah's real history (2026-10-13), newest first; null = not supplied.
+// Experience is Najah's real history (2026-10-13), in Najah's chosen order; null = not supplied.
 
 export const experience = [
   {
-    id: 'cu-societies',
-    org: 'AI & Aerospace Societies, CU',
-    role: 'Content Creator',
-    start: 2026,
+    id: 'reslife-futureworks',
+    org: 'TheFutureWorks, Coventry University',
+    role: 'Student Ambassador, ResLife',
+    start: 2025,
     end: null,
-    link: null,
-    description: 'Covering events for two Coventry University student societies, in reels, stories and posters.'
+    link: 'https://www.instagram.com/reslife_covuni/',
+    description: "Running the accommodation's social media on my own, from the idea to the post: covering events, shooting and editing reels and stories, and making videos about living there."
   },
   {
-    id: 'french-oven',
-    org: 'French Oven, Kerala',
-    role: 'Social Media Manager',
-    start: 2026,
+    id: 'coventry-su',
+    org: "Coventry Students' Union",
+    role: 'Communications & Insights',
+    start: 2025,
     end: null,
-    link: null,
-    description: "Shooting, editing and posting all of the café's social content. Started on site in Kerala over the term break and have run it remotely from the UK since."
+    link: 'https://www.instagram.com/covunistudents/',
+    description: 'Shooting and editing for the union: event photography, model shoots, commercial content for the Leaf café, study tips, and videos on what the SU does.'
   },
   {
     id: 'creative-house',
@@ -31,22 +31,22 @@ export const experience = [
     description: 'Editing footage the team shot into social cuts, walkthrough tours and cinematic pieces: close to 30 videos in five months.'
   },
   {
-    id: 'coventry-su',
-    org: "Coventry Students' Union",
-    role: 'Communications & Insights',
-    start: 2025,
+    id: 'french-oven',
+    org: 'French Oven, Kerala',
+    role: 'Social Media Manager',
+    start: 2026,
     end: null,
-    link: null,
-    description: 'Shooting and editing for the union: event photography, model shoots, commercial content for the Leaf café, study tips, and videos on what the SU does.'
+    link: 'https://www.instagram.com/frenchovenbakes/',
+    description: "Shooting, editing and posting all of the café's social content. Started on site in Kerala over the term break and have run it remotely from the UK since."
   },
   {
-    id: 'reslife-futureworks',
-    org: 'TheFutureWorks, Coventry University',
-    role: 'Student Ambassador, ResLife',
-    start: 2025,
+    id: 'cu-societies',
+    org: 'AI & Aerospace Societies, CU',
+    role: 'Content Creator',
+    start: 2026,
     end: null,
     link: null,
-    description: "Running the accommodation's social media on my own, from the idea to the post: covering events, shooting and editing reels and stories, and making videos about living there."
+    description: 'Covering events for two Coventry University student societies, in reels, stories and posters.'
   },
   {
     id: 'nss-mes',
