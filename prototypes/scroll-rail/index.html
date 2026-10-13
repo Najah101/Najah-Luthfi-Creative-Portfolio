@@ -160,7 +160,7 @@
       <div class="mock-panel" data-mark="about-scene-3"><p class="mock-label">[ 02 // SC 03 — THE CUT ]</p><h2 class="mock-title">Scene three</h2></div>
       <div class="mock-panel" data-mark="about-experience"><p class="mock-label">[ 03 // EXPERIENCE ]</p><h2 class="mock-title">Experience</h2></div>
       <div class="mock-panel" data-mark="about-skills"><p class="mock-label">[ 04 // SKILLS ]</p><h2 class="mock-title">Skills</h2></div>
-      <div class="mock-panel" data-mark="about-tagline"><p class="mock-label">[ 05 // TAGLINE ]</p><h2 class="mock-title">obsession</h2></div>
+      <div class="mock-panel" data-mark="end-stop"><p class="mock-label">[ END ]</p><h2 class="mock-title">Najah Luthfi</h2></div>
     </section>
 
     <div class="mock-overlay" id="ov-works" data-lenis-prevent>
@@ -216,7 +216,8 @@
         // Mock track = 3 panels over a 200vw pan: stills leave the frame halfway
         emit('contact', [{ id: 'stills', y: rs.start }, { id: 'runway', y: rs.start + 0.35 * (rs.end - rs.start) }, { id: 'contact', y: rs.start + 0.5 * (rs.end - rs.start) }, { id: 'contact-form', y: rs.end }]);
         stops = parts.map(p => p.getBoundingClientRect().top + window.scrollY);
-        emit('about', [{ id: 'about', y: stops[0] }, ...parts.map((p, i) => ({ id: p.dataset.mark, y: stops[i] }))]);
+        emit('about', [{ id: 'about', y: stops[0] }, ...parts.map((p, i) => ({ id: p.dataset.mark, y: stops[i] })),
+          { id: 'end', y: (stops[stops.length - 2] + stops[stops.length - 1]) / 2 }]);
       });
 
       // ── Mini stepper: one wheel gesture = one stop inside About ──

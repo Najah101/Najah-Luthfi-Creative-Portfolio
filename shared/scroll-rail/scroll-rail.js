@@ -28,12 +28,15 @@ export const RAIL_MAP = [
   // Runs through About's wipe; clicking it lands on the form fully on screen
   { id: 'contact', label: 'Contact', lightAt: 'contact', jump: 'contact-form' },
   {
-    id: 'about', label: 'About', end: 'about-tagline',
+    // The end sits on About's clip as its last tick; the rail turns light
+    // halfway through the step onto it (about's `end` mark)
+    id: 'about', label: 'About', end: 'end-stop', lightAt: 'end',
     subs: [
       { label: 'Scenes', marks: ['about-scene-1'] },
       { label: 'Experience', marks: ['about-experience'] },
       { label: 'Skills', marks: ['about-skills'] },
-      { label: 'Tagline', marks: ['about-tagline'] }
+      // A tick on About's clip, but labelled like a section
+      { label: 'End', marks: ['end-stop'], main: true }
     ]
   }
 ];
@@ -103,7 +106,7 @@ export function initScrollRail(lenis, { map = RAIL_MAP, settings = {} } = {}) {
     label.addEventListener('click', () => jumpToSection(i));
 
     const subs = (sec.subs || []).map((sub, j) => {
-      const el = makeLabel('sub', sub.label);
+      const el = makeLabel(sub.main ? 'main' : 'sub', sub.label);
       el.addEventListener('click', () => jumpToMark(sub.marks[0]));
       const ticks = sub.marks.map((_, k) => {
         const t = document.createElement('span');

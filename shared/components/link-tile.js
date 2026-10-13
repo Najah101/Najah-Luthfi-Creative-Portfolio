@@ -15,8 +15,8 @@ const CORNERS = ['top-left', 'top-right', 'bottom-left', 'bottom-right'];
 
 // Appends one tile per link to `container` and returns them in order.
 // `className` adds the section's own class; `srStatus` is the live region that
-// announces "Email address copied".
-export function renderLinkTiles(container, links, { className = '', srStatus = null } = {}) {
+// announces "Email address copied"; `markers: false` leaves out the corner squares.
+export function renderLinkTiles(container, links, { className = '', srStatus = null, markers = true } = {}) {
   return links.map((link) => {
     const scheme = link.href.split(':')[0];
     const external = scheme.startsWith('http');
@@ -30,7 +30,7 @@ export function renderLinkTiles(container, links, { className = '', srStatus = n
       tile.rel = 'noopener noreferrer';
     }
     tile.innerHTML = `
-      ${CORNERS.map((c) => `<span class="link-tile-marker ${c}" aria-hidden="true"></span>`).join('')}
+      ${markers ? CORNERS.map((c) => `<span class="link-tile-marker ${c}" aria-hidden="true"></span>`).join('') : ''}
       <div class="wipe-stage">
         <div class="scale-wrap">
           <div class="text-layer layer-default">

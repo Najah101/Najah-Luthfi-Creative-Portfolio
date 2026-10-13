@@ -223,7 +223,8 @@
   line-height: 1.4;
 }
 
-/* Main sections one step up from sub sections; same weight, no size change when active */
+/* Main sections one step up from sub sections; same weight, no size change when active.
+   A sub marked `main` in RAIL_MAP (About's End) uses the main look. */
 .rail-label.is-main .rail-label-text {
   font-size: var(--text-small);
   font-weight: 700;

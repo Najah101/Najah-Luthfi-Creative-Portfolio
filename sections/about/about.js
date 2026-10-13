@@ -667,7 +667,10 @@ export function initAbout(lenis) {
     { el: q('#about-skills'), mark: 'about-skills', frame: () => boxBounds([q('.skills-graph-stage')]), ease: 'back.out(1.2)',  // into the bin
       // one soft pool under the graph
       light: { key: [0.5, 0.52, 0.7, 0.7], ember: [0.5, 0.6, 0.55, 0.6], fill: [0.5, 0.45, 0.5, 0.2] } },
-    { el: q('#about-tagline'), mark: 'about-tagline', frame: () => boxBounds([q('.closing-links')]), ease: 'expo.inOut',  // opens out to the full width
+    // The end: not part of About's story, so no frame. It holds on the skills
+    // graph and switches off halfway through the step (frameEndY), where the
+    // rail's End section starts.
+    { el: q('#about-tagline'), mark: 'end-stop', frame: null,
       // lamps low behind the name, so the dust drifts across it; the rest goes dark
       light: { key: [0.3, 1.0, 1.1, 0.45], ember: [0.85, 1.05, 0.9, 0.4], fill: [0.5, 0.2, 0.5, 0] } }
   ];
@@ -676,6 +679,7 @@ export function initAbout(lenis) {
   // bottom, measured from About's side); stops[1..] = one per shot.
   let stops = [];
   let frameActiveY = Infinity;
+  let frameEndY = Infinity;
 
   const existingVf = document.getElementById('about-viewfinder');
   if (existingVf) existingVf.remove();
@@ -818,7 +822,7 @@ export function initAbout(lenis) {
     const W = window.innerWidth;
     const H = window.innerHeight;
     const aboutTop = docTop(section);
-    const rects = shots.map(shot => shot.frame());
+    const rects = shots.map(shot => shot.frame?.() ?? null);
     stops = [aboutTop - H, ...shots.map((shot, i) => {
       if (!shot.centre) return docTop(shot.el);
       // Centre the paragraph, but never let the camera leave its part, and never let
@@ -835,8 +839,13 @@ export function initAbout(lenis) {
     // Show the frame once the wipe has covered the middle of the screen, not while
     // the contact runway still fills most of it
     frameActiveY = aboutTop - H * 0.35;
+    // A frameless last shot (the end) hides the frame halfway through the step onto it
+    const last = stops.length - 1;
+    frameEndY = shots[shots.length - 1].frame ? Infinity : (stops[last - 1] + stops[last]) / 2;
 
-    const targets = shots.map((shot, i) => frameAround(rects[i], stops[i + 1]));
+    // A frameless shot holds the previous shot's frame
+    const targets = [];
+    rects.forEach((rect, i) => targets.push(rect ? frameAround(rect, stops[i + 1]) : targets[i - 1]));
 
     // Durations are the scroll distances between stops, so timeline progress maps
     // linearly onto scroll and each move completes exactly as its stop lands.
@@ -873,7 +882,12 @@ export function initAbout(lenis) {
     window.dispatchEvent(new CustomEvent('scrollMarks', {
       detail: {
         owner: 'about',
-        marks: [{ id: 'about', y: stops[1] }, ...shots.map((shot, i) => ({ id: shot.mark, y: stops[i + 1] }))]
+        marks: [
+          { id: 'about', y: stops[1] },
+          ...shots.map((shot, i) => ({ id: shot.mark, y: stops[i + 1] })),
+          // The end starts halfway through the step onto it: the paper is half up
+          { id: 'end', y: (stops[stops.length - 2] + stops[stops.length - 1]) / 2 }
+        ]
       }
     }));
   }
@@ -893,7 +907,7 @@ export function initAbout(lenis) {
     backdrop.dust.nudge(y - dustLastY);
     dustLastY = y;
 
-    vf.classList.toggle('is-active', y >= frameActiveY);
+    vf.classList.toggle('is-active', y >= frameActiveY && y < frameEndY);
 
     // The frame trails the scroll slightly, like an operator catching the shot
     const targetProgress = gsap.utils.clamp(0, 1, (y - stops[0]) / (stops[stops.length - 1] - stops[0]));
@@ -1021,13 +1035,22 @@ export function initAbout(lenis) {
   }
 
   // --------------------------------------------------------------------------
-  // 8. Sign-off: contact links, the name edge to edge, legal line
+  // 8. The end: thank-you, contact links, the name edge to edge, legal line
   // --------------------------------------------------------------------------
   const closingBody = q('.closing-body');
   const closingLinks = q('.closing-links');
   const closingName = q('.closing-name-text');
+  const closingThanks = q('.closing-thanks');
   if (closingLinks) {
-    renderLinkTiles(closingLinks, contactLinks, { srStatus: q('.closing-sr-status') });
+    renderLinkTiles(closingLinks, contactLinks, { srStatus: q('.closing-sr-status'), markers: false });
+  }
+
+  // The custom cursor turns dark over this Alabaster stop, as it does on Contact's
+  const closingPart = q('#about-tagline');
+  const cursorEl = document.getElementById('custom-cursor');
+  if (closingPart && cursorEl) {
+    closingPart.addEventListener('mouseenter', () => cursorEl.classList.add('is-on-light-bg'));
+    closingPart.addEventListener('mouseleave', () => cursorEl.classList.remove('is-on-light-bg'));
   }
 
   if (closingBody && closingName) {
@@ -1046,6 +1069,19 @@ export function initAbout(lenis) {
 
     let shown = false;
     let chars = [];
+    let thanksLines = [];
+    if (closingThanks) {
+      SplitText.create(closingThanks, {
+        type: 'lines',
+        mask: 'lines',
+        linesClass: 'closing-thanks-line',
+        autoSplit: true,
+        onSplit: (split) => {
+          thanksLines = split.lines;
+          gsap.set(thanksLines, { yPercent: shown ? 0 : 110 });
+        }
+      });
+    }
     SplitText.create(closingName, {
       type: 'chars,lines',
       mask: 'lines',
@@ -1068,15 +1104,23 @@ export function initAbout(lenis) {
         shown = true;
         closingBody.classList.add('is-shown');
         if (reduceMotion) {
-          gsap.set(chars, { yPercent: 0 });
+          gsap.set([...chars, ...thanksLines], { yPercent: 0 });
           return;
         }
+        // The thank-you opens the sequence: line by line from the top, long
+        // soft tails overlapping, while the band and the name build below it
+        gsap.to(thanksLines, {
+          yPercent: 0,
+          duration: 1.2,
+          ease: 'power4.out',
+          stagger: 0.11
+        });
         gsap.to(chars, {
           yPercent: 0,
           duration: 1.5,
           ease: 'expo.out',
           stagger: { each: 0.045, from: 'center' },
-          delay: 0.2
+          delay: 0.45  // once the red box has mostly risen
         });
       }
     });
