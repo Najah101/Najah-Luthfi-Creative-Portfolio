@@ -12,3 +12,6 @@
 - [ ] **Stills View All Inertia Damping**: Tune deceleration decay for the 2D infinite moodboard on high-DPI displays to provide a smoother stop when releasing high-velocity drags.
 - [ ] Sound Design / Micro-audio: Introduce subtle, muted mechanical clicks when clicking into or typing in the inline Mad Libs spans and a low-frequency hum during the Tomato Jam radial wipe.
 - [ ] Contact slide have texts like if rushed im not the right choice.
+- [ ] Decide on a privacy page. The contact form collects names and emails, so a short privacy page linked next to the copyright is worth adding.
+
+
