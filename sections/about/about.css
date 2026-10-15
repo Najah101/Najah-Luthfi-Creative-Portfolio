@@ -372,8 +372,9 @@
    and the spec values sit on the same baseline, so the two columns read as a pair
    without either being stretched to the other's height. The text column keeps a
    reading measure; the photo takes the rest, its left edge on the header's gutter.
-   The grid is a size container so both columns can work out the photo's size and
-   lift that shared line by the same amount (below). */
+   The grid is the space between the header rule and the part's bottom padding (which
+   also holds the directory bar), and a size container so both columns can work out
+   the photo's size and centre the pair in it (below). */
 .slate-grid {
   --text-col: clamp(34rem, 38vw, 48rem);
   --caption-line: 1.5;
@@ -382,31 +383,32 @@
   min-height: 0;
   container-type: size;
   display: grid;
-  grid-template-columns: minmax(0, 1fr) var(--text-col);
+  /* auto = the photo's width; centred tracks don't stretch, so when height limits the
+     photo (very wide screens) the pair stays in the middle instead of drifting right */
+  grid-template-columns: auto var(--text-col);
   grid-template-rows: minmax(0, 1fr); /* the row is the space left, so the cell's height resolves */
+  justify-content: center;
   column-gap: var(--space-lg);
   align-items: end;
-  padding-top: var(--space-md);
 }
 
 /* The photo fits 4:3 beside the text column and above its caption, by whichever side
-   runs out first, so it is never cropped or stretched. On most screens width runs out
-   and height is left over; both columns rise by just over half of it, so the pair sits
-   a little above true centre (where centred things look centred) instead of sinking to
-   the bottom. cq units here are the grid's, since neither child queries its own size. */
+   runs out first, so it is never cropped or stretched; height keeps at least
+   --space-md clear of the rule and of the bottom padding. Whatever height is left is
+   split evenly above and below, so the pair is truly centred (Najah 2026-10-15).
+   cq units here are the grid's, since neither child queries its own size. */
 .slate-grid > * {
-  --photo-w: min(100cqw - var(--text-col) - var(--space-lg), (100cqh - var(--caption-space)) * 4 / 3);
-  margin-bottom: calc((100cqh - var(--caption-space) - var(--photo-w) * 3 / 4) * 0.55);
+  --photo-w: min(100cqw - var(--text-col) - var(--space-lg),
+    (100cqh - var(--caption-space) - 2 * var(--space-md)) * 4 / 3);
+  margin-bottom: calc((100cqh - var(--caption-space) - var(--photo-w) * 3 / 4) / 2);
 }
 
-/* Photo over caption; the caption starts at the photo's left edge. When height is the
-   limit (very wide screens) the pair sits against the text. Tuning vars inherit into
-   the photo. */
+/* Photo over caption; the caption starts at the photo's left edge. Tuning vars
+   inherit into the photo. */
 .slate-logo-col {
   --logo-scale: 1; /* tuned in /prototypes/about-slate/ */
   --portrait-opacity: 0.85;
   margin-inline: 0;
-  justify-self: end;
 }
 
 /* Portrait and liquid logo share one 4:3 box: the photo fills it, and the 16:9 logo
