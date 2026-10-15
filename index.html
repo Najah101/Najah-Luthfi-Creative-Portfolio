@@ -1,540 +1,580 @@
 <!doctype html>
 <html lang="en">
-  <head>
-    <meta charset="UTF-8" />
-    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-    <title>Najah Luthfi — Creative Portfolio</title>
-    <link rel="icon" type="image/svg+xml" href="/resources/Najah Luthfi Logo.svg" />
-    <!-- We will need to load a web font for Inter. We can add Didot/Bodoni later if not a local file. -->
-    <link rel="preconnect" href="https://fonts.googleapis.com">
-    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600&family=Libre+Baskerville:ital,wght@0,400;0,700;1,400&family=Space+Mono:ital,wght@0,400;0,700;1,400;1,700&display=swap" rel="stylesheet">
-    <link rel="stylesheet" href="./shared/styles/global.css" />
-    <link rel="stylesheet" href="./shared/nav/nav.css" />
-    <link rel="stylesheet" href="./sections/hero/hero.css" />
-    <link rel="stylesheet" href="./sections/videos/videos.css" />
-    <link rel="stylesheet" href="./sections/videos/view-all.css" />
-    <link rel="stylesheet" href="./shared/detail-overlay/detail-overlay.css" />
-    <link rel="stylesheet" href="./shared/media/project-media.css" />
-    <link rel="stylesheet" href="./sections/fit-band/fit-band.css" />
-    <link rel="stylesheet" href="./sections/stills/stills.css" />
-    <link rel="stylesheet" href="./sections/stills/view-all-stills.css" />
-    <link rel="stylesheet" href="./sections/stills/still-viewer.css" />
-    <link rel="stylesheet" href="./sections/contact/contact.css" />
-    <link rel="stylesheet" href="./sections/about/about.css" />
-    <link rel="stylesheet" href="./shared/cursor/cursor.css" />
-    <link rel="stylesheet" href="./shared/scroll-rail/scroll-rail.css" />
-    <link rel="stylesheet" href="./shared/components/industrial-btn.css" />
-    <link rel="stylesheet" href="./shared/components/close-x.css" />
-    <link rel="stylesheet" href="./shared/components/filter-pill.css" />
-    <link rel="stylesheet" href="./shared/components/line-wipe.css" />
-    <link rel="stylesheet" href="./shared/directory/directory.css" />
-  </head>
-  <body>
-    <!-- Custom Tracking Cursor -->
-    <div id="custom-cursor">
-      <div class="cursor-visual">
-        <svg viewBox="0 0 86 86" class="cursor-bg">
-          <!-- The 'd' attribute will be transitioned via CSS -->
-          <path class="cursor-path" d="M 43,35.5 C 43,35.5 51.6,50.5 51.6,50.5 C 51.6,50.5 43,50.5 43,50.5 C 43,50.5 34.4,50.5 34.4,50.5 C 34.4,50.5 43,35.5 43,35.5 Z" />
-        </svg>
-        <span class="cursor-text"></span>
-        <svg class="cursor-icon cursor-icon-left" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
-          <g transform="scale(-1, 1) translate(-24, 0)">
-            <path d="M0,12 L22,12" />
-            <path d="M22,12 L14,4" />
-            <path d="M22,12 L14,20" />
-          </g>
-        </svg>
-        <svg class="cursor-icon cursor-icon-right" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Najah Luthfi — Creative Portfolio</title>
+  <link rel="icon" type="image/svg+xml" href="/resources/Najah Luthfi Logo.svg" />
+  <!-- We will need to load a web font for Inter. We can add Didot/Bodoni later if not a local file. -->
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link
+    href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600&family=Libre+Baskerville:ital,wght@0,400;0,700;1,400&family=Space+Mono:ital,wght@0,400;0,700;1,400;1,700&display=swap"
+    rel="stylesheet">
+  <link rel="stylesheet" href="./shared/styles/global.css" />
+  <link rel="stylesheet" href="./shared/nav/nav.css" />
+  <link rel="stylesheet" href="./sections/hero/hero.css" />
+  <link rel="stylesheet" href="./sections/videos/videos.css" />
+  <link rel="stylesheet" href="./sections/videos/view-all.css" />
+  <link rel="stylesheet" href="./shared/detail-overlay/detail-overlay.css" />
+  <link rel="stylesheet" href="./shared/media/project-media.css" />
+  <link rel="stylesheet" href="./sections/fit-band/fit-band.css" />
+  <link rel="stylesheet" href="./sections/stills/stills.css" />
+  <link rel="stylesheet" href="./sections/stills/view-all-stills.css" />
+  <link rel="stylesheet" href="./sections/stills/still-viewer.css" />
+  <link rel="stylesheet" href="./sections/contact/contact.css" />
+  <link rel="stylesheet" href="./sections/about/about.css" />
+  <link rel="stylesheet" href="./shared/cursor/cursor.css" />
+  <link rel="stylesheet" href="./shared/scroll-rail/scroll-rail.css" />
+  <link rel="stylesheet" href="./shared/components/industrial-btn.css" />
+  <link rel="stylesheet" href="./shared/components/close-x.css" />
+  <link rel="stylesheet" href="./shared/components/filter-pill.css" />
+  <link rel="stylesheet" href="./shared/components/line-wipe.css" />
+  <link rel="stylesheet" href="./shared/directory/directory.css" />
+</head>
+
+<body>
+  <!-- Custom Tracking Cursor -->
+  <div id="custom-cursor">
+    <div class="cursor-visual">
+      <svg viewBox="0 0 86 86" class="cursor-bg">
+        <!-- The 'd' attribute will be transitioned via CSS -->
+        <path class="cursor-path"
+          d="M 43,35.5 C 43,35.5 51.6,50.5 51.6,50.5 C 51.6,50.5 43,50.5 43,50.5 C 43,50.5 34.4,50.5 34.4,50.5 C 34.4,50.5 43,35.5 43,35.5 Z" />
+      </svg>
+      <span class="cursor-text"></span>
+      <svg class="cursor-icon cursor-icon-left" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+        <g transform="scale(-1, 1) translate(-24, 0)">
           <path d="M0,12 L22,12" />
           <path d="M22,12 L14,4" />
           <path d="M22,12 L14,20" />
+        </g>
+      </svg>
+      <svg class="cursor-icon cursor-icon-right" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+        <path d="M0,12 L22,12" />
+        <path d="M22,12 L14,4" />
+        <path d="M22,12 L14,20" />
+      </svg>
+    </div>
+  </div>
+
+  <!-- SVG Filters -->
+  <svg width="0" height="0" style="position:absolute; width:0; height:0; pointer-events:none;">
+    <filter id="grain-overlay">
+      <feTurbulence type="fractalNoise" baseFrequency="1.2" numOctaves="3" result="noise" />
+      <feColorMatrix type="matrix" values="0 0 0 0 0  0 0 0 0 0  0 0 0 0 0  0 0 0 0.3 0" in="noise"
+        result="coloredNoise" />
+      <feBlend in="SourceGraphic" in2="coloredNoise" mode="multiply" />
+    </filter>
+    <!-- Region (x/width) is fitted to the visible window by videos.js. sRGB skips
+           the linearRGB round trip per pixel; for a moving blur it reads the same. -->
+    <filter id="motion-blur" color-interpolation-filters="sRGB">
+      <feGaussianBlur class="motion-blur-fe" in="SourceGraphic" stdDeviation="0 0" />
+    </filter>
+  </svg>
+
+  <canvas id="global-interactive-bg"></canvas>
+
+  <div id="app">
+    <!-- Morphing Nav -->
+    <nav id="main-nav">
+      <div class="nav-inner">
+        <a href="#" class="nav-name">Najah Luthfi</a>
+        <div class="nav-links">
+          <a href="#videos" data-text="WORKS">WORKS</a>
+          <a href="#stills" data-text="Stills">Stills</a>
+          <a href="#contact" data-text="Contact">Contact</a>
+          <a href="#about" data-text="About">About</a>
+        </div>
+        <a href="#" class="nav-logo">
+          <img src="./resources/Najah Luthfi Logo.svg" alt="Najah Luthfi Logo" class="logo-img" />
+        </a>
+      </div>
+    </nav>
+
+    <!-- Floating directory: bar + tile grid, built by shared/directory/directory.js -->
+    <nav id="directory" class="directory" aria-label="Directory"></nav>
+
+    <!-- Hero and Videos Stack -->
+    <div id="hero-video-stack">
+      <!-- Hero Section -->
+      <section id="hero">
+        <div class="hero-text-hit-area">
+          <img src="./resources/Najah Luthfi.png" alt="Najah Luthfi" class="hero-image-title" />
+        </div>
+        <p class="hero-subtitle">Creative Portfolio</p>
+        <div class="hero-bottom-gradient"></div>
+        <div class="hero-bottom-text">
+          <div class="hero-buttons">
+            <industrial-btn href="#contact" data-cursor="HELLO">Get in touch</industrial-btn>
+            <industrial-btn href="#videos" data-cursor="VIEW">Explore Works</industrial-btn>
+          </div>
+          <div class="scroll-indicator" data-cursor="SCROLL|CLICK" style="cursor: pointer; pointer-events: auto;">
+            <svg viewBox="0 0 24 24">
+              <path d="M4 9l8 8 8-8" />
+            </svg>
+          </div>
+        </div>
+        <!-- Canvas is injected here by hero.js -->
+      </section>
+
+      <!-- Videos Section -->
+      <section id="videos">
+        <div class="video-header">
+          <h2>Selected Works</h2>
+          <industrial-btn id="view-all-btn" href="#" data-cursor="VIEW ALL">View All</industrial-btn>
+        </div>
+        <div class="carousel-wrapper">
+          <div class="carousel-track">
+            <!-- Rendered from shared/content/projects.js by videos.js -->
+          </div>
+
+          <!-- Hover zones for magnetic arrows -->
+          <div class="nav-zone nav-left" data-cursor-icon="left"></div>
+          <div class="nav-zone nav-right" data-cursor-icon="right"></div>
+        </div>
+      </section>
+    </div>
+    <!-- Project Detail Overlay -->
+    <div class="project-detail-overlay">
+      <div class="detail-overlay-bg"></div>
+      <button class="close-x detail-close" data-cursor="CLOSE" aria-label="Close project">
+        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true">
+          <path d="M5,5 L19,19" />
+          <path d="M19,5 L5,19" />
         </svg>
+      </button>
+
+      <div class="detail-content">
+        <div class="detail-video-container">
+          <!-- GSAP Flip moves the video here -->
+        </div>
+        <div class="detail-info-container">
+          <h3 class="detail-title">Project Title</h3>
+          <div class="detail-meta">
+            <div class="detail-meta-item"><span class="meta-label">Year:</span> <span
+                class="meta-val detail-year-val"></span></div>
+            <div class="detail-meta-item"><span class="meta-label">Duration:</span> <span
+                class="meta-val detail-duration-val"></span></div>
+            <div class="detail-meta-item"><span class="meta-label">Role:</span> <span
+                class="meta-val detail-role-val"></span></div>
+            <div class="detail-meta-item"><span class="meta-label">Software:</span> <span
+                class="meta-val detail-software-val"></span></div>
+            <div class="detail-meta-item"><span class="meta-label">Instagram:</span> <span
+                class="meta-val detail-instagram-val"></span></div>
+          </div>
+          <!-- Filled per project from data-description; hidden when there is none -->
+          <p class="detail-description"></p>
+        </div>
       </div>
     </div>
-    
-    <!-- SVG Filters -->
-    <svg width="0" height="0" style="position:absolute; width:0; height:0; pointer-events:none;">
-      <filter id="grain-overlay">
-        <feTurbulence type="fractalNoise" baseFrequency="1.2" numOctaves="3" result="noise" />
-        <feColorMatrix type="matrix" values="0 0 0 0 0  0 0 0 0 0  0 0 0 0 0  0 0 0 0.3 0" in="noise" result="coloredNoise" />
-        <feBlend in="SourceGraphic" in2="coloredNoise" mode="multiply" />
-      </filter>
-      <!-- Region (x/width) is fitted to the visible window by videos.js. sRGB skips
-           the linearRGB round trip per pixel; for a moving blur it reads the same. -->
-      <filter id="motion-blur" color-interpolation-filters="sRGB">
-        <feGaussianBlur class="motion-blur-fe" in="SourceGraphic" stdDeviation="0 0" />
-      </filter>
-    </svg>
 
-    <canvas id="global-interactive-bg"></canvas>
-
-    <div id="app">
-      <!-- Morphing Nav -->
-      <nav id="main-nav">
-        <div class="nav-inner">
-          <a href="#" class="nav-name">Najah Luthfi</a>
-          <div class="nav-links">
-            <a href="#videos" data-text="WORKS">WORKS</a>
-            <a href="#stills" data-text="Stills">Stills</a>
-            <a href="#contact" data-text="Contact">Contact</a>
-            <a href="#about" data-text="About">About</a>
+    <!-- Fit band: two statements between Works and Stills -->
+    <section class="fit-band" aria-label="How I work">
+      <div class="fit-band-grid">
+        <span class="fit-band-line top"></span>
+        <span class="fit-band-divider"></span>
+        <div class="fit-band-cell left">
+          <span class="fit-band-label">[ Not a fit ]</span>
+          <div class="fit-band-mask">
+            <p class="fit-band-text">If the goal is rushed turnaround, or template work, I'm probably not the right fit.
+            </p>
           </div>
-          <a href="#" class="nav-logo">
-            <img src="./resources/Najah Luthfi Logo.svg" alt="Najah Luthfi Logo" class="logo-img" />
-          </a>
         </div>
-      </nav>
+        <div class="fit-band-cell right">
+          <span class="fit-band-label">[ Any style ]</span>
+          <div class="fit-band-mask">
+            <p class="fit-band-text">Whatever style you're after, I'll make it, or learn it, then make it.</p>
+          </div>
+        </div>
+        <span class="fit-band-line bottom"></span>
+      </div>
+    </section>
 
-      <!-- Floating directory: bar + tile grid, built by shared/directory/directory.js -->
-      <nav id="directory" class="directory" aria-label="Directory"></nav>
-      
-      <!-- Hero and Videos Stack -->
-      <div id="hero-video-stack">
-        <!-- Hero Section -->
-        <section id="hero">
-          <div class="hero-text-hit-area">
-            <img src="./resources/Najah Luthfi.png" alt="Najah Luthfi" class="hero-image-title" />
+    <!-- Stills and Contact Stack (Horizontal Pin Runway) -->
+    <div id="stills-contact-stack">
+      <div class="horizontal-track">
+        <!-- Panel 1: Stills Section -->
+        <section id="stills" class="stills-section runway-panel">
+          <div class="stills-header">
+            <h2>Selected Stills</h2>
+            <industrial-btn id="view-all-stills-btn" href="#" data-cursor="VIEW ALL">View All</industrial-btn>
           </div>
-          <p class="hero-subtitle">Creative Portfolio</p>
-          <div class="hero-bottom-gradient"></div>
-          <div class="hero-bottom-text">
-            <div class="hero-buttons">
-              <industrial-btn href="#contact" data-cursor="HELLO">Get in touch</industrial-btn>
-              <industrial-btn href="#videos" data-cursor="VIEW">Explore Works</industrial-btn>
-            </div>
-            <div class="scroll-indicator" data-cursor="SCROLL|CLICK" style="cursor: pointer; pointer-events: auto;">
-              <svg viewBox="0 0 24 24">
-                <path d="M4 9l8 8 8-8"/>
-              </svg>
-            </div>
-          </div>
-          <!-- Canvas is injected here by hero.js -->
         </section>
 
-        <!-- Videos Section -->
-        <section id="videos">
-          <div class="video-header">
-            <h2>Selected Works</h2>
-            <industrial-btn id="view-all-btn" href="#" data-cursor="VIEW ALL">View All</industrial-btn>
-          </div>
-          <div class="carousel-wrapper">
-            <div class="carousel-track">
-              <!-- Rendered from shared/content/projects.js by videos.js -->
+        <!-- Panel 2: The Typographic Runway -->
+        <section class="typographic-runway runway-panel">
+          <!-- Runway Accent Curve Line -->
+          <svg class="runway-curve-svg" aria-hidden="true">
+            <path class="runway-curve-path" fill="none" />
+          </svg>
+
+          <!-- Beat 1: "Got a project?" -->
+          <div class="runway-beat beat-1">
+            <div class="mask-box" aria-hidden="true"><span class="runway-meta-tag">[ 01 // INQUIRY ]</span></div>
+            <div class="mask-box">
+              <h2 class="runway-text runway-text-serif">Got a project?</h2>
             </div>
-            
-            <!-- Hover zones for magnetic arrows -->
-            <div class="nav-zone nav-left" data-cursor-icon="left"></div>
-            <div class="nav-zone nav-right" data-cursor-icon="right"></div>
+          </div>
+
+          <!-- Beat 2: "a whole SHOOT," -->
+          <div class="runway-beat beat-2">
+            <div class="mask-box" aria-hidden="true"><span class="runway-meta-tag">[ 02 // SCALE ]</span></div>
+            <div class="mask-box">
+              <p class="runway-text runway-text-colossal">
+                a whole <span class="underlined-word big-underlined"><span class="highlight-big">SHOOT</span><span
+                    class="trim-line big-trim-line"></span></span>,
+              </p>
+            </div>
+          </div>
+
+          <!-- Beat 3: "…OR A SINGLE FRAME." -->
+          <div class="runway-beat beat-3">
+            <div class="mask-box">
+              <p class="runway-text runway-text-intimate">
+                …or a single <span class="highlight-small">f<span class="underlined-word small-underlined">rame<span
+                      class="trim-line small-trim-line"></span></span>.</span>
+              </p>
+            </div>
+          </div>
+
+          <!-- Beat 4: "talk to me." (Threshold to Contact) -->
+          <div class="runway-beat beat-4">
+            <div class="mask-box" aria-hidden="true"><span class="runway-meta-tag">[ 03 // ACTION ]</span></div>
+            <div class="mask-box">
+              <p class="runway-text runway-text-action">
+                <span class="underlined-word talk-underlined">talk to me<span
+                    class="trim-line talk-trim-line"></span></span>.
+              </p>
+            </div>
+          </div>
+        </section>
+
+        <!-- Panel 3: Contact Form Section -->
+        <section id="contact" class="contact-section runway-panel" aria-labelledby="contact-heading">
+          <!-- Screen readers only: the runway's sentence is the visible heading -->
+          <h2 id="contact-heading" class="contact-sr-only">Contact</h2>
+          <div class="contact-inner">
+
+            <div class="contact-left">
+              <div class="contact-info-grid">
+                <!-- Horizontal drafting lines (from the grid's left edge, off the right of the frame) -->
+                <div class="grid-horizontal-line top"></div>
+                <div class="grid-inner-horizontal-line"></div>
+                <div class="grid-horizontal-line bottom"></div>
+
+                <!-- Extended vertical drafting lines -->
+                <div class="grid-vertical-line left"></div>
+                <div class="grid-vertical-line center"></div>
+                <div class="grid-vertical-line right"></div>
+
+                <!-- Tiles rendered from shared/content/contact-links.js by contact.js -->
+              </div>
+            </div>
+
+            <div class="contact-right">
+              <form id="contact-form" class="mad-libs-form" aria-label="Contact Najah" novalidate>
+                <!-- Honeypot: hidden from people, filled by bots; Formspree drops any submission that sets it -->
+                <input type="text" name="_gotcha" class="contact-honeypot" tabindex="-1" autocomplete="off"
+                  aria-hidden="true" />
+                <div class="mask-box">
+                  <p class="mad-libs-sentence">
+                    Hello Najah, I am <input type="text" name="name" class="inline-input input-name"
+                      placeholder="[ Name ]" aria-label="Your name" aria-required="true" autocomplete="name" /><br />
+                    and I'd love to talk about <input type="text" name="project" class="inline-input input-project"
+                      placeholder="[ Project ]" aria-label="Your project" aria-required="true" autocomplete="off" />.
+                    You can reach me at <input type="email" name="email" class="inline-input input-email"
+                      placeholder="[ Email ]" aria-label="Your email" aria-required="true" autocomplete="email" />.
+                  </p>
+                </div>
+                <p id="contact-note" class="contact-note" role="status" aria-live="polite"></p>
+                <!-- Screen readers only: says "sending", which the REC timecode shows -->
+                <p class="contact-sr-status" role="status"></p>
+                <div class="contact-footer">
+                  <industrial-btn type="submit" id="contact-submit-btn" data-cursor="SEND">Send Message</industrial-btn>
+                </div>
+                <!-- Inside the form so it overlays the sentence's box and Send Another lands in Send Message's slot -->
+                <div class="contact-success-state" tabindex="-1" role="group" aria-labelledby="contact-success-title"
+                  aria-describedby="contact-success-subtitle" inert>
+                  <div class="success-mask">
+                    <h3 class="success-title" id="contact-success-title">Got it.</h3>
+                  </div>
+                  <p class="success-subtitle" id="contact-success-subtitle">I'll reply to you.</p>
+                  <div class="contact-footer contact-again-footer">
+                    <industrial-btn type="button" id="contact-again-btn" data-cursor="SEND">Send
+                      Another</industrial-btn>
+                  </div>
+                </div>
+              </form>
+            </div>
+
           </div>
         </section>
       </div>
-      <!-- Project Detail Overlay -->
-      <div class="project-detail-overlay">
-        <div class="detail-overlay-bg"></div>
-        <button class="close-x detail-close" data-cursor="CLOSE" aria-label="Close project">
+    </div>
+
+    <!-- About Section ("Final Cut") -->
+    <section id="about" class="about-section">
+      <!-- about.js steps between stops: each 100vh part, plus each story paragraph centred -->
+      <!-- Part 1: Slate (Logo + Intro) -->
+      <div class="about-part about-slate" id="about-slate">
+        <div class="about-part-header">
+          <span>[ 01 // ABOUT ]</span>
+        </div>
+        <div class="slate-grid">
+          <figure class="slate-logo-col">
+            <!-- about.js lights its edge ring where the pointer is, and gives it the CLICK cursor
+                   and the flash (not under reduced motion) -->
+            <div class="slate-photo">
+              <img class="about-portrait" src="/about/portrait.webp" alt="Najah Luthfi raising a Canon film camera"
+                width="1600" height="1200" loading="lazy" decoding="async" />
+              <!-- The liquid logo, 4:3 like the photo so its trails leave through the corners:
+                     the intro plays once, then the loop (liquid-logo.js; data-logo-phase picks the
+                     one shown). src comes from data-media-key; #about-logo-key keys out the black -->
+              <div class="about-logo-frame" data-logo-phase="intro" role="img" aria-label="Najah Luthfi logo">
+                <video class="about-logo about-logo-loop" data-media-key="videos/liquid-logo.mp4"
+                  poster="/posters/liquid-logo.webp" muted loop playsinline preload="none" aria-hidden="true"></video>
+                <video class="about-logo about-logo-intro" data-media-key="videos/liquid-logo-intro.mp4"
+                  poster="/posters/liquid-logo-intro.webp" muted playsinline preload="none" aria-hidden="true"></video>
+              </div>
+              <span class="slate-flash" aria-hidden="true"></span>
+            </div>
+            <figcaption class="slate-caption"><span>THE PERSON BEHIND THE FRAME</span></figcaption>
+          </figure>
+          <div class="slate-intro-col">
+            <h2 class="slate-headline">I care about how a moment <em class="slate-feels">feels<span
+                  class="slate-feels-line" aria-hidden="true"></span></em>,<br>not just how it looks.</h2>
+            <p class="slate-lead-text">
+              Editing is where I do my best work. Every cut is a chance to bring back what it felt like to be there. I
+              love experimenting with different editing styles, and I'm always teaching myself new ones. I'm also
+              studying Computer Science with AI, and I put what I learn into tools and workflows that speed up my
+              editing.
+            </p>
+            <div class="slate-specs">
+              <div class="spec-item"><span class="spec-label">BASED IN</span><span class="spec-val">COVENTRY, UK</span>
+              </div>
+              <div class="spec-item"><span class="spec-label">DOING</span><span class="spec-val">FILMMAKER,
+                  PHOTOGRAPHER</span></div>
+              <div class="spec-item"><span class="spec-label">STUDYING</span><span class="spec-val">CS WITH AI</span>
+              </div>
+            </div>
+          </div>
+        </div>
+      </div>
+
+      <!-- Part 2: Origin Story as Scenes (one part; the stepper centres each paragraph in turn) -->
+      <div class="about-part about-scenes" id="about-scenes">
+        <div class="about-part-header">
+          <span>[ 02 // STORY ]</span>
+          <span>SC 01 — 03</span>
+        </div>
+        <div class="scenes-container">
+          <article class="scene-item scene-1">
+            <div class="mask-box">
+              <div class="scene-slate-header">
+                <span class="scene-slate-num">SC 01 — FIRST CUTS</span>
+                <span class="scene-take">TK 01</span>
+              </div>
+            </div>
+            <p class="scene-serif-text">
+              I started editing on my phone, in KineMaster. Now I edit in After Effects and DaVinci Resolve.
+              I taught myself: I learned VFX, compositing, motion graphics and editing by making my own projects.
+            </p>
+          </article>
+          <article class="scene-item scene-2">
+            <div class="mask-box">
+              <div class="scene-slate-header">
+                <span class="scene-slate-num">SC 02 — INDIA</span>
+                <span class="scene-take">TK 01</span>
+              </div>
+            </div>
+            <p class="scene-serif-text">
+              In India I edited for everyone I knew: friends, family, school, social media pages, cafés and shops. Every
+              project taught me something, and I found out I love filming the people I love.
+            </p>
+          </article>
+          <article class="scene-item scene-3">
+            <div class="mask-box">
+              <div class="scene-slate-header">
+                <span class="scene-slate-num">SC 03 — UNITED KINGDOM</span>
+                <span class="scene-take">TK 01</span>
+              </div>
+            </div>
+            <p class="scene-serif-text">
+              In the UK I edit for the Students' Union and uni accommodation as a Student Ambassador, and run
+              social media for uni societies. I still manage accounts back in India and have worked with a few
+              other clients. Now I'm looking for more, to explore and get better.
+            </p>
+          </article>
+        </div>
+      </div>
+
+      <!-- Part 3: Experience as an EDL -->
+      <div class="about-part about-edl" id="about-edl">
+        <div class="about-part-header">
+          <span>[ 03 // EXPERIENCE ]</span>
+          <span class="edl-entry-count">ENTRIES: 07</span>
+        </div>
+        <div class="edl-table-wrap">
+          <div class="edl-col-headers">
+            <span class="edl-col-head col-org">ORGANIZATION</span>
+            <span class="edl-col-head col-time">TIMELINE</span>
+            <span class="edl-col-head col-role">ROLE</span>
+            <span class="edl-col-head col-link">LINK</span>
+          </div>
+          <div class="edl-hairline edl-header-hairline" aria-hidden="true"></div>
+          <div class="edl-list-container">
+            <div class="edl-split-line line-top" aria-hidden="true"></div>
+            <div class="edl-split-line line-bottom" aria-hidden="true"></div>
+            <ol class="edl-list">
+              <!-- Rendered dynamically from shared/content/about.js -->
+            </ol>
+            <div class="edl-expand" id="edl-expand-panel" role="region" aria-label="Experience details"
+              aria-hidden="true" tabindex="-1">
+              <!-- Populated dynamically when a row is expanded -->
+            </div>
+          </div>
+        </div>
+      </div>
+
+      <!-- Part 4: Skills Knowledge Graph -->
+      <div class="about-part about-skills" id="about-skills">
+        <div class="about-part-header">
+          <span>[ 04 // THE SUITE & SYSTEM ]</span>
+          <span class="skills-count"></span>
+        </div>
+        <div class="skills-graph-stage">
+          <div class="skills-graph">
+            <!-- Nodes and lines rendered by sections/about/skills-graph.js from shared/content/about.js -->
+            <svg class="skills-edges" aria-hidden="true"></svg>
+            <div class="skills-nodes"></div>
+          </div>
+          <aside class="skills-inspector" aria-live="polite">
+            <div class="skills-insp-head"><span class="skills-insp-area">INSPECT // —</span><span
+                class="skills-insp-state"></span></div>
+            <div class="skills-insp-body"></div>
+          </aside>
+        </div>
+      </div>
+
+      <!-- Part 5: Sign-off (tagline, contact links, name, legal) -->
+      <div class="about-part about-tagline" id="about-tagline">
+        <div class="closing-body">
+          <h2 class="closing-thanks">thanks for taking the time to check my work.</h2>
+          <p class="closing-tagline">obsession is going to beat talent every time.</p>
+          <div class="closing-links">
+            <!-- Tiles rendered from shared/content/contact-links.js by about.js -->
+            <span class="closing-rule top" aria-hidden="true"></span>
+          </div>
+          <div class="closing-signature">
+            <p class="closing-name"><span class="closing-name-text">Najah Luthfi</span></p>
+            <div class="closing-legal">
+              <span>&copy; 2026 Najah Luthfi</span>
+              <span>All rights reserved</span>
+            </div>
+          </div>
+          <p class="closing-sr-status" role="status" aria-live="polite"></p>
+        </div>
+      </div>
+    </section>
+
+    <!-- View All Stills Overlay -->
+    <section id="view-all-stills" data-lenis-prevent>
+      <canvas id="stills-grid-bg"></canvas>
+      <div class="view-all-stills-header">
+        <h2 class="view-all-title">All Stills</h2>
+        <div class="filter-pills stills-filters">
+          <button class="filter-pill active" data-filter="all" data-cursor="FILTER">All</button>
+          <button class="filter-pill" data-filter="Cafe" data-cursor="FILTER">Cafe</button>
+          <button class="filter-pill" data-filter="Clothing" data-cursor="FILTER">Clothing</button>
+          <button class="filter-pill" data-filter="Travel" data-cursor="FILTER">Travel</button>
+        </div>
+        <button class="close-x view-all-stills-close" data-cursor="CLOSE" aria-label="Close all stills">
           <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true">
             <path d="M5,5 L19,19" />
             <path d="M19,5 L5,19" />
           </svg>
         </button>
-
-        <div class="detail-content">
-          <div class="detail-video-container">
-            <!-- GSAP Flip moves the video here -->
-          </div>
-          <div class="detail-info-container">
-            <h3 class="detail-title">Project Title</h3>
-            <div class="detail-meta">
-              <div class="detail-meta-item"><span class="meta-label">Year:</span> <span class="meta-val detail-year-val"></span></div>
-              <div class="detail-meta-item"><span class="meta-label">Duration:</span> <span class="meta-val detail-duration-val"></span></div>
-              <div class="detail-meta-item"><span class="meta-label">Role:</span> <span class="meta-val detail-role-val"></span></div>
-              <div class="detail-meta-item"><span class="meta-label">Software:</span> <span class="meta-val detail-software-val"></span></div>
-              <div class="detail-meta-item"><span class="meta-label">Instagram:</span> <span class="meta-val detail-instagram-val"></span></div>
-            </div>
-            <!-- Filled per project from data-description; hidden when there is none -->
-            <p class="detail-description"></p>
-          </div>
+      </div>
+      <div class="stills-moodboard-container" data-cursor="VIEW">
+        <div class="stills-moodboard-canvas">
+          <!-- Images will be populated by JS -->
         </div>
       </div>
+      <p class="view-all-stills-drag-hint">Drag to move</p>
+    </section>
 
-      <!-- Fit band: two statements between Works and Stills -->
-      <section class="fit-band" aria-label="How I work">
-        <div class="fit-band-grid">
-          <span class="fit-band-line top"></span>
-          <span class="fit-band-divider"></span>
-          <div class="fit-band-cell left">
-            <span class="fit-band-label">[ Not a fit ]</span>
-            <div class="fit-band-mask">
-              <p class="fit-band-text">If the goal is rushed turnaround, or template work, I'm probably not the right fit.</p>
-            </div>
-          </div>
-          <div class="fit-band-cell right">
-            <span class="fit-band-label">[ Any style ]</span>
-            <div class="fit-band-mask">
-              <p class="fit-band-text">Whatever style you're after, I'll make it, or learn it, then make it.</p>
-            </div>
-          </div>
-          <span class="fit-band-line bottom"></span>
-        </div>
-      </section>
-
-      <!-- Stills and Contact Stack (Horizontal Pin Runway) -->
-      <div id="stills-contact-stack">
-        <div class="horizontal-track">
-          <!-- Panel 1: Stills Section -->
-          <section id="stills" class="stills-section runway-panel">
-            <div class="stills-header">
-              <h2>Selected Stills</h2>
-              <industrial-btn id="view-all-stills-btn" href="#" data-cursor="VIEW ALL">View All</industrial-btn>
-            </div>
-          </section>
-
-          <!-- Panel 2: The Typographic Runway -->
-          <section class="typographic-runway runway-panel">
-            <!-- Runway Accent Curve Line -->
-            <svg class="runway-curve-svg" aria-hidden="true">
-              <path class="runway-curve-path" fill="none" />
-            </svg>
-
-            <!-- Beat 1: "Got a project?" -->
-            <div class="runway-beat beat-1">
-              <div class="mask-box" aria-hidden="true"><span class="runway-meta-tag">[ 01 // INQUIRY ]</span></div>
-              <div class="mask-box"><h2 class="runway-text runway-text-serif">Got a project?</h2></div>
-            </div>
-
-            <!-- Beat 2: "a whole SHOOT," -->
-            <div class="runway-beat beat-2">
-              <div class="mask-box" aria-hidden="true"><span class="runway-meta-tag">[ 02 // SCALE ]</span></div>
-              <div class="mask-box">
-                <p class="runway-text runway-text-colossal">
-                  a whole <span class="underlined-word big-underlined"><span class="highlight-big">SHOOT</span><span class="trim-line big-trim-line"></span></span>,
-                </p>
-              </div>
-            </div>
-
-            <!-- Beat 3: "…OR A SINGLE FRAME." -->
-            <div class="runway-beat beat-3">
-              <div class="mask-box">
-                <p class="runway-text runway-text-intimate">
-                  …or a single <span class="highlight-small">f<span class="underlined-word small-underlined">rame<span class="trim-line small-trim-line"></span></span>.</span>
-                </p>
-              </div>
-            </div>
-
-            <!-- Beat 4: "talk to me." (Threshold to Contact) -->
-            <div class="runway-beat beat-4">
-              <div class="mask-box" aria-hidden="true"><span class="runway-meta-tag">[ 03 // ACTION ]</span></div>
-              <div class="mask-box">
-                <p class="runway-text runway-text-action">
-                  <span class="underlined-word talk-underlined">talk to me<span class="trim-line talk-trim-line"></span></span>.
-                </p>
-              </div>
-            </div>
-          </section>
-
-          <!-- Panel 3: Contact Form Section -->
-          <section id="contact" class="contact-section runway-panel" aria-labelledby="contact-heading">
-            <!-- Screen readers only: the runway's sentence is the visible heading -->
-            <h2 id="contact-heading" class="contact-sr-only">Contact</h2>
-            <div class="contact-inner">
-              
-              <div class="contact-left">
-                <div class="contact-info-grid">
-                  <!-- Horizontal drafting lines (from the grid's left edge, off the right of the frame) -->
-                  <div class="grid-horizontal-line top"></div>
-                  <div class="grid-inner-horizontal-line"></div>
-                  <div class="grid-horizontal-line bottom"></div>
-
-                  <!-- Extended vertical drafting lines -->
-                  <div class="grid-vertical-line left"></div>
-                  <div class="grid-vertical-line center"></div>
-                  <div class="grid-vertical-line right"></div>
-
-                  <!-- Tiles rendered from shared/content/contact-links.js by contact.js -->
-                </div>
-              </div>
-
-              <div class="contact-right">
-                <form id="contact-form" class="mad-libs-form" aria-label="Contact Najah" novalidate>
-                  <!-- Honeypot: hidden from people, filled by bots; Formspree drops any submission that sets it -->
-                  <input type="text" name="_gotcha" class="contact-honeypot" tabindex="-1" autocomplete="off" aria-hidden="true" />
-                  <div class="mask-box">
-                    <p class="mad-libs-sentence">
-                      Hello Najah, I am <input type="text" name="name" class="inline-input input-name" placeholder="[ Name ]" aria-label="Your name" aria-required="true" autocomplete="name" /><br />
-                      and I'd love to talk about <input type="text" name="project" class="inline-input input-project" placeholder="[ Project ]" aria-label="Your project" aria-required="true" autocomplete="off" />. 
-                      You can reach me at <input type="email" name="email" class="inline-input input-email" placeholder="[ Email ]" aria-label="Your email" aria-required="true" autocomplete="email" />.
-                    </p>
-                  </div>
-                  <p id="contact-note" class="contact-note" role="status" aria-live="polite"></p>
-                  <!-- Screen readers only: says "sending", which the REC timecode shows -->
-                  <p class="contact-sr-status" role="status"></p>
-                  <div class="contact-footer">
-                    <industrial-btn type="submit" id="contact-submit-btn" data-cursor="SEND">Send Message</industrial-btn>
-                  </div>
-                  <!-- Inside the form so it overlays the sentence's box and Send Another lands in Send Message's slot -->
-                  <div class="contact-success-state" tabindex="-1" role="group" aria-labelledby="contact-success-title" aria-describedby="contact-success-subtitle" inert>
-                    <div class="success-mask">
-                      <h3 class="success-title" id="contact-success-title">Got it.</h3>
-                    </div>
-                    <p class="success-subtitle" id="contact-success-subtitle">I'll reply to you.</p>
-                    <div class="contact-footer contact-again-footer">
-                      <industrial-btn type="button" id="contact-again-btn" data-cursor="SEND">Send Another</industrial-btn>
-                    </div>
-                  </div>
-                </form>
-              </div>
-              
-            </div>
-          </section>
-        </div>
-      </div>
-
-      <!-- About Section ("Final Cut") -->
-      <section id="about" class="about-section">
-        <!-- about.js steps between stops: each 100vh part, plus each story paragraph centred -->
-        <!-- Part 1: Slate (Logo + Intro) -->
-        <div class="about-part about-slate" id="about-slate">
-          <div class="about-part-header">
-            <span>[ 01 // ABOUT ]</span>
-          </div>
-          <div class="slate-grid">
-            <figure class="slate-logo-col">
-              <!-- about.js lights its edge ring where the pointer is, and gives it the CLICK cursor
-                   and the flash (not under reduced motion) -->
-              <div class="slate-photo">
-                <img class="about-portrait" src="/about/portrait.webp" alt="Najah Luthfi raising a Canon film camera"
-                  width="1600" height="1200" loading="lazy" decoding="async" />
-                <!-- The liquid logo, 4:3 like the photo so its trails leave through the corners:
-                     the intro plays once, then the loop (liquid-logo.js; data-logo-phase picks the
-                     one shown). src comes from data-media-key; #about-logo-key keys out the black -->
-                <div class="about-logo-frame" data-logo-phase="intro" role="img" aria-label="Najah Luthfi logo">
-                  <video class="about-logo about-logo-loop" data-media-key="videos/liquid-logo.mp4" poster="/posters/liquid-logo.webp"
-                    muted loop playsinline preload="none" aria-hidden="true"></video>
-                  <video class="about-logo about-logo-intro" data-media-key="videos/liquid-logo-intro.mp4" poster="/posters/liquid-logo-intro.webp"
-                    muted playsinline preload="none" aria-hidden="true"></video>
-                </div>
-                <span class="slate-flash" aria-hidden="true"></span>
-              </div>
-              <figcaption class="slate-caption"><span>THE PERSON BEHIND THE FRAME</span></figcaption>
-            </figure>
-            <div class="slate-intro-col">
-              <h2 class="slate-headline">I care about how a moment <em class="slate-feels">feels<span class="slate-feels-line" aria-hidden="true"></span></em>,<br>not just how it looks.</h2>
-              <p class="slate-lead-text">
-                Editing is where I do my best work. Every cut is a chance to bring back what it felt like to be there. I love experimenting with different editing styles, and I'm always teaching myself new ones. I'm also studying Computer Science with AI, and I put what I learn into tools and workflows that speed up my editing.
-              </p>
-              <div class="slate-specs">
-                <div class="spec-item"><span class="spec-label">BASED IN</span><span class="spec-val">COVENTRY, UK</span></div>
-                <div class="spec-item"><span class="spec-label">DOING</span><span class="spec-val">FILMMAKER, PHOTOGRAPHER</span></div>
-                <div class="spec-item"><span class="spec-label">STUDYING</span><span class="spec-val">CS WITH AI</span></div>
-              </div>
-            </div>
-          </div>
-        </div>
-
-        <!-- Part 2: Origin Story as Scenes (one part; the stepper centres each paragraph in turn) -->
-        <div class="about-part about-scenes" id="about-scenes">
-          <div class="about-part-header">
-            <span>[ 02 // SCENE CHRONOLOGY ]</span>
-            <span>SC 01 — 03</span>
-          </div>
-          <div class="scenes-container">
-            <article class="scene-item scene-1">
-              <div class="mask-box">
-                <div class="scene-slate-header">
-                  <span class="scene-slate-num">SC 01 — FIRST CUTS</span>
-                  <span class="scene-take">TK 01</span>
-                </div>
-              </div>
-              <p class="scene-serif-text">
-                  I started editing on my phone, in KineMaster and InShot. Now I cut in After Effects and DaVinci Resolve. Nobody taught me: I learned VFX, compositing, motion graphics and editing by making my own projects.
-                </p>
-            </article>
-            <article class="scene-item scene-2">
-              <div class="mask-box">
-                <div class="scene-slate-header">
-                  <span class="scene-slate-num">SC 02 — INDIA</span>
-                  <span class="scene-take">TK 01</span>
-                </div>
-              </div>
-              <p class="scene-serif-text">
-                  In India I edited for everyone I knew: friends, family, school, social media pages, cafés and shops. Every project taught me something, and I found out I love filming the people I love.
-                </p>
-            </article>
-            <article class="scene-item scene-3">
-              <div class="mask-box">
-                <div class="scene-slate-header">
-                  <span class="scene-slate-num">SC 03 — UNITED KINGDOM</span>
-                  <span class="scene-take">TK 01</span>
-                </div>
-              </div>
-              <p class="scene-serif-text">
-                  In the UK I edit for the Students' Union and university accommodation as a Student Ambassador, and run social media for university societies. I still manage accounts back in India and have worked with a few other clients. Now I'm looking for more, to keep getting better.
-                </p>
-            </article>
-          </div>
-        </div>
-
-        <!-- Part 3: Experience as an EDL -->
-        <div class="about-part about-edl" id="about-edl">
-          <div class="about-part-header">
-            <span>[ 03 // EXPERIENCE ]</span>
-            <span class="edl-entry-count">ENTRIES: 07</span>
-          </div>
-          <div class="edl-table-wrap">
-            <div class="edl-col-headers">
-              <span class="edl-col-head col-org">ORGANIZATION</span>
-              <span class="edl-col-head col-time">TIMELINE</span>
-              <span class="edl-col-head col-role">ROLE</span>
-              <span class="edl-col-head col-link">LINK</span>
-            </div>
-            <div class="edl-hairline edl-header-hairline" aria-hidden="true"></div>
-            <div class="edl-list-container">
-              <div class="edl-split-line line-top" aria-hidden="true"></div>
-              <div class="edl-split-line line-bottom" aria-hidden="true"></div>
-              <ol class="edl-list">
-                <!-- Rendered dynamically from shared/content/about.js -->
-              </ol>
-              <div class="edl-expand" id="edl-expand-panel" role="region" aria-label="Experience details" aria-hidden="true" tabindex="-1">
-                <!-- Populated dynamically when a row is expanded -->
-              </div>
-            </div>
-          </div>
-        </div>
-
-        <!-- Part 4: Skills Knowledge Graph -->
-        <div class="about-part about-skills" id="about-skills">
-          <div class="about-part-header">
-            <span>[ 04 // THE SUITE & SYSTEM ]</span>
-            <span class="skills-count"></span>
-          </div>
-          <div class="skills-graph-stage">
-            <div class="skills-graph">
-              <!-- Nodes and lines rendered by sections/about/skills-graph.js from shared/content/about.js -->
-              <svg class="skills-edges" aria-hidden="true"></svg>
-              <div class="skills-nodes"></div>
-            </div>
-            <aside class="skills-inspector" aria-live="polite">
-              <div class="skills-insp-head"><span class="skills-insp-area">INSPECT // —</span><span class="skills-insp-state"></span></div>
-              <div class="skills-insp-body"></div>
-            </aside>
-          </div>
-        </div>
-
-        <!-- Part 5: Sign-off (tagline, contact links, name, legal) -->
-        <div class="about-part about-tagline" id="about-tagline">
-          <div class="closing-body">
-            <h2 class="closing-thanks">thanks for taking the time to check my work.</h2>
-            <p class="closing-tagline">obsession is going to beat talent every time.</p>
-            <div class="closing-links">
-              <!-- Tiles rendered from shared/content/contact-links.js by about.js -->
-              <span class="closing-rule top" aria-hidden="true"></span>
-            </div>
-            <div class="closing-signature">
-              <p class="closing-name"><span class="closing-name-text">Najah Luthfi</span></p>
-              <div class="closing-legal">
-                <span>&copy; 2026 Najah Luthfi</span>
-                <span>All rights reserved</span>
-              </div>
-            </div>
-            <p class="closing-sr-status" role="status" aria-live="polite"></p>
-          </div>
-        </div>
-      </section>
-
-      <!-- View All Stills Overlay -->
-      <section id="view-all-stills" data-lenis-prevent>
-        <canvas id="stills-grid-bg"></canvas>
-        <div class="view-all-stills-header">
-          <h2 class="view-all-title">All Stills</h2>
-          <div class="filter-pills stills-filters">
-            <button class="filter-pill active" data-filter="all" data-cursor="FILTER">All</button>
-            <button class="filter-pill" data-filter="Cafe" data-cursor="FILTER">Cafe</button>
-            <button class="filter-pill" data-filter="Clothing" data-cursor="FILTER">Clothing</button>
-            <button class="filter-pill" data-filter="Travel" data-cursor="FILTER">Travel</button>
-          </div>
-          <button class="close-x view-all-stills-close" data-cursor="CLOSE" aria-label="Close all stills">
-            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true">
-              <path d="M5,5 L19,19" />
-              <path d="M19,5 L5,19" />
-            </svg>
-          </button>
-        </div>
-        <div class="stills-moodboard-container" data-cursor="VIEW">
-          <div class="stills-moodboard-canvas">
-            <!-- Images will be populated by JS -->
-          </div>
-        </div>
-        <p class="view-all-stills-drag-hint">Drag to move</p>
-      </section>
-
-      <!-- View All Overlay -->
-      <section id="view-all-works" data-lenis-prevent>
-        <div class="view-all-header">
-          <div class="view-all-header-row">
-            <h2 class="view-all-title">All Works</h2>
-            <div class="sort-controls">
-              <button class="sort-toggle aspect-toggle" data-aspect-state="default" data-cursor="FILTER">
-                Aspect Ratio
-                <span class="aspect-box-container">
-                  <span class="aspect-box"></span>
-                </span>
-              </button>
-              <button class="sort-toggle year-toggle" data-sort-key="year" data-sort-state="none" data-cursor="SORT">
-                Year
-                <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" class="sort-arrow-svg">
-                  <path class="sort-line" d="M12,3 L12,21" />
-                  <path class="sort-head-up-1" d="M12,3 L6,9" />
-                  <path class="sort-head-up-2" d="M12,3 L18,9" />
-                  <path class="sort-head-down-1" d="M12,21 L6,15" />
-                  <path class="sort-head-down-2" d="M12,21 L18,15" />
-                </svg>
-              </button>
-              <button class="sort-toggle duration-toggle" data-sort-key="duration" data-sort-state="none" data-cursor="SORT">
-                Duration
-                <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" class="sort-arrow-svg">
-                  <path class="sort-line" d="M12,3 L12,21" />
-                  <path class="sort-head-up-1" d="M12,3 L6,9" />
-                  <path class="sort-head-up-2" d="M12,3 L18,9" />
-                  <path class="sort-head-down-1" d="M12,21 L6,15" />
-                  <path class="sort-head-down-2" d="M12,21 L18,15" />
-                </svg>
-              </button>
-              <button class="close-x view-all-close" data-cursor="CLOSE" aria-label="Close all works">
-                <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true">
-                  <path d="M5,5 L19,19" />
-                  <path d="M19,5 L5,19" />
-                </svg>
-              </button>
-            </div>
-          </div>
-          <div class="filter-pills">
-            <button class="filter-pill" data-filter="University" data-cursor="FILTER">University</button>
-            <button class="filter-pill" data-filter="Commercial" data-cursor="FILTER">Commercial</button>
-            <button class="filter-pill" data-filter="Cafe" data-cursor="FILTER">Cafe</button>
-            <button class="filter-pill" data-filter="Shortform" data-cursor="FILTER">Shortform</button>
-            <button class="filter-pill" data-filter="Cinematic" data-cursor="FILTER">Cinematic</button>
-            <button class="filter-pill" data-filter="Clothing" data-cursor="FILTER">Clothing</button>
-            <button class="filter-pill" data-filter="Personal" data-cursor="FILTER">Personal</button>
-            <button class="filter-pill" data-filter="Travel" data-cursor="FILTER">Travel</button>
-            <button class="filter-pill" data-filter="Property" data-cursor="FILTER">Property</button>
-            <button class="filter-clear" data-cursor="RESET">
-              <span class="clear-label">CLEAR ALL</span>
-              <span class="clear-count"></span>
-              <span class="clear-strike"></span>
+    <!-- View All Overlay -->
+    <section id="view-all-works" data-lenis-prevent>
+      <div class="view-all-header">
+        <div class="view-all-header-row">
+          <h2 class="view-all-title">All Works</h2>
+          <div class="sort-controls">
+            <button class="sort-toggle aspect-toggle" data-aspect-state="default" data-cursor="FILTER">
+              Aspect Ratio
+              <span class="aspect-box-container">
+                <span class="aspect-box"></span>
+              </span>
+            </button>
+            <button class="sort-toggle year-toggle" data-sort-key="year" data-sort-state="none" data-cursor="SORT">
+              Year
+              <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"
+                class="sort-arrow-svg">
+                <path class="sort-line" d="M12,3 L12,21" />
+                <path class="sort-head-up-1" d="M12,3 L6,9" />
+                <path class="sort-head-up-2" d="M12,3 L18,9" />
+                <path class="sort-head-down-1" d="M12,21 L6,15" />
+                <path class="sort-head-down-2" d="M12,21 L18,15" />
+              </svg>
+            </button>
+            <button class="sort-toggle duration-toggle" data-sort-key="duration" data-sort-state="none"
+              data-cursor="SORT">
+              Duration
+              <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"
+                class="sort-arrow-svg">
+                <path class="sort-line" d="M12,3 L12,21" />
+                <path class="sort-head-up-1" d="M12,3 L6,9" />
+                <path class="sort-head-up-2" d="M12,3 L18,9" />
+                <path class="sort-head-down-1" d="M12,21 L6,15" />
+                <path class="sort-head-down-2" d="M12,21 L18,15" />
+              </svg>
+            </button>
+            <button class="close-x view-all-close" data-cursor="CLOSE" aria-label="Close all works">
+              <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true">
+                <path d="M5,5 L19,19" />
+                <path d="M19,5 L5,19" />
+              </svg>
             </button>
           </div>
         </div>
-
-        <div class="view-all-grid-wrapper">
-          <div class="view-all-grid">
-          <!-- Tiles rendered from shared/content/projects.js by view-all.js -->
-          </div>
+        <div class="filter-pills">
+          <button class="filter-pill" data-filter="University" data-cursor="FILTER">University</button>
+          <button class="filter-pill" data-filter="Commercial" data-cursor="FILTER">Commercial</button>
+          <button class="filter-pill" data-filter="Cafe" data-cursor="FILTER">Cafe</button>
+          <button class="filter-pill" data-filter="Shortform" data-cursor="FILTER">Shortform</button>
+          <button class="filter-pill" data-filter="Cinematic" data-cursor="FILTER">Cinematic</button>
+          <button class="filter-pill" data-filter="Clothing" data-cursor="FILTER">Clothing</button>
+          <button class="filter-pill" data-filter="Personal" data-cursor="FILTER">Personal</button>
+          <button class="filter-pill" data-filter="Travel" data-cursor="FILTER">Travel</button>
+          <button class="filter-pill" data-filter="Property" data-cursor="FILTER">Property</button>
+          <button class="filter-clear" data-cursor="RESET">
+            <span class="clear-label">CLEAR ALL</span>
+            <span class="clear-count"></span>
+            <span class="clear-strike"></span>
+          </button>
         </div>
-        <p class="view-all-drag-hint">Drag to move</p>
-      </section>
-    </div>
-    <script type="module" src="/main.js"></script>
-  </body>
+      </div>
+
+      <div class="view-all-grid-wrapper">
+        <div class="view-all-grid">
+          <!-- Tiles rendered from shared/content/projects.js by view-all.js -->
+        </div>
+      </div>
+      <p class="view-all-drag-hint">Drag to move</p>
+    </section>
+  </div>
+  <script type="module" src="/main.js"></script>
+</body>
+
 </html>
