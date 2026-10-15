@@ -465,6 +465,9 @@ const FORMSPREE_ENDPOINT = `https://formspree.io/f/${FORMSPREE_ID}`;
 const EMAIL_PATTERN = /^[^\s@]+@[^\s@]+\.[^\s@]+$/;
 // Long enough to read the REC state; a fast response would otherwise flash it for a frame
 const MIN_SENDING_MS = 700;
+// A stalled connection never rejects on its own, which would leave the button
+// on REC for good; past this it gives up and shows Signal lost (input kept)
+const SEND_TIMEOUT_MS = 15000;
 const TIMECODE_FPS = 24;
 const FRAME = 1 / TIMECODE_FPS;
 // Clip-path wipes: shown, hidden off the right (enters left to right), hidden off the left (exits left to right)
@@ -674,6 +677,7 @@ function initContactForm(form, successState) {
       const res = await fetch(FORMSPREE_ENDPOINT, {
         method: 'POST',
         headers: { Accept: 'application/json', 'Content-Type': 'application/json' },
+        signal: AbortSignal.timeout(SEND_TIMEOUT_MS),
         body: JSON.stringify({
           name: fields.name.value.trim(),
           project: fields.project.value.trim(),
