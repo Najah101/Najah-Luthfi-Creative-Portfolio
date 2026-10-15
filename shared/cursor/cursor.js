@@ -17,6 +17,7 @@ export function initCursor() {
 
   let currentOffsetX = -33;
   let currentOffsetY = -28;
+  const visual = cursor.querySelector('.cursor-visual');
 
   gsap.ticker.add(() => {
     // Delta ratio normalizes to 60fps. If fps drops to 30, dt = 2. If it spikes to 120, dt = 0.5.
@@ -49,7 +50,6 @@ export function initCursor() {
     currentOffsetX += (targetOffsetX - currentOffsetX) * lerpFactor;
     currentOffsetY += (targetOffsetY - currentOffsetY) * lerpFactor;
     
-    const visual = cursor.querySelector('.cursor-visual');
     if (visual) {
        visual.style.transform = `rotate(${angle * targetAngleMult}deg)`;
     }
@@ -63,6 +63,9 @@ export function initCursor() {
     if (!el) return;
     
     if (el === cursor.hoverTarget) return; // Prevent rapid firing if hovering children
+    // Entering a labelled child from a labelled parent fires no mouseout on the
+    // parent, so drop its rotating-label interval and icon before taking over
+    resetCursorHover();
     cursor.hoverTarget = el;
 
     const cursorText = el.getAttribute('data-cursor');

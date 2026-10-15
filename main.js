@@ -1,7 +1,5 @@
-import './shared/styles/global.css'
-import './sections/hero/hero.css'
-import './sections/videos/videos.css'
-
+// Stylesheets are all <link>ed from index.html, in cascade order. Importing one
+// here as well made dev inject it after the rest, so dev and build disagreed.
 import gsap from 'gsap'
 import { ScrollTrigger } from 'gsap/ScrollTrigger'
 import Lenis from 'lenis'
@@ -37,8 +35,6 @@ gsap.ticker.add((time) => {
 })
 
 gsap.ticker.lagSmoothing(0)
-
-console.log("App initialized with GSAP and Lenis.")
 
 // Initialize Sections
 initCursor();

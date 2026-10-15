@@ -115,18 +115,27 @@ export function initInteractiveBg() {
   // anything inserted above Stills can't drag the blend into the wrong section.
   // Fallback until the first mark arrives: stills right after the 400% hero pin.
   let stillsTop = null;
+  // Past About's `about` mark (the wipe has landed) About's fixed backdrop covers
+  // the whole screen in opaque black for the rest of the page, so drawing here is
+  // wasted GPU that About's lights and dust could use. A few px of margin so the
+  // last frame drawn is already fully covered.
+  let coveredFrom = Infinity;
+  const COVER_MARGIN_PX = 4;
   window.addEventListener('scrollMarks', (e) => {
-    const mark = e.detail.marks.find((m) => m.id === 'stills');
-    if (mark) stillsTop = mark.y;
+    for (const mark of e.detail.marks) {
+      if (mark.id === 'stills') stillsTop = mark.y;
+      if (mark.id === 'about') coveredFrom = mark.y + COVER_MARGIN_PX;
+    }
   });
 
-  const clock = new THREE.Clock();
+  // On gsap.ticker with the rest of the site's loops, so it shares one frame
+  // with Lenis and the lerp can be made frame-rate independent
+  function animate(time) {
+    if (window.scrollY >= coveredFrom) return;
+    material.uniforms.uTime.value = time;
 
-  function animate() {
-    const elapsedTime = clock.getElapsedTime();
-    material.uniforms.uTime.value = elapsedTime;
-
-    material.uniforms.uMouse.value.lerp(targetMouse, 0.05);
+    // 0.05 per 60fps frame, normalised so the trail feels the same at 30 or 120fps
+    material.uniforms.uMouse.value.lerp(targetMouse, 1 - Math.pow(0.95, gsap.ticker.deltaRatio()));
 
     // Scroll interpolation for Theme
     const scrollY = window.scrollY;
@@ -144,8 +153,7 @@ export function initInteractiveBg() {
     material.uniforms.uTheme.value = easeProgress;
 
     renderer.render(scene, camera);
-    requestAnimationFrame(animate);
   }
-  
-  animate();
+
+  gsap.ticker.add(animate);
 }

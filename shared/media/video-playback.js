@@ -52,8 +52,13 @@ export function createProjectMedia(project) {
   video.setAttribute('playsinline', '');
   video.setAttribute('preload', 'none');
   video.setAttribute('aria-label', project.title);
-  video.dataset.previewSrc = mediaUrl(project.previewUrl || project.videoUrl);
-  video.dataset.fullSrc = mediaUrl(project.videoUrl);
+  // Only when supplied: dataset turns null into the string "null", which would be
+  // fetched. Without data-preview-src the tile is never primed or hovered, so it
+  // rests on its poster.
+  const previewSrc = mediaUrl(project.previewUrl || project.videoUrl);
+  const fullSrc = mediaUrl(project.videoUrl);
+  if (previewSrc) video.dataset.previewSrc = previewSrc;
+  if (fullSrc) video.dataset.fullSrc = fullSrc;
   media.appendChild(video);
   return media;
 }
@@ -76,6 +81,7 @@ function unload(video) {
 }
 
 function setSource(video, src, preload) {
+  if (!src) return; // nothing supplied yet; an empty src would fetch the page itself
   video.preload = preload;
   if (video.getAttribute('src') !== src) video.src = src;
 }

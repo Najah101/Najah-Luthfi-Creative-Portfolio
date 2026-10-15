@@ -16,7 +16,7 @@ Last verified against the file tree: 2026-10-03.
 ## Bootstrap
 
 - **Page markup:** `/index.html` → all sections are inlined. Nav at `#main-nav` (~L63), hero `#hero` (~L84), videos `#videos` (~L108), detail overlay `.project-detail-overlay` (~L130), stills `#stills` (~L154), runway `.typographic-runway` (~L162), contact `#contact` (~L205), overlays `#view-all-stills` (~L271) and `#view-all-works` (~L290). Google Fonts `<link>` at L11.
-- **JS entry:** `/main.js` → creates Lenis, syncs it to `gsap.ticker`, calls every `initX(lenis)`, then `ScrollTrigger.refresh()` after 100ms. Also imports `global.css`, `hero.css`, `videos.css`. The rest of the CSS is `<link>`ed in `index.html` L12–21.
+- **JS entry:** `/main.js` → creates Lenis, syncs it to `gsap.ticker`, calls every `initX(lenis)`, then `ScrollTrigger.refresh()` after 100ms. Imports no CSS: every stylesheet is `<link>`ed in `index.html`'s `<head>`, in cascade order (a JS import as well would put it last in dev only). Components that own their CSS (`empty-note`, `link-tile`, `viewer-nav`) import it themselves.
 - **Build:** `/package.json` (Vite, GSAP, Lenis, Three). `/vite.config.js` keeps Vite's defaults and only fails a build when `VITE_FORMSPREE_ID` is missing. If Vite is ever re-initialised, generate into a temp folder and copy over, or existing assets can be deleted. Deploy: `/netlify.toml` (build command, `dist`, Node 22). Env: `VITE_FORMSPREE_ID` in `.env.local` (gitignored) and in Netlify's environment variables.
 
 ## Shared
