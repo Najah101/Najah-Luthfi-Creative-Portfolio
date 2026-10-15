@@ -77,6 +77,24 @@
         ],
         "createdAt": "2026-10-09T09:10:38.546Z",
         "reason": "Claude: the flagged text is the dev-only workbench panel's short mono labels and hint line; uppercase mono labels are the site convention (design.md Typography)"
+      },
+      {
+        "rule": "side-tab",
+        "value": "*",
+        "files": [
+          "sections/contact/contact.css"
+        ],
+        "createdAt": "2026-10-09T22:11:45.429Z",
+        "reason": "Claude: L65 is the runway's 3px red splice line (.typographic-runway::before), a full-height seam on a 100vh panel matching About's wipe edge, not a card side-tab"
+      },
+      {
+        "rule": "all-caps-body",
+        "value": "*",
+        "files": [
+          "prototypes/about-dust/index.html"
+        ],
+        "createdAt": "2026-10-13T15:24:09.454Z",
+        "reason": "Claude: dev-only workbench panel of short mono labels, same uppercase label style as the existing about-slate workbench; not site copy"
       }
     ]
   }
