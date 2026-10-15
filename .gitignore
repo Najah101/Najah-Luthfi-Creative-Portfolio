@@ -23,6 +23,8 @@ dist-ssr
 *.sln
 *.sw?
 *.mp4
+# After Effects / ProRes masters (the site serves H.264 encodes from R2)
+*.mov
 
 # Encoded project videos (mirrored to R2) and the master-path record
 /media/
