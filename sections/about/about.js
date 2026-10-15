@@ -4,6 +4,8 @@ import { SplitText } from 'gsap/SplitText';
 import { CustomEase } from 'gsap/CustomEase';
 import { experience, skills, skillAreas } from '../../shared/content/about.js';
 import { contactLinks } from '../../shared/content/contact-links.js';
+import { projects, projectDetailData } from '../../shared/content/projects.js';
+import { createProjectMedia, observeProjectVideos, releaseProjectVideos, bindHoverPreview } from '../../shared/media/video-playback.js';
 import { renderLinkTiles } from '../../shared/components/link-tile.js';
 import { createSkillsGraph } from './skills-graph.js';
 import { createDust } from './about-dust.js';
@@ -51,6 +53,7 @@ export function initAbout(lenis) {
     countEl.textContent = `ENTRIES: ${String(experience.length).padStart(2, '0')}`;
   }
 
+  const projectsById = new Map(projects.map(project => [project.id, project]));
   let isPanelOpen = false;
   let isAnimating = false;
   let activeRowIndex = -1;
@@ -70,6 +73,7 @@ export function initAbout(lenis) {
       activeSplit = null;
     }
     if (expandPanel) {
+      releaseProjectVideos(expandPanel);
       expandPanel.style.visibility = 'hidden';
       expandPanel.setAttribute('aria-hidden', 'true');
       expandPanel.style.clipPath = 'none';
@@ -112,6 +116,7 @@ export function initAbout(lenis) {
     const expandHeader = expandPanel.querySelector('.edl-expand-header');
     const closeInner = expandPanel.querySelector('.edl-close-inner');
     const lines = activeSplit ? activeSplit.lines : [];
+    const workParts = expandPanel.querySelectorAll('.edl-works-label, .edl-work > *');
 
     const clipState = {
       top: 0,
@@ -126,6 +131,7 @@ export function initAbout(lenis) {
       onComplete: () => {
         isPanelOpen = false;
         isAnimating = false;
+        releaseProjectVideos(expandPanel);
         expandPanel.style.visibility = 'hidden';
         expandPanel.setAttribute('aria-hidden', 'true');
         expandPanel.style.clipPath = 'none';
@@ -166,6 +172,15 @@ export function initAbout(lenis) {
         ease: 'power3.in'
       }, 0);
     }
+    // The work shutters down from the top, last tile first, as the text drops
+    if (workParts.length) {
+      closeTl.to(workParts, {
+        clipPath: 'inset(0% 0% 100% 0%)',
+        duration: 0.3,
+        ease: 'power3.in',
+        stagger: { each: 0.04, from: 'end' }
+      }, 0);
+    }
 
     // 2. Lines travel back with heavy overlap starting at 0.1s (while description is still dropping)
     const travelStart = 0.1;
@@ -187,6 +202,7 @@ export function initAbout(lenis) {
     if (isPanelOpen || isAnimating || !listContainer || !expandPanel) return;
     isAnimating = true;
     isPanelOpen = true;
+    edlPeek?.hide();
     activeRowIndex = index;
     activeToggleBtn = row.querySelector('.edl-row-toggle');
     if (activeToggleBtn) activeToggleBtn.setAttribute('aria-expanded', 'true');
@@ -199,7 +215,9 @@ export function initAbout(lenis) {
     const H = Math.round(cRect.height);
 
     const timeStr = `${item.start} → ${item.end ? item.end : 'NOW'}`;
+    const works = item.works.map(id => projectsById.get(id)).filter(Boolean).slice(0, 2);
 
+    releaseProjectVideos(expandPanel);
     expandPanel.innerHTML = `
       <div class="edl-expand-inner">
         <div class="edl-expand-header" role="button" tabindex="0" aria-label="Close ${item.org} details">
@@ -227,6 +245,12 @@ export function initAbout(lenis) {
           <div class="edl-expand-desc-wrap">
             <p class="edl-expand-desc">${item.description}</p>
           </div>
+          ${works.length ? `
+            <div class="edl-works">
+              <span class="edl-works-label"><span>Work from here</span><span>${String(works.length).padStart(2, '0')}</span></span>
+              <div class="edl-works-strip" style="--works-count: ${works.length}"></div>
+            </div>
+          ` : ''}
           <button class="edl-expand-close" data-cursor="CLOSE" type="button" aria-label="Close experience details">
             <span class="edl-close-mask">
               <span class="edl-close-inner">
@@ -263,6 +287,9 @@ export function initAbout(lenis) {
     if (closeBtn) {
       closeBtn.addEventListener('click', () => closeExpand());
     }
+
+    const strip = expandPanel.querySelector('.edl-works-strip');
+    if (strip) fillWorks(strip, works);
 
     expandPanel.setAttribute('aria-label', `${item.org} experience details`);
     expandPanel.setAttribute('aria-hidden', 'false');
@@ -379,10 +406,62 @@ export function initAbout(lenis) {
         ease: 'power4.out'
       }, closeStartTime);
     }
+
+    // The work wipes up into view from the bottom, like prints pushed up out of
+    // a slot, overlapping the description's last lines. Longer and softer than
+    // the text so the images arrive after the words have settled.
+    // Clipped part by part, not per tile: a clip on the tile would cut off the
+    // caption hanging below it. Cleared on landing so the video carries no clip
+    // into the detail view.
+    const workParts = expandPanel.querySelectorAll('.edl-works-label, .edl-work > *');
+    if (workParts.length) {
+      gsap.set(workParts, { clipPath: 'inset(100% 0% 0% 0%)' });
+      openTl.to(workParts, {
+        clipPath: 'inset(0% 0% 0% 0%)',
+        duration: 0.8,
+        ease: 'expo.out',
+        stagger: 0.05,
+        clearProps: 'clipPath'
+      }, descStartTime + 0.12);
+    }
+  }
+
+  // Tiles for the job's work. Each one carries the detail view's data-* (GEMINI.md
+  // open-video-detail), and paging there walks this job's work only.
+  function fillWorks(strip, works) {
+    const ids = works.map(project => project.id);
+    works.forEach((project) => {
+      const tile = document.createElement('div');
+      tile.className = 'edl-work';
+      Object.assign(tile.dataset, projectDetailData(project));
+      tile.dataset.cursor = 'VIEW';
+      tile.setAttribute('role', 'button');
+      tile.setAttribute('tabindex', '0');
+      tile.setAttribute('aria-label', `Open ${project.title}`);
+      tile.innerHTML = `
+        <span class="edl-work-caption">
+          <span class="edl-work-title">${project.title}</span>
+          ${project.year ? `<span class="edl-work-year">${project.year}</span>` : ''}
+        </span>
+      `;
+      tile.prepend(createProjectMedia(project));
+      const open = () => window.dispatchEvent(new CustomEvent('open-video-detail', { detail: { item: tile, ids } }));
+      tile.addEventListener('click', open);
+      tile.addEventListener('keydown', (e) => {
+        if (e.key === 'Enter' || e.key === ' ') {
+          e.preventDefault();
+          open();
+        }
+      });
+      strip.appendChild(tile);
+    });
+    observeProjectVideos(strip, { prime: 'hover' });
+    bindHoverPreview(strip, '.edl-work');
   }
 
   window.addEventListener('keydown', (e) => {
-    if (e.key === 'Escape' && isPanelOpen) {
+    // A handled Escape belongs to a layer above (the detail view opened from a tile)
+    if (e.key === 'Escape' && isPanelOpen && !e.defaultPrevented) {
       e.preventDefault();
       closeExpand();
     }
@@ -477,6 +556,7 @@ export function initAbout(lenis) {
       edlList.appendChild(row);
     });
   }
+  const edlPeek = initEdlPeek(section.querySelector('.edl-table-wrap'), edlList, () => isPanelOpen);
 
   // --------------------------------------------------------------------------
   // 2. Skills Knowledge Graph (Revision 7): built here, grown in by section 7
@@ -1415,6 +1495,143 @@ function initPhotoTilt(photo) {
     // overwrite kills the follow tweens, so the next hover builds fresh ones
     release = gsap.to(photo, { rotationX: 0, rotationY: 0, duration: TILT_RELEASE, ease: 'expo.out', overwrite: true });
   });
+}
+
+// Hovering an experience row holds a photo from that job up beside the pointer.
+// It trails the pointer like a print in a hand: eased follow, and a lean into the
+// direction it's being dragged that settles as it catches up. It sits right of
+// the pointer and swaps to the left near the table's right edge. Moving to another
+// row crossfades to the new print (a wipe per row was too busy, Najah). Mouse
+// only; reduced motion keeps the photo but drops the trail, lean and wipe.
+const PEEK_OFFSET = 36;    // px between the pointer and the print's near edge
+const PEEK_FOLLOW = 0.16;  // per-frame catch-up at 60fps: heavier than the cursor
+const PEEK_LEAN = 0.045;   // deg of lean per px the print is behind the pointer
+const PEEK_LEAN_MAX = 7;   // deg
+
+function initEdlPeek(wrap, list, isBlocked) {
+  if (!wrap || !list) return null;
+  const reduce = prefersReducedMotion();
+  const photoOf = new Map(experience.map(item => [item.id, item.photo]));
+
+  const peek = document.createElement('div');
+  peek.className = 'edl-peek';
+  peek.setAttribute('aria-hidden', 'true');
+  // Two stacked prints so a row change can crossfade: the new one fades up over
+  // the old, which then drops out of sight underneath
+  const prints = [0, 1].map(() => {
+    const img = document.createElement('img');
+    img.alt = '';
+    img.decoding = 'async';
+    peek.appendChild(img);
+    return img;
+  });
+  let front = 0;
+  wrap.appendChild(peek);
+
+  const target = { x: 0, y: 0 };
+  const pos = { x: 0, y: 0 };
+  let rotation = 0;
+  let shown = false;
+  let currentRow = null;
+  let preloaded = false;
+
+  function aim(e) {
+    const r = wrap.getBoundingClientRect();
+    const w = peek.offsetWidth;
+    const h = peek.offsetHeight;
+    const px = e.clientX - r.left;
+    const py = e.clientY - r.top;
+    target.x = px + PEEK_OFFSET + w > r.width ? px - PEEK_OFFSET - w : px + PEEK_OFFSET;
+    target.y = gsap.utils.clamp(0, Math.max(0, r.height - h), py - h / 2);
+  }
+
+  function tick() {
+    const k = reduce ? 1 : 1 - Math.pow(1 - PEEK_FOLLOW, gsap.ticker.deltaRatio());
+    pos.x += (target.x - pos.x) * k;
+    pos.y += (target.y - pos.y) * k;
+    rotation = reduce ? 0 : gsap.utils.clamp(-PEEK_LEAN_MAX, PEEK_LEAN_MAX, (target.x - pos.x) * PEEK_LEAN);
+    gsap.set(peek, { x: pos.x, y: pos.y, rotation });
+  }
+
+  function show(row) {
+    const src = photoOf.get(row.dataset.id);
+    if (!src) return hide();
+    if (row === currentRow && shown) return;
+    currentRow = row;
+
+    if (shown) {
+      // Already up: crossfade, quick enough to keep pace with a pointer
+      // running down the list
+      const next = 1 - front;
+      const incoming = prints[next];
+      const outgoing = prints[front];
+      front = next;
+      incoming.src = src;
+      gsap.killTweensOf(prints);
+      gsap.set(incoming, { zIndex: 1 });
+      gsap.set(outgoing, { zIndex: 0 });
+      gsap.fromTo(incoming, { opacity: 0 }, { opacity: 1, duration: reduce ? 0 : 0.22, ease: 'power1.out',
+        onComplete: () => gsap.set(outgoing, { opacity: 0 }) });
+      return;
+    }
+
+    shown = true;
+    gsap.killTweensOf(prints);
+    prints[front].src = src;
+    gsap.set(prints[front], { opacity: 1, zIndex: 1 });
+    gsap.set(prints[1 - front], { opacity: 0, zIndex: 0 });
+    // Arrives where the pointer is, not trailing in from where it last left
+    pos.x = target.x;
+    pos.y = target.y;
+    gsap.ticker.add(tick);
+    gsap.killTweensOf(peek, 'clipPath');
+    gsap.set(peek, { visibility: 'visible' });
+    if (reduce) {
+      gsap.set(peek, { clipPath: 'inset(0% 0% 0% 0%)' });
+      return;
+    }
+    // Only the first appearance wipes, top to bottom (Najah), and leaves the
+    // same way. expo.out: the print is there almost at once and the last
+    // sliver eases in
+    gsap.fromTo(peek, { clipPath: 'inset(0% 0% 100% 0%)' },
+      { clipPath: 'inset(0% 0% 0% 0%)', duration: 0.55, ease: 'expo.out' });
+  }
+
+  function hide() {
+    currentRow = null;
+    if (!shown) return;
+    shown = false;
+    gsap.killTweensOf(peek, 'clipPath');
+    const done = () => {
+      gsap.ticker.remove(tick);
+      gsap.set(peek, { visibility: 'hidden' });
+    };
+    if (reduce) {
+      gsap.set(peek, { clipPath: 'inset(100% 0% 0% 0%)' });
+      done();
+      return;
+    }
+    // Quicker than it came, and pulled down out of sight like the cells' masks
+    gsap.to(peek, { clipPath: 'inset(100% 0% 0% 0%)', duration: 0.3, ease: 'power2.in', onComplete: done });
+  }
+
+  list.addEventListener('pointerover', (e) => {
+    if (e.pointerType !== 'mouse' || isBlocked()) return;
+    const row = e.target.closest('.edl-row');
+    if (!row || row === currentRow) return;
+    if (!preloaded) {
+      preloaded = true;
+      photoOf.forEach(src => { if (src) new Image().src = src; });
+    }
+    aim(e);
+    show(row);
+  });
+  list.addEventListener('pointermove', (e) => {
+    if (e.pointerType === 'mouse' && shown) aim(e);
+  });
+  list.addEventListener('pointerleave', hide);
+
+  return { hide };
 }
 
 // Click the portrait and the flash fires. A real flash is near-instant on and decays

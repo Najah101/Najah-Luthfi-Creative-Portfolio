@@ -680,6 +680,21 @@
 /* --------------------------------------------------------------------------
    Part 3: Experience as an EDL (Edit Decision List)
    -------------------------------------------------------------------------- */
+.about-edl {
+  /* Rows give way first on short screens, so the table always fits under the
+     header with the frame's clearance (below) */
+  --edl-row-pad: clamp(0.7rem, 2vh, 1.7rem);
+  /* Under the shared hover-photo size, clamped for short and wide screens */
+  --edl-peek-w: clamp(180px, 15vw, 280px);
+}
+
+/* The viewfinder hugs the table 28px out (FRAME_PAD in about.js) with REC
+   26px above that, so the table keeps --space-lg clear of the header rule, as
+   the skills stage does; the auto margins centre it in whatever is left. */
+.about-edl .about-part-header {
+  margin-bottom: var(--space-lg);
+}
+
 .edl-table-wrap {
   margin: auto 0;
   position: relative;
@@ -811,7 +826,7 @@
   align-items: center;
   background: none;
   border: none;
-  padding: clamp(1.1rem, 2vh, 1.7rem) 0;
+  padding: var(--edl-row-pad) 0;
   margin: 0;
   color: inherit;
   font-family: var(--font-mono);
@@ -835,7 +850,7 @@
   grid-template-columns: 1.6fr 1.2fr 1.6fr;
   gap: var(--space-md);
   align-items: center;
-  padding: clamp(1.1rem, 2vh, 1.7rem) 0;
+  padding: var(--edl-row-pad) 0;
   font-family: var(--font-mono);
   font-size: clamp(0.95rem, 1.1vw, 1.15rem);
   letter-spacing: var(--tracking-label);
@@ -884,7 +899,7 @@
   text-decoration: none;
   color: color-mix(in srgb, var(--color-dust-grey) 40%, transparent);
   font-size: 1.15rem;
-  padding: clamp(1.1rem, 2vh, 1.7rem) 0;
+  padding: var(--edl-row-pad) 0;
   transition: color 0.3s ease, transform 0.35s cubic-bezier(0.25, 1, 0.5, 1);
   cursor: pointer;
   position: relative;
@@ -973,7 +988,7 @@
   grid-template-columns: 1.6fr 1.2fr 1.6fr;
   gap: var(--space-md);
   align-items: center;
-  padding: clamp(1.1rem, 2vh, 1.7rem) 0;
+  padding: var(--edl-row-pad) 0;
   font-family: var(--font-mono);
   font-size: clamp(0.95rem, 1.1vw, 1.15rem);
   letter-spacing: var(--tracking-label);
@@ -1010,7 +1025,7 @@
   text-decoration: none;
   color: color-mix(in srgb, var(--color-dust-grey) 40%, transparent);
   font-size: 1.15rem;
-  padding: clamp(1.1rem, 2vh, 1.7rem) 0;
+  padding: var(--edl-row-pad) 0;
   transition: color 0.2s ease, transform 0.2s ease;
   cursor: pointer;
   z-index: 3;
@@ -1026,30 +1041,176 @@
   outline-offset: 2px;
 }
 
-/* Expand body: description + close button */
+/* Expand body: the description as a pull quote on the left, the job's work on
+   the right, close under the work. Uneven columns on purpose: the words get
+   less width so they set big and short. */
 .edl-expand-body {
   position: absolute;
   left: 0;
   right: 0;
   bottom: 0;
-  display: flex;
-  flex-direction: column;
-  justify-content: space-between;
+  display: grid;
+  grid-template-columns: minmax(0, 5fr) minmax(0, 6fr);
+  grid-template-rows: minmax(0, 1fr) auto;
+  column-gap: var(--space-lg);
+  row-gap: var(--space-sm);
   padding: clamp(1.4rem, 2.4vh, 2.2rem) var(--space-md) var(--space-md);
   box-sizing: border-box;
   overflow: hidden;
 }
 
 .edl-expand-desc-wrap {
-  max-width: 60ch;
+  grid-area: 1 / 1;
+  min-height: 0;
 }
 
+/* Display serif, sized for 240 characters in ~6 lines at any desktop width */
 .edl-expand-desc {
-  font-family: var(--font-body);
-  font-size: clamp(1.05rem, 1.25vw, 1.35rem);
-  line-height: 1.6;
+  font-family: var(--font-display);
+  font-size: clamp(1.35rem, 1.9vw, 2.1rem);
+  line-height: 1.32;
+  letter-spacing: var(--tracking-heading);
   color: var(--color-alabaster-grey);
   margin: 0;
+}
+
+.edl-expand-close {
+  grid-area: 2 / 2;
+  justify-self: end;
+}
+
+/* The job's work: up to 2 tiles in one row, each 16:9 (a 9:16 cut is cropped
+   here and shown whole in the detail view, as in the carousel). The strip is a
+   size container so a tile takes whichever runs out first, its share of the
+   width or the height above its caption. */
+.edl-works {
+  grid-area: 1 / 2;
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-sm);
+  min-height: 0;
+}
+
+.edl-works-label {
+  display: flex;
+  justify-content: space-between;
+  font-family: var(--font-mono);
+  font-size: var(--text-label);
+  letter-spacing: var(--tracking-label-wide);
+  color: color-mix(in srgb, var(--color-dust-grey) 50%, transparent);
+  text-transform: uppercase;
+}
+
+.edl-works-strip {
+  --works-gap: var(--space-sm);
+  --works-caption: 2.25rem;
+  flex: 1;
+  min-height: 0;
+  container-type: size;
+  display: flex;
+  gap: var(--works-gap);
+  align-items: flex-start;
+}
+
+.edl-work {
+  --tile-w: min(
+    (100cqw - (var(--works-count) - 1) * var(--works-gap)) / var(--works-count),
+    (100cqh - var(--works-caption)) * 16 / 9
+  );
+  position: relative;
+  flex: 0 0 var(--tile-w);
+  /* The tile is exactly the video's box: the detail view flies the video back
+     to fit the tile, so anything else in the box would squash it. Holds its
+     size while the video is away. */
+  aspect-ratio: 16 / 9;
+  cursor: pointer;
+  outline: none;
+}
+
+/* Hangs below the tile, in the height the strip reserves for it */
+.edl-work-caption {
+  position: absolute;
+  top: 100%;
+  left: 0;
+  right: 0;
+  height: var(--works-caption);
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  gap: var(--space-xs);
+  font-family: var(--font-mono);
+  font-size: var(--text-label);
+  letter-spacing: var(--tracking-label);
+  text-transform: uppercase;
+  color: var(--color-dust-grey);
+  transition: color 0.3s ease;
+}
+
+.edl-work-title {
+  overflow: hidden;
+  white-space: nowrap;
+  text-overflow: ellipsis;
+}
+
+.edl-work-year {
+  flex-shrink: 0;
+  color: color-mix(in srgb, var(--color-dust-grey) 50%, transparent);
+}
+
+/* Same red trim as the rows, drawn along the top of the caption: in from the
+   left on hover, out to the right on leave */
+.edl-work-caption::before {
+  content: '';
+  position: absolute;
+  top: 0;
+  left: 0;
+  width: 100%;
+  height: 1.5px;
+  background-color: var(--color-brown-red);
+  transform: scaleX(0);
+  transform-origin: right center;
+  transition: transform 0.38s cubic-bezier(0.33, 1, 0.68, 1);
+}
+
+.edl-work:hover .edl-work-caption,
+.edl-work:focus-visible .edl-work-caption {
+  color: var(--color-alabaster-grey);
+}
+
+.edl-work:hover .edl-work-caption::before,
+.edl-work:focus-visible .edl-work-caption::before {
+  transform: scaleX(1);
+  transform-origin: left center;
+  transition-duration: 0.58s;
+}
+
+/* Hover photo: a print of the job held up beside the pointer while a row is
+   hovered (about.js `initEdlPeek`). Lives in the table so it rides the
+   stepper with it; never takes the pointer. */
+.edl-peek {
+  position: absolute;
+  top: 0;
+  left: 0;
+  width: var(--edl-peek-w);
+  aspect-ratio: 4 / 5;
+  pointer-events: none;
+  /* Over the expand panel (8) and its split lines (10), so clicking a row
+     lets the print leave on top instead of dropping behind the panel */
+  z-index: 11;
+  overflow: hidden;
+  display: grid;
+  background: var(--color-black);
+  clip-path: inset(100% 0 0 0);
+  visibility: hidden;
+  will-change: transform, clip-path;
+}
+
+.edl-peek img {
+  grid-area: 1 / 1;
+  display: block;
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
 }
 
 .edl-expand-desc > * {
