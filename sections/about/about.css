@@ -415,6 +415,9 @@
   position: relative;
   width: var(--photo-w);
   aspect-ratio: 4 / 3;
+  /* Tilted under the pointer by initPhotoTilt (about.js). Transform only: filter or opacity
+     here would make it a backdrop root (LEARNED) */
+  will-change: transform;
 }
 
 .about-portrait {
