@@ -8,7 +8,7 @@ import { renderLinkTiles } from '../../shared/components/link-tile.js';
 import { createSkillsGraph } from './skills-graph.js';
 import { createDust } from './about-dust.js';
 import { grainTileURL } from '../../shared/effects/grain-tile.js';
-import { mediaUrl } from '../../shared/media/video-playback.js';
+import { createLiquidLogo } from './liquid-logo.js';
 
 gsap.registerPlugin(ScrollTrigger, SplitText, CustomEase);
 
@@ -20,12 +20,22 @@ export function initAbout(lenis) {
   const edlList = section.querySelector('.edl-list');
   const skillsStage = section.querySelector('.skills-graph-stage');
 
-  // The liquid logo's src is set before section 3 clones the slate for the wipe, so
-  // the copy carries it too (as an attribute: LEARNED, cloneNode copies attributes)
-  const logoLoop = aboutSlate?.querySelector('.about-logo');
-  if (logoLoop) {
-    logoLoop.setAttribute('src', mediaUrl(logoLoop.dataset.mediaKey));
-    new IntersectionObserver(([entry]) => setLoopPlaying(logoLoop, entry.isIntersecting)).observe(logoLoop);
+  // The liquid logo is added before section 3 clones the slate for the wipe, so the
+  // copy carries its src too (as attributes: LEARNED, cloneNode copies attributes).
+  // In flow, it plays while seen; landing here without the wipe (a reload further
+  // down) runs the intro as soon as it's seen.
+  const liquidLogo = createLiquidLogo({ reduceMotion: prefersReducedMotion() });
+  const logoFrame = aboutSlate?.querySelector('.about-logo-frame');
+  if (logoFrame) {
+    liquidLogo.add(logoFrame);
+    new IntersectionObserver(([entry]) => {
+      if (entry.isIntersecting) {
+        liquidLogo.show(logoFrame);
+        liquidLogo.reveal();
+      } else {
+        liquidLogo.hide(logoFrame);
+      }
+    }).observe(logoFrame);
   }
 
   // --------------------------------------------------------------------------
@@ -524,7 +534,10 @@ export function initAbout(lenis) {
   // The entrance plays once per visit (Najah): scrubbed by the first wipe in, then held
   // at rest, so later passes between contact and About wipe over a settled slate
   let slateLanded = false;
-  let cutLogo = null;
+  let cutLogoFrame = null;
+  // Wipe progress at which the logo's mark has risen in (its clip, 0.1 → 0.52 on
+  // power3.out, is nearly open by here), so the intro's trails fire from a settled mark
+  const LOGO_INTRO_AT = 0.4;
 
   if (aboutSlate) {
     const slateClone = aboutSlate.cloneNode(true);
@@ -541,8 +554,9 @@ export function initAbout(lenis) {
     };
     const headerBits = [...slateClone.querySelectorAll('.about-part-header > span')].map(wrapInMask);
     const specBits = [...slateClone.querySelectorAll('.spec-label, .spec-val')].map(wrapInMask);
-    const logo = slateClone.querySelector('.about-logo');
-    cutLogo = logo;
+    const logo = slateClone.querySelector('.about-logo-frame');
+    cutLogoFrame = logo;
+    if (logo) liquidLogo.add(logo);
     const caption = wrapInMask(slateClone.querySelector('.slate-caption > span'));
     const headline = slateClone.querySelector('.slate-headline');
     const feelsLine = slateClone.querySelector('.slate-feels-line');
@@ -598,11 +612,13 @@ export function initAbout(lenis) {
     if (cutSlate.style.visibility !== visibility) {
       cutSlate.style.visibility = visibility;
       wipeEdge.style.visibility = visibility;
-      // Whichever logo takes over picks up the other's frame, so the handover stays seamless
-      const [from, to] = visible ? [logoLoop, cutLogo] : [cutLogo, logoLoop];
-      if (from && to && from.readyState > 0 && to.readyState > 0) to.currentTime = from.currentTime;
-      setLoopPlaying(cutLogo, visible);
+      // Whichever logo takes over picks up the other's phase and frame (liquid-logo.js)
+      if (cutLogoFrame) {
+        if (visible) liquidLogo.show(cutLogoFrame);
+        else liquidLogo.hide(cutLogoFrame);
+      }
     }
+    if (p >= LOGO_INTRO_AT) liquidLogo.reveal();
     // The light and flicker belong to About's footage: they ride in under the same
     // front and then stay for the whole section, never lying over the light runway.
     filmstock.setActive(p > 0);
@@ -1366,13 +1382,6 @@ function initFlash(photo) {
       .fromTo(flash, { opacity: 0 }, { opacity: 1, duration: 0.03, ease: 'none' })
       .to(flash, { opacity: 0, duration: 0.9, ease: 'expo.out' }, '+=0.04');
   });
-}
-
-// A muted loop plays only while it can be seen; under reduced motion it stays on its poster
-function setLoopPlaying(video, playing) {
-  if (!video || prefersReducedMotion()) return;
-  if (playing) video.play().catch(() => {});
-  else video.pause();
 }
 
 // Fixed layer created by JS (appended outside the section, like the wipe copy).

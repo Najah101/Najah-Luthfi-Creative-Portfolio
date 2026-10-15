@@ -1,7 +1,8 @@
-// About slate workbench: the live slate on its own, with the liquid logo's scale
-// and the portrait's opacity. Values go into about.css's `.slate-logo-col` custom
-// properties, so Copy values gives a block to paste over the defaults there.
-import { mediaUrl } from '/shared/media/video-playback.js';
+// About slate workbench: the live slate on its own, with the portrait's opacity.
+// Values go into about.css's `.slate-logo-col` custom properties, so Copy values
+// gives a block to paste over the defaults there. The liquid logo runs through the
+// live player (intro once, then the loop); R replays the intro.
+import { createLiquidLogo } from '/sections/about/liquid-logo.js';
 
 // Keyed to the spread layout: values saved for earlier layouts don't apply
 const STORAGE_KEY = 'about-slate-spread';
@@ -13,9 +14,14 @@ const liveSlate = new DOMParser().parseFromString(html, 'text/html').getElementB
 const slate = document.importNode(liveSlate, true);
 section.appendChild(slate);
 
-const logo = slate.querySelector('.about-logo');
-logo.setAttribute('src', mediaUrl(logo.dataset.mediaKey));
-logo.play().catch(() => {});
+let logoFrame = slate.querySelector('.about-logo-frame');
+const startLogo = () => {
+  const logo = createLiquidLogo();
+  logo.add(logoFrame);
+  logo.show(logoFrame);
+  logo.reveal();
+};
+startLogo();
 
 // ---- Controls ---------------------------------------------------------------
 const saved = (() => {
@@ -49,7 +55,6 @@ const bind = (id, apply) => {
 };
 
 const media = slate.querySelector('.slate-logo-col');
-bind('logo-scale', (v) => media.style.setProperty('--logo-scale', v));
 bind('portrait-opacity', (v) => media.style.setProperty('--portrait-opacity', v));
 bind('headline-serif', (v) => slate.style.setProperty('--slate-headline-font', v ? 'var(--font-display)' : 'var(--font-body)'));
 bind('logo-outline', (v) => slate.classList.toggle('slate-logo-outline', v));
@@ -59,7 +64,6 @@ const copyButton = document.getElementById('copy-values');
 copyButton.addEventListener('click', async () => {
   const lines = [
     '.slate-logo-col {',
-    `  --logo-scale: ${values['logo-scale']};`,
     `  --portrait-opacity: ${values['portrait-opacity']};`,
     '}',
   ];
@@ -88,4 +92,12 @@ if (new URLSearchParams(location.search).has('clean')) document.querySelector('.
 
 window.addEventListener('keydown', (e) => {
   if (e.key === 'h' || e.key === 'H') document.querySelector('.slate-controls').classList.toggle('is-hidden');
+  // A fresh player on a frame rewound to the bare mark
+  if (e.key === 'r' || e.key === 'R') {
+    logoFrame.querySelectorAll('video').forEach((v) => { v.pause(); v.currentTime = 0; });
+    const fresh = logoFrame.cloneNode(true);
+    logoFrame.replaceWith(fresh);
+    logoFrame = fresh;
+    startLogo();
+  }
 });
