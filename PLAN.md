@@ -71,7 +71,8 @@ Najah runs `/impeccable critique <target>` and `/impeccable audit <target>` on e
 - [ ] Audit
 - [ ] Fix the issues raised
   - [x] P1s: keyboard/focus and reduced motion, plus REC as About's pause control (2026-10-16)
-  - [ ] Skills graph legibility, label contrast, per-frame performance, minors, the ending's words
+  - [x] Graph screen-reader announcements, label contrast, per-frame work, minors (2026-10-16; graph look kept as is, Najah)
+  - [ ] Later (Najah): the tagline / ending's words; works for the CU Societies row
 
 ## Open questions
 

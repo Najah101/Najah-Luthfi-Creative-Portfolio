@@ -192,17 +192,19 @@
   animation-play-state: paused;
 }
 
+/* Peaks at 2% (Najah: up from 0.8%, which couldn't be seen): a visible breath
+   on the blacks, far below anything that reads as a flash (WCAG 2.3.1) */
 @keyframes filmstock-flicker {
-  0%   { opacity: 0.0032; }
-  9%   { opacity: 0.0072; }
-  14%  { opacity: 0.0016; }
-  31%  { opacity: 0.0048; }
+  0%   { opacity: 0.008; }
+  9%   { opacity: 0.018; }
+  14%  { opacity: 0.004; }
+  31%  { opacity: 0.012; }
   38%  { opacity: 0; }
-  55%  { opacity: 0.008; }
-  58%  { opacity: 0.0024; }
-  74%  { opacity: 0.0056; }
-  86%  { opacity: 0.0008; }
-  100% { opacity: 0.0032; }
+  55%  { opacity: 0.02; }
+  58%  { opacity: 0.006; }
+  74%  { opacity: 0.014; }
+  86%  { opacity: 0.002; }
+  100% { opacity: 0.008; }
 }
 
 /* Keep the lighting (it follows scroll), drop the ambient motion (about.js also
@@ -812,10 +814,6 @@ button.viewfinder-status:hover .viewfinder-rec-text {
   padding: 0 var(--space-md);
   transition: background-color 0.35s ease;
   box-sizing: border-box;
-}
-
-.edl-row:hover {
-  background-color: color-mix(in srgb, var(--color-cod-gray) 2.5%, transparent);
 }
 
 /* Red trim line for hover only (AE trim path: scaleX 0→1 from left, 1→0 to right) */
@@ -1489,7 +1487,7 @@ button.viewfinder-status:focus-visible {
   display: flex;
   justify-content: space-between;
   gap: var(--space-sm);
-  padding-bottom: var(--space-xs);
+  padding-bottom: var(--space-sm);
   border-bottom: 1px solid var(--skills-hairline);
   font-family: var(--font-mono);
   font-size: var(--text-label);
@@ -1686,11 +1684,6 @@ button.viewfinder-status:focus-visible {
   --link-tile-value: var(--color-brown-red);
   /* Just enough for the label: the wipe stage alone sets the height */
   padding: 0 var(--space-sm);
-  transition: background-color 0.45s var(--ease-out-quart);
-}
-
-.closing-links .link-tile:hover {
-  background-color: color-mix(in srgb, var(--color-alabaster-grey) 3%, transparent);
 }
 
 /* Vertical dividers between the tiles (the screen edges are the outer ones).
