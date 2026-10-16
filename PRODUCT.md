@@ -37,7 +37,7 @@ A single-page portfolio for Najah Luthfi, filmmaker and photographer. It exists 
 - Static site: vanilla JS, GSAP, Lenis, Three.js, Vite; hosted on Netlify; video on Cloudflare R2. No CMS, accounts or backend.
 - Content lives in `/shared/content/` (`projects.js`, `stills.js`, `about.js`); shapes are fixed in `GEMINI.md`.
 - Out of scope for v1: mobile layout, CMS, analytics, blog, i18n.
-- Open: About copy (intro, origin scenes, the four roles) is placeholder until Najah writes it; R2 custom domain not chosen.
+- Open: R2 custom domain not chosen.
 
 ## Brand Commitments
 
@@ -49,7 +49,7 @@ A single-page portfolio for Najah Luthfi, filmmaker and photographer. It exists 
 ## Evidence on Hand
 
 - **Will have:** finished films and real photographs (Phase 7). Until then, projects and stills are placeholders.
-- **Do not have, do not fabricate:** named clients, testimonials, press, awards, screenings, view counts. The experience entries in `shared/content/about.js` are placeholders, not real roles.
+- **Do not have, do not fabricate:** named clients, testimonials, press, awards, screenings, view counts. The experience rows in `shared/content/about.js` are Najah's real roles, but each row's `works` mapping is a guess and its hover `photo` is a stand-in until Najah confirms them.
 
 ## Product Principles
 

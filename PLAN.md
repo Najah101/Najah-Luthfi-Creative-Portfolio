@@ -33,7 +33,8 @@ Propose first, build after approval, in the same style.
 - [x] Built: slate, origin scenes, EDL experience with split-wipe expand (Revision 4), skills graph (Revision 7), sign-off (tagline, contact links row, full-width name, legal), travelling viewfinder frame, angled wipe in, stepped scroll (Revisions 1–3), lit backdrop. The full spec and revision notes that code comments cite are in `PLAN.md` at commit `9418376`
 - [ ] Najah checks in the dev run: the wipe, the step feel (trackpad and mouse wheel), padding and per-stop framing, the EDL expand
 - [ ] Najah tunes the lighting: light alphas, grain (0.035), setup positions per shot; the EDL panel's flat Cod Gray against the lit backdrop
-- [ ] Content from Najah (placeholders until then): intro line, origin story in 2–3 scenes, 4 roles (org, role, years, Instagram link where there is one)
+- [x] Content from Najah: slate copy, three origin scenes, 7 experience rows (2026-10-13)
+- [ ] Najah confirms each experience row's `works` (guessed from project descriptions) and replaces the stand-in hover `photo`s
 
 ## Phase 7: Real content [G + Najah]
 
@@ -52,7 +53,7 @@ Najah runs `/impeccable critique <target>` and `/impeccable audit <target>` on e
 - Fixes follow the usual gate: `npm run build` passes, Najah checks the dev run, one commit per section.
 
 **Hero** (`sections/hero`)
-- [x] Critique (2026-09-28) and the reduced-motion fix (`d74bb66`)
+- [x] Critique (2026-09-28) and the reduced-motion fix (`d74bb66`); re-critiqued 2026-10-15 (17/32)
 - [ ] Audit
 - [ ] Fix the remaining issues raised
 - [ ] **Later:** site-wide pause control for self-running motion (WCAG 2.2.2). Covers the WebGL background, the hero chevron, About's light drift and flicker, the stills row's auto-scroll, and future autoplaying videos. Starts paused under reduced motion and remembers the choice. Needs a `motionPauseChange` event in the GEMINI.md contract, `data-motion="paused"` on `<html>` and a small shared module. Open: where the control lives (scroll rail, nav or a corner chip) and its wording (PLAY / HOLD or MOTION ON / OFF)
@@ -62,16 +63,14 @@ Najah runs `/impeccable critique <target>` and `/impeccable audit <target>` on e
 
 **Contact** (`sections/contact`)
 - [x] Window light, shadows and paper grain on the runway and form (2026-10-09; tuned in `/prototypes/contact-light/`)
-- [ ] Critique
-- [ ] Audit
-- [ ] Fix the issues raised
+- [x] Critique (2026-10-09), audit and the P1–P3 fixes (2026-10-11)
+- [ ] Contrast in the window light's shade (deferred by Najah)
 
 **About** (`sections/about`)
-- [ ] Critique
+- [x] Critique (2026-10-15, 23/36; report in `.impeccable/`)
 - [ ] Audit
 - [ ] Fix the issues raised
 
 ## Open questions
 
-- About section copy: intro, origin scenes and the 4 roles (Najah).
 - R2 custom domain name (e.g. `media.najahluthfi.com`).
