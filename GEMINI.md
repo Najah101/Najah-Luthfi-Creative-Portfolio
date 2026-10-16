@@ -88,7 +88,7 @@ Banned unless explicitly asked:
 
 Required:
 - Compose on purpose: symmetric and asymmetric layouts are both fine (Najah, 2026-10-09). Off-center focal points, bleed and overlap are tools to reach for, not requirements.
-- Every animation gets its own easing and duration. Never one default copied everywhere.
+- Choose each animation's easing and duration for what it does, from a small set of role-based curves. Never one default for everything.
 - Considered imperfection: cursor and mouse-reactive behaviour beyond basic parallax, transitions that surprise.
 - Dramatic type contrast. The display serif runs at editorial scale.
 - When unsure between safe and distinctive, pick distinctive and let Najah pull it back.

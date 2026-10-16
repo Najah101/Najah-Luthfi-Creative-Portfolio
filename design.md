@@ -61,7 +61,7 @@ Not covered yet (see PLAN.md): 404, a still that fails to load. New states are p
 ## Interaction and motion
 
 - Nearly every element reacts: to scroll, the pointer, or both. Motion never costs frame rate. Profile anything WebGL-heavy.
-- Each animation has its own curve and duration. Curves come from the tokens (CSS) or are chosen per animation (GSAP).
+- Each animation's easing and duration are chosen for what it does (entering, leaving, camera move, UI feedback…), from a small set of role-based curves: the same role reuses the same curve. Curves come from the tokens (CSS) or are chosen per role (GSAP). Never one default for everything.
 - Reveals vary: mask wipes, circular reveals, trim-path draws, Flip flights, staggered grid sweeps. Never uniform fade-ups.
 - Staggers follow on-screen position, not DOM order.
 - Overlays close with their X or Escape; Escape closes only the top layer. Closing restores the scroll position and the cursor state.
