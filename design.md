@@ -7,26 +7,31 @@ Values live in `design-tokens.css`. This file only describes how to use them. Th
 The source is the **built site itself**. There is no external design file. Supporting references: `/wireframes/`, and `/reference images/` (local only, gitignored).
 
 Screens and states it covers:
-- **Nav:** full-width bar with a downward-fading frosted gradient. Its logo turns into a red close button whenever an overlay is open.
+- **Nav:** full-width bar with a downward-fading frosted gradient. It scrolls away with the hero fly-through, fades out while a View All is open (their headers sit at the top edge), and comes back dark on Alabaster at the end.
+- **Scroll rail:** replaces the native scrollbar. At rest it shows only the current section's clip; hovering it expands the full timeline with section labels, About's stops as ticks, and ALL WORKS / ALL STILLS on a second track. It turns light over the end.
+- **Directory:** a floating Brown Red bar at the bottom centre (logo | Directory) once the hero is left behind, gone again at the end. It unfolds a tile grid upward that jumps to any section or View All, or out to Instagram and LinkedIn.
 - **Hero:** pinned deep-parallax fly-through of cloud layers and mouse parallax.
 - **Videos:** 5-item looping 3D carousel with magnetic arrows.
 - **Videos View All:** full-screen infinite drag-to-pan mosaic with category filters.
 - **Detail overlay:** full-screen Flip flight from any video, with its details.
+- **Fit band:** two rules and a split band with two statements between Works and Stills; plays once on scroll.
 - **Stills viewer:** stills have no details, so they open in their own viewer: the photo uncrops from its tile to the whole frame at its own ratio, with crop marks riding its corners.
 - **Stills:** horizontal preview row.
 - **Stills View All:** infinite 2D draggable moodboard with inertia and filter pills.
 - **Contact runway:** horizontal pin-scroll from dark to Alabaster. Four typographic beats, a scroll-drawn accent wave, and word underlines. Sunlight through a French window falls across the grained paper, travels with the camera and lands its middle four panes on the contact tiles; the words and tiles cast shadows only where the light hits.
 - **Contact:** split layout, 40/60 in the form's favour. On the left, a 2×2 grid of links with corner markers; the Email tile copies its address. On the right, the mad-libs sentence form. On success, the sentence slides down out of view and the confirmation drops in from above in its place, with a Send Another button that slides both back up.
+- **About ("Final Cut"):** an angled wipe in from contact onto pitch black, lit by a backdrop of drifting lamps, dust and grain that relights per stop. Stepped scroll, one stop per gesture, with a travelling viewfinder (corners and REC only) framing each: the slate (portrait with the liquid logo, headline, specs), three origin scenes, the experience EDL (rows expand to a pull quote and up to two work tiles, with a hover photo), and the skills knowledge graph.
+- **End:** the closing scene on Alabaster, with no viewfinder. A large serif thank-you top left, the tagline as a small P.S., the four contact links in one row, and a full-bleed Brown Red band holding the name fitted edge to edge.
 - **Custom cursor:** trails the native cursor and shows context labels (VIEW, DRAG, SEND…) and arrow states.
 - **Background:** full-screen WebGL "liquid mercury" shader behind everything.
 
-Not covered yet (see PLAN.md): 404. New states are proposed in the existing style and approved before they are built.
+Not covered yet (see PLAN.md): 404, a still that fails to load. New states are proposed in the existing style and approved before they are built.
 
 ## Layout principles
 
 - **Editorial, not app.** Pages read like a magazine spread or a film title sequence. Layouts can be symmetric or asymmetric, chosen per scene; focal points, bleed and overlap are composed on purpose.
 - **Vary the section rhythm on purpose.** Sections differ in height, density and how they enter. Pinned, horizontal and full-screen overlay sections break up the vertical scroll.
-- **Dark by default, light on purpose.** Cod Gray is the base. Alabaster is the one light surface and is used as a deliberate scene change (the contact runway), never as a random card background.
+- **Dark by default, light on purpose.** Cod Gray is the base; About drops to pure black (`--color-black`) so its lamps read as light in a dark room. Alabaster is the one light surface and is used only as a deliberate scene change (the contact runway and the End), never as a random card background.
 - **Camera logic.** When the page reads as a physical surface (the runway), everything moves 1:1 with the camera. Parallax is reserved for scenes with real depth (the hero).
 - **Sharp corners.** Radii are small or zero. Round shapes are only for the cursor and small controls. Soft rounded cards are banned.
 

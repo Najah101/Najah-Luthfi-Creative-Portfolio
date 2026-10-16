@@ -5,8 +5,8 @@
 Hand-built, animation-heavy single-page portfolio for Najah Luthfi, filmmaker and photographer. It exists to win client work and to sit on Najah's CV/GitHub, so the code and the commit history are part of the deliverable. Design quality outranks feature count and speed: the bar is Awwwards Site-of-the-Day. If a choice trades polish for convenience, choose polish and flag the tradeoff.
 
 - **Core loop:** a visitor scrolls the story, opens videos and stills in full-screen detail, reaches the contact form, and ends on the About section as the closing scene.
-- **Built:** nav, hero, videos (carousel, view-all mosaic, detail overlay), stills (preview row, view-all moodboard), contact (typographic runway, mad-libs form), custom cursor, WebGL background.
-- **v1 =** everything built + About section + working contact form + real content everywhere.
+- **Built:** nav, scroll rail, directory, hero, videos (carousel, view-all mosaic, detail overlay), fit band, stills (preview row, view-all moodboard, viewer), contact (typographic runway, mad-libs form wired to Formspree), About (slate, scenes, experience, skills graph, the End), custom cursor, WebGL background.
+- **v1 =** everything built + real content everywhere + deployed.
 - **Out of scope for v1:** mobile/responsive layout, CMS, accounts, analytics, blog, i18n.
 
 ## Platform roadmap
