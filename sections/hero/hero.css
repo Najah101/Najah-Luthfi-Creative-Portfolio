@@ -98,6 +98,17 @@
   will-change: transform;
 }
 
+/* Black frame over the whole hero until every layer has decoded, so the scene
+   arrives at once instead of popping in layer by layer. In the markup (and this
+   sheet is <link>ed in the head) so it covers the first paint, before any JS. */
+.hero-curtain {
+  position: absolute;
+  inset: 0;
+  background: var(--bg-primary);
+  z-index: 110;
+  pointer-events: none;
+}
+
 .scroll-indicator {
   display: flex;
   flex-direction: column;

@@ -10,6 +10,39 @@ import foreCloudsUrl from '../../resources/Hero BG/Layers/Foreground Clouds.png'
 
 gsap.registerPlugin(ScrollTrigger);
 
+// Past this the curtain lifts on whatever has arrived: on a slow connection a
+// visitor sees a partial sky rather than a black screen with no end.
+const REVEAL_TIMEOUT_MS = 8000;
+
+// Holds the hero's curtain until the title and every layer have downloaded and
+// decoded, then lifts it in one fade from black (the film opening, not a UI
+// fade). sine.inOut keeps both ends soft so the black never "snaps" off.
+function revealWhenDecoded(container, layerUrls) {
+  const curtain = container.querySelector('.hero-curtain');
+  if (!curtain) return;
+
+  const decodes = layerUrls.map(url => {
+    const img = new Image();
+    img.src = url;
+    return img.decode();
+  });
+  const title = container.querySelector('.hero-image-title');
+  if (title) decodes.push(title.decode());
+
+  // allSettled: a layer that fails to load must not hold the curtain forever
+  const decoded = Promise.allSettled(decodes);
+  const timeout = new Promise(resolve => setTimeout(resolve, REVEAL_TIMEOUT_MS));
+
+  Promise.race([decoded, timeout]).then(() => {
+    gsap.to(curtain, {
+      opacity: 0,
+      duration: 1.4,
+      ease: 'sine.inOut',
+      onComplete: () => curtain.remove()
+    });
+  });
+}
+
 export function initHero(containerId, lenis) {
   const container = document.getElementById(containerId);
   if (!container) return;
@@ -34,6 +67,8 @@ export function initHero(containerId, lenis) {
     container.appendChild(el);
     layers.push({ el, speed: layer.speed });
   });
+
+  revealWhenDecoded(container, layerData.map(layer => layer.url));
 
   let mouseX = 0;
   let mouseY = 0;
