@@ -1687,6 +1687,8 @@ button.viewfinder-status:focus-visible {
   color: var(--color-cod-gray);
 }
 
+.closing-tagline-accent { color: var(--color-accent); }
+
 /* Its lines rise out of a mask (about.js), last in the sequence. The mask leaves
    room for the descenders below and the italic's overhang on the right. */
 .closing-tagline-line-mask {
