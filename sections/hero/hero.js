@@ -32,6 +32,15 @@ const REVEAL_TIMEOUT_MS = 8000;
 // mark this becomes.
 const HERO_FADE_START = 0.60;
 
+// One curve per role in the fly-through, scrubbed by scroll:
+// - UI leaving (nav, buttons, the lines around the title): power2.out, so the
+//   first notch of scroll already moves them and the page answers at once.
+// - Camera push (cloud layers and title scaling): power2.in. Linear scale reads as
+//   braking, since each step is a smaller share of the size already reached; easing
+//   in keeps the dolly gathering speed into the cloud.
+// - Crossfade (hero out, Works in): sine.inOut, soft at both ends like the curtain.
+const EASE = { leave: 'power2.out', push: 'power2.in', dissolve: 'sine.inOut' };
+
 // Holds the hero's curtain until the title and every layer have downloaded and
 // decoded, then lifts it in one fade from black (the film opening, not a UI
 // fade). sine.inOut keeps both ends soft so the black never "snaps" off.
@@ -168,31 +177,31 @@ export function initHero(containerId, lenis) {
     const animQueue = [
       // Name, links and logo leave as one: the nav CSS turns this variable into
       // their slide and fade, and lets the close-button X override it
-      { el: document.getElementById('main-nav'), start: 0, duration: 0.25, navHide: 1, opacity: null },
+      { el: document.getElementById('main-nav'), start: 0, duration: 0.25, ease: EASE.leave, navHide: 1, opacity: null },
       // The wrapper only slides: opacity < 1 on it would make it a backdrop root and
       // the buttons' frosted glass would cut out in one frame. Its children fade instead;
       // opacity on the glass element itself fades the blur with it.
-      { el: document.querySelector('.hero-bottom-text'), start: 0, duration: 0.25, y: 150, opacity: null }, // Move down instead of scale
-      { el: document.querySelectorAll('.hero-bottom-text .industrial-btn, .hero-bottom-text .scroll-indicator'), start: 0, duration: 0.25, hide: true },
+      { el: document.querySelector('.hero-bottom-text'), start: 0, duration: 0.25, ease: EASE.leave, y: 150, opacity: null }, // Move down instead of scale
+      { el: document.querySelectorAll('.hero-bottom-text .industrial-btn, .hero-bottom-text .scroll-indicator'), start: 0, duration: 0.25, ease: EASE.leave, hide: true },
       // The tags part from the title as the camera pushes in: one down, one up
-      { el: document.querySelector('.hero-subtitle'), start: 0, duration: 0.25, y: 150 },
-      { el: document.querySelector('.hero-portfolio-tag'), start: 0, duration: 0.25, y: -150 },
-      { el: document.querySelector('.hero-bottom-gradient'), start: 0, duration: 0.25, opacity: 0 },
-      { el: layers[6].el, start: 0.02, duration: 0.3, scale: 3 }, // fore (removed blur for perf)
-      { el: heroHitArea, start: 0.05, duration: 0.35, scale: 2.5 }, // Reduced blur
-      { el: layers[5].el, start: 0.10, duration: 0.4, scale: 2.5 }, // mid (removed blur)
-      { el: layers[4].el, start: 0.15, duration: 0.45, scale: 2.5 }, // main (removed blur)
-      { el: layers[3].el, start: 0.20, duration: 0.5, scale: 2 }, // distant (removed blur)
-      { el: layers[2].el, start: 0.25, duration: 0.55, scale: 1.5 }, // moon (removed blur)
-      { el: layers[1].el, start: 0.30, duration: 0.6, scale: 1.5 }, // stars (removed blur)
-      { el: document.getElementById('hero'), start: HERO_FADE_START, duration: 0.4, opacity: 0, hide: true }, // Fade out the entire hero section so the global interactive canvas is visible
-      { el: document.getElementById('videos'), start: HERO_FADE_START, duration: 0.4, opacity: 1, pointerEvents: 'auto' } // Fade in videos section
+      { el: document.querySelector('.hero-subtitle'), start: 0, duration: 0.25, ease: EASE.leave, y: 150 },
+      { el: document.querySelector('.hero-portfolio-tag'), start: 0, duration: 0.25, ease: EASE.leave, y: -150 },
+      { el: document.querySelector('.hero-bottom-gradient'), start: 0, duration: 0.25, ease: EASE.leave, opacity: 0 },
+      { el: layers[6].el, start: 0.02, duration: 0.3, ease: EASE.push, scale: 3 }, // fore (removed blur for perf)
+      { el: heroHitArea, start: 0.05, duration: 0.35, ease: EASE.push, scale: 2.5 }, // Reduced blur
+      { el: layers[5].el, start: 0.10, duration: 0.4, ease: EASE.push, scale: 2.5 }, // mid (removed blur)
+      { el: layers[4].el, start: 0.15, duration: 0.45, ease: EASE.push, scale: 2.5 }, // main (removed blur)
+      { el: layers[3].el, start: 0.20, duration: 0.5, ease: EASE.push, scale: 2 }, // distant (removed blur)
+      { el: layers[2].el, start: 0.25, duration: 0.55, ease: EASE.push, scale: 1.5 }, // moon (removed blur)
+      { el: layers[1].el, start: 0.30, duration: 0.6, ease: EASE.push, scale: 1.5 }, // stars (removed blur)
+      { el: document.getElementById('hero'), start: HERO_FADE_START, duration: 0.4, ease: EASE.dissolve, opacity: 0, hide: true }, // Fade out the entire hero section so the global interactive canvas is visible
+      { el: document.getElementById('videos'), start: HERO_FADE_START, duration: 0.4, ease: EASE.dissolve, opacity: 1, pointerEvents: 'auto' } // Fade in videos section
     ];
 
     animQueue.forEach(item => {
       if (item.el) {
         const vars = {
-          ease: "power1.inOut",
+          ease: item.ease,
           duration: item.duration
         };
         // Every item fades out unless it names a target; null leaves opacity alone
