@@ -21,12 +21,13 @@ export function initAbout(lenis) {
   const aboutSlate = section.querySelector('#about-slate');
   const edlList = section.querySelector('.edl-list');
   const skillsStage = section.querySelector('.skills-graph-stage');
+  const reduceMotion = prefersReducedMotion();
 
   // The liquid logo is added before section 3 clones the slate for the wipe, so the
   // copy carries its src too (as attributes: LEARNED, cloneNode copies attributes).
   // In flow, it plays while seen; landing here without the wipe (a reload further
   // down) runs the intro as soon as it's seen.
-  const liquidLogo = createLiquidLogo({ reduceMotion: prefersReducedMotion() });
+  const liquidLogo = createLiquidLogo({ reduceMotion });
   const logoFrame = aboutSlate?.querySelector('.about-logo-frame');
   if (logoFrame) {
     liquidLogo.add(logoFrame);
@@ -78,6 +79,7 @@ export function initAbout(lenis) {
       expandPanel.setAttribute('aria-hidden', 'true');
       expandPanel.style.clipPath = 'none';
     }
+    if (edlList) edlList.inert = false;
     if (topLine) gsap.set(topLine, { opacity: 0, y: 0, height: 1, backgroundColor: 'rgba(230, 232, 230, 0.24)' });
     if (bottomLine) gsap.set(bottomLine, { opacity: 0, y: 0, height: 1, backgroundColor: 'rgba(230, 232, 230, 0.24)' });
 
@@ -136,6 +138,8 @@ export function initAbout(lenis) {
         expandPanel.setAttribute('aria-hidden', 'true');
         expandPanel.style.clipPath = 'none';
         gsap.set([topLine, bottomLine], { opacity: 0, height: 1, backgroundColor: 'rgba(230, 232, 230, 0.24)' });
+        // Before the focus moves back: an inert toggle can't take it
+        if (edlList) edlList.inert = false;
 
         if (activeToggleBtn) {
           activeToggleBtn.setAttribute('aria-expanded', 'false');
@@ -216,24 +220,27 @@ export function initAbout(lenis) {
 
     const timeStr = `${item.start} → ${item.end ? item.end : 'NOW'}`;
     const works = item.works.map(id => projectsById.get(id)).filter(Boolean).slice(0, 2);
+    const org = escapeHTML(item.org);
 
     releaseProjectVideos(expandPanel);
+    // The header's cells are the close button; the link beside them stays its own
+    // control, so neither is nested inside the other
     expandPanel.innerHTML = `
       <div class="edl-expand-inner">
-        <div class="edl-expand-header" role="button" tabindex="0" aria-label="Close ${item.org} details">
+        <div class="edl-expand-header">
           <span class="edl-marker edl-marker-in" aria-hidden="true">[</span>
-          <div class="edl-expand-header-cells" data-cursor="CLOSE">
-            <span class="col-org">${item.org}</span>
+          <div class="edl-expand-header-cells" role="button" tabindex="0" aria-label="Close ${org} details" data-cursor="CLOSE">
+            <span class="col-org">${org}</span>
             <span class="col-time">${timeStr}</span>
-            <span class="col-role">${item.role}</span>
+            <span class="col-role">${escapeHTML(item.role)}</span>
           </div>
           ${item.link ? `
-            <a class="edl-expand-link" 
-               href="${item.link}" 
-               target="_blank" 
-               rel="noopener noreferrer" 
-               data-cursor="OPEN" 
-               aria-label="${item.org} link">
+            <a class="edl-expand-link"
+               href="${escapeHTML(item.link)}"
+               target="_blank"
+               rel="noopener noreferrer"
+               data-cursor="OPEN"
+               aria-label="${org} link">
               <span>↗</span>
             </a>
           ` : `
@@ -243,7 +250,7 @@ export function initAbout(lenis) {
         </div>
         <div class="edl-expand-body">
           <div class="edl-expand-desc-wrap">
-            <p class="edl-expand-desc">${item.description}</p>
+            <p class="edl-expand-desc">${escapeHTML(item.description)}</p>
           </div>
           ${works.length ? `
             <div class="edl-works">
@@ -294,6 +301,8 @@ export function initAbout(lenis) {
     expandPanel.setAttribute('aria-label', `${item.org} experience details`);
     expandPanel.setAttribute('aria-hidden', 'false');
     expandPanel.style.visibility = 'visible';
+    // The panel covers the rows, so they leave the tab order until it closes
+    if (edlList) edlList.inert = true;
 
     // Top line starts at rowTop as 1px hairline
     gsap.set(topLine, { y: rowTop, opacity: 1, height: 1, backgroundColor: 'rgba(230, 232, 230, 0.24)' });
@@ -440,7 +449,7 @@ export function initAbout(lenis) {
       tile.setAttribute('aria-label', `Open ${project.title}`);
       tile.innerHTML = `
         <span class="edl-work-caption">
-          <span class="edl-work-title">${project.title}</span>
+          <span class="edl-work-title">${escapeHTML(project.title)}</span>
           ${project.year ? `<span class="edl-work-year">${project.year}</span>` : ''}
         </span>
       `;
@@ -476,28 +485,29 @@ export function initAbout(lenis) {
 
       const timeStr = `${item.start} → ${item.end ? item.end : 'NOW'}`;
       const hasDescription = Boolean(item.description);
+      const org = escapeHTML(item.org);
 
       const cellsHtml = `
         <span class="edl-cell-mask col-org">
-          <span class="edl-cell-inner">${item.org}</span>
+          <span class="edl-cell-inner">${org}</span>
         </span>
         <span class="edl-cell-mask col-time">
           <span class="edl-cell-inner">${timeStr}</span>
         </span>
         <span class="edl-cell-mask col-role">
-          <span class="edl-cell-inner">${item.role}</span>
+          <span class="edl-cell-inner">${escapeHTML(item.role)}</span>
         </span>
       `;
 
       let actionHtml = '';
       if (item.link) {
         actionHtml = `
-          <a class="edl-row-link" 
-             href="${item.link}" 
-             target="_blank" 
-             rel="noopener noreferrer" 
-             data-cursor="OPEN" 
-             aria-label="${item.org} link">
+          <a class="edl-row-link"
+             href="${escapeHTML(item.link)}"
+             target="_blank"
+             rel="noopener noreferrer"
+             data-cursor="OPEN"
+             aria-label="${org} link">
             <span class="edl-cell-mask col-link">
               <span class="edl-cell-inner">↗</span>
             </span>
@@ -562,7 +572,7 @@ export function initAbout(lenis) {
   // 2. Skills Knowledge Graph (Revision 7): built here, grown in by section 7
   // --------------------------------------------------------------------------
   const skillsGraph = skillsStage
-    ? createSkillsGraph(skillsStage, { skills, areas: skillAreas, reduceMotion: prefersReducedMotion() })
+    ? createSkillsGraph(skillsStage, { skills, areas: skillAreas, reduceMotion })
     : null;
   const skillsCount = section.querySelector('.skills-count');
   if (skillsGraph && skillsCount) skillsCount.textContent = skillsGraph.countText;
@@ -784,14 +794,19 @@ export function initAbout(lenis) {
   const vf = document.createElement('div');
   vf.id = 'about-viewfinder';
   vf.className = 'about-viewfinder';
-  vf.setAttribute('aria-hidden', 'true');
 
+  // REC is About's pause control (WCAG 2.2.2): it stops everything that moves on
+  // its own. Under reduced motion none of that runs, so it stays a plain label.
+  const recInner = `
+    <span class="viewfinder-rec-dot" aria-hidden="true"></span>
+    <span class="viewfinder-rec-text" aria-hidden="true">REC</span>
+  `;
   vf.innerHTML = `
     <div class="viewfinder-header">
-      <div class="viewfinder-status">
-        <span class="viewfinder-rec-dot"></span>
-        <span class="viewfinder-rec-text">REC</span>
-      </div>
+      ${reduceMotion
+        ? `<div class="viewfinder-status" aria-hidden="true">${recInner}</div>`
+        : `<button class="viewfinder-status" type="button" aria-pressed="false"
+             aria-label="Pause motion" data-cursor="PAUSE">${recInner}</button>`}
     </div>
 
     <div class="viewfinder-corner top-left">
@@ -816,7 +831,34 @@ export function initAbout(lenis) {
     </div>
   `;
 
-  app.appendChild(vf);
+  // Just before #about in the DOM, so REC is the first tab stop into About.
+  // Same parent as before, so its z-index stacks exactly as it did.
+  if (section.parentElement === app) app.insertBefore(vf, section);
+  else app.appendChild(vf);
+
+  const recBtn = vf.querySelector('button.viewfinder-status');
+  if (recBtn) {
+    const recText = recBtn.querySelector('.viewfinder-rec-text');
+    recBtn.addEventListener('click', () => {
+      const paused = recBtn.getAttribute('aria-pressed') !== 'true';
+      recBtn.setAttribute('aria-pressed', String(paused));
+      recBtn.setAttribute('aria-label', paused ? 'Resume motion' : 'Pause motion');
+      recText.textContent = paused ? 'PAUSED' : 'REC';
+      liquidLogo.setPaused(paused);
+      backdrop.setPaused(paused);
+      filmstock.setPaused(paused);
+      skillsGraph?.setDrift(!paused);
+
+      // The cursor reads its label on hover, so swap the one under the pointer too
+      const label = paused ? 'PLAY' : 'PAUSE';
+      recBtn.dataset.cursor = label;
+      const cursor = document.getElementById('custom-cursor');
+      if (cursor?.hoverTarget === recBtn) {
+        const text = cursor.querySelector('.cursor-text');
+        if (text) text.textContent = label;
+      }
+    });
+  }
 
   const scrollY = () => (lenis ? lenis.scroll : window.scrollY);
 
@@ -837,7 +879,6 @@ export function initAbout(lenis) {
   let frameProgress = 0;
 
   // Backdrop pointer lean (percent of each light's own size), set once per tick
-  const reduceMotion = prefersReducedMotion();
   let leanX = 0;
   let leanY = 0;
   const setKeyLeanX = gsap.quickSetter(backdrop.lights.key, 'xPercent');
@@ -1006,9 +1047,12 @@ export function initAbout(lenis) {
 
     vf.classList.toggle('is-active', y >= frameActiveY && y < frameEndY);
 
-    // The frame trails the scroll slightly, like an operator catching the shot
+    // The frame trails the scroll slightly, like an operator catching the shot;
+    // under reduced motion it locks to the scroll, so a cut lands it in one frame
     const targetProgress = gsap.utils.clamp(0, 1, (y - stops[0]) / (stops[stops.length - 1] - stops[0]));
-    frameProgress += (targetProgress - frameProgress) * (1 - Math.pow(1 - 0.14, dt));
+    frameProgress = reduceMotion
+      ? targetProgress
+      : frameProgress + (targetProgress - frameProgress) * (1 - Math.pow(1 - 0.14, dt));
     frameTl.progress(frameProgress);
     lightTl.progress(frameProgress);
 
@@ -1026,6 +1070,10 @@ export function initAbout(lenis) {
     }
 
     if (!vf.classList.contains('is-active')) return;
+    if (reduceMotion) {
+      applyFrame();
+      return;
+    }
 
     const targetDriftX = (mouseX / window.innerWidth - 0.5) * 5;
     const targetDriftY = (mouseY / window.innerHeight - 0.5) * 4;
@@ -1065,6 +1113,10 @@ export function initAbout(lenis) {
       once: true,
       onEnter: () => {
         revealed = true;
+        if (reduceMotion) {
+          gsap.set([label, ...lines], { yPercent: 0, y: 0 });
+          return;
+        }
         gsap.fromTo(label, { yPercent: 125, y: 0 }, { yPercent: 0, duration: 0.6, ease: 'power3.out' });
         // Long, soft tail per line with a short stagger, so lines overlap heavily
         gsap.to(lines, { yPercent: 0, duration: 1.0, ease: 'power4.out', stagger: 0.12, delay: 0.14 });
@@ -1083,6 +1135,11 @@ export function initAbout(lenis) {
       start: 'top 75%',
       once: true,
       onEnter: () => {
+        if (reduceMotion) {
+          gsap.set(edlHairlines, { scaleX: 1 });
+          edlRows.forEach(row => gsap.set(row.querySelectorAll('.edl-cell-inner'), { y: 0, yPercent: 0 }));
+          return;
+        }
         // Grey hairline dividers draw in smoothly with a generous curve
         gsap.to(edlHairlines, {
           scaleX: 1,
@@ -1162,7 +1219,12 @@ export function initAbout(lenis) {
     };
     fitClosingName();
     document.fonts?.ready.then(fitClosingName);
-    window.addEventListener('resize', fitClosingName);
+    // Measuring forces a layout, so refit once the window has stopped resizing
+    let fitTimer = null;
+    window.addEventListener('resize', () => {
+      clearTimeout(fitTimer);
+      fitTimer = setTimeout(fitClosingName, 120);
+    });
 
     let shown = false;
     let chars = [];
@@ -1319,11 +1381,23 @@ export function initAbout(lenis) {
     const target = stops[index];
     const from = nearestStop(y);
 
+    stepping = true;
+
+    // Reduced motion cuts to the next stop instead of travelling there: no glide,
+    // no blur. The frame and lights follow on the same cut (frame ticker).
+    if (reduceMotion) {
+      // Fallback first: an immediate scrollTo calls onComplete synchronously,
+      // and finishStep clears this timer
+      clearTimeout(finishTimer);
+      finishTimer = setTimeout(finishStep, 250);
+      lenis.scrollTo(target, { immediate: true, lock: true, onComplete: finishStep });
+      return;
+    }
+
     let move = STEP;
     if (Math.abs(target - y) > window.innerHeight * 1.5) move = LONG_JUMP;
     else if (index === 0 || (from === 0 && index === 1)) move = WIPE;
 
-    stepping = true;
     // The wipe copy covers the in-flow panels during the wipe, so blur would be wasted there
     blurring = move !== WIPE;
     if (blurring) panels.forEach(p => p.classList.add('is-stepping'));
@@ -1371,6 +1445,10 @@ export function initAbout(lenis) {
     let dir = KEY_DIR[e.key];
     if (!dir || overlayOpen || e.altKey || e.ctrlKey || e.metaKey) return;
     if (e.target instanceof Element && e.target.closest('input, textarea, select, [contenteditable]')) return;
+    // Space presses a focused control (row toggle, graph node, link tile); only
+    // with nothing focused does it page
+    if (e.key === ' ' && e.target instanceof Element
+      && e.target.closest('button, a[href], [role="button"], [tabindex]:not([tabindex="-1"])')) return;
     if (e.key === ' ' && e.shiftKey) dir = -1;
 
     if (!stepping && !inLockZone(scrollY(), dir)) return;
@@ -1433,6 +1511,10 @@ export function initAbout(lenis) {
 // The grain tile is full strength; .backdrop-grain's own opacity sets how much shows.
 
 const prefersReducedMotion = () => window.matchMedia('(prefers-reduced-motion: reduce)').matches;
+
+// Content goes into markup strings: a quote in an org name must not end an attribute
+const HTML_ESCAPES = { '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' };
+const escapeHTML = (value) => String(value ?? '').replace(/[&<>"']/g, ch => HTML_ESCAPES[ch]);
 
 // The edge ring's light follows the pointer, as on the Stills row: the spot's centre
 // is written in the photo's own pixels, so the ring lights nearest the cursor. Only
@@ -1672,6 +1754,9 @@ function createFilmstock(parent) {
     setActive(on) {
       layer.classList.toggle('is-active', on);
     },
+    setPaused(on) {
+      layer.classList.toggle('is-paused', on);
+    },
     setClip(clipPath) {
       if (layer.style.clipPath !== clipPath) layer.style.clipPath = clipPath;
     }
@@ -1738,10 +1823,19 @@ function createBackdrop(parent) {
   });
 
   let active = false;
+  let paused = false;
+  const syncDrift = () => drift.forEach(t => (active && !paused && !prefersReducedMotion() ? t.play() : t.pause()));
 
   return {
     lights,
     dust,
+
+    // About's pause control: the lamps hold where they are and the dust stops
+    setPaused(on) {
+      paused = on;
+      syncDrift();
+      dust.setFrozen(on);
+    },
 
     // Rides in under the wipe copy with the same clip, then drops behind the in-flow
     // section once the wipe lands (the copy and the in-flow slate are pixel-identical
@@ -1751,7 +1845,7 @@ function createBackdrop(parent) {
       if (on !== active) {
         active = on;
         layer.classList.toggle('is-active', on);
-        drift.forEach(t => (on && !prefersReducedMotion() ? t.play() : t.pause()));
+        syncDrift();
         dust.setActive(on);
       }
       const wiping = on && p < 1;

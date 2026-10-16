@@ -141,6 +141,7 @@ export function createSkillsGraph(stage, { skills, areas, reduceMotion }) {
   let lockedId = null;
   let drag = null;
   let active = false;
+  let drifting = true;
 
   function step(dt, t) {
     const u = unit();
@@ -204,7 +205,7 @@ export function createSkillsGraph(stage, { skills, areas, reduceMotion }) {
       n.vx += (ax * W - n.x) * k;
       n.vy += (ay * H - n.y) * k;
 
-      if (!reduceMotion) {
+      if (!reduceMotion && drifting) {
         const a = (SIM.drift * 0.04 * dt) / n.mass;
         n.vx += Math.sin(t * n.fx + n.px) * a;
         n.vy += Math.cos(t * n.fy + n.py) * a;
@@ -530,6 +531,12 @@ export function createSkillsGraph(stage, { skills, areas, reduceMotion }) {
     }
   }
 
+  // About's pause control stops the idle float; friction then settles the nodes,
+  // and dragging still works
+  function setDrift(on) {
+    drifting = on;
+  }
+
   inspBody.innerHTML = inspectorHTML(null);
-  return { play, setActive, countText };
+  return { play, setActive, setDrift, countText };
 }

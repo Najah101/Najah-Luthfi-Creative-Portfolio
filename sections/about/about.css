@@ -187,6 +187,11 @@
   animation-play-state: running;
 }
 
+/* REC pressed: the exposure holds wherever it was */
+.about-filmstock.is-paused .filmstock-flicker {
+  animation-play-state: paused;
+}
+
 @keyframes filmstock-flicker {
   0%   { opacity: 0.0032; }
   9%   { opacity: 0.0072; }
@@ -320,6 +325,22 @@
   gap: 6px;
 }
 
+/* REC is the pause control (about.js). The frame never takes the pointer; only
+   the button does. Padding grows the hit area, the negative margin keeps the
+   label where it always sat. */
+button.viewfinder-status {
+  pointer-events: auto;
+  appearance: none;
+  background: none;
+  border: 0;
+  padding: 6px 8px;
+  margin: -6px -8px;
+  font: inherit;
+  letter-spacing: inherit;
+  color: inherit;
+  cursor: pointer;
+}
+
 .viewfinder-rec-dot {
   width: 6px;
   height: 6px;
@@ -331,6 +352,26 @@
   color: var(--color-brown-red);
   font-weight: 700;
   font-size: 0.7rem;
+  transition: color 0.2s var(--ease-out-quart);
+}
+
+/* As a button the label is text a visitor has to read, and the red alone is
+   under 4.5:1 on black: the dot keeps the red, the word goes light */
+button.viewfinder-status .viewfinder-rec-text {
+  color: var(--color-dust-grey);
+}
+
+button.viewfinder-status:hover .viewfinder-rec-text {
+  color: var(--color-alabaster-grey);
+}
+
+/* Paused: the record dot becomes two pause bars, drawn rather than a glyph */
+.viewfinder-status[aria-pressed="true"] .viewfinder-rec-dot {
+  width: 6px;
+  height: 7px;
+  border-radius: 0;
+  background: linear-gradient(to right,
+    var(--color-dust-grey) 0 2px, transparent 2px 4px, var(--color-dust-grey) 4px 6px);
 }
 
 /* --------------------------------------------------------------------------
@@ -838,8 +879,15 @@
   width: 100%;
 }
 
-.edl-row-toggle:focus-visible {
-  outline: 1px solid var(--color-brown-red);
+/* Keyboard focus on About's dark surfaces: 2px Alabaster. The red ring these had
+   was under the 3:1 a focus indicator needs on black (WCAG 1.4.11). */
+.edl-row-toggle:focus-visible,
+.edl-row-link:focus-visible,
+.edl-expand-header-cells:focus-visible,
+.edl-expand-link:focus-visible,
+.edl-expand-close:focus-visible,
+button.viewfinder-status:focus-visible {
+  outline: 2px solid var(--color-alabaster-grey);
   outline-offset: 2px;
 }
 
@@ -913,11 +961,6 @@
 .edl-row-link:hover .edl-cell-inner {
   color: var(--color-brown-red);
   transform: translate(2px, -2px);
-}
-
-.edl-row-link:focus-visible {
-  outline: 1px solid var(--color-brown-red);
-  outline-offset: 2px;
 }
 
 .edl-row-empty {
@@ -1034,11 +1077,6 @@
 .edl-expand-link:hover {
   color: var(--color-brown-red);
   transform: translate(2px, -2px);
-}
-
-.edl-expand-link:focus-visible {
-  outline: 1px solid var(--color-brown-red);
-  outline-offset: 2px;
 }
 
 /* Expand body: the description as a pull quote on the left, the job's work on
@@ -1253,11 +1291,6 @@
   color: var(--color-alabaster-grey);
 }
 
-.edl-expand-close:focus-visible {
-  outline: 1px solid var(--color-brown-red);
-  outline-offset: 2px;
-}
-
 .edl-expand-close .edl-close-bracket {
   color: var(--color-brown-red);
   font-weight: 700;
@@ -1339,7 +1372,7 @@
 }
 .skills-node.is-unspawned { visibility: hidden; }
 .skills-node:focus-visible { outline: none; }
-.skills-node:focus-visible .skills-node-disc { outline: 1px solid var(--color-highlight); outline-offset: 5px; }
+.skills-node:focus-visible .skills-node-disc { outline: 2px solid var(--color-alabaster-grey); outline-offset: 5px; }
 .skills-graph.is-focusing .skills-node:not(.is-lit) { opacity: var(--skills-dim); transition-duration: 0.28s; }
 .skills-graph.is-dragging,
 .skills-graph.is-dragging .skills-node { cursor: grabbing; }
@@ -1536,8 +1569,8 @@
   color: color-mix(in srgb, var(--color-dust-grey) 55%, transparent);
   transition: color 0.2s;
 }
-.skills-chip:hover,
-.skills-chip:focus-visible { border-color: var(--color-brown-red); outline: none; }
+.skills-chip:hover { border-color: var(--color-brown-red); }
+.skills-chip:focus-visible { border-color: var(--color-brown-red); outline: 2px solid var(--color-alabaster-grey); outline-offset: 2px; }
 .skills-chip:hover .skills-chip-abbr,
 .skills-chip:focus-visible .skills-chip-abbr { color: var(--color-brown-red); }
 

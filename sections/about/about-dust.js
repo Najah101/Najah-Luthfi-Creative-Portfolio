@@ -264,9 +264,13 @@ export function createDust(canvas, { getLights, settings = {}, reduceMotion = fa
   function tick() {
     // Capped so a backgrounded tab doesn't come back to one huge leap
     const dt = Math.min(gsap.ticker.deltaRatio() / 60, 0.05);
-    if (!reduceMotion) step(dt);
+    if (!reduceMotion && !frozen) step(dt);
     draw();
   }
+
+  // About's pause control: the air stops, but the motes still take the lamps'
+  // light as the stepper relights each shot
+  let frozen = false;
 
   resize();
   window.addEventListener('resize', resize);
@@ -278,6 +282,10 @@ export function createDust(canvas, { getLights, settings = {}, reduceMotion = fa
       active = on;
       if (on) gsap.ticker.add(tick);
       else gsap.ticker.remove(tick);
+    },
+
+    setFrozen(on) {
+      frozen = on;
     },
 
     setSettings(next) {

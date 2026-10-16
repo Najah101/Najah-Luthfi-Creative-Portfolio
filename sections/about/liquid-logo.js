@@ -19,6 +19,7 @@ export function createLiquidLogo({ reduceMotion = false } = {}) {
   const copies = [];
   let active = null; // the copy on screen and playing
   let last = null;   // the copy that played most recently, to hand its frame over
+  let paused = false; // About's pause control: hold the current frame
 
   const videoOf = (copy) => (phase === 'loop' ? copy.loop : copy.intro);
 
@@ -28,7 +29,7 @@ export function createLiquidLogo({ reduceMotion = false } = {}) {
   }
 
   function play(copy) {
-    if (reduceMotion || phase === 'waiting') return;
+    if (reduceMotion || paused || phase === 'waiting') return;
     videoOf(copy).play().catch(() => {});
   }
 
@@ -94,6 +95,14 @@ export function createLiquidLogo({ reduceMotion = false } = {}) {
       phase = 'intro';
       copies.forEach(({ loop }) => loop.setAttribute('preload', 'auto'));
       if (active) play(active);
+    },
+
+    // Paused holds whichever frame is showing; resuming plays on from it. A reveal
+    // while paused still moves to the intro, which then waits on its first frame.
+    setPaused(on) {
+      paused = on;
+      if (on) pauseAll();
+      else if (active) play(active);
     },
   };
 }

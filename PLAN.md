@@ -56,7 +56,7 @@ Najah runs `/impeccable critique <target>` and `/impeccable audit <target>` on e
 - [x] Critique (2026-09-28) and the reduced-motion fix (`d74bb66`); re-critiqued 2026-10-15 (17/32)
 - [ ] Audit
 - [ ] Fix the remaining issues raised
-- [ ] **Later:** site-wide pause control for self-running motion (WCAG 2.2.2). Covers the WebGL background, the hero chevron, About's light drift and flicker, the stills row's auto-scroll, and future autoplaying videos. Starts paused under reduced motion and remembers the choice. Needs a `motionPauseChange` event in the GEMINI.md contract, `data-motion="paused"` on `<html>` and a small shared module. Open: where the control lives (scroll rail, nav or a corner chip) and its wording (PLAY / HOLD or MOTION ON / OFF)
+- [ ] **Later:** site-wide pause control for self-running motion (WCAG 2.2.2). Covers the WebGL background, the hero chevron, About's light drift and flicker, the stills row's auto-scroll, and future autoplaying videos. Starts paused under reduced motion and remembers the choice. Needs a `motionPauseChange` event in the GEMINI.md contract, `data-motion="paused"` on `<html>` and a small shared module. Open: where the control lives (scroll rail, nav or a corner chip) and its wording (PLAY / HOLD or MOTION ON / OFF). About already has its own (the viewfinder's REC, 2026-10-16); a site-wide control should drive that one rather than add a second
 
 **Videos + Stills**
 - [x] Critique, audit and all fixes done (2026-10-04 → 10-08; reports in `.impeccable/`)
@@ -70,6 +70,8 @@ Najah runs `/impeccable critique <target>` and `/impeccable audit <target>` on e
 - [x] Critique (2026-10-15, 23/36; report in `.impeccable/`)
 - [ ] Audit
 - [ ] Fix the issues raised
+  - [x] P1s: keyboard/focus and reduced motion, plus REC as About's pause control (2026-10-16)
+  - [ ] Skills graph legibility, label contrast, per-frame performance, minors, the ending's words
 
 ## Open questions
 
