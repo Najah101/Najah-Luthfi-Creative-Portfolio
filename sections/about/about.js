@@ -860,6 +860,17 @@ export function initAbout(lenis) {
         if (text) text.textContent = label;
       }
     });
+
+    // REC stays in the tab order while the frame is hidden (about.css), since Tab
+    // from the contact form arrives before the wipe has shown it. Focusing it there
+    // steps into the shot, so the frame and its focus ring come up around it.
+    // Fixed, so the browser itself never scrolls to it.
+    recBtn.addEventListener('focus', () => {
+      if (overlayOpen || stepping || !stops.length) return;
+      const y = scrollY();
+      if (y < frameActiveY) goToStop(1);
+      else if (y >= frameEndY) goToStop(stops.length - 2);
+    });
   }
 
   const scrollY = () => (lenis ? lenis.scroll : window.scrollY);

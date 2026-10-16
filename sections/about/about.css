@@ -329,8 +329,11 @@
 
 /* REC is the pause control (about.js). The frame never takes the pointer; only
    the button does. Padding grows the hit area, the negative margin keeps the
-   label where it always sat. */
+   label where it always sat. Visible even inside the hidden frame, so Tab can
+   reach it from the contact form (WCAG 2.2.2); the frame's opacity still hides
+   it, and focusing it steps into the shot (about.js). */
 button.viewfinder-status {
+  visibility: visible;
   pointer-events: auto;
   appearance: none;
   background: none;
@@ -341,6 +344,11 @@ button.viewfinder-status {
   letter-spacing: inherit;
   color: inherit;
   cursor: pointer;
+}
+
+/* Hidden frame: reachable by Tab only, never an invisible click target over contact */
+.about-viewfinder:not(.is-active) button.viewfinder-status {
+  pointer-events: none;
 }
 
 .viewfinder-rec-dot {
