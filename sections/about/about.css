@@ -593,13 +593,26 @@ button.viewfinder-status:hover .viewfinder-rec-text {
    under it (drawn by the wipe entrance in about.js; at rest it's simply there). Kept
    just under the baseline so the line masks never clip it. */
 .slate-feels {
-  position: relative;
   font-style: italic;
+}
+
+/* The wipe copy's line masks (SplitText, about.js): Libre Baskerville's j hangs
+   past the 1.08 line box, so each mask gets room below, cancelled by the negative
+   margin so the lines don't move (LEARNED) */
+.slate-headline .slate-line-mask {
+  padding-bottom: 0.25em;
+  margin-bottom: -0.25em;
+}
+
+/* The line runs under "eels" only (Najah): the italic f's tail dips below the
+   baseline, and a line through it read as a strike across the descender */
+.slate-feels-tail {
+  position: relative;
 }
 
 .slate-feels-line {
   position: absolute;
-  left: 0.04em; /* the italic leans right; start under the stem, not before it */
+  left: 0;
   right: 0;
   bottom: 0.1em;
   height: max(2px, 0.055em);

@@ -672,6 +672,7 @@ export function initAbout(lenis) {
       onSplit: (split) => {
         const tl = gsap.timeline({ paused: true });
         // The whole frame drifts up into place under the wipe
+      linesClass: 'slate-line', // the headline's masks get descender room (about.css)
         tl.fromTo(slateClone, { y: '12vh' }, { y: 0, duration: 1, ease: 'power2.out' }, 0);
         // The portrait has no reveal of its own (Najah): it rides in with the frame
         tl.fromTo(logo,
@@ -680,7 +681,9 @@ export function initAbout(lenis) {
         // The headline is the heaviest type, so its lines take longer to settle
         const headLines = split.lines.filter(line => headline.contains(line));
         const bodyLines = split.lines.filter(line => !headline.contains(line));
-        tl.fromTo(headLines, { yPercent: 110 }, { yPercent: 0, duration: 0.44, ease: 'expo.out', stagger: 0.09 }, 0.16);
+        // From 135, not 110: the masks reach 0.25em below each line for the j, so a
+        // line has to start under that too or its tops peek in before the rise
+        tl.fromTo(headLines, { yPercent: 135 }, { yPercent: 0, duration: 0.44, ease: 'expo.out', stagger: 0.09 }, 0.16);
         tl.fromTo(bodyLines, { yPercent: 110 }, { yPercent: 0, duration: 0.34, ease: 'power4.out', stagger: 0.05 }, 0.24);
         // "feels" is underlined once its line has settled, a pen stroke rather than a
         // slide: slow in, fast through the middle, easing onto the word's end
