@@ -13,5 +13,6 @@
 - [ ] Sound Design / Micro-audio: Introduce subtle, muted mechanical clicks when clicking into or typing in the inline Mad Libs spans and a low-frequency hum during the Tomato Jam radial wipe.
 - [ ] Contact slide have texts like if rushed im not the right choice.
 - [ ] Decide on a privacy page. The contact form collects names and emails, so a short privacy page linked next to the copyright is worth adding.
+- [ ] **Site-wide pause control** (WCAG 2.2.2): one PLAY / HOLD switch that freezes everything that moves on its own (WebGL background, hero chevron, stills auto-scroll, autoplaying video) and drives About's REC too. Starts paused under reduced motion, remembers the choice. Decide: where it lives (scroll rail suggested, or nav, or a corner chip) and its wording. Full notes in PLAN.md.
 
 
