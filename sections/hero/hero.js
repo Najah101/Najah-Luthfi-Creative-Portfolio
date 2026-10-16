@@ -159,7 +159,7 @@ export function initHero(containerId, lenis) {
       // the buttons' frosted glass would cut out in one frame. Its children fade instead;
       // opacity on the glass element itself fades the blur with it.
       { el: document.querySelector('.hero-bottom-text'), start: 0, duration: 0.25, y: 150, opacity: null }, // Move down instead of scale
-      { el: document.querySelectorAll('.hero-bottom-text .industrial-btn, .hero-bottom-text .scroll-indicator'), start: 0, duration: 0.25 },
+      { el: document.querySelectorAll('.hero-bottom-text .industrial-btn, .hero-bottom-text .scroll-indicator'), start: 0, duration: 0.25, hide: true },
       { el: document.querySelector('.hero-subtitle'), start: 0, duration: 0.25, y: 150 }, // Move down instead of scale
       { el: document.querySelector('.hero-bottom-gradient'), start: 0, duration: 0.25, opacity: 0 },
       { el: layers[6].el, start: 0.02, duration: 0.3, scale: 3 }, // fore (removed blur for perf)
@@ -169,7 +169,7 @@ export function initHero(containerId, lenis) {
       { el: layers[3].el, start: 0.20, duration: 0.5, scale: 2 }, // distant (removed blur)
       { el: layers[2].el, start: 0.25, duration: 0.55, scale: 1.5 }, // moon (removed blur)
       { el: layers[1].el, start: 0.30, duration: 0.6, scale: 1.5 }, // stars (removed blur)
-      { el: document.getElementById('hero'), start: 0.60, duration: 0.4, opacity: 0, pointerEvents: 'none' }, // Fade out the entire hero section so the global interactive canvas is visible
+      { el: document.getElementById('hero'), start: 0.60, duration: 0.4, opacity: 0, hide: true }, // Fade out the entire hero section so the global interactive canvas is visible
       { el: document.getElementById('videos'), start: 0.60, duration: 0.4, opacity: 1, pointerEvents: 'auto' } // Fade in videos section
     ];
 
@@ -181,6 +181,10 @@ export function initHero(containerId, lenis) {
         };
         // Every item fades out unless it names a target; null leaves opacity alone
         if (item.opacity !== null) vars.opacity = item.opacity !== undefined ? item.opacity : 0;
+        // Faded is not gone: the buttons and chevron opt back into pointer events, so
+        // at opacity 0 they still took clicks over the carousel and kept their Tab
+        // stops. autoAlpha adds visibility: hidden at 0 and lifts it on the way back.
+        if (item.hide) { vars.autoAlpha = vars.opacity; delete vars.opacity; }
         // Reduced motion: no zoom or slide (the vestibular triggers), only the crossfade
         if (!reduced && item.scale !== undefined) vars.scale = item.scale;
         if (!reduced && item.y !== undefined) vars.y = item.y;

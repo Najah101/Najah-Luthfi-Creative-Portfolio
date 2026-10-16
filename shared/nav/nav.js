@@ -11,6 +11,20 @@ export function initNav(lenis) {
     nav.classList.toggle('is-view-all-open', e.detail.isOpen);
   });
 
+  // Faded is not gone: at opacity 0 the links still took clicks and Tab stops.
+  // Both hide variables (the hero's scroll-away, the end's return below) are
+  // written inline, so watching the style attribute catches every change,
+  // including the scrub still catching up after the scroll has stopped.
+  const inner = nav.querySelector('.nav-inner');
+  if (inner) {
+    const syncInert = () => {
+      const hide = parseFloat(nav.style.getPropertyValue('--nav-scroll-hide')) || 0;
+      const show = parseFloat(nav.style.getPropertyValue('--nav-end-show')) || 0;
+      inner.inert = hide - show > 0.95;
+    };
+    new MutationObserver(syncInert).observe(nav, { attributes: true, attributeFilter: ['style'] });
+  }
+
   // The end brings the nav back, dark on its Alabaster and without its logo
   // (the directory leaves there). --nav-end-show cancels the hero's scroll-away
   // in nav.css.
