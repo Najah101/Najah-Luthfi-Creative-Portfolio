@@ -3,13 +3,14 @@
   width: 100vw;
   height: 100vh;
   overflow: hidden;
-  /* No side padding: the header sets its own inset, and the carousel bleeds edge to edge */
-  padding: var(--space-lg) 0;
+  /* No side padding: the header sets its own inset, and the carousel bleeds edge to edge.
+     The title sits --space-section-top from the top, as on stills and About (Najah) */
+  padding: var(--space-section-top) 0 var(--space-lg);
   background: transparent;
   display: flex;
   flex-direction: column;
   align-items: center;
-  justify-content: center;
+  justify-content: flex-start;
   /* Same title-to-media gap as the stills header (3rem has no token yet) */
   gap: 3rem;
   z-index: 5;

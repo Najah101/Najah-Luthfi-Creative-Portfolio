@@ -57,6 +57,9 @@
   --space-md: 2rem;
   --space-lg: 4rem;
   --space-xl: 8rem;
+  /* Top of the screen to a full-screen section's first line, wherever the nav
+     is hidden (videos, stills, About; Najah 2026-10-16) */
+  --space-section-top: 3rem;
 
   /* ── Radii: sharp by default ── */
   --radius-none: 0;

@@ -378,7 +378,8 @@ button.viewfinder-status:hover .viewfinder-rec-text {
 
 /* --------------------------------------------------------------------------
    Stops: every part is exactly one viewport so the stepper lands on it cleanly.
-   Same padding everywhere: nav clearance on top (LEARNED), gutter on the sides.
+   Same padding everywhere: --space-section-top on top (the nav is hidden here, so
+   no nav clearance; the end card, where it returns, keeps it), gutter on the sides.
    -------------------------------------------------------------------------- */
 .about-part {
   position: relative;
@@ -386,7 +387,7 @@ button.viewfinder-status:hover .viewfinder-rec-text {
   height: 100vh;
   display: flex;
   flex-direction: column;
-  padding: calc(var(--nav-height) + var(--space-xs)) var(--about-gutter) var(--space-lg);
+  padding: var(--space-section-top) var(--about-gutter) var(--space-lg);
   box-sizing: border-box;
   border-bottom: 1px solid color-mix(in srgb, var(--color-alabaster-grey) 12%, transparent);
 }
@@ -648,7 +649,7 @@ button.viewfinder-status:hover .viewfinder-rec-text {
      less the part's top (nav clearance + header room) is always more: the first
      scene sits under the header, the others centred. The same room under the
      last one lets it centre too, and keeps Experience out of the shot. */
-  --scene-gap: calc(100vh - var(--nav-height) - var(--space-xs) - var(--space-lg));
+  --scene-gap: calc(100vh - var(--space-section-top) - var(--space-lg));
   display: flex;
   flex-direction: column;
   gap: var(--scene-gap);
@@ -1623,6 +1624,9 @@ button.viewfinder-status:focus-visible {
 .about-tagline {
   /* The name runs edge to edge, so this part uses a narrow edge instead of the gutter */
   --closing-edge: var(--space-md);
+  /* The nav comes back on this stop (about's `end` mark), so the thank-you clears it
+     (LEARNED: nav clearance) */
+  padding-top: calc(var(--nav-height) + var(--space-xs));
   --closing-rule: color-mix(in srgb, var(--color-cod-gray) 14%, transparent);
   /* The red band runs to the bottom and both edges; everything above it keeps
      the narrow edge (.closing-body > :not(.closing-signature)) */

@@ -5,8 +5,9 @@
   background-color: transparent;
   display: flex;
   flex-direction: column;
-  justify-content: center;
-  padding: 10vh 0;
+  /* The title sits --space-section-top from the top, as on videos and About (Najah) */
+  justify-content: flex-start;
+  padding: var(--space-section-top) 0 10vh;
   overflow: hidden;
 }
 
