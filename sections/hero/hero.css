@@ -98,12 +98,6 @@
   will-change: transform;
 }
 
-.hero-name {
-  font-size: 1.45rem;
-  font-weight: 700;
-  margin-bottom: 1.5rem;
-}
-
 .scroll-indicator {
   display: flex;
   flex-direction: column;

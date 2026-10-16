@@ -375,10 +375,6 @@ export function initViewAll(lenis) {
     onAction: () => resetControls(),
   });
 
-  function hasActiveState() {
-    return activeFilters.size > 0 || activeAspect !== 'default' || sortState.key !== 'none';
-  }
-
   function getActiveCount() {
     let count = activeFilters.size;
     if (activeAspect !== 'default') count++;
