@@ -53,6 +53,8 @@ export function initAbout(lenis) {
   if (countEl) {
     countEl.textContent = `ENTRIES: ${String(experience.length).padStart(2, '0')}`;
   }
+  // The table's height is rows × row height, shrinking to fit the part (about.css)
+  listContainer?.style.setProperty('--edl-rows', experience.length);
 
   const projectsById = new Map(projects.map(project => [project.id, project]));
   let isPanelOpen = false;

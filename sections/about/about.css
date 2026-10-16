@@ -643,10 +643,17 @@ button.viewfinder-status:hover .viewfinder-rec-text {
 }
 
 .scenes-container {
+  /* One scene per screen (Najah): each stop centres its paragraph, so the gap to
+     the next one must be more than the empty space above or below it. A screen
+     less the part's top (nav clearance + header room) is always more: the first
+     scene sits under the header, the others centred. The same room under the
+     last one lets it centre too, and keeps Experience out of the shot. */
+  --scene-gap: calc(100vh - var(--nav-height) - var(--space-xs) - var(--space-lg));
   display: flex;
   flex-direction: column;
-  gap: 24vh;
+  gap: var(--scene-gap);
   padding-top: var(--space-lg);
+  padding-bottom: var(--scene-gap);
 }
 
 .scene-item {
@@ -733,9 +740,12 @@ button.viewfinder-status:hover .viewfinder-rec-text {
    Part 3: Experience as an EDL (Edit Decision List)
    -------------------------------------------------------------------------- */
 .about-edl {
-  /* Rows give way first on short screens, so the table always fits under the
-     header with the frame's clearance (below) */
-  --edl-row-pad: clamp(0.7rem, 2vh, 1.7rem);
+  /* The rows share the height under the header (Najah: a part is exactly one
+     screen, never cut off). Each row is at most --edl-row-h, the height it had
+     before; on short screens they shrink together instead of running off the
+     bottom. --edl-row-pad is only the floor a row's text keeps above and below. */
+  --edl-row-h: calc(2 * clamp(0.7rem, 2vh, 1.7rem) + 1.6rem);
+  --edl-row-pad: 0.3rem;
   /* Under the shared hover-photo size, clamped for short and wide screens */
   --edl-peek-w: clamp(180px, 15vw, 280px);
 }
@@ -751,6 +761,11 @@ button.viewfinder-status:hover .viewfinder-rec-text {
   margin: auto 0;
   position: relative;
   width: 100%;
+  /* Shrinks (never grows) to fit the part, and passes the squeeze to the rows */
+  flex: 0 1 auto;
+  min-height: 0;
+  display: flex;
+  flex-direction: column;
 }
 
 .edl-col-headers {
@@ -796,6 +811,10 @@ button.viewfinder-status:hover .viewfinder-rec-text {
 .edl-list-container {
   position: relative;
   width: 100%;
+  /* --edl-rows is set by about.js from the experience list */
+  height: calc(var(--edl-rows, 7) * var(--edl-row-h));
+  flex: 0 1 auto;
+  min-height: 0;
 }
 
 .edl-list {
@@ -803,6 +822,9 @@ button.viewfinder-status:hover .viewfinder-rec-text {
   margin: 0;
   padding: 0;
   position: relative;
+  height: 100%;
+  display: grid;
+  grid-auto-rows: minmax(0, 1fr);
 }
 
 .edl-row {
@@ -867,6 +889,8 @@ button.viewfinder-status:hover .viewfinder-rec-text {
 
 /* Toggle button spanning org, timeline, role */
 .edl-row-toggle {
+  /* Full row height, so the whole row is the target; contents stay centred */
+  align-self: stretch;
   grid-column: 1 / 4;
   display: grid;
   grid-template-columns: 1.6fr 1.2fr 1.6fr;
@@ -900,6 +924,7 @@ button.viewfinder-status:focus-visible {
 
 /* Static row fallback when description is null */
 .edl-row-static {
+  align-self: stretch;
   grid-column: 1 / 4;
   display: grid;
   grid-template-columns: 1.6fr 1.2fr 1.6fr;
@@ -947,6 +972,7 @@ button.viewfinder-status:focus-visible {
 
 /* Link in column 4 */
 .edl-row-link {
+  align-self: stretch;
   grid-column: 4 / 5;
   display: flex;
   align-items: center;
