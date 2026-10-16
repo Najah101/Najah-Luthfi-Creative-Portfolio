@@ -1762,8 +1762,8 @@ button.viewfinder-status:focus-visible {
 }
 
 /* The red band rises from the bottom first, then the name comes up inside it.
-   about.js (balanceClosingBand) sets the top and bottom padding: just room for
-   the j under the baseline, and the same above the letters. The sides keep the
+   about.js (balanceClosingBand) sets the top and bottom padding: room for the j
+   under the baseline plus --space-sm, and the same above the letters. The sides keep the
    narrow edge so the name lines up with the tiles. */
 .closing-signature {
   position: relative;

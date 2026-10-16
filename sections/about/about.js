@@ -1247,7 +1247,11 @@ export function initAbout(lenis) {
       if (!m.fontBoundingBoxAscent) return;
       const lineHeight = parseFloat(style.lineHeight);
       const baseline = (lineHeight + m.fontBoundingBoxAscent - m.fontBoundingBoxDescent) / 2;
-      const gap = m.actualBoundingBoxDescent;  // the j's depth
+      // The j's depth plus the legal line's corner offset (--space-sm), so the j
+      // clears the screen's bottom edge by the same margin as the legal line
+      const legal = closingSignature.querySelector('.closing-legal');
+      const margin = legal ? parseFloat(getComputedStyle(legal).bottom) || 0 : 0;
+      const gap = m.actualBoundingBoxDescent + margin;
       // Ink top relative to the line top is baseline - ascent (negative when it
       // pokes above the line box); the line bottom is lineHeight - baseline under it
       closingSignature.style.paddingTop = `${Math.max(0, gap - (baseline - m.actualBoundingBoxAscent)).toFixed(1)}px`;
