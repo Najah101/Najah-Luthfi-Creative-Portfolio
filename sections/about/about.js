@@ -67,6 +67,8 @@ export function initAbout(lenis) {
 
   function snapClose() {
     if (!isPanelOpen) return;
+    // Hiding the panel would drop focus to <body>; it goes back to the row instead
+    const hadFocus = expandPanel?.contains(document.activeElement);
     isPanelOpen = false;
     isAnimating = false;
     if (openTl) openTl.kill();
@@ -87,6 +89,8 @@ export function initAbout(lenis) {
 
     if (activeToggleBtn) {
       activeToggleBtn.setAttribute('aria-expanded', 'false');
+      // preventScroll: this runs as the stepper leaves the EDL, which must not be pulled back
+      if (hadFocus) activeToggleBtn.focus({ preventScroll: true });
       activeToggleBtn = null;
     }
     activeRowIndex = -1;
@@ -202,6 +206,9 @@ export function initAbout(lenis) {
       closeTl.to(bottomLine, { y: rowBottom - 1, duration: travelDur, ease: 'power3.inOut' }, travelStart);
       closeTl.to(clipState, { bottom: H - rowBottom, duration: travelDur, ease: 'power3.inOut', onUpdate: applyClip }, travelStart);
     }
+    // Reduced motion: a cut, not a wipe. Jumping to the end still runs onComplete
+    // (focus back to the row, inert lifted), so both paths end in the same state.
+    if (reduceMotion) closeTl.progress(1);
   }
 
   function openExpand(item, index, row) {
@@ -435,6 +442,8 @@ export function initAbout(lenis) {
         clearProps: 'clipPath'
       }, descStartTime + 0.12);
     }
+    // Reduced motion: the panel cuts in (onComplete still moves focus to Close)
+    if (reduceMotion) openTl.progress(1);
   }
 
   // Tiles for the job's work. Each one carries the detail view's data-* (GEMINI.md

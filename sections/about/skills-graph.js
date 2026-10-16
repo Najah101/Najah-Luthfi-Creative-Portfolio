@@ -318,7 +318,7 @@ export function createSkillsGraph(stage, { skills, areas, reduceMotion }) {
     const linked = n.adj.map(({ node }) => node).filter((m) => m.spawned)
       .sort((a, b) => (b.kind === 'hub') - (a.kind === 'hub'));
     return `
-      <div class="skills-mask"><h3 class="skills-mask-inner skills-insp-name">${n.name}</h3></div>
+      <div class="skills-mask"><h4 class="skills-mask-inner skills-insp-name">${n.name}</h4></div>
       ${n.description ? `<div class="skills-mask"><p class="skills-mask-inner skills-insp-desc">${n.description}</p></div>` : ''}
       <div class="skills-mask"><div class="skills-mask-inner skills-insp-links">
         <span class="skills-insp-links-label">${hub ? 'Members' : 'Linked'} · ${pad2(linked.length)}</span>

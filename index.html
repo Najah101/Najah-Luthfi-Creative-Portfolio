@@ -320,8 +320,11 @@
       <!-- about.js steps between stops: each 100vh part, plus each story paragraph centred -->
       <!-- Part 1: Slate (Logo + Intro) -->
       <div class="about-part about-slate" id="about-slate">
+        <!-- Each part names itself with an off-screen heading (About > Story, Experience,
+             Skills); the bracketed label is the visible version, so readers skip it -->
         <div class="about-part-header">
-          <span>[ 01 // ABOUT ]</span>
+          <h2 class="about-sr-only">About</h2>
+          <span aria-hidden="true">[ 01 // ABOUT ]</span>
         </div>
         <div class="slate-grid">
           <figure class="slate-logo-col">
@@ -344,8 +347,8 @@
             <figcaption class="slate-caption"><span>THE PERSON BEHIND THE FRAME</span></figcaption>
           </figure>
           <div class="slate-intro-col">
-            <h2 class="slate-headline">I care about how a moment <em class="slate-feels">feels<span
-                  class="slate-feels-line" aria-hidden="true"></span></em>,<br>not just how it looks.</h2>
+            <h3 class="slate-headline">I care about how a moment <em class="slate-feels">feels<span
+                  class="slate-feels-line" aria-hidden="true"></span></em>,<br>not just how it looks.</h3>
             <p class="slate-lead-text">
               Editing is where I do my best work. Every cut is a chance to bring back what it felt like to be there. I
               love experimenting with different editing styles, and I'm always teaching myself new ones. I'm also
@@ -367,7 +370,8 @@
       <!-- Part 2: Origin Story as Scenes (one part; the stepper centres each paragraph in turn) -->
       <div class="about-part about-scenes" id="about-scenes">
         <div class="about-part-header">
-          <span>[ 02 // STORY ]</span>
+          <h3 class="about-sr-only">Story</h3>
+          <span aria-hidden="true">[ 02 // STORY ]</span>
           <span>SC 01 — 03</span>
         </div>
         <div class="scenes-container">
@@ -414,7 +418,8 @@
       <!-- Part 3: Experience as an EDL -->
       <div class="about-part about-edl" id="about-edl">
         <div class="about-part-header">
-          <span>[ 03 // EXPERIENCE ]</span>
+          <h3 class="about-sr-only">Experience</h3>
+          <span aria-hidden="true">[ 03 // EXPERIENCE ]</span>
           <span class="edl-entry-count">ENTRIES: 07</span>
         </div>
         <div class="edl-table-wrap">
@@ -442,7 +447,8 @@
       <!-- Part 4: Skills Knowledge Graph -->
       <div class="about-part about-skills" id="about-skills">
         <div class="about-part-header">
-          <span>[ 04 // THE SUITE & SYSTEM ]</span>
+          <h3 class="about-sr-only">Skills</h3>
+          <span aria-hidden="true">[ 04 // THE SUITE & SYSTEM ]</span>
           <span class="skills-count"></span>
         </div>
         <div class="skills-graph-stage">

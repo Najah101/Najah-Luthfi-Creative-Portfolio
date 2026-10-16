@@ -935,6 +935,7 @@ button.viewfinder-status:hover .viewfinder-rec-text {
 .edl-expand-header-cells:focus-visible,
 .edl-expand-link:focus-visible,
 .edl-expand-close:focus-visible,
+.edl-work:focus-visible,
 button.viewfinder-status:focus-visible {
   outline: 2px solid var(--color-alabaster-grey);
   outline-offset: 2px;
@@ -1213,7 +1214,6 @@ button.viewfinder-status:focus-visible {
      size while the video is away. */
   aspect-ratio: 16 / 9;
   cursor: pointer;
-  outline: none;
 }
 
 /* Hangs below the tile, in the height the strip reserves for it */
@@ -1827,7 +1827,8 @@ button.viewfinder-status:focus-visible {
 }
 
 .closing-sr-status,
-.skills-sr-status {
+.skills-sr-status,
+.about-sr-only {
   position: absolute;
   width: 1px;
   height: 1px;
