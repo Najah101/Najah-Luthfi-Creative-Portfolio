@@ -35,3 +35,7 @@ dist-ssr
 /reference images/
 # Still masters; the site serves the WebP sizes in public/stills/ (npm run media:stills)
 /stills/
+# Hero layer masters (5504px upscales on white); the site serves the keyed WebPs in resources/Hero BG/Layers/ (npm run media:hero)
+/hero-layers/
+# Najah's backup of the original hero layers (also in git history)
+/resources/Hero BG/Layers/OG/

@@ -1,12 +1,25 @@
 import gsap from 'gsap';
 import { ScrollTrigger } from 'gsap/ScrollTrigger';
-import bgUrl from '../../resources/Hero BG/Layers/BG.png';
-import starsUrl from '../../resources/Hero BG/Layers/Stars.png';
-import moonUrl from '../../resources/Hero BG/Layers/Moon.png';
-import distantCloudsUrl from '../../resources/Hero BG/Layers/Distant CloudS.png';
-import midCloudsUrl from '../../resources/Hero BG/Layers/Midground Clouds.png';
-import mainCloudUrl from '../../resources/Hero BG/Layers/Main Cloud.png';
-import foreCloudsUrl from '../../resources/Hero BG/Layers/Foreground Clouds.png';
+
+// Two encodes per layer from scripts/hero-layers.mjs (npm run media:hero)
+const LAYER_URLS = import.meta.glob('../../resources/Hero BG/Layers/*.webp', {
+  eager: true, query: '?url', import: 'default'
+});
+const LAYER_ASPECT = 5504 / 3072; // the masters' frame
+
+// The layers are 105vw × 105vh at background-size: cover, so the width they must
+// fill is the larger of the two sides at the masters' aspect, in device pixels. Up
+// to 15% past 2560 still reads sharp at rest (the fly-through zooms past any size),
+// and the 2560 set is half the download and half the decoded memory of the 3840.
+// Picked once at load: a later resize keeps what has already decoded.
+function layerWidth() {
+  const cssWidth = Math.max(window.innerWidth, window.innerHeight * LAYER_ASPECT) * 1.05;
+  return cssWidth * (window.devicePixelRatio || 1) > 2560 * 1.15 ? 3840 : 2560;
+}
+
+function layerUrl(slug, width) {
+  return LAYER_URLS[`../../resources/Hero BG/Layers/${slug}-${width}.webp`];
+}
 
 gsap.registerPlugin(ScrollTrigger);
 
@@ -47,14 +60,15 @@ export function initHero(containerId, lenis) {
   const container = document.getElementById(containerId);
   if (!container) return;
 
+  const width = layerWidth();
   const layerData = [
-    { url: bgUrl, z: 0, speed: 0.01 },             // 0: L1 SKY
-    { url: starsUrl, z: 5, speed: 0.05 },          // 1: L2 STARS
-    { url: moonUrl, z: 10, speed: 0.05 },          // 2: L2 MOON
-    { url: distantCloudsUrl, z: 20, speed: 0.15 }, // 3: L3 FAR CLOUDS
-    { url: mainCloudUrl, z: 30, speed: 0.3 },      // 4: L4 MAIN CLOUD TOWER
-    { url: midCloudsUrl, z: 40, speed: 0.6 },      // 5: L5 MIDGROUND CLOUDS
-    { url: foreCloudsUrl, z: 50, speed: 1.2 }      // 6: L6 FOREGROUND CLOUDS
+    { url: layerUrl('sky', width), z: 0, speed: 0.01 },
+    { url: layerUrl('stars', width), z: 5, speed: 0.05 },
+    { url: layerUrl('moon', width), z: 10, speed: 0.05 },
+    { url: layerUrl('distant-clouds', width), z: 20, speed: 0.15 },
+    { url: layerUrl('main-cloud', width), z: 30, speed: 0.3 },       // the tower behind the title
+    { url: layerUrl('midground-clouds', width), z: 40, speed: 0.6 },
+    { url: layerUrl('foreground-clouds', width), z: 50, speed: 1.2 }
   ];
 
   const layers = [];
