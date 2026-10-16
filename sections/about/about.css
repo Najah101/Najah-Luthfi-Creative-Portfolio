@@ -746,6 +746,11 @@ button.viewfinder-status:hover .viewfinder-rec-text {
      bottom. --edl-row-pad is only the floor a row's text keeps above and below. */
   --edl-row-h: calc(2 * clamp(0.7rem, 2vh, 1.7rem) + 1.6rem);
   --edl-row-pad: 0.3rem;
+  /* Organization, timeline, role (the link column is a fixed 48px after them).
+     The timeline is short ("2024 → NOW"), so it gives its width to the
+     organization (Najah). One list for the headers, rows and expanded header,
+     so their columns always line up. */
+  --edl-cols: 2fr 0.8fr 1.6fr;
   /* Under the shared hover-photo size, clamped for short and wide screens */
   --edl-peek-w: clamp(180px, 15vw, 280px);
 }
@@ -770,7 +775,7 @@ button.viewfinder-status:hover .viewfinder-rec-text {
 
 .edl-col-headers {
   display: grid;
-  grid-template-columns: 1.6fr 1.2fr 1.6fr 48px;
+  grid-template-columns: var(--edl-cols) 48px;
   gap: var(--space-md);
   padding: var(--space-sm) var(--space-md);
   font-family: var(--font-mono);
@@ -830,7 +835,7 @@ button.viewfinder-status:hover .viewfinder-rec-text {
 .edl-row {
   position: relative;
   display: grid;
-  grid-template-columns: 1.6fr 1.2fr 1.6fr 48px;
+  grid-template-columns: var(--edl-cols) 48px;
   gap: var(--space-md);
   align-items: center;
   padding: 0 var(--space-md);
@@ -893,7 +898,7 @@ button.viewfinder-status:hover .viewfinder-rec-text {
   align-self: stretch;
   grid-column: 1 / 4;
   display: grid;
-  grid-template-columns: 1.6fr 1.2fr 1.6fr;
+  grid-template-columns: var(--edl-cols);
   gap: var(--space-md);
   align-items: center;
   background: none;
@@ -927,7 +932,7 @@ button.viewfinder-status:focus-visible {
   align-self: stretch;
   grid-column: 1 / 4;
   display: grid;
-  grid-template-columns: 1.6fr 1.2fr 1.6fr;
+  grid-template-columns: var(--edl-cols);
   gap: var(--space-md);
   align-items: center;
   padding: var(--edl-row-pad) 0;
@@ -1045,7 +1050,7 @@ button.viewfinder-status:focus-visible {
   left: 0;
   width: 100%;
   display: grid;
-  grid-template-columns: 1.6fr 1.2fr 1.6fr 48px;
+  grid-template-columns: var(--edl-cols) 48px;
   gap: var(--space-md);
   align-items: center;
   padding: 0 var(--space-md);
@@ -1061,7 +1066,7 @@ button.viewfinder-status:focus-visible {
 .edl-expand-header-cells {
   grid-column: 1 / 4;
   display: grid;
-  grid-template-columns: 1.6fr 1.2fr 1.6fr;
+  grid-template-columns: var(--edl-cols);
   gap: var(--space-md);
   align-items: center;
   padding: var(--edl-row-pad) 0;
