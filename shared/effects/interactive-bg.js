@@ -121,8 +121,16 @@ export function initInteractiveBg() {
   // last frame drawn is already fully covered.
   let coveredFrom = Infinity;
   const COVER_MARGIN_PX = 4;
+  // Above the hero's `sky-clear` mark its opaque sky covers this canvas too. The
+  // hero's fade is scrubbed (scrub: 1), so on the way back up the sky returns up
+  // to a second behind the scroll: keep drawing for that long after crossing back,
+  // or the fading-in sky would show a frozen frame through it.
+  let clearFrom = 0;
+  const SCRUB_LAG_S = 1.2;
+  let lastNeeded = -Infinity;
   window.addEventListener('scrollMarks', (e) => {
     for (const mark of e.detail.marks) {
+      if (mark.id === 'sky-clear') clearFrom = mark.y - COVER_MARGIN_PX;
       if (mark.id === 'stills') stillsTop = mark.y;
       if (mark.id === 'about') coveredFrom = mark.y + COVER_MARGIN_PX;
     }
@@ -132,6 +140,8 @@ export function initInteractiveBg() {
   // with Lenis and the lerp can be made frame-rate independent
   function animate(time) {
     if (window.scrollY >= coveredFrom) return;
+    if (window.scrollY >= clearFrom) lastNeeded = time;
+    else if (time - lastNeeded > SCRUB_LAG_S) return;
     material.uniforms.uTime.value = time;
 
     // 0.05 per 60fps frame, normalised so the trail feels the same at 30 or 120fps

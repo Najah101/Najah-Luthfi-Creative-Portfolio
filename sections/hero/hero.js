@@ -27,6 +27,11 @@ gsap.registerPlugin(ScrollTrigger);
 // visitor sees a partial sky rather than a black screen with no end.
 const REVEAL_TIMEOUT_MS = 8000;
 
+// Where in the fly-through (timeline seconds) the whole hero starts to fade. Until
+// then the opaque sky covers the WebGL background, which waits for the `sky-clear`
+// mark this becomes.
+const HERO_FADE_START = 0.60;
+
 // Holds the hero's curtain until the title and every layer have downloaded and
 // decoded, then lifts it in one fade from black (the film opening, not a UI
 // fade). sine.inOut keeps both ends soft so the black never "snaps" off.
@@ -112,13 +117,21 @@ export function initHero(containerId, lenis) {
     }
   }
 
+  // On gsap.ticker with the site's other loops. It idles once the hero has faded
+  // out (autoAlpha leaves visibility: hidden inline, so it also wakes on the way
+  // back, scrub lag included) and once the layers have caught up with the mouse.
   function startParallax() {
-    let frame;
+    const SETTLED = 1e-4;
     function animate() {
-      frame = requestAnimationFrame(animate);
+      if (container.style.visibility === 'hidden') return;
+      const dx = mouseX - currentX;
+      const dy = mouseY - currentY;
+      if (Math.abs(dx) < SETTLED && Math.abs(dy) < SETTLED) return;
 
-      currentX += (mouseX - currentX) * 0.05;
-      currentY += (mouseY - currentY) * 0.05;
+      // 0.05 per 60fps frame, normalised so the trail feels the same at 30 or 120fps
+      const follow = 1 - Math.pow(0.95, gsap.ticker.deltaRatio());
+      currentX += dx * follow;
+      currentY += dy * follow;
 
       layers.forEach(layer => {
         const xPos = currentX * layer.speed * -40;
@@ -126,9 +139,9 @@ export function initHero(containerId, lenis) {
         gsap.set(layer.el, { x: xPos, y: yPos, force3D: true });
       });
     }
-    animate();
+    gsap.ticker.add(animate);
     return () => {
-      cancelAnimationFrame(frame);
+      gsap.ticker.remove(animate);
       currentX = currentY = 0;
       gsap.set(layers.map(l => l.el), { x: 0, y: 0 });
     };
@@ -172,8 +185,8 @@ export function initHero(containerId, lenis) {
       { el: layers[3].el, start: 0.20, duration: 0.5, scale: 2 }, // distant (removed blur)
       { el: layers[2].el, start: 0.25, duration: 0.55, scale: 1.5 }, // moon (removed blur)
       { el: layers[1].el, start: 0.30, duration: 0.6, scale: 1.5 }, // stars (removed blur)
-      { el: document.getElementById('hero'), start: 0.60, duration: 0.4, opacity: 0, hide: true }, // Fade out the entire hero section so the global interactive canvas is visible
-      { el: document.getElementById('videos'), start: 0.60, duration: 0.4, opacity: 1, pointerEvents: 'auto' } // Fade in videos section
+      { el: document.getElementById('hero'), start: HERO_FADE_START, duration: 0.4, opacity: 0, hide: true }, // Fade out the entire hero section so the global interactive canvas is visible
+      { el: document.getElementById('videos'), start: HERO_FADE_START, duration: 0.4, opacity: 1, pointerEvents: 'auto' } // Fade in videos section
     ];
 
     animQueue.forEach(item => {
@@ -228,11 +241,14 @@ export function initHero(containerId, lenis) {
   if (exploreWorksBtn) exploreWorksBtn.addEventListener('click', scrollToVideos);
   if (navWorksBtn) navWorksBtn.addEventListener('click', scrollToVideos);
 
-  // Scroll rail landmarks (GEMINI.md contract): Works starts where the fly-through ends
+  // Scroll marks (GEMINI.md contract): Works starts where the fly-through ends, and
+  // the sky clears where the hero's fade starts on the scrubbed timeline
   ScrollTrigger.addEventListener('refresh', () => {
     if (!tl || !tl.scrollTrigger) return;
+    const { start, end } = tl.scrollTrigger;
+    const skyClear = start + (end - start) * (HERO_FADE_START / tl.duration());
     window.dispatchEvent(new CustomEvent('scrollMarks', {
-      detail: { owner: 'hero', marks: [{ id: 'home', y: 0 }, { id: 'works', y: tl.scrollTrigger.end }] }
+      detail: { owner: 'hero', marks: [{ id: 'home', y: 0 }, { id: 'sky-clear', y: skyClear }, { id: 'works', y: end }] }
     }));
   });
 }
