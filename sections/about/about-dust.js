@@ -103,6 +103,11 @@ export function createDust(canvas, { getLights, settings = {}, reduceMotion = fa
   let motes = [];
   let time = 0;
   let active = false;
+  // Still air (reduced motion, or About's pause): the motes only change when the
+  // lamps or the scroll move them, so the canvas redraws only then
+  let frozen = false;
+  let dirty = true;
+  let lastLightKey = '';
 
   // Pointer, with a smoothed velocity so one jittery event doesn't kick the air
   const pointer = { x: -9999, y: -9999, vx: 0, vy: 0, nx: 0, ny: 0, last: 0 };
@@ -126,6 +131,7 @@ export function createDust(canvas, { getLights, settings = {}, reduceMotion = fa
   }
 
   function populate() {
+    dirty = true;
     const scale = (W * H) / REFERENCE_AREA;
     motes = [];
     for (const layer of LAYERS) {
@@ -221,12 +227,11 @@ export function createDust(canvas, { getLights, settings = {}, reduceMotion = fa
     }
   }
 
-  function draw() {
+  function draw(lights) {
     ctx.setTransform(dpr, 0, 0, dpr, 0, 0);
     ctx.clearRect(0, 0, W, H);
     ctx.globalCompositeOperation = 'lighter';  // overlapping motes add up like light
 
-    const lights = getLights();
     for (const m of motes) {
       const L = m.layer;
       const x = m.x + lean.x * L.depth * -28 * s.parallax;
@@ -264,13 +269,19 @@ export function createDust(canvas, { getLights, settings = {}, reduceMotion = fa
   function tick() {
     // Capped so a backgrounded tab doesn't come back to one huge leap
     const dt = Math.min(gsap.ticker.deltaRatio() / 60, 0.05);
-    if (!reduceMotion && !frozen) step(dt);
-    draw();
+    const lights = getLights();
+    if (!reduceMotion && !frozen) {
+      step(dt);
+      draw(lights);
+      return;
+    }
+    // Whole px and three decimals of strength: finer changes can't be seen
+    const key = lights.map(l => `${l.x | 0},${l.y | 0},${l.r | 0},${l.strength.toFixed(3)}`).join('|');
+    if (!dirty && key === lastLightKey) return;
+    dirty = false;
+    lastLightKey = key;
+    draw(lights);
   }
-
-  // About's pause control: the air stops, but the motes still take the lamps'
-  // light as the stepper relights each shot
-  let frozen = false;
 
   resize();
   window.addEventListener('resize', resize);
@@ -280,25 +291,31 @@ export function createDust(canvas, { getLights, settings = {}, reduceMotion = fa
     setActive(on) {
       if (on === active) return;
       active = on;
+      dirty = true;
       if (on) gsap.ticker.add(tick);
       else gsap.ticker.remove(tick);
     },
 
+    // About's pause control: the air stops, but the motes still take the lamps'
+    // light as the stepper relights each shot
     setFrozen(on) {
       frozen = on;
+      dirty = true;
     },
 
     setSettings(next) {
       const repopulate = next.count !== undefined && next.count !== s.count
         || next.bokeh !== undefined && next.bokeh !== s.bokeh;
       Object.assign(s, next);
+      dirty = true;
       if (repopulate) populate();
     },
 
     // Scroll moves the camera, not the air: shift every mote by its depth so the
     // dust parallaxes past the (fixed) lights as the stepper travels
     nudge(dy) {
-      if (reduceMotion) return;
+      if (reduceMotion || !dy) return;
+      dirty = true;
       for (const m of motes) m.y -= dy * m.layer.depth * 0.18 * s.parallax;
     },
 

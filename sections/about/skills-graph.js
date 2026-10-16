@@ -34,6 +34,24 @@ export function createSkillsGraph(stage, { skills, areas, reduceMotion }) {
   const nodeLayer = graph.querySelector('.skills-nodes');
   const inspArea = stage.querySelector('.skills-insp-area');
   const inspState = stage.querySelector('.skills-insp-state');
+
+  // The inspector changes on every hover and focus, which a live region would read
+  // out each time. Screen readers hear only a lock or unlock, through this status.
+  stage.querySelector('.skills-inspector')?.removeAttribute('aria-live');
+  const srStatus = document.createElement('p');
+  srStatus.className = 'skills-sr-status';
+  srStatus.setAttribute('role', 'status');
+  stage.appendChild(srStatus);
+  let announcedId = null;
+  function announceLock() {
+    if (lockedId === announcedId) return;
+    const n = lockedId && byId[lockedId];
+    const prev = announcedId && byId[announcedId];
+    announcedId = lockedId;
+    srStatus.textContent = n
+      ? `${n.name} pinned. ${n.description || ''}`.trim()
+      : prev ? `${prev.name} unpinned.` : '';
+  }
   const inspBody = stage.querySelector('.skills-insp-body');
 
   // ── Model: hubs + skills; spokes (hub→skill) + cross-links (skill↔skill) ──
@@ -97,6 +115,7 @@ export function createSkillsGraph(stage, { skills, areas, reduceMotion }) {
     el.type = 'button';
     el.className = `skills-node skills-node--${n.kind} is-unspawned`;
     el.dataset.cursor = 'INSPECT';
+    el.setAttribute('aria-pressed', 'false');
     el.style.setProperty('--r', `${n.r}px`);
     el.setAttribute('aria-label', n.kind === 'hub'
       ? `${n.name} area, ${members[n.group].length} skills`
@@ -335,8 +354,12 @@ export function createSkillsGraph(stage, { skills, areas, reduceMotion }) {
   function refresh() {
     const id = hoverId ?? lockedId;
     applyHighlight(id);
-    nodes.forEach((n) => n.el.classList.toggle('is-locked', n.id === lockedId));
+    nodes.forEach((n) => {
+      n.el.classList.toggle('is-locked', n.id === lockedId);
+      n.el.setAttribute('aria-pressed', String(n.id === lockedId));
+    });
     showInspector(id);
+    announceLock();
   }
 
   // Chips only preview in the graph. Swapping the inspector under the pointer would recreate the Rev 5 hover loop.

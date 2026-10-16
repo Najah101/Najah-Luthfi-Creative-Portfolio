@@ -1040,6 +1040,19 @@ export function initAbout(lenis) {
     if (!stops.length) return;
     const dt = gsap.ticker.deltaRatio();
     const y = scrollY();
+    const targetProgress = gsap.utils.clamp(0, 1, (y - stops[0]) / (stops[stops.length - 1] - stops[0]));
+
+    // Before the wipe the backdrop and frame are hidden, so once the frame has
+    // settled there is nothing to move: the rest of the site doesn't pay for About
+    if (wipeProgress <= 0 && Math.abs(targetProgress - frameProgress) < 1e-4) {
+      if (frameProgress !== targetProgress) {
+        frameProgress = targetProgress;
+        frameTl.progress(frameProgress);
+        lightTl.progress(frameProgress);
+      }
+      dustLastY = y;
+      return;
+    }
 
     // Scroll moves the camera past the dust, so it parallaxes by depth
     backdrop.dust.nudge(y - dustLastY);
@@ -1049,7 +1062,6 @@ export function initAbout(lenis) {
 
     // The frame trails the scroll slightly, like an operator catching the shot;
     // under reduced motion it locks to the scroll, so a cut lands it in one frame
-    const targetProgress = gsap.utils.clamp(0, 1, (y - stops[0]) / (stops[stops.length - 1] - stops[0]));
     frameProgress = reduceMotion
       ? targetProgress
       : frameProgress + (targetProgress - frameProgress) * (1 - Math.pow(1 - 0.14, dt));
@@ -1774,6 +1786,16 @@ const LIGHT_DRIFT = {
   fill: { x: '4vw', y: '6vh', scale: 1.08, duration: 37 }
 };
 
+// The drift tweens in vw/vh (LIGHT_DRIFT), which GSAP keeps as written. Converted
+// here by arithmetic: getProperty's own px conversion measures a temporary
+// element, a layout per call.
+const VIEWPORT_UNIT = { vw: () => window.innerWidth / 100, vh: () => window.innerHeight / 100, px: () => 1 };
+function driftPx(el, prop) {
+  const raw = String(gsap.getProperty(el, prop, 'native'));
+  const unit = raw.match(/[a-z%]+$/)?.[0] || 'px';
+  return (parseFloat(raw) || 0) * (VIEWPORT_UNIT[unit]?.() ?? 1);
+}
+
 // How much each lamp lights the dust, from its glow's peak alpha in about.css
 // (key 20% Dust Grey, ember 26% Brown Red, fill 8% Alabaster)
 const LIGHT_DUST_GAIN = { key: 1, ember: 0.9, fill: 0.45 };
@@ -1806,17 +1828,31 @@ function createBackdrop(parent) {
     }));
   }
 
-  // The dust reads the lamps off the DOM each frame, so the per-shot relight, the
-  // drift and the pointer lean all reach it without being told
+  // The dust reads where each lamp is every frame, so the per-shot relight, the
+  // drift and the pointer lean all reach it without being told. Worked out from
+  // GSAP's transform values, not getBoundingClientRect: the frame ticker has just
+  // written those transforms, so a rect read would force a layout every frame.
+  // A light's box is centred on its origin (about.css), so its centre is its x/y
+  // plus the lean (xPercent of its own size); scale is about the centre. The glow's
+  // drift sits inside the light, so the light's scale applies to it too.
+  const sizes = {};
+  const measureLights = () => LIGHT_NAMES.forEach((name) => { sizes[name] = lights[name].offsetWidth; });
+  measureLights();
+  window.addEventListener('resize', measureLights);
+
   const dust = createDust(layer.querySelector('.about-dust'), {
     reduceMotion: prefersReducedMotion(),
     getLights: () => LIGHT_NAMES.map((name) => {
-      const rect = lights[name].firstElementChild.getBoundingClientRect();
+      const light = lights[name];
+      const glow = light.firstElementChild;
+      const size = sizes[name];
+      const get = gsap.getProperty(light);
+      const scale = get('scale');
       return {
-        x: rect.left + rect.width / 2,
-        y: rect.top + rect.height / 2,
-        r: rect.width / 2,
-        strength: gsap.getProperty(lights[name], 'opacity') * LIGHT_DUST_GAIN[name],
+        x: get('x') + get('xPercent') / 100 * size + driftPx(glow, 'x') * scale,
+        y: get('y') + get('yPercent') / 100 * size + driftPx(glow, 'y') * scale,
+        r: size / 2 * scale * gsap.getProperty(glow, 'scale'),
+        strength: get('opacity') * LIGHT_DUST_GAIN[name],
         warm: name === 'ember'
       };
     })

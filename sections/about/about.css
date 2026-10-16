@@ -621,7 +621,7 @@ button.viewfinder-status:hover .viewfinder-rec-text {
 }
 
 .spec-label {
-  color: color-mix(in srgb, var(--color-dust-grey) 50%, transparent);
+  color: color-mix(in srgb, var(--color-dust-grey) 70%, transparent);
   letter-spacing: var(--tracking-label);
 }
 
@@ -696,12 +696,21 @@ button.viewfinder-status:hover .viewfinder-rec-text {
   font-family: var(--font-mono);
   font-size: var(--text-label);
   letter-spacing: var(--tracking-label-wide);
-  color: var(--color-brown-red);
+  color: var(--text-secondary);
   margin-bottom: var(--space-xs);
 }
 
+/* The red was under 4.5:1 as text on black, so it moved into a lead-in rule,
+   as on the slate caption, and the label went grey */
+.scene-slate-header::before {
+  content: "";
+  width: var(--space-md);
+  height: 1px;
+  background: var(--color-accent);
+}
+
 .scene-take {
-  color: color-mix(in srgb, var(--color-dust-grey) 50%, transparent);
+  color: color-mix(in srgb, var(--color-dust-grey) 70%, transparent);
 }
 
 .scene-serif-text {
@@ -750,7 +759,7 @@ button.viewfinder-status:hover .viewfinder-rec-text {
   font-family: var(--font-mono);
   font-size: var(--text-label);
   letter-spacing: var(--tracking-label-wide);
-  color: color-mix(in srgb, var(--color-dust-grey) 50%, transparent);
+  color: color-mix(in srgb, var(--color-dust-grey) 70%, transparent);
   text-transform: uppercase;
 }
 
@@ -945,7 +954,7 @@ button.viewfinder-status:focus-visible {
   align-items: center;
   justify-content: center;
   text-decoration: none;
-  color: color-mix(in srgb, var(--color-dust-grey) 40%, transparent);
+  color: color-mix(in srgb, var(--color-dust-grey) 70%, transparent);
   font-size: 1.15rem;
   padding: var(--edl-row-pad) 0;
   transition: color 0.3s ease, transform 0.35s cubic-bezier(0.25, 1, 0.5, 1);
@@ -1066,7 +1075,7 @@ button.viewfinder-status:focus-visible {
   align-items: center;
   justify-content: center;
   text-decoration: none;
-  color: color-mix(in srgb, var(--color-dust-grey) 40%, transparent);
+  color: color-mix(in srgb, var(--color-dust-grey) 70%, transparent);
   font-size: 1.15rem;
   padding: var(--edl-row-pad) 0;
   transition: color 0.2s ease, transform 0.2s ease;
@@ -1135,7 +1144,7 @@ button.viewfinder-status:focus-visible {
   font-family: var(--font-mono);
   font-size: var(--text-label);
   letter-spacing: var(--tracking-label-wide);
-  color: color-mix(in srgb, var(--color-dust-grey) 50%, transparent);
+  color: color-mix(in srgb, var(--color-dust-grey) 70%, transparent);
   text-transform: uppercase;
 }
 
@@ -1192,7 +1201,7 @@ button.viewfinder-status:focus-visible {
 
 .edl-work-year {
   flex-shrink: 0;
-  color: color-mix(in srgb, var(--color-dust-grey) 50%, transparent);
+  color: color-mix(in srgb, var(--color-dust-grey) 70%, transparent);
 }
 
 /* Same red trim as the rows, drawn along the top of the caption: in from the
@@ -1493,7 +1502,7 @@ button.viewfinder-status:focus-visible {
   display: inline-flex;
   align-items: center;
   gap: 7px;
-  color: var(--color-brown-red);
+  color: var(--text-secondary);
 }
 .skills-insp-state.is-locked::before {
   content: '';
@@ -1566,7 +1575,7 @@ button.viewfinder-status:focus-visible {
   transition: border-color 0.2s;
 }
 .skills-chip-abbr {
-  color: color-mix(in srgb, var(--color-dust-grey) 55%, transparent);
+  color: color-mix(in srgb, var(--color-dust-grey) 70%, transparent);
   transition: color 0.2s;
 }
 .skills-chip:hover { border-color: var(--color-brown-red); }
@@ -1760,12 +1769,13 @@ button.viewfinder-status:focus-visible {
   font-size: calc(var(--text-label) * 0.5);
   letter-spacing: var(--tracking-label-wide);
   text-transform: uppercase;
-  color: color-mix(in srgb, var(--color-alabaster-grey) 80%, transparent);
+  color: var(--color-alabaster-grey);
   opacity: 0;
   transition: opacity 0.8s var(--ease-out-quart) 1.3s;
 }
 
-.closing-sr-status {
+.closing-sr-status,
+.skills-sr-status {
   position: absolute;
   width: 1px;
   height: 1px;
