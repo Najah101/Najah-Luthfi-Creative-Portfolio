@@ -909,13 +909,15 @@ export function initAbout(lenis) {
   const setEmberLeanY = gsap.quickSetter(backdrop.lights.ember, 'yPercent');
   const FRAME_PAD = 28;
 
+  // Width and height are layout, so only write when the frame has really moved:
+  // on a settled stop the lerps converge and the ticker stops touching the DOM.
+  const FRAME_EPS = 0.05; // px, under anything visible
+  const shownFrame = { x: NaN, y: NaN, w: NaN, h: NaN };
   function applyFrame() {
-    gsap.set(vf, {
-      x: frameState.x + driftX,
-      y: frameState.y + driftY,
-      width: frameState.w,
-      height: frameState.h
-    });
+    const next = { x: frameState.x + driftX, y: frameState.y + driftY, w: frameState.w, h: frameState.h };
+    if (Object.keys(next).every(k => Math.abs(next[k] - shownFrame[k]) < FRAME_EPS)) return;
+    Object.assign(shownFrame, next);
+    gsap.set(vf, { x: next.x, y: next.y, width: next.w, height: next.h });
   }
 
   const docTop = (el) => el.getBoundingClientRect().top + window.scrollY;
