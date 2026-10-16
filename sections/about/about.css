@@ -1685,10 +1685,13 @@ button.viewfinder-status:focus-visible {
   font-size: var(--text-body-lg);
   letter-spacing: var(--tracking-heading);
   color: var(--color-cod-gray);
-  /* Negative insets leave room for the italic's overhang and descenders */
-  clip-path: inset(-0.3em 100% -0.3em -0.3em);
-  /* Writes on left to right, last in the sequence */
-  transition: clip-path 1.6s var(--ease-out-quint) 1.1s;
+}
+
+/* Its lines rise out of a mask (about.js), last in the sequence. The mask leaves
+   room for the descenders below and the italic's overhang on the right. */
+.closing-tagline-line-mask {
+  padding: 0 0.15em 0.25em 0;
+  margin: 0 -0.15em -0.25em 0;
 }
 
 /* Screen width, like the band under it */
@@ -1759,8 +1762,9 @@ button.viewfinder-status:focus-visible {
 }
 
 /* The red band rises from the bottom first, then the name comes up inside it.
-   Its top sits just above the name; the sides keep the narrow edge so the name
-   lines up with the tiles. */
+   about.js (balanceClosingBand) sets the top padding so the space above the
+   letters matches the space below their baseline; the sides keep the narrow
+   edge so the name lines up with the tiles. */
 .closing-signature {
   padding: var(--space-xs) var(--closing-edge) var(--space-sm);
   background-color: var(--color-brown-red);
@@ -1785,10 +1789,12 @@ button.viewfinder-status:focus-visible {
   display: inline-block;
 }
 
-/* Libre Baskerville's deep descenders (the j): the letter mask needs room below */
+/* At line-height 0.92 Libre Baskerville's ascenders (N, L, h, f) reach past the
+   line box and its descender (the j) hangs below it: the letter mask needs room
+   on both sides. about.js starts the letters below this whole mask. */
 .closing-name-line-mask {
-  padding-bottom: 0.2em;
-  margin-bottom: -0.2em;
+  padding: 0.15em 0 0.2em;
+  margin: -0.15em 0 -0.2em;
 }
 
 .closing-legal {
@@ -1818,7 +1824,6 @@ button.viewfinder-status:focus-visible {
 }
 
 /* Shown */
-.closing-body.is-shown .closing-tagline { clip-path: inset(-0.3em); }
 .closing-body.is-shown .closing-rule { transform: scaleX(1); }
 .closing-body.is-shown .link-tile::before { transform: scaleY(1); }
 .closing-body.is-shown .wipe-stage { clip-path: inset(-20px); transform: none; }
@@ -1826,7 +1831,6 @@ button.viewfinder-status:focus-visible {
 .closing-body.is-shown .closing-legal { opacity: 1; }
 
 @media (prefers-reduced-motion: reduce) {
-  .closing-tagline,
   .closing-rule,
   .closing-links .link-tile::before,
   .closing-links .wipe-stage,
