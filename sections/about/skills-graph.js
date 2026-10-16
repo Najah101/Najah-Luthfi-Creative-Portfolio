@@ -5,6 +5,7 @@
 // Positions come from a small hand-rolled force sim stepped on gsap.ticker; DOM nodes
 // and SVG lines only (no Canvas, no library). Prototype: prototypes/skills/graph.html.
 import gsap from 'gsap';
+import { escapeHTML } from './escape-html.js';
 
 // Tuned by Najah in the prototype's live settings (2026-09-27)
 const SIM = {
@@ -35,9 +36,8 @@ export function createSkillsGraph(stage, { skills, areas, reduceMotion }) {
   const inspArea = stage.querySelector('.skills-insp-area');
   const inspState = stage.querySelector('.skills-insp-state');
 
-  // The inspector changes on every hover and focus, which a live region would read
-  // out each time. Screen readers hear only a lock or unlock, through this status.
-  stage.querySelector('.skills-inspector')?.removeAttribute('aria-live');
+  // The inspector changes on every hover and focus, so it is not a live region (it
+  // would read out each time). Screen readers hear only a lock or unlock, here.
   const srStatus = document.createElement('p');
   srStatus.className = 'skills-sr-status';
   srStatus.setAttribute('role', 'status');
@@ -120,15 +120,16 @@ export function createSkillsGraph(stage, { skills, areas, reduceMotion }) {
     el.setAttribute('aria-label', n.kind === 'hub'
       ? `${n.name} area, ${members[n.group].length} skills`
       : `${n.name}, ${areaById[n.group].name}`);
+    const icon = escapeHTML(n.icon);
     const visual = n.icon
-      ? `<span class="skills-node-icon" style="-webkit-mask-image:url('${n.icon}');mask-image:url('${n.icon}')"></span>`
-      : `<span class="skills-node-abbr">${n.abbr || ''}</span>`;
+      ? `<span class="skills-node-icon" style="-webkit-mask-image:url('${icon}');mask-image:url('${icon}')"></span>`
+      : `<span class="skills-node-abbr">${escapeHTML(n.abbr)}</span>`;
     el.innerHTML = `
       <span class="skills-node-body">
         <span class="skills-node-disc">${visual}</span>
         <span class="skills-node-ripple"></span>
       </span>
-      <span class="skills-node-label"><span class="skills-node-label-inner">${n.name}</span></span>
+      <span class="skills-node-label"><span class="skills-node-label-inner">${escapeHTML(n.name)}</span></span>
       <span class="skills-node-lock"></span>`;
     n.el = el;
     n.body = el.querySelector('.skills-node-body');
@@ -302,14 +303,14 @@ export function createSkillsGraph(stage, { skills, areas, reduceMotion }) {
   // ── Inspector ──
   function chipHTML(m) {
     const abbr = m.kind === 'hub' ? 'AREA' : m.abbr;
-    return `<button type="button" class="skills-chip" data-id="${m.id}" data-cursor="INSPECT"><span class="skills-chip-abbr">${abbr}</span>${m.name}</button>`;
+    return `<button type="button" class="skills-chip" data-id="${escapeHTML(m.id)}" data-cursor="INSPECT"><span class="skills-chip-abbr">${escapeHTML(abbr)}</span>${escapeHTML(m.name)}</button>`;
   }
 
   function inspectorHTML(id) {
     if (!id) {
       return `
         <div class="skills-mask"><div class="skills-mask-inner skills-insp-name skills-insp-name--empty">Hover a node</div></div>
-        <div class="skills-mask"><p class="skills-mask-inner skills-insp-desc">Three areas, one practice. Lines show which skills feed each other. Click a node to pin it, drag to rearrange.</p></div>
+        <div class="skills-mask"><p class="skills-mask-inner skills-insp-desc">Three areas, one practice. Lines show which skills feed each other. Click a node (or Tab to it and press Enter) to pin it, drag to rearrange.</p></div>
         <div class="skills-mask"><div class="skills-mask-inner skills-insp-stats">${countText}</div></div>`;
     }
     const n = byId[id];
@@ -318,8 +319,8 @@ export function createSkillsGraph(stage, { skills, areas, reduceMotion }) {
     const linked = n.adj.map(({ node }) => node).filter((m) => m.spawned)
       .sort((a, b) => (b.kind === 'hub') - (a.kind === 'hub'));
     return `
-      <div class="skills-mask"><h4 class="skills-mask-inner skills-insp-name">${n.name}</h4></div>
-      ${n.description ? `<div class="skills-mask"><p class="skills-mask-inner skills-insp-desc">${n.description}</p></div>` : ''}
+      <div class="skills-mask"><h4 class="skills-mask-inner skills-insp-name">${escapeHTML(n.name)}</h4></div>
+      ${n.description ? `<div class="skills-mask"><p class="skills-mask-inner skills-insp-desc">${escapeHTML(n.description)}</p></div>` : ''}
       <div class="skills-mask"><div class="skills-mask-inner skills-insp-links">
         <span class="skills-insp-links-label">${hub ? 'Members' : 'Linked'} · ${pad2(linked.length)}</span>
         ${linked.map(chipHTML).join('')}
@@ -456,8 +457,13 @@ export function createSkillsGraph(stage, { skills, areas, reduceMotion }) {
   graph.addEventListener('pointerdown', (e) => {
     if (!e.target.closest('.skills-node') && lockedId) { lockedId = null; refresh(); }
   });
+  // Escape closes only the top layer (design.md): a handled Escape belongs to an
+  // overlay or the EDL panel, and an unpin claims it in turn
   window.addEventListener('keydown', (e) => {
-    if (e.key === 'Escape' && lockedId) { lockedId = null; refresh(); }
+    if (e.key !== 'Escape' || !lockedId || e.defaultPrevented) return;
+    e.preventDefault();
+    lockedId = null;
+    refresh();
   });
 
   // ── Growth: hubs seed, skills burst out along their spokes, cross-links stitch the areas ──

@@ -11,6 +11,7 @@ import { createSkillsGraph } from './skills-graph.js';
 import { createDust } from './about-dust.js';
 import { grainTileURL } from '../../shared/effects/grain-tile.js';
 import { createLiquidLogo } from './liquid-logo.js';
+import { escapeHTML } from './escape-html.js';
 
 gsap.registerPlugin(ScrollTrigger, SplitText, CustomEase);
 
@@ -49,6 +50,9 @@ export function initAbout(lenis) {
   const topLine = section.querySelector('.edl-split-line.line-top');
   const bottomLine = section.querySelector('.edl-split-line.line-bottom');
   const countEl = section.querySelector('.edl-entry-count');
+  // The split lines at rest (the .edl-split-line hairline) and as the row's red trim
+  const SPLIT_REST = tokenRGBA('--color-alabaster-grey', 0.24);
+  const SPLIT_TRIM = tokenRGBA('--color-brown-red');
 
   if (countEl) {
     countEl.textContent = `ENTRIES: ${String(experience.length).padStart(2, '0')}`;
@@ -84,8 +88,8 @@ export function initAbout(lenis) {
       expandPanel.style.clipPath = 'none';
     }
     if (edlList) edlList.inert = false;
-    if (topLine) gsap.set(topLine, { opacity: 0, y: 0, height: 1, backgroundColor: 'rgba(230, 232, 230, 0.24)' });
-    if (bottomLine) gsap.set(bottomLine, { opacity: 0, y: 0, height: 1, backgroundColor: 'rgba(230, 232, 230, 0.24)' });
+    if (topLine) gsap.set(topLine, { opacity: 0, y: 0, height: 1, backgroundColor: SPLIT_REST });
+    if (bottomLine) gsap.set(bottomLine, { opacity: 0, y: 0, height: 1, backgroundColor: SPLIT_REST });
 
     if (activeToggleBtn) {
       activeToggleBtn.setAttribute('aria-expanded', 'false');
@@ -143,7 +147,7 @@ export function initAbout(lenis) {
         expandPanel.style.visibility = 'hidden';
         expandPanel.setAttribute('aria-hidden', 'true');
         expandPanel.style.clipPath = 'none';
-        gsap.set([topLine, bottomLine], { opacity: 0, height: 1, backgroundColor: 'rgba(230, 232, 230, 0.24)' });
+        gsap.set([topLine, bottomLine], { opacity: 0, height: 1, backgroundColor: SPLIT_REST });
         // Before the focus moves back: an inert toggle can't take it
         if (edlList) edlList.inert = false;
 
@@ -314,15 +318,15 @@ export function initAbout(lenis) {
     if (edlList) edlList.inert = true;
 
     // Top line starts at rowTop as 1px hairline
-    gsap.set(topLine, { y: rowTop, opacity: 1, height: 1, backgroundColor: 'rgba(230, 232, 230, 0.24)' });
+    gsap.set(topLine, { y: rowTop, opacity: 1, height: 1, backgroundColor: SPLIT_REST });
 
-    // Bottom line takes over from row's red trim line at (rowBottom - 1.5px) with 1.5px height and #A32D29 red
+    // Bottom line takes over from row's red trim line at (rowBottom - 1.5px) with 1.5px height in the red trim colour
     // It sits at z-index: 10 directly over the row's bottom hairline and red trim line with zero visual jump
     gsap.set(bottomLine, {
       y: rowBottom - 1.5,
       opacity: 1,
       height: 1.5,
-      backgroundColor: '#A32D29'
+      backgroundColor: SPLIT_TRIM
     });
     if (expandHeader) gsap.set(expandHeader, { y: rowTop });
 
@@ -372,7 +376,7 @@ export function initAbout(lenis) {
       openTl.to(bottomLine, { height: 1, duration: bottomDur, ease: 'power2.inOut' }, bottomDelay);
       // While moving, color stays rich red early and smoothly shifts to grey as it approaches the bottom
       openTl.to(bottomLine, {
-        backgroundColor: 'rgba(230, 232, 230, 0.24)',
+        backgroundColor: SPLIT_REST,
         duration: bottomDur,
         ease: 'power2.in'
       }, bottomDelay);
@@ -380,7 +384,7 @@ export function initAbout(lenis) {
     } else {
       gsap.set(bottomLine, { y: H - 1 });
       openTl.to(bottomLine, {
-        backgroundColor: 'rgba(230, 232, 230, 0.24)',
+        backgroundColor: SPLIT_REST,
         height: 1,
         duration: 0.6,
         ease: 'power2.out'
@@ -668,11 +672,11 @@ export function initAbout(lenis) {
     SplitText.create([headline, ...lead], {
       type: 'lines',
       mask: 'lines',
+      linesClass: 'slate-line', // the headline's masks get descender room (about.css)
       autoSplit: true,
       onSplit: (split) => {
         const tl = gsap.timeline({ paused: true });
         // The whole frame drifts up into place under the wipe
-      linesClass: 'slate-line', // the headline's masks get descender room (about.css)
         tl.fromTo(slateClone, { y: '12vh' }, { y: 0, duration: 1, ease: 'power2.out' }, 0);
         // The portrait has no reveal of its own (Najah): it rides in with the frame
         tl.fromTo(logo,
@@ -1434,6 +1438,9 @@ export function initAbout(lenis) {
   window.addEventListener('detailStateChange', (e) => { overlayOpen = e.detail.isOpen; });
 
   const lastStop = () => stops[stops.length - 1];
+  // The EDL's index in stops (stops[0] is the runway's end, so shot i is stop i + 1)
+  const edlShot = shots.findIndex(s => s.el === q('#about-edl'));
+  const EDL_STOP = edlShot >= 0 ? edlShot + 1 : -1;
 
   function inLockZone(y, dir) {
     if (!stops.length) return false;
@@ -1464,11 +1471,7 @@ export function initAbout(lenis) {
     panels.forEach(p => p.classList.remove('is-stepping'));
 
     // Snap expand panel shut if we stepped away from EDL stop (Revision 4)
-    const edlShotIdx = shots.findIndex(s => s.el === q('#about-edl'));
-    const edlStopIndex = edlShotIdx >= 0 ? edlShotIdx + 1 : -1;
-    if (nearestStop(scrollY()) !== edlStopIndex) {
-      snapClose();
-    }
+    if (nearestStop(scrollY()) !== EDL_STOP) snapClose();
   }
 
   function goToStop(index) {
@@ -1563,11 +1566,7 @@ export function initAbout(lenis) {
     if (Math.abs(stops[i] - y) > STOP_EPS) goToStop(i);
 
     // Snap expand panel shut if away from EDL stop
-    const edlShotIdx = shots.findIndex(s => s.el === q('#about-edl'));
-    const edlStopIndex = edlShotIdx >= 0 ? edlShotIdx + 1 : -1;
-    if (i !== edlStopIndex) {
-      snapClose();
-    }
+    if (i !== EDL_STOP) snapClose();
   });
 
   // Velocity-driven blur, once per tick after Lenis has moved
@@ -1608,9 +1607,13 @@ export function initAbout(lenis) {
 
 const prefersReducedMotion = () => window.matchMedia('(prefers-reduced-motion: reduce)').matches;
 
-// Content goes into markup strings: a quote in an org name must not end an attribute
-const HTML_ESCAPES = { '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' };
-const escapeHTML = (value) => String(value ?? '').replace(/[&<>"']/g, ch => HTML_ESCAPES[ch]);
+// A colour token (a 6-digit hex on :root) as rgba(), for GSAP tweens: GSAP can't
+// read var() or color-mix(), so the value comes from the token, never a copy of it
+function tokenRGBA(name, alpha = 1) {
+  const hex = getComputedStyle(document.documentElement).getPropertyValue(name).trim().slice(1);
+  const [r, g, b] = [0, 2, 4].map(i => parseInt(hex.slice(i, i + 2), 16));
+  return `rgba(${r}, ${g}, ${b}, ${alpha})`;
+}
 
 // The edge ring's light follows the pointer, as on the Stills row: the spot's centre
 // is written in the photo's own pixels, so the ring lights nearest the cursor. Only

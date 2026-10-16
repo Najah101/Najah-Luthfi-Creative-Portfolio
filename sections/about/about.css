@@ -230,7 +230,7 @@
   visibility: hidden;
   box-sizing: border-box;
   will-change: transform, width, height, opacity;
-  transition: opacity 0.25s ease, visibility 0.25s ease;
+  transition: opacity 0.25s var(--ease-out-quart), visibility 0.25s var(--ease-out-quart);
 }
 
 .about-viewfinder.is-active {
@@ -776,6 +776,9 @@ button.viewfinder-status:hover .viewfinder-rec-text {
   --edl-cols: 2fr 0.8fr 1.6fr;
   /* Under the shared hover-photo size, clamped for short and wide screens */
   --edl-peek-w: clamp(180px, 15vw, 280px);
+  /* Shared by the rows, static rows and the expanded header, so they always match */
+  --edl-row-font: clamp(0.95rem, 1.1vw, 1.15rem);
+  --edl-link-size: 1.15rem;
 }
 
 /* The viewfinder hugs the table 28px out (FRAME_PAD in about.js) with REC
@@ -865,7 +868,6 @@ button.viewfinder-status:hover .viewfinder-rec-text {
   gap: var(--space-md);
   align-items: center;
   padding: 0 var(--space-md);
-  transition: background-color 0.35s ease;
   box-sizing: border-box;
 }
 
@@ -890,7 +892,7 @@ button.viewfinder-status:hover .viewfinder-rec-text {
   font-family: var(--font-mono);
   font-weight: 700;
   opacity: 0;
-  transition: opacity 0.35s ease, transform 0.35s cubic-bezier(0.25, 1, 0.5, 1);
+  transition: opacity 0.35s var(--ease-out-quart), transform 0.35s var(--ease-out-quart);
   user-select: none;
   position: absolute;
   top: 50%;
@@ -933,7 +935,7 @@ button.viewfinder-status:hover .viewfinder-rec-text {
   margin: 0;
   color: inherit;
   font-family: var(--font-mono);
-  font-size: clamp(0.95rem, 1.1vw, 1.15rem);
+  font-size: var(--edl-row-font);
   letter-spacing: var(--tracking-label);
   text-align: left;
   cursor: pointer;
@@ -964,7 +966,7 @@ button.viewfinder-status:focus-visible {
   align-items: center;
   padding: var(--edl-row-pad) 0;
   font-family: var(--font-mono);
-  font-size: clamp(0.95rem, 1.1vw, 1.15rem);
+  font-size: var(--edl-row-font);
   letter-spacing: var(--tracking-label);
 }
 
@@ -985,7 +987,7 @@ button.viewfinder-status:focus-visible {
 .col-org {
   color: var(--color-dust-grey);
   font-weight: 700;
-  transition: color 0.3s ease;
+  transition: color 0.3s var(--ease-out-quart);
 }
 
 .col-time {
@@ -994,7 +996,7 @@ button.viewfinder-status:focus-visible {
 
 .col-role {
   color: var(--color-alabaster-grey);
-  transition: color 0.3s ease;
+  transition: color 0.3s var(--ease-out-quart);
 }
 
 .edl-row:hover .col-org,
@@ -1011,16 +1013,16 @@ button.viewfinder-status:focus-visible {
   justify-content: center;
   text-decoration: none;
   color: color-mix(in srgb, var(--color-dust-grey) 70%, transparent);
-  font-size: 1.15rem;
+  font-size: var(--edl-link-size);
   padding: var(--edl-row-pad) 0;
-  transition: color 0.3s ease, transform 0.35s cubic-bezier(0.25, 1, 0.5, 1);
+  transition: color 0.3s var(--ease-out-quart), transform 0.35s var(--ease-out-quart);
   cursor: pointer;
   position: relative;
   z-index: 5;
 }
 
 .edl-row-link .edl-cell-inner {
-  transition: color 0.3s ease, transform 0.35s cubic-bezier(0.25, 1, 0.5, 1);
+  transition: color 0.3s var(--ease-out-quart), transform 0.35s var(--ease-out-quart);
 }
 
 .edl-row-link:hover .edl-cell-inner {
@@ -1098,7 +1100,7 @@ button.viewfinder-status:focus-visible {
   align-items: center;
   padding: var(--edl-row-pad) 0;
   font-family: var(--font-mono);
-  font-size: clamp(0.95rem, 1.1vw, 1.15rem);
+  font-size: var(--edl-row-font);
   letter-spacing: var(--tracking-label);
 }
 
@@ -1132,9 +1134,9 @@ button.viewfinder-status:focus-visible {
   justify-content: center;
   text-decoration: none;
   color: color-mix(in srgb, var(--color-dust-grey) 70%, transparent);
-  font-size: 1.15rem;
+  font-size: var(--edl-link-size);
   padding: var(--edl-row-pad) 0;
-  transition: color 0.2s ease, transform 0.2s ease;
+  transition: color 0.2s var(--ease-out-quart), transform 0.2s var(--ease-out-quart);
   cursor: pointer;
   z-index: 3;
 }
@@ -1245,7 +1247,7 @@ button.viewfinder-status:focus-visible {
   letter-spacing: var(--tracking-label);
   text-transform: uppercase;
   color: var(--color-dust-grey);
-  transition: color 0.3s ease;
+  transition: color 0.3s var(--ease-out-quart);
 }
 
 .edl-work-title {
@@ -1331,7 +1333,7 @@ button.viewfinder-status:focus-visible {
   letter-spacing: var(--tracking-label-wide);
   color: var(--color-dust-grey);
   cursor: pointer;
-  transition: color 0.2s ease;
+  transition: color 0.2s var(--ease-out-quart);
   display: inline-flex;
   align-items: center;
 }
