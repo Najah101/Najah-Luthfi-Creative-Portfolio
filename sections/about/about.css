@@ -744,9 +744,10 @@ button.viewfinder-status:hover .viewfinder-rec-text {
   /* The rows share the height under the header (Najah: a part is exactly one
      screen, never cut off). Each row is at most --edl-row-h, the height it had
      before; on short screens they shrink together instead of running off the
-     bottom. --edl-row-pad is only the floor a row's text keeps above and below. */
+     bottom. --edl-row-pad is the least space a row's text keeps above and below,
+     the same on both sides, also when an organization wraps to two lines. */
   --edl-row-h: calc(2 * clamp(0.7rem, 2vh, 1.7rem) + 1.6rem);
-  --edl-row-pad: 0.3rem;
+  --edl-row-pad: 0.75rem;
   /* Organization, timeline, role (the link column is a fixed 48px after them).
      The timeline is short ("2024 → NOW"), so it gives its width to the
      organization (Najah). One list for the headers, rows and expanded header,
@@ -758,13 +759,14 @@ button.viewfinder-status:hover .viewfinder-rec-text {
 
 /* The viewfinder hugs the table 28px out (FRAME_PAD in about.js) with REC
    26px above that, so the table keeps --space-lg clear of the header rule, as
-   the skills stage does; the auto margins centre it in whatever is left. */
+   the skills stage does. The table sits right under it (Najah); spare height
+   on tall screens goes below. */
 .about-edl .about-part-header {
   margin-bottom: var(--space-lg);
 }
 
 .edl-table-wrap {
-  margin: auto 0;
+  margin: 0 0 auto;
   position: relative;
   width: 100%;
   /* Shrinks (never grows) to fit the part, and passes the squeeze to the rows */
@@ -830,7 +832,9 @@ button.viewfinder-status:hover .viewfinder-rec-text {
   position: relative;
   height: 100%;
   display: grid;
-  grid-auto-rows: minmax(0, 1fr);
+  /* Equal shares, but never less than a row's own content: a two-line row keeps
+     its padding and the others give up the difference */
+  grid-auto-rows: minmax(min-content, 1fr);
 }
 
 .edl-row {
