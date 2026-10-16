@@ -1234,10 +1234,10 @@ export function initAbout(lenis) {
       closingName.parentElement.style.setProperty('--closing-name-size', `${(size * target / width).toFixed(2)}px`);
     };
 
-    // Pad the band's top so the space above the letters' ink equals the space
-    // from their baseline to the band's bottom (which holds the legal line).
-    // The DOM has no ink bounds, so the canvas measures them in the same font;
-    // the baseline sits half the leading plus the font's ascent below the line top.
+    // Pad the band so there is just room for the j under the baseline, and the
+    // same space above the tallest letter. The DOM has no ink bounds, so the
+    // canvas measures them in the same font; within the name's line box the
+    // baseline sits half the leading plus the font's ascent below the top.
     const measureCtx = document.createElement('canvas').getContext('2d');
     const balanceClosingBand = () => {
       if (!closingSignature || !measureCtx) return;
@@ -1245,14 +1245,13 @@ export function initAbout(lenis) {
       measureCtx.font = `${style.fontStyle} ${style.fontWeight} ${style.fontSize} ${style.fontFamily}`;
       const m = measureCtx.measureText(closingName.textContent);
       if (!m.fontBoundingBoxAscent) return;
-      const lineTop = closingName.getBoundingClientRect().top;
-      const baseline = lineTop + (parseFloat(style.lineHeight) + m.fontBoundingBoxAscent - m.fontBoundingBoxDescent) / 2;
-      const inkTop = baseline - m.actualBoundingBoxAscent;
-      const below = closingSignature.getBoundingClientRect().bottom - baseline;
-      // Current padding + (ink top - band top) is the gap above; make it `below`
-      const bandTop = closingSignature.getBoundingClientRect().top;
-      const padTop = parseFloat(getComputedStyle(closingSignature).paddingTop);
-      closingSignature.style.paddingTop = `${Math.max(0, padTop + below - (inkTop - bandTop)).toFixed(1)}px`;
+      const lineHeight = parseFloat(style.lineHeight);
+      const baseline = (lineHeight + m.fontBoundingBoxAscent - m.fontBoundingBoxDescent) / 2;
+      const gap = m.actualBoundingBoxDescent;  // the j's depth
+      // Ink top relative to the line top is baseline - ascent (negative when it
+      // pokes above the line box); the line bottom is lineHeight - baseline under it
+      closingSignature.style.paddingTop = `${Math.max(0, gap - (baseline - m.actualBoundingBoxAscent)).toFixed(1)}px`;
+      closingSignature.style.paddingBottom = `${Math.max(0, gap - (lineHeight - baseline)).toFixed(1)}px`;
     };
 
     const fitClosing = () => {

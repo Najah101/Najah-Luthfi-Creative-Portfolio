@@ -1762,10 +1762,11 @@ button.viewfinder-status:focus-visible {
 }
 
 /* The red band rises from the bottom first, then the name comes up inside it.
-   about.js (balanceClosingBand) sets the top padding so the space above the
-   letters matches the space below their baseline; the sides keep the narrow
-   edge so the name lines up with the tiles. */
+   about.js (balanceClosingBand) sets the top and bottom padding: just room for
+   the j under the baseline, and the same above the letters. The sides keep the
+   narrow edge so the name lines up with the tiles. */
 .closing-signature {
+  position: relative;
   padding: var(--space-xs) var(--closing-edge) var(--space-sm);
   background-color: var(--color-brown-red);
   color: var(--color-alabaster-grey);
@@ -1797,11 +1798,14 @@ button.viewfinder-status:focus-visible {
   margin: -0.15em 0 -0.2em;
 }
 
+/* Out of flow, in the bottom-right corner under "fi", where no letter hangs
+   below the baseline, so it adds no height to the band */
 .closing-legal {
+  position: absolute;
+  right: var(--closing-edge);
+  bottom: var(--space-sm);
   display: flex;
-  justify-content: flex-end;
   gap: var(--space-md);
-  padding-top: var(--space-sm);
   font-family: var(--font-mono);
   /* Half the label size (Najah): a fine print line, not a label */
   font-size: calc(var(--text-label) * 0.5);
