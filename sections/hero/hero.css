@@ -53,20 +53,56 @@
   z-index: 1;
 }
 
-.hero-subtitle {
+/* The serif lines around the title. Behind them the clouds run from grey shadow
+   to cream highlight (measured luminance ~85 to ~240), and Alabaster on cream
+   alone is ~1.2:1. A feathered haze (::before) dims the cloud under each line,
+   like a title card burned over a bright sky, so the shadow only has to crisp
+   the letter edges (Najah: a wide glow was too much). Centred with auto margins,
+   not translate(-50%): GSAP folds an existing transform into px when it tweens
+   y, and that offset goes stale on resize. */
+.hero-title-line {
   position: absolute;
-  top: calc(50% + (var(--hero-image-height, 0px) / 2));
-  left: 50%;
-  transform: translate(-50%, -5px);
+  left: 0;
+  right: 0;
+  width: max-content;
+  margin: 0 auto;
   font-family: var(--font-display);
   font-style: italic;
-  font-weight: 300;
-  font-size: 25px;
-  color: #ffffff;
+  font-size: 25px; /* no token between --text-body-lg (20px) and --text-heading */
+  color: var(--text-primary);
+  text-shadow: 0 1px 2px color-mix(in srgb, var(--color-cod-gray) 50%, transparent);
+  white-space: nowrap;
   z-index: 60;
   pointer-events: none;
-  white-space: nowrap;
-  will-change: transform, filter, opacity;
+  will-change: transform, opacity;
+}
+
+/* The haze rides with its line (it parts with the line in the fly-through).
+   z-index -1 stays inside the line's own stacking context: under the letters,
+   over the clouds. An ellipse fading from its centre has no edge to read as a
+   box, and its short vertical reach keeps it off the name image. */
+.hero-title-line::before {
+  content: '';
+  position: absolute;
+  inset: -0.9em -2.5em;
+  z-index: -1;
+  background: radial-gradient(
+    closest-side,
+    color-mix(in srgb, var(--color-cod-gray) 32%, transparent),
+    color-mix(in srgb, var(--color-cod-gray) 14%, transparent) 55%,
+    transparent
+  );
+}
+
+/* What Najah does. Libre Baskerville's tall ascent leaves empty line box above
+   the letters; 0.3em takes back about half the gap to the title (Najah). */
+.hero-subtitle {
+  top: calc(50% + var(--hero-image-height, 0px) / 2 - 0.3em);
+}
+
+/* What the site is, like the line before a film's title card */
+.hero-portfolio-tag {
+  bottom: calc(50% + var(--hero-image-height, 0px) / 2);
 }
 
 .hero-bottom-gradient {
@@ -152,4 +188,4 @@
   gap: 1.5rem;
   margin-bottom: 2rem;
   pointer-events: auto;
-}
+}

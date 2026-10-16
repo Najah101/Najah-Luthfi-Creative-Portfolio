@@ -97,6 +97,7 @@ export function initHero(containerId, lenis) {
   const heroImage = document.querySelector('.hero-image-title');
   const heroHitArea = document.querySelector('.hero-text-hit-area');
 
+  // The lines above and below the title are placed from its height (hero.css)
   function updateImageHeight() {
     if (heroImage) {
       document.body.style.setProperty('--hero-image-height', `${heroImage.offsetHeight}px`);
@@ -160,7 +161,9 @@ export function initHero(containerId, lenis) {
       // opacity on the glass element itself fades the blur with it.
       { el: document.querySelector('.hero-bottom-text'), start: 0, duration: 0.25, y: 150, opacity: null }, // Move down instead of scale
       { el: document.querySelectorAll('.hero-bottom-text .industrial-btn, .hero-bottom-text .scroll-indicator'), start: 0, duration: 0.25, hide: true },
-      { el: document.querySelector('.hero-subtitle'), start: 0, duration: 0.25, y: 150 }, // Move down instead of scale
+      // The tags part from the title as the camera pushes in: one down, one up
+      { el: document.querySelector('.hero-subtitle'), start: 0, duration: 0.25, y: 150 },
+      { el: document.querySelector('.hero-portfolio-tag'), start: 0, duration: 0.25, y: -150 },
       { el: document.querySelector('.hero-bottom-gradient'), start: 0, duration: 0.25, opacity: 0 },
       { el: layers[6].el, start: 0.02, duration: 0.3, scale: 3 }, // fore (removed blur for perf)
       { el: heroHitArea, start: 0.05, duration: 0.35, scale: 2.5 }, // Reduced blur
