@@ -30,7 +30,10 @@ const REVEAL_TIMEOUT_MS = 8000;
 // Where in the fly-through (timeline seconds) the whole hero starts to fade. Until
 // then the opaque sky covers the WebGL background, which waits for the `sky-clear`
 // mark this becomes.
-const HERO_FADE_START = 0.60;
+// 0.45, not later: Works' centre video shows only through this dissolve, and it
+// has to be seen coming out of the cloud (Najah: at 0.6 it came too late).
+// videos.js keeps the same number as SKY_THINS.
+const HERO_FADE_START = 0.45;
 
 // One curve per role in the fly-through, scrubbed by scroll:
 // - UI leaving (nav, buttons, the lines around the title): power2.out, so the
@@ -68,6 +71,10 @@ function revealWhenDecoded(container, layerUrls) {
       onComplete: () => curtain.remove()
     });
   });
+}
+
+function reportFlight(timeline) {
+  window.dispatchEvent(new CustomEvent('heroFlight', { detail: { progress: timeline.progress() } }));
 }
 
 export function initHero(containerId, lenis) {
@@ -163,6 +170,9 @@ export function initHero(containerId, lenis) {
 
   function buildFlyThrough(reduced) {
     const timeline = gsap.timeline({
+      // Works arrives with the camera: it plays its own entrance from this
+      // (GEMINI.md contract), smoothed exactly as the clouds are drawn
+      onUpdate: () => reportFlight(timeline),
       scrollTrigger: {
         trigger: "#hero-video-stack",
         pin: true,
@@ -194,8 +204,8 @@ export function initHero(containerId, lenis) {
       { el: layers[3].el, start: 0.20, duration: 0.5, ease: EASE.push, scale: 2 }, // distant (removed blur)
       { el: layers[2].el, start: 0.25, duration: 0.55, ease: EASE.push, scale: 1.5 }, // moon (removed blur)
       { el: layers[1].el, start: 0.30, duration: 0.6, ease: EASE.push, scale: 1.5 }, // stars (removed blur)
-      { el: document.getElementById('hero'), start: HERO_FADE_START, duration: 0.4, ease: EASE.dissolve, opacity: 0, hide: true }, // Fade out the entire hero section so the global interactive canvas is visible
-      { el: document.getElementById('videos'), start: HERO_FADE_START, duration: 0.4, ease: EASE.dissolve, opacity: 1, pointerEvents: 'auto' } // Fade in videos section
+      // Fade out the entire hero section; Works and the WebGL background show through
+      { el: document.getElementById('hero'), start: HERO_FADE_START, duration: 1 - HERO_FADE_START, ease: EASE.dissolve, opacity: 0, hide: true }
     ];
 
     animQueue.forEach(item => {
@@ -217,7 +227,6 @@ export function initHero(containerId, lenis) {
         if (item.bgAlpha !== undefined) vars['--nav-bg-alpha'] = item.bgAlpha;
         // Not gated by `reduced`: the nav CSS drops the slide and keeps the fade
         if (item.navHide !== undefined) vars['--nav-scroll-hide'] = item.navHide;
-        if (item.pointerEvents !== undefined) vars.pointerEvents = item.pointerEvents;
         if (Object.keys(vars).length > 2) timeline.to(item.el, vars, item.start);
       }
     });
@@ -268,6 +277,7 @@ export function initHero(containerId, lenis) {
   // the sky clears where the hero's fade starts on the scrubbed timeline
   ScrollTrigger.addEventListener('refresh', () => {
     if (!tl || !tl.scrollTrigger) return;
+    reportFlight(tl);
     const { start, end } = tl.scrollTrigger;
     const skyClear = start + (end - start) * (HERO_FADE_START / tl.duration());
     window.dispatchEvent(new CustomEvent('scrollMarks', {

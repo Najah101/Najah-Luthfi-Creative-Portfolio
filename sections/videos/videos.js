@@ -65,21 +65,19 @@ export function initVideos(lenis) {
   // Only the centre item can be hovered: the side items sit under the arrow zones.
   bindHoverPreview(track, '.video-item');
 
+  // Position zones exactly over the bleeding video frames. From layout
+  // (offsetLeft is relative to the positioned wrapper), not rects: the arrival
+  // can leave the side tiles mid-transform when this runs.
   function updateNavZones() {
     const items = track.children;
     const leftItem = items[center - 1];
     const rightItem = items[center + 1];
-    
-    const wrapperRect = track.parentElement.getBoundingClientRect();
-    const leftRect = leftItem.getBoundingClientRect();
-    const rightRect = rightItem.getBoundingClientRect();
-    
-    // Position zones exactly over the bleeding video frames
-    leftZone.style.left = `${leftRect.left - wrapperRect.left}px`;
-    leftZone.style.width = `${leftRect.width}px`;
 
-    rightZone.style.left = `${rightRect.left - wrapperRect.left}px`;
-    rightZone.style.width = `${rightRect.width}px`;
+    leftZone.style.left = `${leftItem.offsetLeft}px`;
+    leftZone.style.width = `${leftItem.offsetWidth}px`;
+
+    rightZone.style.left = `${rightItem.offsetLeft}px`;
+    rightZone.style.width = `${rightItem.offsetWidth}px`;
   }
 
   const blurFilter = document.getElementById('motion-blur');
@@ -110,6 +108,7 @@ export function initVideos(lenis) {
   window.addEventListener('resize', () => {
     updateNavZones();
     fitBlurRegion();
+    rebuildArrival();
   });
 
   let isAnimating = false;
@@ -246,21 +245,74 @@ export function initVideos(lenis) {
     openCentre(item);
   });
 
-  // 1. Staggered Entrance Animation
-  // Reduced motion: the tiles only fade up, together
-  const items = track.querySelectorAll('.video-item');
-  const calm = reduceMotion.matches;
-  gsap.from(items, {
-    scrollTrigger: {
-      trigger: section,
-      start: "top 75%",
-      once: true
-    },
-    ...(calm ? {} : { y: 60, scale: 0.9, stagger: 0.1 }),
-    opacity: 0,
-    duration: calm ? 0.5 : 1.2,
-    ease: calm ? 'power1.out' : "power3.out"
+  // 1. Arrival: Works is where the hero's camera has been flying to. It sits
+  // under the hero in the same pinned stack, and this paused timeline is
+  // scrubbed by the hero's own progress (`heroFlight`), so it can't drift from
+  // the clouds. Its positions are fly-through progress (the timeline is 1 long);
+  // the hero starts dissolving at SKY_THINS, which is when any of this shows.
+  const SKY_THINS = 0.45; // hero.js HERO_FADE_START
+  let flight = 0;
+  let arrival = null;
+  let arrivalCentre = null;
+
+  function buildArrival(calm) {
+    const centreTile = track.children[center];
+    const wrapper = track.parentElement; // positioned: the tiles' offsetParent
+    const header = section.querySelector('.video-header');
+    const tl = gsap.timeline({ paused: true });
+    tl.set(section, { pointerEvents: 'auto' }, SKY_THINS);
+
+    // Reduced motion: no flight, the hero and Works only cross-dissolve
+    if (calm) {
+      tl.fromTo(section, { opacity: 0 }, { opacity: 1, duration: 1 - SKY_THINS, ease: 'sine.inOut' }, SKY_THINS);
+      return tl;
+    }
+
+    // Already in place under the opaque sky, so the tile is there when the
+    // clouds start to thin
+    tl.fromTo(section, { opacity: 0 }, { opacity: 1, duration: 0.05, ease: 'none' }, SKY_THINS - 0.1);
+
+    // The centre tile starts small at the camera's vanishing point (the screen's
+    // centre, where the cloud layers scale from) and grows to its slot.
+    // power2.inOut: gathers speed with the push through the cloud, then brakes
+    // so the camera lands on the frame instead of hitting it.
+    tl.fromTo(centreTile,
+      { scale: 0.12, y: () => window.innerHeight / 2 - (wrapper.offsetTop + centreTile.offsetTop + centreTile.offsetHeight / 2) },
+      { scale: 1, y: 0, duration: 1 - (SKY_THINS - 0.1), ease: 'power2.inOut' }, SKY_THINS - 0.1);
+    // Dim far away, full once the clouds are thin enough to show it
+    tl.fromTo(centreTile, { opacity: 0 }, { opacity: 1, duration: 0.3, ease: 'sine.inOut' }, SKY_THINS - 0.05);
+
+    // The view widens as the camera settles: the neighbours slide in from the
+    // edges they bleed off. power2.out, like the hero's leaving UI: they answer
+    // the scroll at once and ease into their slots.
+    const sides = Array.from(track.children).filter(tile => tile !== centreTile);
+    tl.fromTo(sides,
+      { x: (i, tile) => (tile.offsetLeft < centreTile.offsetLeft ? -1 : 1) * window.innerWidth * 0.12, opacity: 0 },
+      { x: 0, opacity: 1, duration: 0.18, ease: 'power2.out' }, 0.82);
+
+    // The title card follows the shot: a dissolve once the camera has stopped
+    if (header) tl.fromTo(header, { opacity: 0 }, { opacity: 1, duration: 0.1, ease: 'sine.inOut' }, 0.9);
+    return tl;
+  }
+
+  // Rebuilt on resize (the vanishing point moves) and when a slide has put a
+  // different tile in the centre, so scrolling back up flies away from the one
+  // on screen. Not mid-slide: the track is moving and about to reorder.
+  function rebuildArrival() {
+    if (isAnimating) return;
+    if (arrival) arrival.revert();
+    arrival = buildArrival(reduceMotion.matches);
+    arrivalCentre = track.children[center];
+    arrival.progress(flight);
+  }
+
+  rebuildArrival();
+  window.addEventListener('heroFlight', (e) => {
+    flight = e.detail.progress;
+    if (track.children[center] !== arrivalCentre) rebuildArrival();
+    else arrival.progress(flight);
   });
+  reduceMotion.addEventListener('change', rebuildArrival);
 
   // 2. Keyboard Navigation
   // Not under a View All: the section still counts as on screen behind the
