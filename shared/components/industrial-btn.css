@@ -58,6 +58,15 @@
   animation: buttonBounce 0.5s ease;
 }
 
+/* Keyboard focus: a hairline standing off the frame, in Alabaster, since the
+   site's accent (Brown Red) is ~2.6:1 on the dark scenes these buttons sit on,
+   under the 3:1 a focus ring needs. :focus-visible only, so a click never draws
+   it. Contact's paper buttons switch it to the accent (contact.css). */
+.industrial-btn:focus-visible {
+  outline: 1px solid var(--color-alabaster-grey);
+  outline-offset: 0.35rem;
+}
+
 .industrial-btn:active { 
   transform: scale(0.98); 
 }

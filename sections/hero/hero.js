@@ -247,6 +247,20 @@ export function initHero(containerId, lenis) {
   };
 
   if (scrollIndicator) scrollIndicator.addEventListener('click', scrollToVideos);
+
+  // Works shares the hero's pinned stack and sits under it, invisible, until the
+  // fly-through ends. Tabbing out of the hero would otherwise walk focus through
+  // tiles nobody can see and then jump to Stills, so keyboard focus landing there
+  // early plays the fly-through like the chevron does. Keyboard only
+  // (:focus-visible): the pointer can't reach Works before it's on screen anyway.
+  const stack = document.getElementById('hero-video-stack');
+  if (stack) stack.addEventListener('focusin', (e) => {
+    if (container.contains(e.target) || !e.target.matches(':focus-visible')) return;
+    // Only on the way in: Tab within Works mid-glide mustn't restart it
+    if (e.relatedTarget && stack.contains(e.relatedTarget) && !container.contains(e.relatedTarget)) return;
+    if (!tl || !tl.scrollTrigger || window.scrollY >= tl.scrollTrigger.end - 1) return;
+    scrollToVideos(e);
+  });
   if (exploreWorksBtn) exploreWorksBtn.addEventListener('click', scrollToVideos);
   if (navWorksBtn) navWorksBtn.addEventListener('click', scrollToVideos);
 

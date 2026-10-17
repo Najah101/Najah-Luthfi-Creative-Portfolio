@@ -101,9 +101,10 @@
       <!-- Hero Section -->
       <section id="hero">
         <p class="hero-title-line hero-portfolio-tag">Creative Portfolio</p>
-        <div class="hero-text-hit-area">
+        <!-- The name is lettering in an image; its alt text is the page's heading -->
+        <h1 class="hero-text-hit-area">
           <img src="./resources/Najah Luthfi.png" alt="Najah Luthfi" class="hero-image-title" />
-        </div>
+        </h1>
         <p class="hero-title-line hero-subtitle">Filmmaker · Photographer · Editor</p>
         <div class="hero-bottom-gradient"></div>
         <div class="hero-bottom-text">
@@ -111,11 +112,11 @@
             <industrial-btn href="#contact" data-cursor="HELLO">Get in touch</industrial-btn>
             <industrial-btn href="#videos" data-cursor="VIEW">Explore Works</industrial-btn>
           </div>
-          <div class="scroll-indicator" data-cursor="SCROLL|CLICK" style="cursor: pointer; pointer-events: auto;">
-            <svg viewBox="0 0 24 24">
+          <button type="button" class="scroll-indicator" aria-label="Scroll to works" data-cursor="SCROLL|CLICK">
+            <svg viewBox="0 0 24 24" aria-hidden="true">
               <path d="M4 9l8 8 8-8" />
             </svg>
-          </div>
+          </button>
         </div>
         <!-- Canvas is injected here by hero.js -->
         <div class="hero-curtain" aria-hidden="true"></div>
