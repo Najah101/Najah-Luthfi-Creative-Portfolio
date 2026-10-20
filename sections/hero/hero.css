@@ -83,17 +83,23 @@
    z-index -1 stays inside the line's own stacking context: under the letters,
    over the clouds. An ellipse fading from its centre has no edge to read as a
    box, and its short vertical reach keeps it off the name image. */
-.hero-title-line::before {
+/* One feathered dark haze for the hero's small marks (these lines, the chevron);
+   each sets its own reach, and --haze-core / --haze-mid its strength. */
+.hero-title-line::before,
+.scroll-indicator::before {
   content: '';
   position: absolute;
-  inset: -0.9em -2.5em;
   z-index: -1;
   background: radial-gradient(
     closest-side,
-    color-mix(in srgb, var(--color-cod-gray) 32%, transparent),
-    color-mix(in srgb, var(--color-cod-gray) 14%, transparent) 55%,
+    color-mix(in srgb, var(--color-cod-gray) var(--haze-core, 32%), transparent),
+    color-mix(in srgb, var(--color-cod-gray) var(--haze-mid, 14%), transparent) 55%,
     transparent
   );
+}
+
+.hero-title-line::before {
+  inset: -0.9em -2.5em;
 }
 
 /* What Najah does. Libre Baskerville's tall ascent leaves empty line box above
@@ -136,18 +142,28 @@
 /* A real button, so Tab reaches it and Enter or Space glides to Works like a click.
    A button shrinks to its content even as flex, so auto margins centre it. */
 .scroll-indicator {
+  position: relative;
   margin: 0 auto;
   background: none;
   border: 0;
   padding: 0.25rem;
-  color: inherit;
+  color: var(--color-alabaster-grey);
   cursor: pointer;
   pointer-events: auto;
   display: flex;
   flex-direction: column;
   align-items: center;
-  opacity: 0.6;
   animation: bounce 2s infinite ease-in-out;
+}
+
+/* Bare on the cloud it all but vanished (Najah): the title lines' haze, half as
+   strong again, since a 1.5px stroke has far less ink than a line of type. The
+   bounce's transform makes the button a stacking context, so -1 stays under the
+   stroke and over the clouds. */
+.scroll-indicator::before {
+  inset: -1rem;
+  --haze-core: 48%;
+  --haze-mid: 21%;
 }
 
 /* Keyboard focus: the glass buttons' Alabaster hairline (industrial-btn.css) */
@@ -186,4 +202,11 @@
   gap: 1.5rem;
   margin-bottom: 2rem;
   pointer-events: auto;
+}
+
+/* The bottom of the frame is the brightest cloud, and the shared buttons' 4%
+   glass let it through (Alabaster mono on cream ~1.3:1). 40% Cod Gray is
+   Najah's pick, kept light so the glass still reads; Contact's are untouched. */
+.hero-buttons .industrial-btn {
+  background-color: color-mix(in srgb, var(--color-cod-gray) 40%, transparent);
 }
