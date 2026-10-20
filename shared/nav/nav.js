@@ -38,17 +38,23 @@ export function initNav(lenis) {
   if (!lenis) return;
   let endY = Infinity;
   let atEnd = false;
+  let endTween = null;
   const update = () => {
     const next = lenis.scroll >= endY;
     if (next === atEnd) return;
     atEnd = next;
     // Drops in slow and settles as the paper lands; leaves quicker, making way
     // for the directory coming back. The end look stays on until it has gone,
-    // so the logo never flashes back in on the way out.
+    // so the ink never flips back to white on the Alabaster as it leaves.
+    // Only the previous end tween is killed: overwrite: true would kill every
+    // tween on #main-nav, the hero's --nav-scroll-hide scrub included, leaving
+    // the nav hidden for good after one visit to the end. ('auto' resolves at
+    // first render, so the delayed drop-in could still kill a later leave.)
     if (next) nav.classList.add('is-at-end');
-    gsap.to(nav, next
-      ? { '--nav-end-show': 1, duration: 0.9, ease: 'expo.out', delay: 0.2, overwrite: true }
-      : { '--nav-end-show': 0, duration: 0.3, ease: 'power2.in', overwrite: true,
+    endTween?.kill();
+    endTween = gsap.to(nav, next
+      ? { '--nav-end-show': 1, duration: 0.9, ease: 'expo.out', delay: 0.2 }
+      : { '--nav-end-show': 0, duration: 0.3, ease: 'power2.in',
           onComplete: () => nav.classList.remove('is-at-end') });
   };
   lenis.on('scroll', update);
