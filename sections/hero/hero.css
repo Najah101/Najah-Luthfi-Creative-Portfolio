@@ -84,7 +84,8 @@
    over the clouds. An ellipse fading from its centre has no edge to read as a
    box, and its short vertical reach keeps it off the name image. */
 /* One feathered dark haze for the hero's small marks (these lines, the chevron);
-   each sets its own reach, and --haze-core / --haze-mid its strength. */
+   each sets its own reach, --haze-core / --haze-mid its strength and --haze-mid-at
+   where the long fade to nothing begins. */
 .hero-title-line::before,
 .scroll-indicator::before {
   content: '';
@@ -93,7 +94,7 @@
   background: radial-gradient(
     closest-side,
     color-mix(in srgb, var(--color-cod-gray) var(--haze-core, 32%), transparent),
-    color-mix(in srgb, var(--color-cod-gray) var(--haze-mid, 14%), transparent) 55%,
+    color-mix(in srgb, var(--color-cod-gray) var(--haze-mid, 14%), transparent) var(--haze-mid-at, 55%),
     transparent
   );
 }
@@ -156,14 +157,17 @@
   animation: bounce 2s infinite ease-in-out;
 }
 
-/* Bare on the cloud it all but vanished (Najah): the title lines' haze, half as
-   strong again, since a 1.5px stroke has far less ink than a line of type. The
-   bounce's transform makes the button a stacking context, so -1 stays under the
-   stroke and over the clouds. */
+/* Bare on the cloud it all but vanished (Najah): the title lines' haze at 1.3x,
+   since a 1.5px stroke has far less ink than a line of type. On a mark this
+   small the haze is a disc, and at the lines' reach its edge showed as a circle,
+   so it spreads wider and starts fading early (Najah). The bounce's transform
+   makes the button a stacking context, so -1 stays under the stroke and over
+   the clouds. */
 .scroll-indicator::before {
-  inset: -1rem;
-  --haze-core: 48%;
-  --haze-mid: 21%;
+  inset: -2.25rem;
+  --haze-core: 42%;
+  --haze-mid: 18%;
+  --haze-mid-at: 30%;
 }
 
 /* Keyboard focus: the glass buttons' Alabaster hairline (industrial-btn.css) */
