@@ -58,6 +58,12 @@
   animation: buttonBounce 0.5s ease;
 }
 
+/* Reduced motion: no hop. The border and the ripple fill are colour, not
+   movement, so the hover still answers. */
+@media (prefers-reduced-motion: reduce) {
+  .industrial-btn:hover { animation: none; }
+}
+
 /* Keyboard focus: a hairline standing off the frame, in Alabaster, since the
    site's accent (Brown Red) is ~2.6:1 on the dark scenes these buttons sit on,
    under the 3:1 a focus ring needs. :focus-visible only, so a click never draws
