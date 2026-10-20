@@ -118,18 +118,21 @@ export function initHero(containerId, lenis) {
   const heroImage = document.querySelector('.hero-image-title');
   const heroHitArea = document.querySelector('.hero-text-hit-area');
 
-  // The lines above and below the title are placed from its height (hero.css)
-  function updateImageHeight() {
-    if (heroImage) {
-      document.body.style.setProperty('--hero-image-height', `${heroImage.offsetHeight}px`);
-    }
+  // The lines above and below the title are placed from its height, and the
+  // whole hero scales with its width: CSS sizes the title, so the scale is read
+  // back from it rather than computed twice (hero.css)
+  function syncTitleSize() {
+    if (!heroImage) return;
+    const maxWidth = parseFloat(getComputedStyle(heroImage).maxWidth);
+    container.style.setProperty('--hero-image-height', `${heroImage.offsetHeight}px`);
+    if (maxWidth) container.style.setProperty('--hero-scale', heroImage.offsetWidth / maxWidth);
   }
-  window.addEventListener('resize', updateImageHeight, { passive: true });
+  window.addEventListener('resize', syncTitleSize, { passive: true });
   if (heroImage) {
     if (heroImage.complete) {
-      updateImageHeight();
+      syncTitleSize();
     } else {
-      heroImage.addEventListener('load', updateImageHeight);
+      heroImage.addEventListener('load', syncTitleSize);
     }
   }
 

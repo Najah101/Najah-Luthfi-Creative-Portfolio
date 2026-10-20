@@ -44,8 +44,15 @@
   pointer-events: none;
 }
 
+/* The title's width sets the scale of the whole hero: hero.js publishes
+   width / max-width as --hero-scale, and the lines, buttons and chevron follow it.
+   Capped by height too, since the role line hangs from the centre and the
+   buttons from the bottom, and on short windows (a 1366×768 laptop leaves ~657px)
+   they met. At full size the title (342px tall) plus everything above and below
+   it that has to clear needs ~678px, so 800px of title per 678px of window:
+   118vh. No change at 1080p. */
 .hero-image-title {
-  width: 70vw;
+  width: min(70vw, 118vh);
   max-width: 800px;
   height: auto;
   pointer-events: none;
@@ -70,7 +77,8 @@
   margin: 0 auto;
   font-family: var(--font-display);
   font-style: italic;
-  font-size: 25px; /* no token between --text-body-lg (20px) and --text-heading */
+  /* no token between --text-body-lg (20px) and --text-heading; scales with the title */
+  font-size: calc(25px * var(--hero-scale, 1));
   color: var(--text-primary);
   text-shadow: 0 1px 2px color-mix(in srgb, var(--color-cod-gray) 50%, transparent);
   white-space: nowrap;
@@ -124,6 +132,10 @@
   color: var(--text-primary);
   font-family: var(--font-display);
   pointer-events: none;
+  /* zoom, not scale(): the shared buttons are sized in px, and zoom shrinks their
+     padding, rivets, arrow and the gaps around them as one layout, with the
+     margins to the bottom edge following */
+  zoom: var(--hero-scale, 1);
   /* transform only: will-change filter/opacity makes this a backdrop root, so the
      buttons' backdrop-filter would see nothing behind them and lose the glass */
   will-change: transform;
