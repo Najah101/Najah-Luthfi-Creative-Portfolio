@@ -59,6 +59,15 @@ function revealWhenDecoded(container, layerUrls) {
   const title = container.querySelector('.hero-image-title');
   if (title) decodes.push(title.decode());
 
+  // The serif lines too, or on a slow connection they fade in in the fallback
+  // serif and swap mid-reveal. load(), not fonts.ready: that only waits for fonts
+  // already requested, and at this point the italic may not have been asked for.
+  const line = container.querySelector('.hero-title-line');
+  if (line) {
+    const { fontStyle, fontWeight, fontSize, fontFamily } = getComputedStyle(line);
+    decodes.push(document.fonts.load(`${fontStyle} ${fontWeight} ${fontSize} ${fontFamily}`));
+  }
+
   // allSettled: a layer that fails to load must not hold the curtain forever
   const decoded = Promise.allSettled(decodes);
   const timeout = new Promise(resolve => setTimeout(resolve, REVEAL_TIMEOUT_MS));
