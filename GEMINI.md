@@ -17,7 +17,7 @@ Web only, desktop first. No other platforms planned. Mobile layout is a post-v1 
 
 - **Language:** JavaScript (ES modules), HTML, CSS. Small codebase; no TypeScript.
 - **Frontend:** vanilla JS, no UI framework. Plain CSS scoped per section.
-- **Animation:** GSAP (ScrollTrigger, Flip); Lenis smooth scroll driven by `gsap.ticker`; Three.js only where DOM/CSS genuinely cannot do it.
+- **Animation:** GSAP (ScrollTrigger, Flip); Lenis smooth scroll driven by `gsap.ticker`; Three.js only where DOM/CSS genuinely cannot do it; lottie-web (light SVG player) for animations Najah makes in After Effects (the nav mark).
 - **Build:** Vite (`npm run dev`, `npm run build`).
 - **Backend / database / auth:** none. Static site; content lives in the repo.
 - **Contact form:** Formspree. No server to maintain.

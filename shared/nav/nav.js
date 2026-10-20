@@ -1,8 +1,14 @@
 import gsap from 'gsap';
+// The light SVG player: no expressions, which the comp doesn't use, at about
+// half the full build's weight
+import lottie from 'lottie-web/build/player/lottie_light';
+import markAnimation from '../../resources/NL Logo Hover Animation.json';
 
 export function initNav(lenis) {
   const nav = document.getElementById('main-nav');
   if (!nav) return;
+
+  initMark(nav.querySelector('.nav-mark'));
 
   // The scroll-away is driven by the hero (via --nav-scroll-hide). nav.js only
   // clears the nav out of the way while either View All, whose headers sit at
@@ -52,5 +58,44 @@ export function initNav(lenis) {
     if (!end) return;
     endY = end.y;
     update();
+  });
+}
+
+// The logo writes itself out into the name on hover or focus and folds back on
+// leave. Both ways run from the frame it is on, so a quick pass over it turns
+// back mid-word instead of jumping. Reduced motion shows either end at once.
+function initMark(mark) {
+  const art = mark?.querySelector('.nav-mark-art');
+  if (!art) return;
+
+  const anim = lottie.loadAnimation({
+    container: art,
+    renderer: 'svg',
+    loop: false,
+    autoplay: false,
+    animationData: markAnimation,
+    // Pinned left, so the logo sits where it always does whatever the box size
+    rendererSettings: { preserveAspectRatio: 'xMinYMid meet' },
+  });
+  const lastFrame = anim.totalFrames - 1;
+  const reduced = window.matchMedia('(prefers-reduced-motion: reduce)');
+
+  const setOpen = (open) => {
+    mark.classList.toggle('is-open', open);
+    if (reduced.matches) {
+      anim.goToAndStop(open ? lastFrame : 0, true);
+      return;
+    }
+    anim.setDirection(open ? 1 : -1);
+    anim.play();
+  };
+
+  mark.addEventListener('pointerenter', () => setOpen(true));
+  mark.addEventListener('pointerleave', () => {
+    if (mark !== document.activeElement) setOpen(false);
+  });
+  mark.addEventListener('focus', () => setOpen(true));
+  mark.addEventListener('blur', () => {
+    if (!mark.matches(':hover')) setOpen(false);
   });
 }

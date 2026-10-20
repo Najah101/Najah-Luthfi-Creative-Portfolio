@@ -29,27 +29,21 @@
 
 /* `translate` rather than `transform`, so the scroll-away never clashes with
    any other transform on these elements */
-.nav-name,
-.nav-links,
-.nav-logo {
+.nav-mark,
+.nav-links {
   --nav-hide: max(0, var(--nav-scroll-hide) - var(--nav-end-show));
   translate: 0 calc(var(--nav-hide) * -100px);
   opacity: calc(1 - var(--nav-hide));
 }
 
-/* The end is Alabaster: dark ink, no dark scrim, and no logo (the name is
-   already on the page) */
+/* The end is Alabaster: dark ink, no dark scrim */
 #main-nav.is-at-end {
   background: none;
 }
 
-#main-nav.is-at-end .nav-name,
+#main-nav.is-at-end .nav-mark,
 #main-nav.is-at-end .nav-links a {
   color: var(--color-cod-gray);
-}
-
-#main-nav.is-at-end .nav-logo {
-  visibility: hidden;
 }
 
 /* A View All owns the top of the screen (its header sits there), so the nav
@@ -66,44 +60,60 @@
 }
 
 @media (prefers-reduced-motion: reduce) {
-  .nav-name,
-  .nav-links,
-  .nav-logo {
+  .nav-mark,
+  .nav-links {
     translate: none;
   }
 }
 
-.nav-name {
+/* The mark: Najah's After Effects comp (resources/NL Logo Hover Animation.json),
+   logo at frame 0, full name at the last. Sized by height so the name's cap
+   height lands on the old text name's (~1.2rem serif); the width follows the
+   comp's 1685 x 304. */
+.nav-mark {
+  --nav-mark-height: 1.45rem;
+  /* How much of the comp the logo fills at frame 0 */
+  --nav-mark-logo-share: 19%;
   justify-self: start;
-  font-family: var(--font-display);
-  font-weight: 700;
-  font-size: 1.2rem;
-  color: #ffffff;
-  text-decoration: none;
-  letter-spacing: 0.02em;
-}
-
-.nav-logo {
-  justify-self: end;
-  display: flex;
-  align-items: center;
-  justify-content: center;
-  text-decoration: none;
   position: relative;
-  width: 28px;
-  height: 28px;
-}
-
-.nav-logo .logo-img {
-  height: 28px;
-  width: auto;
   display: block;
-  filter: invert(1); /* Assuming the SVG is black, we invert to white for the dark frosted nav */
-  position: absolute;
+  height: var(--nav-mark-height);
+  aspect-ratio: 1685 / 304;
+  color: #fff;
+  /* The hit span below takes the pointer, so the empty comp to the right of
+     the logo doesn't start the name before the pointer reaches it */
+  pointer-events: none;
 }
 
+.nav-mark-art,
+.nav-mark-art svg {
+  display: block;
+  width: 100%;
+  height: 100%;
+}
+
+/* Lottie bakes its white into each path; currentColor lets the end's dark ink
+   reach it. Only the drawn layers: the mattes live in <defs> and are alpha. */
+.nav-mark-art svg > g path {
+  fill: currentColor;
+}
+
+.nav-mark-hit {
+  position: absolute;
+  inset: 0 auto 0 0;
+  width: var(--nav-mark-logo-share);
+  pointer-events: auto;
+}
+
+/* Once open, the whole name holds it open */
+.nav-mark.is-open .nav-mark-hit {
+  width: 100%;
+}
+
+/* Right column, flush to the edge: mark left, links right */
 .nav-links {
-  justify-self: center;
+  grid-column: 3;
+  justify-self: end;
   display: flex;
   gap: 2.25rem;
   align-items: center;
@@ -144,6 +154,13 @@
   transform: scaleX(0);
   transform-origin: center;
   transition: transform 0.3s cubic-bezier(0.16, 1, 0.3, 1);
+}
+
+/* Keyboard focus: the same hairline as the glass buttons and the hero chevron,
+   in the link's own colour so it turns dark with the ink at the end */
+.nav-inner a:focus-visible {
+  outline: 1px solid currentColor;
+  outline-offset: 0.35rem;
 }
 
 .nav-links a:hover {
