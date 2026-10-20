@@ -58,9 +58,9 @@ Najah runs `/impeccable critique <target>` and `/impeccable audit <target>` on e
 - [x] Critique (2026-09-28) and the reduced-motion fix (`d74bb66`); re-critiqued 2026-10-15 (17/32)
 - [x] Critique fixes (2026-10-16 → 10-17): sharper WebP cloud layers, black curtain until decoded, faded controls stay out of clicks and Tab, role line + Creative Portfolio tag with haze, perf (background and parallax rest), role easing curves, `h1` + keyboard chevron + focus rings, Works arrives with the camera (`heroFlight`)
 - [x] Audit (2026-10-17, 12/20; report in `.impeccable/audit/`)
-- [ ] Fix the issues the audit raises: P1 serif lines' contrast; P2 curtain preload, title lockup as WebP, `will-change` trim, chevron bounce; P3 cleanups
+- [x] Audit fixes (2026-10-17 → 10-20): `will-change` trim, bottom gradient removed, dead code, nav focus ring, title lockup re-exported at 3000px and served as WebP, darker hero buttons (40%) and a haze behind the chevron. Contrast of the serif lines and button labels accepted as is (Najah)
 - [ ] Tab order (FLAG in progress.md): the first Tab shows the ring on the chevron, not the nav or glass buttons. Najah runs a focusin console log
-- [ ] Logo intro replaces the plain fade from black (waits on Najah's logo animation)
+- [ ] Logo intro replaces the plain fade from black (waits on Najah's logo animation). Do the loading fix with it: preload the sky and main cloud, lift once the layers that fill the frame have decoded (audit P2)
 - [ ] Najah: keep or rethink the centred title layout (critique item; current lean is keep)
 - [ ] **Later:** site-wide pause control for self-running motion (WCAG 2.2.2). Covers the WebGL background, the hero chevron, About's light drift and flicker, the stills row's auto-scroll, and future autoplaying videos. Starts paused under reduced motion and remembers the choice. Needs a `motionPauseChange` event in the GEMINI.md contract, `data-motion="paused"` on `<html>` and a small shared module. Open: where the control lives (scroll rail, nav or a corner chip) and its wording (PLAY / HOLD or MOTION ON / OFF). About already has its own (the viewfinder's REC, 2026-10-16); a site-wide control should drive that one rather than add a second
 
