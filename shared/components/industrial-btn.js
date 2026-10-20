@@ -32,27 +32,19 @@ class IndustrialButton extends HTMLElement {
     ripple.classList.add('btn-ripple');
     el.appendChild(ripple);
 
-    // Track where the mouse ENTERS
-    el.addEventListener('mouseenter', (e) => {
+    // Puts the ripple's origin under the pointer. Mouse and rect are in screen px,
+    // but left/top are in the button's own px, which a zoomed ancestor (the hero
+    // scales its buttons with zoom) shrinks: divide the zoom back out.
+    const placeRipple = (e) => {
       const rect = el.getBoundingClientRect();
-      const x = e.clientX - rect.left;
-      const y = e.clientY - rect.top;
-      
-      // Set the ripple's origin point to the mouse coordinates
-      ripple.style.left = `${x}px`;
-      ripple.style.top = `${y}px`;
-    });
-    
-    // Track where the mouse LEAVES
-    el.addEventListener('mouseleave', (e) => {
-      const rect = el.getBoundingClientRect();
-      const x = e.clientX - rect.left;
-      const y = e.clientY - rect.top;
-      
-      // Move the ripple's origin point before it shrinks away
-      ripple.style.left = `${x}px`;
-      ripple.style.top = `${y}px`;
-    });
+      const zoom = el.currentCSSZoom || 1;
+      ripple.style.left = `${(e.clientX - rect.left) / zoom}px`;
+      ripple.style.top = `${(e.clientY - rect.top) / zoom}px`;
+    };
+
+    // Grows from where the mouse enters, shrinks back towards where it leaves
+    el.addEventListener('mouseenter', placeRipple);
+    el.addEventListener('mouseleave', placeRipple);
 
     this.innerHTML = '';
     this.appendChild(el);
