@@ -59,6 +59,7 @@ Najah runs `/impeccable critique <target>` and `/impeccable audit <target>` on e
 - [x] Critique fixes (2026-10-16 → 10-17): sharper WebP cloud layers, black curtain until decoded, faded controls stay out of clicks and Tab, role line + Creative Portfolio tag with haze, perf (background and parallax rest), role easing curves, `h1` + keyboard chevron + focus rings, Works arrives with the camera (`heroFlight`)
 - [x] Audit (2026-10-17, 12/20; report in `.impeccable/audit/`)
 - [x] Audit fixes (2026-10-17 → 10-20): `will-change` trim, bottom gradient removed, dead code, nav focus ring, title lockup re-exported at 3000px and served as WebP, darker hero buttons (40%) and a haze behind the chevron. Contrast of the serif lines and button labels accepted as is (Najah)
+- [x] Re-audit (2026-10-20, 13/20) and its fixes: the whole hero scales with the title on short or narrow windows, the curtain waits for the serif font, title fetched at high priority, no button hop under reduced motion, spacing tokens and stale comments. Chevron bounce left for the pause control (Najah)
 - [ ] Tab order (FLAG in progress.md): the first Tab shows the ring on the chevron, not the nav or glass buttons. Najah runs a focusin console log
 - [ ] Logo intro replaces the plain fade from black (waits on Najah's logo animation). Do the loading fix with it: preload the sky and main cloud, lift once the layers that fill the frame have decoded (audit P2)
 - [ ] Najah: keep or rethink the centred title layout (critique item; current lean is keep)

@@ -124,7 +124,7 @@
 
 .hero-bottom-text {
   position: absolute;
-  bottom: 1rem;
+  bottom: var(--space-sm);
   left: 50%;
   transform: translateX(-50%);
   text-align: center;
@@ -216,7 +216,7 @@
 .hero-buttons {
   display: flex;
   gap: 1.5rem;
-  margin-bottom: 2rem;
+  margin-bottom: var(--space-md);
   pointer-events: auto;
 }
 

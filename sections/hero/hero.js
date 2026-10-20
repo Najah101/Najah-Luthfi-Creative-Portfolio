@@ -203,7 +203,7 @@ export function initHero(containerId, lenis) {
       // The wrapper only slides: opacity < 1 on it would make it a backdrop root and
       // the buttons' frosted glass would cut out in one frame. Its children fade instead;
       // opacity on the glass element itself fades the blur with it.
-      { el: document.querySelector('.hero-bottom-text'), start: 0, duration: 0.25, ease: EASE.leave, y: 150, opacity: null }, // Move down instead of scale
+      { el: document.querySelector('.hero-bottom-text'), start: 0, duration: 0.25, ease: EASE.leave, y: 150, opacity: null },
       { el: document.querySelectorAll('.hero-bottom-text .industrial-btn, .hero-bottom-text .scroll-indicator'), start: 0, duration: 0.25, ease: EASE.leave, hide: true },
       // The tags part from the title as the camera pushes in: one down, one up
       { el: document.querySelector('.hero-subtitle'), start: 0, duration: 0.25, ease: EASE.leave, y: 150 },
