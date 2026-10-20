@@ -9,6 +9,10 @@
 // hero.js picks between by screen size:
 //   <slug>-2560.webp   1x screens up to ~2560 device px
 //   <slug>-3840.webp   Retina laptops, 4K and anything wider
+//
+// The title lockup rides along: its master is resources/Najah Luthfi.png (the brand
+// file, kept in git), shown at up to 800 CSS px, so 1600 covers 2x screens and 2400
+// the sharpest; index.html picks between them with srcset.
 
 import { existsSync, mkdirSync, statSync } from 'node:fs';
 import path from 'node:path';
@@ -31,7 +35,9 @@ const LAYERS = [
   { master: 'Distant Clouds.jpg', slug: 'distant-clouds', key: 'global' },
   { master: 'Main Clouds.jpg', slug: 'main-cloud', key: 'flood' },
   { master: 'Midground Clouds.jpg', slug: 'midground-clouds', key: 'flood' },
-  { master: 'Foreground Clouds.jpg', slug: 'foreground-clouds', key: 'flood' }
+  { master: 'Foreground Clouds.jpg', slug: 'foreground-clouds', key: 'flood' },
+  // No spaces in the output folder: srcset splits its URLs on whitespace
+  { master: 'Najah Luthfi.png', slug: 'title', key: 'alpha', masterDir: 'resources', outDir: 'resources/hero-title', widths: [1600, 2400] }
 ];
 
 // Distance from white = how far the darkest channel sits below 255. Measured on the
@@ -152,12 +158,13 @@ async function keyed(layer, masterPath) {
   return sharp(unblendFromWhite(data, alpha, n), { raw: { width: w, height: h, channels: 4 } });
 }
 
-mkdirSync(OUT_DIR, { recursive: true });
 let encoded = 0;
 for (const layer of LAYERS) {
-  const masterPath = path.join(MASTER_DIR, layer.master);
+  const masterPath = path.join(layer.masterDir ?? MASTER_DIR, layer.master);
   if (!existsSync(masterPath)) { console.warn(`missing master: ${masterPath}`); continue; }
-  const outs = WIDTHS.map(width => ({ width, file: path.join(OUT_DIR, `${layer.slug}-${width}.webp`) }));
+  const outDir = layer.outDir ?? OUT_DIR;
+  mkdirSync(outDir, { recursive: true });
+  const outs = (layer.widths ?? WIDTHS).map(width => ({ width, file: path.join(outDir, `${layer.slug}-${width}.webp`) }));
   if (!force && outs.every(o => isFresh(o.file, masterPath))) continue;
 
   const image = await keyed(layer, masterPath);

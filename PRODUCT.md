@@ -41,7 +41,7 @@ A single-page portfolio for Najah Luthfi, filmmaker and photographer. It exists 
 
 ## Brand Commitments
 
-- Name: Najah Luthfi. Logo: `resources/Najah Luthfi Logo.svg`; title lockup `resources/Najah Luthfi.png`.
+- Name: Najah Luthfi. Logo: `resources/Najah Luthfi Logo.svg`; title lockup `resources/Najah Luthfi.png` (master; served as WebP from `resources/hero-title/`).
 - Tagline (binding): "obsession is going to beat talent every time".
 - Instagram: `https://www.instagram.com/najaahluthfi/`.
 - Design rules and banned patterns live in `GEMINI.md` and `design.md`; values in `design-tokens.css`. Those files outrank any generic guidance.
