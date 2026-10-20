@@ -196,14 +196,13 @@ export function initHero(containerId, lenis) {
       // The tags part from the title as the camera pushes in: one down, one up
       { el: document.querySelector('.hero-subtitle'), start: 0, duration: 0.25, ease: EASE.leave, y: 150 },
       { el: document.querySelector('.hero-portfolio-tag'), start: 0, duration: 0.25, ease: EASE.leave, y: -150 },
-      { el: document.querySelector('.hero-bottom-gradient'), start: 0, duration: 0.25, ease: EASE.leave, opacity: 0 },
-      { el: layers[6].el, start: 0.02, duration: 0.3, ease: EASE.push, scale: 3 }, // fore (removed blur for perf)
-      { el: heroHitArea, start: 0.05, duration: 0.35, ease: EASE.push, scale: 2.5 }, // Reduced blur
-      { el: layers[5].el, start: 0.10, duration: 0.4, ease: EASE.push, scale: 2.5 }, // mid (removed blur)
-      { el: layers[4].el, start: 0.15, duration: 0.45, ease: EASE.push, scale: 2.5 }, // main (removed blur)
-      { el: layers[3].el, start: 0.20, duration: 0.5, ease: EASE.push, scale: 2 }, // distant (removed blur)
-      { el: layers[2].el, start: 0.25, duration: 0.55, ease: EASE.push, scale: 1.5 }, // moon (removed blur)
-      { el: layers[1].el, start: 0.30, duration: 0.6, ease: EASE.push, scale: 1.5 }, // stars (removed blur)
+      { el: layers[6].el, start: 0.02, duration: 0.3, ease: EASE.push, scale: 3 }, // foreground
+      { el: heroHitArea, start: 0.05, duration: 0.35, ease: EASE.push, scale: 2.5 }, // the title
+      { el: layers[5].el, start: 0.10, duration: 0.4, ease: EASE.push, scale: 2.5 }, // midground
+      { el: layers[4].el, start: 0.15, duration: 0.45, ease: EASE.push, scale: 2.5 }, // main cloud
+      { el: layers[3].el, start: 0.20, duration: 0.5, ease: EASE.push, scale: 2 }, // distant clouds
+      { el: layers[2].el, start: 0.25, duration: 0.55, ease: EASE.push, scale: 1.5 }, // moon
+      { el: layers[1].el, start: 0.30, duration: 0.6, ease: EASE.push, scale: 1.5 }, // stars
       // Fade out the entire hero section; Works and the WebGL background show through
       { el: document.getElementById('hero'), start: HERO_FADE_START, duration: 1 - HERO_FADE_START, ease: EASE.dissolve, opacity: 0, hide: true }
     ];
@@ -223,8 +222,6 @@ export function initHero(containerId, lenis) {
         // Reduced motion: no zoom or slide (the vestibular triggers), only the crossfade
         if (!reduced && item.scale !== undefined) vars.scale = item.scale;
         if (!reduced && item.y !== undefined) vars.y = item.y;
-        if (item.blur) vars.filter = `blur(${item.blur}px)`;
-        if (item.bgAlpha !== undefined) vars['--nav-bg-alpha'] = item.bgAlpha;
         // Not gated by `reduced`: the nav CSS drops the slide and keeps the fade
         if (item.navHide !== undefined) vars['--nav-scroll-hide'] = item.navHide;
         if (Object.keys(vars).length > 2) timeline.to(item.el, vars, item.start);

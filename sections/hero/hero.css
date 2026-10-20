@@ -25,7 +25,9 @@
   background-position: center center;
   background-repeat: no-repeat;
   pointer-events: none;
-  will-change: transform, filter, opacity;
+  /* No filter: the fly-through's blurs were removed, and a hint for it on seven
+     full-screen layers held GPU memory for nothing */
+  will-change: transform, opacity;
   backface-visibility: hidden;
 }
 
@@ -38,7 +40,7 @@
   height: max-content;
   z-index: 45;
   display: grid;
-  will-change: transform, filter, opacity;
+  will-change: transform, opacity;
   pointer-events: none;
 }
 
@@ -105,20 +107,6 @@
   bottom: calc(50% + var(--hero-image-height, 0px) / 2);
 }
 
-.hero-bottom-gradient {
-  position: absolute;
-  bottom: 0;
-  left: 0;
-  width: 100vw;
-  height: 25vh;
-  background: linear-gradient(to top, rgba(0, 0, 0, 0.7) 0%, transparent 100%);
-  mask-image: linear-gradient(to top, black 10%, transparent 100%);
-  -webkit-mask-image: linear-gradient(to top, black 10%, transparent 100%);
-  z-index: 60;
-  pointer-events: none;
-  will-change: opacity;
-}
-
 .hero-bottom-text {
   position: absolute;
   bottom: 1rem;
@@ -158,12 +146,7 @@
   display: flex;
   flex-direction: column;
   align-items: center;
-  gap: 0.25rem;
   opacity: 0.6;
-  font-size: 0.8rem;
-  font-family: var(--font-body);
-  text-transform: uppercase;
-  letter-spacing: 0.1em;
   animation: bounce 2s infinite ease-in-out;
 }
 
