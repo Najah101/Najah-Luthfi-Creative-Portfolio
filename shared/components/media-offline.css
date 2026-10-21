@@ -1,0 +1,53 @@
+/*
+  Media offline (media-offline.js): a file that failed to load. The frame
+  darkens and MEDIA OFFLINE sits at its centre in red, Premiere's own words
+  for a missing clip. Fills the frame, so the frame must be positioned.
+  Red on near-black is ~2.8:1, under AA; accepted by Najah as a deliberate
+  moment (2026-10-21).
+*/
+.media-offline {
+  position: absolute;
+  inset: 0;
+  z-index: 2;
+  display: grid;
+  place-items: center;
+  /* The label scales with the frame, so it reads the same on a moodboard
+     tile, in the row and in the viewers, and grows with the viewer's flight */
+  container-type: size;
+  /* Video: the poster stays under it, dimmed, so the film is still named */
+  background: color-mix(in srgb, var(--color-cod-gray) 85%, transparent);
+  pointer-events: none;
+}
+
+/* Still: nothing worth keeping under it */
+.media-offline.is-blank {
+  background: var(--color-cod-gray);
+}
+
+.media-offline-label {
+  font-family: var(--font-mono);
+  font-size: clamp(var(--text-label), 3cqi, var(--text-heading));
+  text-transform: uppercase;
+  letter-spacing: var(--tracking-label);
+  color: var(--color-accent);
+  white-space: nowrap;
+  animation: media-offline-flicker 0.6s both;
+}
+
+/* A monitor losing its feed: hard cuts between levels (step-end holds each
+   keyframe until the next), never a fade */
+@keyframes media-offline-flicker {
+  0% { opacity: 0; animation-timing-function: step-end; }
+  15% { opacity: 1; animation-timing-function: step-end; }
+  25% { opacity: 0.15; animation-timing-function: step-end; }
+  40% { opacity: 1; animation-timing-function: step-end; }
+  55% { opacity: 0.4; animation-timing-function: step-end; }
+  70% { opacity: 1; }
+  100% { opacity: 1; }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .media-offline-label {
+    animation: none;
+  }
+}

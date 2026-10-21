@@ -25,7 +25,7 @@ Screens and states it covers:
 - **Custom cursor:** trails the native cursor and shows context labels (VIEW, DRAG, SEND…) and arrow states.
 - **Background:** full-screen WebGL "liquid mercury" shader behind everything.
 
-Not covered yet (see PLAN.md): 404, a still that fails to load. New states are proposed in the existing style and approved before they are built.
+Not covered yet (see PLAN.md): 404. New states are proposed in the existing style and approved before they are built.
 
 ## Layout principles
 
@@ -55,7 +55,7 @@ Not covered yet (see PLAN.md): 404, a still that fails to load. New states are p
 - **Detail overlay:** the full-screen viewer for videos. Open it with the `open-video-detail` event. Pages through videos with the same arrows, counter and filmstrip slide as the stills viewer (`shared/components/viewer-nav.js`), the slide clipped to the video frame because the info column sits beside it.
 - **Stills viewer:** `openStill(tile)` from `sections/stills/still-viewer.js`. Photos only ever scale uniformly and fit inside the viewport, at any ratio.
 - **Empty filter note:** `createEmptyNote(root, { text, action, onAction })` from `shared/components/empty-note.js`. When a filter leaves no tiles, the grid stays empty and one mono line rises in at the centre (NO TAKES MATCH / NO FRAMES MATCH) with its way back under it (Works: a copy of the header's CLEAR ALL (n); Stills: SHOW ALL). Never fall back to showing everything.
-- **Video failure:** a full cut that fails to load keeps its poster and gets a SIGNAL LOST slate tag in the frame's lower-left corner (red edge, Cod Gray 80%), controls off.
+- **Media offline:** `showMediaOffline(frame)` from `shared/components/media-offline.js`. A file that fails to load (a video's full cut, a still in the row, View All or the viewer) darkens its frame and shows MEDIA OFFLINE (Premiere's words for a missing clip) centred in red mono, scaled to the frame, flickering in like a lost feed. A video keeps its poster dimmed under it (Cod Gray 85%, controls off); a still is solid Cod Gray. A failed still still opens the viewer, which tries the large file. Red on near-black is under AA contrast, accepted by Najah.
 - **Inline inputs:** fixed `ch`-width text inputs inside a sentence. The sentence layout never reflows while typing.
 
 ## Interaction and motion

@@ -25,6 +25,14 @@ div.project-media.video-placeholder {
   object-fit: cover;
 }
 
+/* A failed full cut's MEDIA OFFLINE layer (media-offline.css) stacks the
+   same way: the tile is absolutely placed in some grids, so it can't be made
+   the positioned box the layer otherwise fills */
+.project-media > .media-offline {
+  position: static;
+  grid-area: 1 / 1;
+}
+
 .project-media-poster {
   user-select: none;
 }

@@ -12,6 +12,7 @@
 // Markup: div.video-placeholder.project-media > img.project-media-poster + video.
 // The poster is an <img> under the video, not the video's poster attribute, so
 // the loop can crossfade in (`.is-playing`, see the CSS beside each section).
+import { showMediaOffline, clearMediaOffline } from '../components/media-offline.js';
 
 // R2 custom domain in production; the gitignored local media/ folder in dev
 // (Vite's dev server serves the project root, the build does not copy it, so a
@@ -188,14 +189,14 @@ document.addEventListener('emptied', (e) => {
 }, true);
 
 // A full cut that fails to load (missing file, R2 unreachable) leaves the
-// poster up, which reads as a frozen video; `.is-failed` lets the detail
-// view say so (detail-overlay.css). A failed preview just stays on its
-// poster, which is the tile's resting look anyway.
+// poster up, which reads as a frozen video, so the frame says MEDIA OFFLINE
+// over it. A failed preview just stays on its poster, which is the tile's
+// resting look anyway.
 document.addEventListener('error', (e) => {
   const video = e.target;
   if (!(video instanceof HTMLVideoElement) || !isFull(video)) return;
   video.controls = false;
-  video.parentElement.classList.add('is-failed');
+  showMediaOffline(video.parentElement);
 }, true);
 
 // Detail overlay, as the flight starts: switch to the full cut. The poster
@@ -203,7 +204,7 @@ document.addEventListener('error', (e) => {
 // lands rather than after.
 export function loadFullCut(video) {
   cancelUnload(video);
-  video.parentElement.classList.remove('is-failed');
+  clearMediaOffline(video.parentElement);
   video.dataset.playback = 'full';
   video.pause();
   video.loop = false;
@@ -222,7 +223,7 @@ export function playFullCut(video) {
 // Detail overlay, once the element is back in its tile.
 export function returnToPreview(video) {
   video.controls = false;
-  video.parentElement.classList.remove('is-failed');
+  clearMediaOffline(video.parentElement);
   video.loop = true;
   delete video.dataset.playback;
   if (video.dataset.previewSrc !== video.dataset.fullSrc) unload(video);
