@@ -44,6 +44,13 @@ const HERO_FADE_START = 0.45;
 // - Crossfade (hero out, Works in): sine.inOut, soft at both ends like the curtain.
 const EASE = { leave: 'power2.out', push: 'power2.in', dissolve: 'sine.inOut' };
 
+// The fly-through runs over FLIGHT_SCREENS of scroll, in timeline seconds 0–1.
+// Then the pin holds Works still for HOLD_SCREENS more: without it Works sat
+// framed at a single scroll pixel, and scrolling by hand always ran past it.
+const FLIGHT_SCREENS = 4;
+const HOLD_SCREENS = 0.5;
+const FLIGHT_DURATION = 1;
+
 // Holds the hero's curtain until the title and every layer have downloaded and
 // decoded, then lifts it in one fade from black (the film opening, not a UI
 // fade). sine.inOut keeps both ends soft so the black never "snaps" off.
@@ -82,8 +89,16 @@ function revealWhenDecoded(container, layerUrls) {
   });
 }
 
+// Progress through the flight only: the hold after it is Works at rest
 function reportFlight(timeline) {
-  window.dispatchEvent(new CustomEvent('heroFlight', { detail: { progress: timeline.progress() } }));
+  const progress = Math.min(1, timeline.time() / FLIGHT_DURATION);
+  window.dispatchEvent(new CustomEvent('heroFlight', { detail: { progress } }));
+}
+
+// Scroll y where the fly-through lands (Works framed), before the hold
+function flightEnd(timeline) {
+  const { start, end } = timeline.scrollTrigger;
+  return start + (end - start) * (FLIGHT_DURATION / timeline.duration());
 }
 
 export function initHero(containerId, lenis) {
@@ -192,7 +207,7 @@ export function initHero(containerId, lenis) {
         start: "top top",
         // Reduced motion keeps the pin (Works still starts where it ends) but drops
         // to one screen: four screens of scroll with nothing moving is dead space.
-        end: reduced ? "+=100%" : "+=400%"
+        end: `+=${((reduced ? 1 : FLIGHT_SCREENS) + HOLD_SCREENS) * 100}%`
       }
     });
 
@@ -240,6 +255,10 @@ export function initHero(containerId, lenis) {
       }
     });
 
+    // The hold: nothing moves, so the scrub maps those screens onto Works at rest
+    const flightScreens = reduced ? 1 : FLIGHT_SCREENS;
+    timeline.to({}, { duration: FLIGHT_DURATION * HOLD_SCREENS / flightScreens }, FLIGHT_DURATION);
+
     return timeline;
   }
 
@@ -260,7 +279,7 @@ export function initHero(containerId, lenis) {
     if (lenis && tl && tl.scrollTrigger) {
       // Scroll to the exact pixel position where the hero fly-through finishes:
       // a 3 s glide, or an instant jump under reduced motion
-      lenis.scrollTo(tl.scrollTrigger.end, reduceMotion ? { immediate: true } : { duration: 3 });
+      lenis.scrollTo(flightEnd(tl), reduceMotion ? { immediate: true } : { duration: 3 });
     }
   };
 
@@ -276,21 +295,25 @@ export function initHero(containerId, lenis) {
     if (container.contains(e.target) || !e.target.matches(':focus-visible')) return;
     // Only on the way in: Tab within Works mid-glide mustn't restart it
     if (e.relatedTarget && stack.contains(e.relatedTarget) && !container.contains(e.relatedTarget)) return;
-    if (!tl || !tl.scrollTrigger || window.scrollY >= tl.scrollTrigger.end - 1) return;
+    if (!tl || !tl.scrollTrigger || window.scrollY >= flightEnd(tl) - 1) return;
     scrollToVideos(e);
   });
   if (exploreWorksBtn) exploreWorksBtn.addEventListener('click', scrollToVideos);
   if (navWorksBtn) navWorksBtn.addEventListener('click', scrollToVideos);
 
-  // Scroll marks (GEMINI.md contract): Works starts where the fly-through ends, and
-  // the sky clears where the hero's fade starts on the scrubbed timeline
+  // Scroll marks (GEMINI.md contract): Works starts where the fly-through ends and
+  // holds until `works-hold-end`; the sky clears where the hero's fade starts on
+  // the scrubbed timeline
   ScrollTrigger.addEventListener('refresh', () => {
     if (!tl || !tl.scrollTrigger) return;
     reportFlight(tl);
     const { start, end } = tl.scrollTrigger;
     const skyClear = start + (end - start) * (HERO_FADE_START / tl.duration());
     window.dispatchEvent(new CustomEvent('scrollMarks', {
-      detail: { owner: 'hero', marks: [{ id: 'home', y: 0 }, { id: 'sky-clear', y: skyClear }, { id: 'works', y: end }] }
+      detail: {
+        owner: 'hero',
+        marks: [{ id: 'home', y: 0 }, { id: 'sky-clear', y: skyClear }, { id: 'works', y: flightEnd(tl) }, { id: 'works-hold-end', y: end }]
+      }
     }));
   });
 }
