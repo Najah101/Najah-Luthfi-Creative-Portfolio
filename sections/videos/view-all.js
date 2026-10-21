@@ -1,4 +1,6 @@
 import gsap from 'gsap';
+import { Flip } from 'gsap/Flip';
+import Lenis from 'lenis';
 import { projects, projectDetailData } from '../../shared/content/projects.js';
 import { createProjectMedia, observeProjectVideos, releaseProjectVideos, bindHoverPreview } from '../../shared/media/video-playback.js';
 import { resetCursorHover } from '../../shared/cursor/cursor.js';
@@ -6,6 +8,8 @@ import { decoratePill } from '../../shared/components/filter-pill.js';
 import { createEmptyNote } from '../../shared/components/empty-note.js';
 import { createDialogFocus } from '../../shared/components/dialog-focus.js';
 import { createWrappingCanvas } from '../../shared/components/wrapping-canvas.js';
+
+gsap.registerPlugin(Flip);
 
 const reduceMotion = window.matchMedia('(prefers-reduced-motion: reduce)');
 
@@ -35,19 +39,36 @@ function createGridTemplate(project, index) {
   }
   return item;
 }
+
+// Rect tests against the list's scroll box. A flight only starts or lands
+// below its top edge: the box clips there, under the header.
+const below = (r, box) => r.top >= box.top - 1;
+const overlaps = (r, box) => r.bottom > box.top && r.top < box.bottom;
+
 export function initViewAll(lenis) {
   const viewAllBtn = document.getElementById('view-all-btn');
   const viewAllSection = document.getElementById('view-all-works');
   const gridContainer = document.querySelector('.view-all-grid');
   const gridWrapper = document.querySelector('.view-all-grid-wrapper');
+  const listScroller = viewAllSection?.querySelector('.view-all-list');
+  const listGrid = viewAllSection?.querySelector('.view-all-list-grid');
+  const hint = viewAllSection?.querySelector('.view-all-drag-hint');
 
-  if (!viewAllBtn || !viewAllSection || !gridContainer) return;
+  if (!viewAllBtn || !viewAllSection || !gridContainer || !listScroller || !listGrid) return;
+
+  // ── Two layouts ──────────────────────────────────────────────────
+  // At rest (no filter, no sort) All Works is the infinite canvas: every
+  // video, repeating as it wraps. Any filter or sort swaps it for the
+  // finite list: each match once, in reading order, so a short filter shows
+  // no repeats and a sort has a first tile. CLEAR ALL brings the canvas back.
+  let mode = 'canvas';
+  // List → canvas: tiles are still landing on the canvas, which holds still
+  let isLanding = false;
 
   // ── Infinite Grid Setup ──────────────────────────────────────────
   let allTemplates = projects.map(createGridTemplate);
 
   let items = [];
-  let oldItemsForPan = [];
 
   // 8x8 grid ensures enough items to wrap completely around any screen size
   const cols = 8;
@@ -62,8 +83,7 @@ export function initViewAll(lenis) {
     root: viewAllSection,
     cols, rows,
     tiles: () => items,
-    leaving: () => oldItemsForPan,
-    isLive: () => isPanActive,
+    isLive: () => isPanActive && mode === 'canvas' && !isLanding,
     lerp: 0.12,
     margin: 1,
     dragSurface: gridWrapper,
@@ -92,17 +112,11 @@ export function initViewAll(lenis) {
   let activeFilters = new Set();
   let activeAspect = 'default';
   let sortState = { key: 'none', dir: 'none' };
-  let shownIds = [];
+  let shownIds = projects.map(p => p.id);
 
-  function buildGrid(clearDOM = true) {
-    if (clearDOM) {
-      releaseProjectVideos(gridContainer);
-      gridContainer.innerHTML = '';
-    }
-    items = [];
-
-    // Filter
-    let filteredData = allTemplates.filter(item => {
+  // The templates the controls let through, in display order
+  function filteredTemplates() {
+    const filtered = allTemplates.filter(item => {
       const cats = item.getAttribute('data-categories')
         ? item.getAttribute('data-categories').split(',')
         : [];
@@ -113,8 +127,7 @@ export function initViewAll(lenis) {
       return catMatch && aspMatch;
     });
 
-    // Sort
-    filteredData.sort((a, b) => {
+    filtered.sort((a, b) => {
       if (sortState.key === 'duration') {
         const durA = parseInt(a.getAttribute('data-duration'), 10) || 0;
         const durB = parseInt(b.getAttribute('data-duration'), 10) || 0;
@@ -137,21 +150,16 @@ export function initViewAll(lenis) {
       }
       return parseInt(a.getAttribute('data-original-index'), 10) - parseInt(b.getAttribute('data-original-index'), 10);
     });
+    return filtered;
+  }
 
-    if (filteredData.length === 0) {
-      shownIds = [];
-      emptyNote.show();
-      return;
-    }
-    emptyNote.hide();
-    // What the detail view's arrows page through: this filter and sort
-    shownIds = filteredData.map(template => template.dataset.projectId);
-
+  // The canvas only ever shows every video, in array order
+  function buildCanvas() {
+    clearCanvas();
     let index = 0;
     for (let r = 0; r < rows; r++) {
       for (let c = 0; c < cols; c++) {
-        const itemClone = filteredData[index % filteredData.length].cloneNode(true);
-        itemClone.style.display = ''; // clear any hidden states
+        const itemClone = allTemplates[index % allTemplates.length].cloneNode(true);
 
         gridContainer.appendChild(itemClone);
         observeProjectVideos(itemClone, { prime: 'hover' });
@@ -162,16 +170,77 @@ export function initViewAll(lenis) {
     }
   }
 
+  // The list never needs the canvas, so its 64 tiles go while it's up
+  function clearCanvas() {
+    releaseProjectVideos(gridContainer);
+    gridContainer.innerHTML = '';
+    items = [];
+  }
+
   // Built on first open, not at page load: 64 tiles of posters and video
   // elements would otherwise sit in memory through the hero and Works.
   let isGridBuilt = false;
   function ensureGrid() {
     if (isGridBuilt) return;
-    buildGrid(true);
+    buildCanvas();
     isGridBuilt = true;
   }
 
+  // ── Finite list ──────────────────────────────────────────────────
+  // One tile per project, made the first time a filter shows it and kept:
+  // a later filter hides it (display: none) rather than removing it, so
+  // Flip can fade it out and back in.
+  const listTiles = new Map();
+  function listTileFor(template) {
+    const id = template.dataset.projectId;
+    let el = listTiles.get(id);
+    if (!el) {
+      el = template.cloneNode(true);
+      el.tabIndex = 0; // a finite list in reading order: every tile is a tab stop
+      listGrid.appendChild(el);
+      observeProjectVideos(el, { prime: 'hover' });
+      listTiles.set(id, el);
+    }
+    return el;
+  }
+
+  function layoutList(shown) {
+    const all = [...listTiles.values()];
+    const shownEls = shown.map(listTileFor);
+    gsap.killTweensOf([...listTiles.values()]);
+    gsap.set([...listTiles.values()], { clearProps: 'transform,opacity,zIndex' });
+    all.forEach(el => { el.style.display = 'none'; });
+    shownEls.forEach(el => {
+      el.style.display = '';
+      listGrid.appendChild(el);
+    });
+    return shownEls;
+  }
+
+  // Its own smooth scroll, like the page's: the page's Lenis is stopped
+  // while the overlay is open, and the section's data-lenis-prevent sits
+  // outside this wrapper, so it doesn't reach this one.
+  const listLenis = new Lenis({ wrapper: listScroller, content: listGrid, lerp: 0.1, smoothWheel: true });
+  gsap.ticker.add((time) => {
+    if (isOpen && mode === 'list') listLenis.raf(time * 1000);
+  });
+  const listToTop = () => listLenis.scrollTo(0, { immediate: true, force: true });
+
+  const shownListEls = () => [...listGrid.children].filter(el => el.style.display !== 'none');
+
+  // Bottom-left: the drag instruction on the canvas, the count on the list
+  const dragHintText = hint ? hint.textContent : '';
+  const pad = (n) => String(n).padStart(2, '0');
+  function updateHint(count) {
+    if (!hint) return;
+    const text = mode === 'list' ? `${pad(count)} / ${pad(projects.length)} · Scroll` : dragHintText;
+    if (hint.textContent === text) return;
+    hint.textContent = text;
+    if (!reduceMotion.matches) gsap.fromTo(hint, { opacity: 0 }, { opacity: 1, duration: 0.4, ease: 'power2.out' });
+  }
+
   bindHoverPreview(gridContainer, '.grid-item');
+  bindHoverPreview(listGrid, '.grid-item');
 
   const openTile = (item) => {
     window.dispatchEvent(new CustomEvent('open-video-detail', { detail: { item, ids: shownIds } }));
@@ -183,6 +252,17 @@ export function initViewAll(lenis) {
     const item = e.target.closest('.grid-item');
     if (!item || board.wasDragged()) return;
     openTile(item);
+  });
+
+  listGrid.addEventListener('click', (e) => {
+    const item = e.target.closest('.grid-item');
+    if (item) openTile(item);
+  });
+  listGrid.addEventListener('keydown', (e) => {
+    if (isDetailOpen || (e.key !== 'Enter' && e.key !== ' ')) return;
+    if (!e.target.matches('.grid-item')) return;
+    e.preventDefault();
+    openTile(e.target);
   });
 
   // ── Open / Close ─────────────────────────────────────────────────
@@ -205,16 +285,22 @@ export function initViewAll(lenis) {
 
     window.dispatchEvent(new CustomEvent('viewAllStateChange', { detail: { isOpen: true, id: 'works' } }));
 
-    // Reset pan to center
+    // Reset pan to center, and the list to its top
     board.centre();
     board.render(); // Apply wrap instantly
     board.rove();
+    listToTop();
+
+    const box = listScroller.getBoundingClientRect();
+    const entering = mode === 'list'
+      ? shownListEls().filter(el => overlaps(el.getBoundingClientRect(), box))
+      : sortedEls(items.filter(isOnScreen));
 
     // Reduced motion: the overlay fades in over the page, tiles already in place
     if (reduceMotion.matches) {
       gsap.killTweensOf(viewAllSection);
       gsap.set(viewAllSection, { y: 0 });
-      gsap.set(items.map(item => item.el), { opacity: 1, scale: 1 });
+      gsap.set(entering, { opacity: 1, scale: 1 });
       gsap.fromTo(viewAllSection, { opacity: 0 }, {
         opacity: 1,
         duration: 0.3,
@@ -232,14 +318,14 @@ export function initViewAll(lenis) {
       onComplete: () => { isPanActive = true; }
     });
 
-    // Entrance stagger — on-screen items burst from center outward
-    const els = sortedEls(items.filter(isOnScreen));
-    gsap.fromTo(els,
+    // Entrance stagger: the canvas bursts from the centre outward, the list
+    // reads in from its first tile
+    gsap.fromTo(entering,
       { opacity: 0, scale: 0.8 },
       {
         opacity: 1, scale: 1,
         duration: 1.2,
-        stagger: { from: 'center', amount: 0.7 },
+        stagger: mode === 'list' ? 0.04 : { from: 'center', amount: 0.7 },
         ease: 'expo.out',
         delay: 0.55
       }
@@ -306,55 +392,196 @@ export function initViewAll(lenis) {
   // The scroll rail's ALL WORKS item (GEMINI.md contract)
   window.addEventListener('open-view-all', (e) => { if (e.detail.id === 'works') openViewAll(); });
 
-  // ── Grid Update Animation (Out/In) ───────────────────────────────
+  // ── Layout changes ───────────────────────────────────────────────
   // Only tiles on screen are worth animating; the rest of the 8×8 canvas
   // sits behind the vignette or off screen.
   const isOnScreen = board.isOnScreen;
   const sortedEls = (list) => board.inScreenOrder(list).map(i => i.el);
 
-  const removeTile = (item) => {
-    releaseProjectVideos(item.el);
-    item.el.remove();
-  };
+  // Curves by role: a tile travelling between the two layouts moves like a
+  // camera (expo in-out, slow start, hard settle); a tile reshuffled within
+  // the list is shorter and softer (power3 in-out); arrivals ease out,
+  // departures ease in and go first so the arrivals have the stage.
+  const FLIGHT = { duration: 0.9, ease: 'expo.inOut' };
+  const SHUFFLE = { duration: 0.7, ease: 'power3.inOut' };
+  const ARRIVE = { opacity: 1, scale: 1, duration: 0.8, stagger: 0.02, ease: 'power3.out' };
+  const DEPART = { opacity: 0, scale: 0.8, duration: 0.5, stagger: 0.015, ease: 'power3.in' };
 
-  // Interruptible: a click mid-transition takes over from wherever the grid
-  // is. The current set (perhaps still fading in) fades out from its current
-  // opacity and scale; sets already fading out finish on their own.
-  function updateGridAnimated() {
-    // The focused tile is about to fade out; focus moves to the new set
-    const hadFocus = gridContainer.contains(document.activeElement);
-    gsap.killTweensOf(items.map(item => item.el));
+  // Interruptible: a click mid-change lands the change in flight first, so
+  // the next one starts from settled tiles.
+  let change = null;
+  function settle() {
+    if (change) change.progress(1, false).kill();
+    change = null;
+  }
 
-    const oldShown = items.filter(isOnScreen);
-    items.filter(item => !isOnScreen(item)).forEach(removeTile);
-    oldItemsForPan.push(...oldShown); // Keep panning old items while animating
+  // The tile that travels: of the copies in `from` showing the same project,
+  // the nearest one not already taken. Returns [copy, its rect].
+  function pickCopy(id, rect, from, taken) {
+    let best = null;
+    let bestRect = null;
+    let bestDist = Infinity;
+    for (const el of from) {
+      if (taken.has(el) || el.dataset.projectId !== id) continue;
+      const r = el.getBoundingClientRect();
+      const dist = Math.hypot(r.left - rect.left, r.top - rect.top);
+      if (dist < bestDist) { best = el; bestRect = r; bestDist = dist; }
+    }
+    if (best) taken.add(best);
+    return [best, bestRect];
+  }
 
-    // Reduced motion: the old set fades as one and the new one fades in, no
-    // scale and no cascade. Otherwise 0.02 per tile keeps the old cadence of
-    // ~0.08s per visible row.
+  // A list tile drawn over `rect`, to tween back to its own slot (or onward)
+  const offsetTo = (rect, own) => ({
+    x: rect.left - own.left,
+    y: rect.top - own.top,
+    scale: rect.width / own.width,
+    transformOrigin: '0 0',
+    zIndex: 4,
+  });
+
+  // Canvas → list. Each project on screen in both layouts flies from its
+  // nearest canvas copy into its slot in the list; the other copies (the
+  // repeats, and anything filtered out) fall away, and list tiles with no
+  // copy on screen arrive in reading order.
+  function enterList(shown) {
     const calm = reduceMotion.matches;
-    gsap.to(sortedEls(oldShown), {
-      opacity: 0,
-      ...(calm
-        ? { duration: 0.2, ease: 'power1.in' }
-        : { scale: 0.8, duration: 0.6, stagger: 0.02, ease: 'power3.inOut' }),
-      onComplete: () => {
-        oldShown.forEach(removeTile);
-        oldItemsForPan = oldItemsForPan.filter(item => !oldShown.includes(item));
-      }
+    const box = listScroller.getBoundingClientRect();
+    const onScreen = items.filter(isOnScreen);
+    const sources = calm ? [] : onScreen.map(t => t.el).filter(el => below(el.getBoundingClientRect(), box));
+
+    mode = 'list';
+    board.endDrag();
+    viewAllSection.classList.add('is-list');
+    listScroller.classList.add('is-shown');
+    listToTop();
+    const els = layoutList(shown);
+
+    gsap.killTweensOf(items.map(t => t.el));
+    const taken = new Set();
+    const flights = [];
+    const arriving = [];
+    els.forEach(el => {
+      const own = el.getBoundingClientRect();
+      if (!overlaps(own, box)) return; // below the fold: already in place
+      const [copy, from] = pickCopy(el.dataset.projectId, own, sources, taken);
+      if (copy) flights.push([el, copy, from, own]);
+      else arriving.push(el);
     });
 
-    buildGrid(false);
+    const tl = gsap.timeline({ onComplete: clearCanvas });
+    const leaving = sortedEls(onScreen.filter(t => !taken.has(t.el)));
+    if (calm) {
+      tl.to(onScreen.map(t => t.el), { opacity: 0, duration: 0.2, ease: 'power1.in' }, 0);
+      tl.fromTo(arriving, { opacity: 0 }, { opacity: 1, duration: 0.3, ease: 'power1.out' }, 0.15);
+    } else {
+      tl.to(leaving, DEPART, 0);
+      flights.forEach(([el, copy, from, own]) => {
+        tl.set(copy, { opacity: 0 }, 0);
+        tl.fromTo(el, offsetTo(from, own), { x: 0, y: 0, scale: 1, ...FLIGHT, clearProps: 'zIndex' }, 0);
+      });
+      tl.fromTo(arriving, { opacity: 0, scale: 0.8 }, ARRIVE, 0.35);
+    }
+    change = tl;
+  }
+
+  // List → canvas, the same in reverse: the canvas comes back centred, and
+  // each list tile on screen flies to the nearest copy of itself there,
+  // which takes over once it lands. The rest of the list falls away and the
+  // canvas fills in around the arrivals.
+  function enterCanvas(hadFocus) {
+    const calm = reduceMotion.matches;
+    const box = listScroller.getBoundingClientRect();
+    const listEls = shownListEls().filter(el => overlaps(el.getBoundingClientRect(), box));
+    const sources = calm ? [] : listEls.filter(el => below(el.getBoundingClientRect(), box));
+
+    mode = 'canvas';
+    isLanding = true;
+    viewAllSection.classList.remove('is-list');
+    buildCanvas();
+    board.centre();
     board.render();
     board.rove({ focus: hadFocus });
 
-    // Fresh clones start fully visible, so off-screen ones need nothing
-    gsap.fromTo(sortedEls(items.filter(isOnScreen)),
-      { opacity: 0, scale: calm ? 1 : 0.8 },
-      calm
-        ? { opacity: 1, duration: 0.3, ease: 'power1.out', delay: 0.15 }
-        : { opacity: 1, scale: 1, duration: 0.8, stagger: 0.02, ease: 'power3.out', delay: 0.3 }
-    );
+    const onScreen = items.filter(isOnScreen);
+    const taken = new Set();
+    const flights = [];
+    const arriving = [];
+    onScreen.forEach(t => {
+      const spot = t.el.getBoundingClientRect();
+      const [el, from] = below(spot, box) ? pickCopy(t.el.dataset.projectId, spot, sources, taken) : [null];
+      if (el) flights.push([el, t.el, from, spot]);
+      else arriving.push(t);
+    });
+
+    const tl = gsap.timeline({
+      onComplete: () => {
+        listScroller.classList.remove('is-shown');
+        gsap.set([...listTiles.values()], { clearProps: 'transform,opacity,zIndex' });
+      }
+    });
+    // The canvas takes the drag again once the flights land, not after the
+    // last arrival
+    tl.call(() => { isLanding = false; }, null, calm ? 0 : FLIGHT.duration);
+    const leaving = listEls.filter(el => !taken.has(el));
+    if (calm) {
+      tl.to(listEls, { opacity: 0, duration: 0.2, ease: 'power1.in' }, 0);
+      tl.fromTo(onScreen.map(t => t.el), { opacity: 0 }, { opacity: 1, duration: 0.3, ease: 'power1.out' }, 0.15);
+    } else {
+      tl.to(leaving, DEPART, 0);
+      flights.forEach(([el, copy, from, spot]) => {
+        tl.set(copy, { opacity: 0 }, 0);
+        tl.fromTo(el, { transformOrigin: '0 0', zIndex: 4 }, { ...offsetTo(spot, from), ...FLIGHT }, 0);
+        tl.set(copy, { opacity: 1 }, FLIGHT.duration);
+        tl.set(el, { opacity: 0 }, FLIGHT.duration);
+      });
+      tl.fromTo(sortedEls(arriving), { opacity: 0, scale: 0.8 }, ARRIVE, 0.35);
+    }
+    change = tl;
+  }
+
+  // List → list: the tiles that stay slide to their new slots, and the list
+  // starts again from its top, so a new sort reads from its first tile.
+  function updateList(shown) {
+    const state = Flip.getState([...listTiles.values()]);
+    listToTop();
+    layoutList(shown);
+    if (reduceMotion.matches) {
+      change = gsap.fromTo(listGrid, { opacity: 0 }, { opacity: 1, duration: 0.3, ease: 'power1.out' });
+      return;
+    }
+    change = Flip.from(state, {
+      targets: [...listTiles.values()],
+      ...SHUFFLE,
+      absolute: true,
+      onEnter: els => gsap.fromTo(els, { opacity: 0, scale: 0.8 }, { ...ARRIVE, delay: 0.2 }),
+      onLeave: els => gsap.to(els, { ...DEPART, stagger: 0 }),
+    });
+  }
+
+  function updateGridAnimated() {
+    settle();
+    // The focused tile may be about to go; focus moves to the new set
+    const hadFocus = gridContainer.contains(document.activeElement) || listGrid.contains(document.activeElement);
+
+    const shown = filteredTemplates();
+    // What the detail view's arrows page through: this filter and sort
+    shownIds = shown.map(template => template.dataset.projectId);
+    if (shown.length) emptyNote.hide();
+    else emptyNote.show();
+
+    if (getActiveCount() > 0) {
+      if (mode === 'list') updateList(shown);
+      else enterList(shown);
+      const focused = document.activeElement;
+      if (hadFocus && (!listGrid.contains(focused) || focused.style.display === 'none')) {
+        const first = shownListEls()[0];
+        if (first) first.focus({ preventScroll: true });
+      }
+    } else if (mode === 'list') {
+      enterCanvas(hadFocus);
+    }
+    updateHint(shown.length);
   }
 
   // ── 1. Category Filtering ────────────────────────────────────────
@@ -539,8 +766,9 @@ export function initViewAll(lenis) {
   });
 
   // ── 4. Keyboard ──────────────────────────────────────────────────
-  // Roving tab stop and arrow keys live in the wrapping canvas; focus shows
-  // the hover hairline (videos.css).
+  // On the canvas, roving tab stop and arrow keys live in the wrapping
+  // canvas; the list is plain tab order. Focus shows the hover hairline
+  // (videos.css).
   let isDetailOpen = false;
   window.addEventListener('detailStateChange', (e) => {
     if (e.detail.id === 'video') isDetailOpen = e.detail.isOpen;

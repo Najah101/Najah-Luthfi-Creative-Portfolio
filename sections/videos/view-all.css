@@ -260,6 +260,76 @@
   z-index: 3;
 }
 
+/* The list hands the canvas the pointer back the moment it leaves, though
+   its tiles may still be flying home; while it's up, the canvas takes no
+   drag (LEARNED: scope pointer-events to the active state). */
+#view-all-works.is-list .view-all-grid-wrapper {
+  pointer-events: none;
+}
+
+/* The vignette darkens the canvas's edges, not a list; it waits for tiles
+   flying back from the list to land (0.9s in view-all.js) before returning,
+   so they don't darken the moment they hand over. */
+.view-all-grid-wrapper::after {
+  transition: opacity 0.6s var(--ease-out-quart) 0.9s;
+}
+
+#view-all-works.is-list .view-all-grid-wrapper::after {
+  opacity: 0;
+  transition-delay: 0s;
+}
+
+/* ── Finite list — shown while a filter or sort is on ────────────────
+   A flex child, so it starts right under the header. Full bleed (out over
+   the section's 2vw padding and back in) so tiles flying in from the
+   canvas's edges aren't clipped; it clips only at its top, under the
+   header, through a short fade. Scrolled by its own Lenis (view-all.js). */
+.view-all-list {
+  position: relative;
+  z-index: 2;
+  flex: 1;
+  min-height: 0;
+  margin: 0 -2vw;
+  padding: var(--space-sm) 2vw var(--space-lg);
+  overflow-y: auto;
+  scrollbar-width: none;
+  mask-image: linear-gradient(to bottom, transparent, black var(--space-sm));
+  visibility: hidden;
+  pointer-events: none;
+}
+
+.view-all-list::-webkit-scrollbar {
+  display: none;
+}
+
+#view-all-works.is-open .view-all-list.is-shown {
+  visibility: visible;
+}
+
+#view-all-works.is-list .view-all-list {
+  pointer-events: auto;
+}
+
+.view-all-list-grid {
+  position: relative; /* Flip's absolute tiles are placed against it */
+  display: grid;
+  grid-template-columns: repeat(4, minmax(0, 1fr));
+  /* LEARNED: aspect-ratio rows collapse in WebKit without max-content */
+  grid-auto-rows: max-content;
+  /* The canvas's 4px slot gap (resizeGrid in view-all.js), so a tile
+     arriving from it lands at nearly its own size */
+  gap: 4px;
+}
+
+/* Sized by the grid track, not the canvas's fixed vw box (LEARNED: no
+   width: 100% on Flip items) */
+.view-all-list .grid-item {
+  position: relative;
+  width: auto;
+  height: auto;
+  aspect-ratio: 16 / 9;
+}
+
 .grid-item .video-placeholder {
   position: absolute;
   inset: 0;
