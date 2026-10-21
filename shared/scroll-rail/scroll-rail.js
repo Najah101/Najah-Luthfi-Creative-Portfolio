@@ -20,13 +20,14 @@ import gsap from 'gsap';
 // A section starts at the mark with its own id and ends where the next one starts
 // (the last one at its `end` mark). `lightAt` = the mark from which the page under
 // the rail is Alabaster, until the section ends. `jump` = the mark clicking the
-// section lands on, when that isn't its start.
+// section lands on, when that isn't its start. `hold` = two marks between which the
+// section sits still on screen; the playhead parks there too.
 export const RAIL_MAP = [
   { id: 'home', label: 'Home' },
-  { id: 'works', label: 'Works', overlay: { id: 'works', label: 'All Works' } },
-  { id: 'stills', label: 'Stills', lightAt: 'runway', overlay: { id: 'stills', label: 'All Stills' } },
+  { id: 'works', label: 'Works', hold: ['works', 'works-hold-end'], overlay: { id: 'works', label: 'All Works' } },
+  { id: 'stills', label: 'Stills', lightAt: 'runway', hold: ['stills', 'stills-hold-end'], overlay: { id: 'stills', label: 'All Stills' } },
   // Runs through About's wipe; clicking it lands on the form fully on screen
-  { id: 'contact', label: 'Contact', lightAt: 'contact', jump: 'contact-form' },
+  { id: 'contact', label: 'Contact', lightAt: 'contact', jump: 'contact-form', hold: ['contact-form-hold', 'contact-form'] },
   {
     // The end sits on About's clip as its last tick; the rail turns light
     // halfway through the step onto it (about's `end` mark)
@@ -201,9 +202,17 @@ export function initScrollRail(lenis, { map = RAIL_MAP, settings = {} } = {}) {
       const subYs = seg.subs.map(sub => marks.get(sub.marks[0])).filter(y => y !== undefined);
       const endsOnSub = subYs.length && subYs[subYs.length - 1] >= seg.y1;
       const steps = subYs.length + (endsOnSub ? 0 : 1);
-      const knots = subYs.map((y, k) => ({ y, p: seg.p0 + (k + 1) / steps * len }));
+      let knots = subYs.map((y, k) => ({ y, p: seg.p0 + (k + 1) / steps * len }));
       if (!knots.length || knots[0].y > seg.y0) knots.unshift({ y: seg.y0, p: seg.p0 });
       if (knots[knots.length - 1].y < seg.y1) knots.push({ y: seg.y1, p: seg.p1 });
+
+      // A hold is flat: the playhead stops where the hold starts and stays until it ends
+      if (seg.hold && seg.hold.every(id => marks.has(id))) {
+        const [a, b] = seg.hold.map(id => marks.get(id));
+        const pa = knotP(knots, a);
+        knots = [...knots.filter(k => k.y < a || k.y > b), { y: a, p: pa }, { y: b, p: pa }]
+          .sort((m, n) => m.y - n.y);
+      }
       knots.forEach(({ y, p }) => { Y.push(y); P.push(p); });
 
       snaps.push({ p: seg.p0, y: seg.y0 });
@@ -299,6 +308,16 @@ export function initScrollRail(lenis, { map = RAIL_MAP, settings = {} } = {}) {
     const height = isOpen ? H + 16 : seg.p1 - seg.p0 + s.hitPad * 2;
     hit.style.top = `${top}px`;
     hit.style.height = `${height}px`;
+  }
+
+  // p at y along one clip's knots (sorted by y), clamped to its ends
+  function knotP(knots, y) {
+    if (y <= knots[0].y) return knots[0].p;
+    for (let k = 1; k < knots.length; k++) {
+      const a = knots[k - 1], b = knots[k];
+      if (y <= b.y) return b.y === a.y ? b.p : a.p + (y - a.y) / (b.y - a.y) * (b.p - a.p);
+    }
+    return knots[knots.length - 1].p;
   }
 
   function yToP(y) {
