@@ -1426,6 +1426,7 @@ export function initAbout(lenis) {
   const GESTURE_GAP_MS = 140;  // trackpad momentum keeps firing; a gap means a new gesture
   const MAX_BLUR = 12;         // px stdDeviation at peak velocity
   const BLUR_PER_PX = 0.22;    // blur per px/frame of scroll velocity
+  const ARRIVE_LERP = 0.1;     // = Lenis's own wheel lerp in main.js, so arriving glides like a scroll
 
   let stepping = false;
   let blurring = false;
@@ -1528,7 +1529,17 @@ export function initAbout(lenis) {
     lastWheelAt = now;
 
     if (!stepping && !inLockZone(scrollY(), dir)) {
-      gestureSpent = false;
+      // Arriving at the form: the gesture that brings the page down to stops[0] ends
+      // there. Lenis glides toward its target after the wheel stops, so a fling's
+      // target would otherwise sail on past the form into the wipe. Clamp it, and
+      // count the gesture as spent so its momentum can't fire the first step either;
+      // the wipe waits for a fresh gesture.
+      const arriving = dir > 0 && stops.length && lenis && lenis.targetScroll + e.deltaY > stops[0];
+      gestureSpent = !!arriving;
+      if (!arriving) return;
+      e.preventDefault();
+      e.stopPropagation();
+      lenis.scrollTo(stops[0], { lerp: ARRIVE_LERP });
       return;
     }
     e.preventDefault();
