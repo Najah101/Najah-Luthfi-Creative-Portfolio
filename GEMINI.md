@@ -5,7 +5,7 @@
 Hand-built, animation-heavy single-page portfolio for Najah Luthfi, filmmaker and photographer. It exists to win client work and to sit on Najah's CV/GitHub, so the code and the commit history are part of the deliverable. Design quality outranks feature count and speed: the bar is Awwwards Site-of-the-Day. If a choice trades polish for convenience, choose polish and flag the tradeoff.
 
 - **Core loop:** a visitor scrolls the story, opens videos and stills in full-screen detail, reaches the contact form, and ends on the About section as the closing scene.
-- **Built:** nav, scroll rail, directory, hero, videos (carousel, view-all mosaic, detail overlay), fit band, stills (preview row, view-all moodboard, viewer), contact (typographic runway, mad-libs form wired to Formspree), About (slate, scenes, experience, skills graph, the End), custom cursor, WebGL background.
+- **Built:** nav, scroll rail, directory, hero, videos (carousel, view-all mosaic, detail overlay), fit band, stills (preview row, view-all moodboard, viewer), contact (typographic runway, mad-libs form wired to Formspree), About (slate, scenes, experience, skills graph, the End), custom cursor, WebGL background, 404 page.
 - **v1 =** everything built + real content everywhere + deployed.
 - **Out of scope for v1:** mobile/responsive layout, CMS, accounts, analytics, blog, i18n.
 
@@ -52,20 +52,20 @@ Single source of truth. Update this section before changing any shape in code.
 - `heroFlight` → `detail: { progress: number /*0–1 through the hero fly-through, as drawn: after the scrub's smoothing*/ }`. Dispatched by hero on every update of its fly-through and after every ScrollTrigger refresh. Consumed by videos, which sits in the hero's pinned stack and plays its own arrival from it (fade, the centre tile growing out of the cloud, side tiles, header); the hero never animates Works itself.
 - `data-cursor="LABEL"` on any element sets the custom cursor label.
 - The directory (`/shared/directory/`) navigates only through the scroll rail: `initScrollRail()` returns `goToSection(id)` (a `RAIL_MAP` id) and `openViewAll('works'|'stills')`, and `main.js` hands that object to `initDirectory(lenis, rail)`.
-- Every section exports `initX(lenis)`; `main.js` is the only caller.
+- Every section exports `initX(lenis)` (the hero takes its root id first: `initHero('hero', lenis)`); `main.js` is the only caller.
 
 **Contact form → Formspree:**
 - Request: `POST https://formspree.io/f/${import.meta.env.VITE_FORMSPREE_ID}`, header `Accept: application/json`, JSON body `{ name, project, email, _gotcha }` (`_gotcha` is the honeypot, always empty for humans).
 - Client validation before sending: all three fields required, email format checked.
 - Success: HTTP 200 `{ ok: true }` → the form swaps in place to the confirmation, with a "Send Another" button that brings back an empty form.
-- Error: 4xx/5xx `{ errors: [{ field?, message }] }`, or a network failure → error state (design pending, see PLAN.md). The typed input is never lost.
+- Error: 4xx/5xx `{ errors: [{ field?, message }] }`, or a network failure → an error note in the form ("Signal lost — nothing sent") with an email link as the fallback. The typed input is never lost.
 - The form ID is public config, not a secret.
 
 ## Architecture invariants
 
 - **Never break the live site.** Verify every change with `npm run build` and a dev run. Structural moves update every import path in the same commit.
 - `/sections/<name>/` owns its JS and CSS. A section never edits or imports another section's files.
-- `/shared/` is a stable contract (tokens, nav, cursor, components, effects, content, detail overlay). Changing it affects every section: do it deliberately and flag it in the commit and `progress.md`.
+- `/shared/` is a stable contract (styles and tokens, nav, cursor, components, effects, content, media, detail overlay, directory, scroll rail). Changing it affects every section: do it deliberately and flag it in the commit and `progress.md`.
 - Sections coordinate only through the interface above, never by reaching into another section's DOM or state.
 - `main.js` bootstraps only: create Lenis, sync it to `gsap.ticker`, call each init. Not a catch-all.
 - Global CSS = reset, tokens, type base. Everything else is scoped to its section.
