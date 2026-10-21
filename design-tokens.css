@@ -40,6 +40,10 @@
   --text-display-lg: clamp(3rem, 5.5vw, 6.5rem);
   --text-display-md: clamp(2rem, 3.5vw, 4.5rem);
   --text-heading: 2.55rem;
+  /* Display-serif paragraph: the EDL row's expanded description */
+  --text-lead: clamp(1.35rem, 1.9vw, 2.1rem);
+  /* Serif lines beside a display title: the hero's name and role lines */
+  --text-subheading: 1.5625rem;
   --text-body-lg: clamp(0.9rem, 1.3vw, 1.25rem);
   --text-body: 1rem;
   --text-small: 0.85rem;
@@ -54,6 +58,8 @@
   /* ── Spacing ── */
   --space-xs: 0.5rem;
   --space-sm: 1rem;
+  /* Between sm and md: the detail view's info column */
+  --space-sm-md: 1.5rem;
   --space-md: 2rem;
   --space-lg: 4rem;
   --space-xl: 8rem;
@@ -79,6 +85,11 @@
   --ease-out-quart: cubic-bezier(0.25, 1, 0.5, 1);
   --ease-out-expo: cubic-bezier(0.16, 1, 0.3, 1);
   --ease-out-quint: cubic-bezier(0.22, 1, 0.36, 1);
+  /* Softer than quart: the EDL work caption's red line */
+  --ease-out-cubic: cubic-bezier(0.33, 1, 0.68, 1);
+  /* Slow at both ends: a stroke wiping off and drawing back on (close X,
+     viewer arrows) */
+  --ease-in-out-cubic: cubic-bezier(0.65, 0, 0.35, 1);
   /* Overshoots then settles: the line-wipe tiles' scale dip (CSS hover and the
      email tile's GSAP copy bounce, which reads this token) */
   --ease-tile-bounce: cubic-bezier(0.34, 1.56, 0.64, 1);

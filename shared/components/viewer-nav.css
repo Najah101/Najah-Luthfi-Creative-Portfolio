@@ -54,7 +54,7 @@
 
 .viewer-arrow:hover path,
 .viewer-arrow:focus-visible path {
-  animation: viewer-arrow-redraw 0.5s cubic-bezier(0.65, 0, 0.35, 1);
+  animation: viewer-arrow-redraw 0.5s var(--ease-in-out-cubic);
 }
 
 /* Keyboard focus: the close X's hairline ring (close-x.css), on the 48px hit area */

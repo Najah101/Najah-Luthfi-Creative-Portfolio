@@ -32,11 +32,11 @@
 /* The X redraws on hover, one stroke after the other, like a cut being
    re-marked: each stroke wipes off forwards and draws back on from its start */
 .close-x:hover path:first-child {
-  animation: close-x-redraw 0.45s cubic-bezier(0.65, 0, 0.35, 1);
+  animation: close-x-redraw 0.45s var(--ease-in-out-cubic);
 }
 
 .close-x:hover path:last-child {
-  animation: close-x-redraw 0.45s cubic-bezier(0.65, 0, 0.35, 1) 0.12s backwards;
+  animation: close-x-redraw 0.45s var(--ease-in-out-cubic) 0.12s backwards;
 }
 
 @keyframes close-x-redraw {
@@ -55,11 +55,11 @@
 }
 
 .close-x:focus-visible path:first-child {
-  animation: close-x-redraw 0.45s cubic-bezier(0.65, 0, 0.35, 1);
+  animation: close-x-redraw 0.45s var(--ease-in-out-cubic);
 }
 
 .close-x:focus-visible path:last-child {
-  animation: close-x-redraw 0.45s cubic-bezier(0.65, 0, 0.35, 1) 0.12s backwards;
+  animation: close-x-redraw 0.45s var(--ease-in-out-cubic) 0.12s backwards;
 }
 
 @media (prefers-reduced-motion: reduce) {

@@ -29,7 +29,7 @@
   fill: var(--text-primary);
   stroke: transparent;
   stroke-width: 1.5px;
-  transition: all 0.4s cubic-bezier(0.25, 1, 0.5, 1);
+  transition: all 0.4s var(--ease-out-quart);
 }
 
 #custom-cursor.is-hovering-btn {

@@ -77,8 +77,8 @@
   margin: 0 auto;
   font-family: var(--font-display);
   font-style: italic;
-  /* no token between --text-body-lg (20px) and --text-heading; scales with the title */
-  font-size: calc(25px * var(--hero-scale, 1));
+  /* Scales with the title */
+  font-size: calc(var(--text-subheading) * var(--hero-scale, 1));
   color: var(--text-primary);
   text-shadow: 0 1px 2px color-mix(in srgb, var(--color-cod-gray) 50%, transparent);
   white-space: nowrap;
