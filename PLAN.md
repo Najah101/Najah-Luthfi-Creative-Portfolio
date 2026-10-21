@@ -11,7 +11,7 @@ Finished work is one line here; the detail is in `progress.md` and git history. 
 ## Phase 1: Token consolidation and recolour [G]
 
 - [x] Tokens consolidated into `design-tokens.css`; Brown Red recolour live
-- [ ] Off-palette `#ffffff` in `nav.css` and `cursor.css`, plus the others flagged in progress.md (`#000000`, `#FFDE00`, `#F4F5F4`, `#1A1A1A`): Najah decides per colour
+- [x] Off-palette colours (2026-10-21): nav and cursor white → Alabaster (Najah); pitch black and the nav gradient on tokens; `#FFDE00`, `#F4F5F4`, `#1A1A1A` already gone. Left as is: Contact's mask `#000` (mask only), the scroll rail's `@property` initial values (must be literal; match tokens), WebGL shader colours, the 4% white glass tint
 - [ ] Token gaps from the Videos + Stills polish: the 24px detail info gap, the 0.8rem carousel placeholder size, the `cubic-bezier(0.65, 0, 0.35, 1)` redraw curve on the close X and viewer arrows: Najah decides
 
 ## Phase 4: Missing states [G]

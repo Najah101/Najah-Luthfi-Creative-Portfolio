@@ -10,7 +10,7 @@
   width: 100vw;
   height: 120px;
   z-index: 1000;
-  background: linear-gradient(to bottom, rgba(12, 12, 12, var(--nav-bg-alpha)) 0%, transparent 100%);
+  background: linear-gradient(to bottom, color-mix(in srgb, var(--color-cod-gray) calc(var(--nav-bg-alpha) * 100%), transparent) 0%, transparent 100%);
   mask-image: linear-gradient(to bottom, black 30%, transparent 100%);
   -webkit-mask-image: linear-gradient(to bottom, black 30%, transparent 100%);
   pointer-events: none;
@@ -24,7 +24,7 @@
   padding: 18px 2vw 0;
   margin: 0 auto;
   pointer-events: auto;
-  color: #fff;
+  color: var(--text-primary);
 }
 
 /* `translate` rather than `transform`, so the scroll-away never clashes with
@@ -79,7 +79,7 @@
   display: block;
   height: var(--nav-mark-height);
   aspect-ratio: 1685 / 304;
-  color: #fff;
+  color: var(--text-primary);
   /* The hit span below takes the pointer, so the empty comp to the right of
      the logo doesn't start the name before the pointer reaches it */
   pointer-events: none;
@@ -129,7 +129,7 @@
   font-weight: 400;
   text-transform: uppercase;
   letter-spacing: 0.1em;
-  color: #ffffff;
+  color: var(--text-primary);
   text-decoration: none;
   opacity: 0.9;
   transition: opacity 0.3s ease, color 0.3s ease, text-shadow 0.3s ease;
