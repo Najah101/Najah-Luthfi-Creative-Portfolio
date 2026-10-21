@@ -186,7 +186,7 @@ export function initAbout(lenis) {
         ease: 'power3.in'
       }, 0);
     }
-    // The work shutters down from the top, last tile first, as the text drops
+    // The work pulls back up to its top edge, last tile first, as the text drops
     if (workParts.length) {
       closeTl.to(workParts, {
         clipPath: 'inset(0% 0% 100% 0%)',
@@ -429,15 +429,16 @@ export function initAbout(lenis) {
       }, closeStartTime);
     }
 
-    // The work wipes up into view from the bottom, like prints pushed up out of
-    // a slot, overlapping the description's last lines. Longer and softer than
-    // the text so the images arrive after the words have settled.
+    // The work wipes down into view from the top, like a blind being lowered,
+    // overlapping the description's last lines; the close reverses it, pulling
+    // back up. Longer and softer than the text so the images arrive after the
+    // words have settled.
     // Clipped part by part, not per tile: a clip on the tile would cut off the
     // caption hanging below it. Cleared on landing so the video carries no clip
     // into the detail view.
     const workParts = expandPanel.querySelectorAll('.edl-works-label, .edl-work > *');
     if (workParts.length) {
-      gsap.set(workParts, { clipPath: 'inset(100% 0% 0% 0%)' });
+      gsap.set(workParts, { clipPath: 'inset(0% 0% 100% 0%)' });
       openTl.to(workParts, {
         clipPath: 'inset(0% 0% 0% 0%)',
         duration: 0.8,

@@ -740,10 +740,6 @@ button.viewfinder-status:hover .viewfinder-rec-text {
   background: var(--color-accent);
 }
 
-.scene-take {
-  color: color-mix(in srgb, var(--color-dust-grey) 70%, transparent);
-}
-
 .scene-serif-text {
   font-family: var(--font-display);
   font-size: clamp(1.8rem, 2.43vw, 2.88rem);

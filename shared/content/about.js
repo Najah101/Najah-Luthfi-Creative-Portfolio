@@ -12,7 +12,7 @@ export const experience = [
     end: null,
     link: 'https://www.instagram.com/reslife_covuni/',
     description: "Running the accommodation's social media on my own, from the idea to the post: covering events, shooting and editing reels and stories, and making videos about living there.",
-    works: ['welcome-video', 'if-you-live-here-you-get-this'],
+    works: ['dart-tournament', 'security-features'],
     photo: '/stills/travel-img-9529-md.webp'
   },
   {
@@ -78,7 +78,7 @@ export const experience = [
     end: 2025,
     link: 'https://www.instagram.com/tm.vatta/',
     description: "Making and posting content for my school's account and for class and friend-group pages, three accounts in all.",
-    works: ['meshss-art-fest', 'class-photo'],
+    works: ['girls-relay', 'nokte-nokte'],
     photo: '/stills/clothing-iq-poster-3-md.webp'
   }
 ];

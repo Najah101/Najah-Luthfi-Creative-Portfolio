@@ -98,7 +98,6 @@ Never:
 - Hide the system cursor (`cursor: none`). The custom cursor trails the native one.
 - Commit `.mp4` or other large media to git.
 - Write or append to files with PowerShell `echo >>` or `>` redirection (UTF-16 corrupts UTF-8 files). Use editor tools.
-- Spawn browser subagents to verify visuals unless asked. Reason from code, or ask Najah to check.
 - Edit `CHECKLIST.md`. It is Najah's personal reminder list.
 
 ## Design
