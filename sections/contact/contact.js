@@ -274,11 +274,20 @@ export function initContact(lenis) {
   const panLength = () => contact.offsetLeft + contact.offsetWidth - window.innerWidth;
   const getScrollAmount = () => -panLength();
 
+  // The pan runs over PAN_SCREENS of scroll (PAN_DURATION timeline seconds), with
+  // HOLD_SCREENS of stillness either side: on the stills row before it starts and
+  // on the form after it ends. Without the holds each was framed at a single
+  // scroll pixel, so scrolling by hand ran straight on into the pan or into About.
+  const PAN_SCREENS = 4.2;
+  const HOLD_SCREENS = 0.5;
+  const PAN_DURATION = 10;
+  const HOLD_DURATION = PAN_DURATION * HOLD_SCREENS / PAN_SCREENS;
+
   const tl = gsap.timeline({
     scrollTrigger: {
       trigger: stack,
       start: 'top top',
-      end: '+=420%', // Generous cinematic scroll distance
+      end: `+=${(PAN_SCREENS + HOLD_SCREENS * 2) * 100}%`, // Generous cinematic scroll distance
       scrub: 0.8,
       pin: true,
       invalidateOnRefresh: true,
@@ -313,7 +322,7 @@ export function initContact(lenis) {
   tl.to(track, {
     x: getScrollAmount,
     ease: 'none',
-    duration: 10,
+    duration: PAN_DURATION,
     onUpdate: () => {
       const panX = -gsap.getProperty(track, 'x');
       const lead = Math.max(0, stills.offsetWidth - window.innerWidth);
@@ -321,7 +330,9 @@ export function initContact(lenis) {
       gsap.set(stills, { x: overlap * stillsLag });
       windowLight.update();
     }
-  }, 0);
+  }, HOLD_DURATION);
+  // The hold on the form: nothing moves, the scrub just runs on
+  tl.to({}, { duration: HOLD_DURATION }, HOLD_DURATION + PAN_DURATION);
 
   // Initial check once DOM is ready
   onScrollUpdate();
@@ -374,16 +385,18 @@ export function initContact(lenis) {
     });
   });
 
-  // Scroll rail landmarks (GEMINI.md contract). The track pans linearly over the pin,
-  // so a track offset converts straight to scroll y. `runway`: the Alabaster runway's
-  // left edge reaches the rail at the right edge (the rail switches to dark ink).
-  // `contact`: the stills section has fully left the frame. `contact-form`: the pin's
-  // end, form fully on screen (where the rail's Contact item lands).
+  // Scroll rail landmarks (GEMINI.md contract). The track pans linearly between the
+  // two holds, so a track offset converts straight to scroll y. `stills-hold-end`:
+  // the pan starts. `runway`: the Alabaster runway's left edge reaches the rail at
+  // the right edge (the rail switches to dark ink). `contact`: the stills section has
+  // fully left the frame. `contact-form-hold`: the pan ends, form fully on screen.
+  // `contact-form`: the pin's end, after the hold (where the rail's Contact item lands).
   const RAIL_INSET = 24;
   const panToScrollY = (offset) => {
     const st = tl.scrollTrigger;
     const pan = panLength();
-    return st.start + (pan > 0 ? gsap.utils.clamp(0, 1, offset / pan) : 0) * (st.end - st.start);
+    const frac = pan > 0 ? gsap.utils.clamp(0, 1, offset / pan) : 0;
+    return st.start + (HOLD_DURATION + frac * PAN_DURATION) / tl.duration() * (st.end - st.start);
   };
   ScrollTrigger.addEventListener('refresh', () => {
     const st = tl.scrollTrigger;
@@ -394,8 +407,10 @@ export function initContact(lenis) {
         owner: 'contact',
         marks: [
           { id: 'stills', y: st.start },
+          { id: 'stills-hold-end', y: toY(0) },
           { id: 'runway', y: toY(stills.offsetWidth - window.innerWidth + RAIL_INSET) },
           { id: 'contact', y: toY(stills.offsetWidth) },
+          { id: 'contact-form-hold', y: toY(panLength()) },
           { id: 'contact-form', y: st.end }
         ]
       }
@@ -425,8 +440,8 @@ export function initContact(lenis) {
     let target = null;
     if (contact.contains(e.target)) {
       revealItem(contact);
-      // The form is only whole at the pin's end
-      if (Math.abs(y - st.end) > 2) target = st.end;
+      // The form is only whole once the pan has ended (the hold on it)
+      if (y < panToScrollY(panLength()) - 2) target = st.end;
     } else if (stills.contains(e.target)) {
       // The stills row is whole from before the pin until the runway starts covering it
       const coveredFrom = panToScrollY(stills.offsetWidth - window.innerWidth);
