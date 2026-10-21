@@ -1,3 +1,4 @@
+import { resolve } from 'node:path';
 import { defineConfig, loadEnv } from 'vite';
 
 // The contact form's Formspree ID is baked in at build time. Without it the form
@@ -10,6 +11,21 @@ export default defineConfig(({ command, mode }) => {
       + 'Set it in Netlify\'s environment variables, or in .env.local for a local build.',
     );
   }
-  // Empty: everything else stays on Vite's defaults.
-  return {};
+  // Everything else stays on Vite's defaults. 404.html is a second page so it
+  // ships bundled into dist/, where Netlify serves it for any unknown path.
+  return {
+    build: {
+      // One stylesheet for both pages. Split, the CSS they share (reset,
+      // tokens) became a chunk loaded after the main page's own CSS, flipping
+      // its cascade. Merged, the main page keeps its order and 404's few
+      // rules (scoped to .not-found) go last.
+      cssCodeSplit: false,
+      rolldownOptions: {
+        input: {
+          main: resolve(import.meta.dirname, 'index.html'),
+          notFound: resolve(import.meta.dirname, '404.html'),
+        },
+      },
+    },
+  };
 });

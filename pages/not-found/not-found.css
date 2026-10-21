@@ -1,0 +1,61 @@
+/*
+  404 page (/404.html): the shared MEDIA OFFLINE layer (media-offline.css)
+  as the whole screen, with the way home under the label. Built into the
+  main page's stylesheet too (vite.config.js), so every rule is scoped.
+*/
+body.not-found-page {
+  background-color: var(--color-cod-gray);
+}
+
+.media-offline.not-found {
+  position: fixed;
+  /* Both lines sit together at the centre, not one per half of the screen */
+  align-content: center;
+  gap: var(--space-md);
+  pointer-events: auto;
+}
+
+.not-found-home {
+  position: relative;
+  font-family: var(--font-mono);
+  font-size: var(--text-small);
+  text-transform: uppercase;
+  letter-spacing: var(--tracking-label);
+  color: var(--text-primary);
+  text-decoration: none;
+  /* Arrives once the label has settled from its flicker */
+  animation: not-found-home-in 0.4s var(--ease-out-quart) 0.7s both;
+}
+
+/* The red trim line draws in under it, left to right (the empty note's action) */
+.not-found-home::after {
+  content: '';
+  position: absolute;
+  left: 0;
+  right: 0;
+  bottom: -3px;
+  height: 1px;
+  background: var(--color-accent);
+  transform: scaleX(0);
+  transform-origin: left;
+  transition: transform 0.45s var(--ease-out-quart);
+}
+
+.not-found-home:hover::after,
+.not-found-home:focus-visible::after {
+  transform: scaleX(1);
+}
+
+.not-found-home:focus-visible {
+  outline: none;
+}
+
+@keyframes not-found-home-in {
+  from { opacity: 0; }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .not-found-home {
+    animation: none;
+  }
+}
