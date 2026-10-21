@@ -1,5 +1,6 @@
 import gsap from 'gsap';
 import { stills, stillUrl } from '../../shared/content/stills.js';
+import { showMediaOffline, clearMediaOffline } from '../../shared/components/media-offline.js';
 import { resetCursorHover } from '../../shared/cursor/cursor.js';
 import { createViewerNav, nearestVisible } from '../../shared/components/viewer-nav.js';
 import { createDialogFocus } from '../../shared/components/dialog-focus.js';
@@ -136,6 +137,7 @@ function createStillViewer() {
     natural: { w: 1, h: 1 },
     F: null,
     sharpReady: false,
+    isOffline: false,
   }));
   let cur = layers[0];
   const otherLayer = () => (cur === layers[0] ? layers[1] : layers[0]);
@@ -214,7 +216,23 @@ function createStillViewer() {
 
   function revealSharp(layer) {
     if (!hasLanded || slideTween || layer !== cur || !layer.sharpReady || !tileEl) return;
+    // The small file failed but lg came through: re-frame to the photo's real
+    // ratio and let it fade in over the offline frame
+    if (layer.isOffline) {
+      layer.isOffline = false;
+      layoutFinal(layer);
+      render();
+      layer.base.style.visibility = 'hidden';
+      clearMediaOffline(layer.el);
+    }
     gsap.to(layer.sharp, { opacity: 1, duration: 0.4, ease: 'power1.inOut' });
+  }
+
+  // A base file that failed to decode leaves the 3:4 fallback box: it shows
+  // MEDIA OFFLINE until (if ever) the lg file lands
+  function markOffline(layer) {
+    layer.isOffline = !layer.base.naturalWidth;
+    if (layer.isOffline) showMediaOffline(layer.el, { blank: true });
   }
 
   function sharpen(layer, still) {
@@ -224,6 +242,7 @@ function createStillViewer() {
       layer.sharp.src = url;
       await layer.sharp.decode().catch(() => {});
       if (layer.stillId !== still.id) return;
+      if (layer.isOffline) layer.natural = { w: layer.sharp.naturalWidth, h: layer.sharp.naturalHeight };
       layer.sharpReady = true;
       revealSharp(layer);
     });
@@ -236,6 +255,9 @@ function createStillViewer() {
     gsap.set(layer.sharp, { opacity: 0 });
     gsap.set(layer.el, { clearProps: 'transform,opacity,filter' });
     layer.el.style.visibility = 'hidden';
+    layer.base.style.visibility = '';
+    clearMediaOffline(layer.el);
+    layer.isOffline = false;
     layer.stillId = null;
     layer.sharpReady = false;
   }
@@ -273,6 +295,7 @@ function createStillViewer() {
     clearLayer(layers[1]);
     cur.base.src = source.currentSrc || source.src;
     await cur.base.decode().catch(() => {});
+    markOffline(cur);
     isPending = false;
 
     tileEl = el;
@@ -350,6 +373,7 @@ function createStillViewer() {
     await inc.base.decode().catch(() => {});
     // A newer click or a close took over while this decoded
     if (token !== navToken || !hasLanded) return;
+    markOffline(inc);
 
     inc.natural = { w: inc.base.naturalWidth || 3, h: inc.base.naturalHeight || 4 };
     layoutFinal(inc);

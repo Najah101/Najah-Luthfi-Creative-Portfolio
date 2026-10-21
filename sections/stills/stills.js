@@ -1,6 +1,7 @@
 import gsap from 'gsap';
 import { stills, stillUrl } from '../../shared/content/stills.js';
 import { openStill } from './still-viewer.js';
+import { watchFailedStills } from '../../shared/components/media-offline.js';
 
 const reduceMotion = window.matchMedia('(prefers-reduced-motion: reduce)');
 
@@ -17,6 +18,7 @@ export function initStills() {
 
   const rowContainer = document.createElement('div');
   rowContainer.className = 'stills-row';
+  watchFailedStills(rowContainer, '.still-item');
 
   // 3 sets for infinite looping safely
   const numSets = 3;

@@ -19,7 +19,7 @@ Finished work is one line here; the detail is in `progress.md` and git history. 
 Propose first, build after approval, in the same style.
 - [x] Video failed to load (SIGNAL LOST) and empty filter results (2026-10-06)
 - [ ] 404 page
-- [ ] Still failed to load
+- [x] Still failed to load, and the video failure restyled: MEDIA OFFLINE, shared by both (2026-10-21)
 
 ## Phase 5: Media pipeline [O]
 

@@ -173,6 +173,8 @@
 
 /* Owns the reveal tweens (clip-path + y) */
 .moodboard-frame {
+  /* Holds a failed still's MEDIA OFFLINE layer (media-offline.css) */
+  position: relative;
   width: 100%;
   height: 100%;
   /* Same 2px corner as the video tiles */

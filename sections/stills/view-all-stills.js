@@ -5,6 +5,7 @@ import { openStill } from './still-viewer.js';
 import { resetCursorHover } from '../../shared/cursor/cursor.js';
 import { decoratePill } from '../../shared/components/filter-pill.js';
 import { createEmptyNote } from '../../shared/components/empty-note.js';
+import { watchFailedStills } from '../../shared/components/media-offline.js';
 import { createDialogFocus } from '../../shared/components/dialog-focus.js';
 import { createWrappingCanvas } from '../../shared/components/wrapping-canvas.js';
 
@@ -163,6 +164,7 @@ export function initViewAllStills(lenis) {
 
   // --- Infinite Moodboard Logic ---
   const moodboard = overlay.querySelector('.stills-moodboard-canvas');
+  watchFailedStills(moodboard, '.moodboard-frame');
 
   // A filter with no stills shows this, not every still. Its action is the
   // All pill, so the pills' own logic does the reset.
