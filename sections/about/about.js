@@ -1540,8 +1540,10 @@ export function initAbout(lenis) {
       // there. Lenis glides toward its target after the wheel stops, so a fling's
       // target would otherwise sail on past the form into the wipe. Clamp it, and
       // count the gesture as spent so its momentum can't fire the first step either;
-      // the wipe waits for a fresh gesture.
-      const arriving = dir > 0 && stops.length && lenis && lenis.targetScroll + e.deltaY > stops[0];
+      // the wipe waits for a fresh gesture. Only from above: past the last stop the
+      // target is beyond stops[0] too, and clamping there would rewind the page.
+      const arriving = dir > 0 && stops.length && lenis && scrollY() < stops[0]
+        && lenis.targetScroll + e.deltaY > stops[0];
       gestureSpent = !!arriving;
       if (!arriving) return;
       e.preventDefault();
