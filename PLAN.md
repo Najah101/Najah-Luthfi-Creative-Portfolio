@@ -10,10 +10,8 @@ Finished work is one line here; the detail is in `progress.md` and git history. 
 
 ## Phase 5: Media pipeline [O]
 
-- [x] R2 bucket `najah-luthfi-media` live; 72 files uploaded, served from r2.dev for now (2026-10-03)
-- [x] `media.najahluthfi.com` serves the bucket, now in the works Cloudflare account (all 74 files re-uploaded there); `VITE_MEDIA_BASE_URL` set as a build variable (2026-10-22)
-- [ ] Najah: delete the old `najah-luthfi-media` bucket in the najahluthfi101 account
-- [x] Upload About's liquid logo (`liquid-logo-intro.mp4`, `liquid-logo.mp4`) (2026-10-22)
+- [x] R2 bucket `najah-luthfi-media` in the works Cloudflare account (najahluthfiworks@gmail.com), served at `media.najahluthfi.com`; all 74 files (72 project videos + About's liquid logo) uploaded and checked serving (2026-10-22)
+- [ ] Najah: delete the old `najah-luthfi-media` bucket in the najahluthfi101 account (unused since the move)
 - [ ] Encode and upload the remaining videos as they arrive (with Phase 7), through the `add-video` skill: paste a path + details per video; say "publish" to upload pending files and push
 
 ## Phase 6: About section "Final Cut" [G, O for content data]
@@ -22,7 +20,8 @@ Finished work is one line here; the detail is in `progress.md` and git history. 
 - [ ] Najah checks in the dev run: the wipe, the step feel (trackpad and mouse wheel), padding and per-stop framing, the EDL expand
 - [ ] Najah tunes the lighting: light alphas, grain (0.035), setup positions per shot; the EDL panel's flat Cod Gray against the lit backdrop
 - [ ] Najah confirms each experience row's `works` (guessed from project descriptions) and replaces the stand-in hover `photo`s
-- [ ] Najah checks the liquid logo intro's feel and the slate photo tilt, then publish (Phase 5)
+- [x] Liquid logo intro signed off and published (2026-10-22)
+- [ ] Najah checks the slate photo tilt
 
 ## Phase 7: Real content [G + Najah]
 
@@ -30,9 +29,13 @@ Finished work is one line here; the detail is in `progress.md` and git history. 
 
 ## Phase 8: Launch [O]
 
-- [ ] Cloudflare Worker linked to GitHub `main` (`wrangler.jsonc` in the repo; moved from Netlify 2026-10-22); `VITE_FORMSPREE_ID` and `VITE_MEDIA_BASE_URL` set as build variables; `najahluthfi.com` attached as its custom domain; old Netlify site deleted
-- [ ] Opus pre-release review: performance (WebGL, video), console errors, broken links, meta and OG tags
-- [ ] Deploy
+- [x] Hosting moved from Netlify to Cloudflare Workers (`wrangler.jsonc`), built from GitHub `main` by Workers Builds; `VITE_FORMSPREE_ID` and `VITE_MEDIA_BASE_URL` set as build variables; live at `najahluthfi.com` and `www`, 404 page checked (2026-10-22)
+- [x] Site email is najahluthfiworks@gmail.com (`contact-links.js`) (2026-10-22)
+- [ ] Najah: delete the old Netlify site, if one was created
+- [ ] Najah: in Formspree, make najahluthfiworks@gmail.com the form's target email; then send a test message from the live form
+- [ ] Najah: check the longer email fits its link tile on hover (Contact grid, About sign-off)
+- [ ] Opus pre-release review: performance (WebGL, video), console errors, broken links, meta description and OG/link-preview tags, sitemap and robots.txt
+- [ ] Najah: add `najahluthfi.com` to Google Search Console (Domain property, verified by a DNS record in Cloudflare), request indexing; put the address in Instagram and LinkedIn bios
 
 ## Phase 9: Impeccable [G, O]
 
