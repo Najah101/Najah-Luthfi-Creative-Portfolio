@@ -14,10 +14,22 @@ const still = (master, categories, featured = false) => ({
   alt: '',
   categories,
   featured,
+  slides: 1,
 });
 
-// sm = moodboard tile, md = preview row, lg = detail overlay
-export const stillUrl = (still, size) => `/stills/${still.id}-${size}.webp`;
+// An Instagram scroll post: `folder` holds its slides (1.jpg, 2.jpg…). The
+// count is written here because the browser can't list the folder;
+// `npm run media:stills` prints the line with it filled in and flags drift.
+const scroll = (folder, slides, categories, featured = false) => ({
+  ...still(folder, categories, featured),
+  slides,
+});
+
+// sm = moodboard tile, md = preview row, lg = detail overlay. `slide` is
+// 1-based; tiles never pass it, so a scroll post's tile shows slide 1.
+export const stillUrl = (still, size, slide = 1) => (still.slides > 1
+  ? `/stills/${still.id}-${slide}-${size}.webp`
+  : `/stills/${still.id}-${size}.webp`);
 
 export const stills = [
   still('cafe/Generated Image (4).jpg', ['Cafe'], true),

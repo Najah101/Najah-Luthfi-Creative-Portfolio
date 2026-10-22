@@ -9,7 +9,7 @@ import './viewer-nav.css';
 // both viewers page the same way.
 
 const reduceMotion = window.matchMedia('(prefers-reduced-motion: reduce)');
-const pad = (n) => String(n).padStart(2, '0');
+export const pad = (n) => String(n).padStart(2, '0');
 
 // Blur px per px/frame of slide speed, and its ceiling. At the slide's peak
 // (~150px a frame on a 1440px screen) this reaches the cap: a whip, not a smear.
@@ -20,6 +20,33 @@ const ARROW = (d) => `
   <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" aria-hidden="true">
     <path d="${d}" />
   </svg>`;
+
+// The hairline chevrons, for any viewer control that pages the same way
+export const ARROW_PREV = ARROW('M15,4 L7,12 L15,20');
+export const ARROW_NEXT = ARROW('M9,4 L17,12 L9,20');
+
+// Rolls the number in `mask` to `text` in the direction of travel (dir 1 or
+// -1; 0 = set without rolling). The mask holds one element, cloned per roll.
+export function rollCount(mask, text, dir = 0) {
+  // The newest number; any older one is still rolling out from a quick click
+  const old = mask.lastElementChild;
+  [...mask.children].forEach(el => { if (el !== old) el.remove(); });
+  if (!dir || reduceMotion.matches) {
+    gsap.killTweensOf(old);
+    old.textContent = text;
+    gsap.set(old, { clearProps: 'transform' });
+    return;
+  }
+  const incoming = old.cloneNode();
+  incoming.textContent = text;
+  mask.appendChild(incoming);
+  gsap.killTweensOf(old);
+  // One shared duration and ease, no delay: the two numbers stay exactly one
+  // line apart the whole roll, so they never overlap in the mask
+  const roll = { duration: 0.5, ease: 'power3.inOut' };
+  gsap.to(old, { yPercent: -100 * dir, ...roll, onComplete: () => old.remove() });
+  gsap.fromTo(incoming, { yPercent: 100 * dir }, { yPercent: 0, ...roll });
+}
 
 // Where a viewer closes to after paging: of `els` (every copy of the current
 // page's tile), the one on screen nearest the screen centre, or null.
@@ -47,8 +74,8 @@ export function createViewerNav(root, { noun, blurId }) {
         <feGaussianBlur stdDeviation="0 0" />
       </filter>
     </svg>
-    <button class="viewer-arrow is-prev" data-cursor-icon="left" aria-label="Previous ${noun}">${ARROW('M15,4 L7,12 L15,20')}</button>
-    <button class="viewer-arrow is-next" data-cursor-icon="right" aria-label="Next ${noun}">${ARROW('M9,4 L17,12 L9,20')}</button>
+    <button class="viewer-arrow is-prev" data-cursor-icon="left" aria-label="Previous ${noun}">${ARROW_PREV}</button>
+    <button class="viewer-arrow is-next" data-cursor-icon="right" aria-label="Next ${noun}">${ARROW_NEXT}</button>
     <p class="viewer-counter" aria-live="polite">
       <span class="viewer-count-mask"><span class="viewer-count">01</span></span>
       <span class="viewer-count-sep">/</span>
@@ -80,25 +107,7 @@ export function createViewerNav(root, { noun, blurId }) {
   // `n` is 1-based. The current number rolls through a mask in the direction
   // of travel; the total holds still. dir 0 = set without rolling.
   function setCount(n, dir = 0) {
-    // The newest number; any older one is still rolling out from a quick click
-    const old = countMask.lastElementChild;
-    const text = pad(n);
-    [...countMask.children].forEach(el => { if (el !== old) el.remove(); });
-    if (!dir || reduceMotion.matches) {
-      gsap.killTweensOf(old);
-      old.textContent = text;
-      gsap.set(old, { clearProps: 'transform' });
-      return;
-    }
-    const incoming = old.cloneNode();
-    incoming.textContent = text;
-    countMask.appendChild(incoming);
-    gsap.killTweensOf(old);
-    // One shared duration and ease, no delay: the two numbers stay exactly one
-    // line apart the whole roll, so they never overlap in the mask
-    const roll = { duration: 0.5, ease: 'power3.inOut' };
-    gsap.to(old, { yPercent: -100 * dir, ...roll, onComplete: () => old.remove() });
-    gsap.fromTo(incoming, { yPercent: 100 * dir }, { yPercent: 0, ...roll });
+    rollCount(countMask, pad(n), dir);
   }
 
   // Pulls `out` off one side as `inc` comes in from the other. `distance` is
