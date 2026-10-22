@@ -69,4 +69,7 @@ export const stills = [
   still('travel/IMG_9532.jpeg', ['Travel']),
   still('travel/IMG_9533.jpeg', ['Travel']),
   still('travel/IMG_9534.jpeg', ['Travel']),
+  scroll('university/aerospace society egg drop challenge', 10, ['University'], true),
+  scroll('university/reslife paint and sip', 12, ['University'], true),
+  scroll('university/reslife recap post', 10, ['University'], true),
 ];
