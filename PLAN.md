@@ -54,4 +54,4 @@ Najah runs `/impeccable critique <target>` and `/impeccable audit <target>` on e
 
 ## Open questions
 
-- R2 custom domain name (e.g. `media.najahluthfi.com`).
+- R2 custom domain: Najah is buying `najahluthfi.com` on Cloudflare; plan is `media.najahluthfi.com` for R2 and the apex on Netlify.
