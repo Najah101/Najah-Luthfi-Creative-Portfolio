@@ -158,8 +158,7 @@ function createStillViewer() {
   // One peek's share of the opened-out frame, for the edge shading and arrows
   slideNav.style.setProperty('--edge', `${(100 * PEEK) / (1 + 2 * PEEK)}%`);
   // Arrows, counter and the paging slide, shared with the video detail
-  // Next enters from the right, the way a scroll post's slides pan
-  const nav = createViewerNav(root, { noun: 'still', blurId: 'still-viewer-motion-blur', nextFrom: 'right' });
+  const nav = createViewerNav(root, { noun: 'still', blurId: 'still-viewer-motion-blur' });
   // Fade in and out together with the close X
   const controls = [closeBtn, ...nav.controls];
   const dialog = createDialogFocus(root, { label: 'Still', initial: () => closeBtn });

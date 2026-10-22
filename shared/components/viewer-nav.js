@@ -65,11 +65,9 @@ export function nearestVisible(els) {
 }
 
 // `noun` names the arrows for screen readers ("Previous still"); `blurId` is
-// the slide's SVG filter id, unique per viewer. `nextFrom` is the side the
-// next page enters from: 'left' pulls the strip right (the video detail),
-// 'right' moves it like a swipe (the stills viewer, matching its scroll posts). Controls start transparent:
+// the slide's SVG filter id, unique per viewer. Controls start transparent:
 // each viewer fades them in with its own entrance.
-export function createViewerNav(root, { noun, blurId, nextFrom = 'left' }) {
+export function createViewerNav(root, { noun, blurId }) {
   root.insertAdjacentHTML('beforeend', `
     <svg class="viewer-nav-defs" aria-hidden="true">
       <filter id="${blurId}" x="-10%" y="0" width="120%" height="100%" color-interpolation-filters="sRGB">
@@ -135,9 +133,10 @@ export function createViewerNav(root, { noun, blurId, nextFrom = 'left' }) {
         .call(() => onProgress?.(1), null, 0.15);
     }
 
-    // The side the incoming page starts on (-1 left, 1 right)
+    // Next enters from the right and pushes the current page off left, the
+    // way a swipe (and a scroll post's pan) moves
     const W = distance;
-    const side = nextFrom === 'right' ? dir : -dir;
+    const side = dir;
     const state = { p: 0 };
     let lastP = 0;
     gsap.set(inc, { x: side * W });
