@@ -65,18 +65,20 @@ export function initVideos(lenis) {
   // Only the centre item can be hovered: the side items sit under the arrow zones.
   bindHoverPreview(track, '.video-item');
 
-  // Position zones exactly over the bleeding video frames. From layout
-  // (offsetLeft is relative to the positioned wrapper), not rects: the arrival
-  // can leave the side tiles mid-transform when this runs.
+  // Position zones exactly over the bleeding video frames. From layout, not
+  // rects: the arrival can leave the side tiles mid-transform when this runs.
+  // The track's will-change: transform makes it the tiles' offsetParent, so a
+  // tile's place in the wrapper (where the zones live) is the track's own
+  // offset (negative: it overflows both sides) plus the tile's.
   function updateNavZones() {
     const items = track.children;
     const leftItem = items[center - 1];
     const rightItem = items[center + 1];
 
-    leftZone.style.left = `${leftItem.offsetLeft}px`;
+    leftZone.style.left = `${track.offsetLeft + leftItem.offsetLeft}px`;
     leftZone.style.width = `${leftItem.offsetWidth}px`;
 
-    rightZone.style.left = `${rightItem.offsetLeft}px`;
+    rightZone.style.left = `${track.offsetLeft + rightItem.offsetLeft}px`;
     rightZone.style.width = `${rightItem.offsetWidth}px`;
   }
 
@@ -257,7 +259,7 @@ export function initVideos(lenis) {
 
   function buildArrival(calm) {
     const centreTile = track.children[center];
-    const wrapper = track.parentElement; // positioned: the tiles' offsetParent
+    const wrapper = track.parentElement; // positioned: the track's offsetParent (the track is the tiles')
     const header = section.querySelector('.video-header');
     const tl = gsap.timeline({ paused: true });
     tl.set(section, { pointerEvents: 'auto' }, SKY_THINS);
@@ -277,7 +279,7 @@ export function initVideos(lenis) {
     // power2.inOut: gathers speed with the push through the cloud, then brakes
     // so the camera lands on the frame instead of hitting it.
     tl.fromTo(centreTile,
-      { scale: 0.12, y: () => window.innerHeight / 2 - (wrapper.offsetTop + centreTile.offsetTop + centreTile.offsetHeight / 2) },
+      { scale: 0.12, y: () => window.innerHeight / 2 - (wrapper.offsetTop + track.offsetTop + centreTile.offsetTop + centreTile.offsetHeight / 2) },
       { scale: 1, y: 0, duration: 1 - (SKY_THINS - 0.1), ease: 'power2.inOut' }, SKY_THINS - 0.1);
     // Dim far away, full once the clouds are thin enough to show it
     tl.fromTo(centreTile, { opacity: 0 }, { opacity: 1, duration: 0.3, ease: 'sine.inOut' }, SKY_THINS - 0.05);
