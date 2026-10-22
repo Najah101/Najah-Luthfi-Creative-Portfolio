@@ -30,7 +30,8 @@ import { createDialogFocus } from '../../shared/components/dialog-focus.js';
 //
 // Once landed, the arrows (and ←/→) page through the stills the caller passed
 // in `ids`. Two photo layers take turns: the outgoing one slides off one side
-// as the incoming one slides in from the other, like a filmstrip being pulled,
+// as the incoming one slides in from the other (next from the right, the same
+// way a scroll post pans), like a filmstrip being pulled,
 // with a horizontal motion blur driven by their speed. Closing flies back to
 // the current still's tile if one is on screen, and fades out if not.
 //
@@ -157,7 +158,8 @@ function createStillViewer() {
   // One peek's share of the opened-out frame, for the edge shading and arrows
   slideNav.style.setProperty('--edge', `${(100 * PEEK) / (1 + 2 * PEEK)}%`);
   // Arrows, counter and the paging slide, shared with the video detail
-  const nav = createViewerNav(root, { noun: 'still', blurId: 'still-viewer-motion-blur' });
+  // Next enters from the right, the way a scroll post's slides pan
+  const nav = createViewerNav(root, { noun: 'still', blurId: 'still-viewer-motion-blur', nextFrom: 'right' });
   // Fade in and out together with the close X
   const controls = [closeBtn, ...nav.controls];
   const dialog = createDialogFocus(root, { label: 'Still', initial: () => closeBtn });
