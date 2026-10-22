@@ -3,12 +3,15 @@
 // Najah renders both from one After Effects comp so the intro's last frame is the
 // loop's first; swapping the two is therefore invisible, and needs no crossfade.
 //
-// About has two copies of the slate (the in-flow one and the wipe's fixed copy), so
-// the logo is one state shared by every copy: only the copy on screen plays, and a
-// copy taking over picks up the phase and the frame of the one it replaces.
+// About has two copies of the slate (the in-flow one and the wipe's fixed copy), but
+// only one pair of videos: they move into whichever copy is on screen. A second pair
+// would have to load and seek to catch up at every handover, showing its poster or a
+// stale frame meanwhile (the cut Najah saw when the wipe landed). Moving a playing
+// video within one task keeps it playing, on the same frame, with its buffer.
 //
 // Markup per copy: .about-logo-frame[data-logo-phase] > video.about-logo-intro
-// + video.about-logo-loop, each with a data-media-key. CSS shows the video matching
+// + video.about-logo-loop, each with a data-media-key. The first copy added keeps its
+// videos; later copies (clones) have theirs removed. CSS shows the video matching
 // data-logo-phase; until the intro starts, its poster (the bare mark) is what shows.
 import { mediaUrl } from '../../shared/media/video-playback.js';
 
@@ -16,76 +19,67 @@ export function createLiquidLogo({ reduceMotion = false } = {}) {
   // waiting → intro → loop. Reduced motion skips straight to the loop, which then
   // never plays: its poster is the finished logo.
   let phase = reduceMotion ? 'loop' : 'waiting';
-  const copies = [];
-  let active = null; // the copy on screen and playing
-  let last = null;   // the copy that played most recently, to hand its frame over
+  // In add order, which is stacking order: the wipe's copy is added after the in-flow
+  // slate and covers it, so while both are on screen the later one hosts the videos
+  const frames = [];
+  const onScreen = new Set();
+  let intro = null;
+  let loop = null;
   let paused = false; // About's pause control: hold the current frame
-
-  const videoOf = (copy) => (phase === 'loop' ? copy.loop : copy.intro);
 
   function paint() {
     const shown = phase === 'loop' ? 'loop' : 'intro';
-    copies.forEach(({ frame }) => { frame.dataset.logoPhase = shown; });
+    frames.forEach((frame) => { frame.dataset.logoPhase = shown; });
   }
 
-  function play(copy) {
-    if (reduceMotion || paused || phase === 'waiting') return;
-    videoOf(copy).play().catch(() => {});
-  }
-
-  function pauseAll() {
-    copies.forEach(({ intro, loop }) => { intro.pause(); loop.pause(); });
+  function update() {
+    const host = frames.findLast((frame) => onScreen.has(frame));
+    if (host && intro.parentNode !== host) host.append(loop, intro);
+    const playing = host && !reduceMotion && !paused && phase !== 'waiting'
+      ? (phase === 'loop' ? loop : intro)
+      : null;
+    [intro, loop].forEach((video) => {
+      if (video === playing) video.play().catch(() => {});
+      else video.pause();
+    });
   }
 
   // Ended holds the intro's last frame, which the loop's poster and first frame
   // repeat exactly, so the loop can take over before it has decoded anything
-  function onIntroEnded(copy) {
-    if (copy !== active || phase !== 'intro') return;
+  function onIntroEnded() {
+    if (phase !== 'intro') return;
     phase = 'loop';
     paint();
-    copy.loop.currentTime = 0;
-    play(copy);
+    loop.currentTime = 0;
+    update();
   }
 
   return {
-    // A frame's src is set as an attribute, so a later cloneNode carries it
-    // (LEARNED: cloneNode copies attributes, not properties)
     add(frame) {
-      const copy = {
-        frame,
-        intro: frame.querySelector('.about-logo-intro'),
-        loop: frame.querySelector('.about-logo-loop'),
-      };
-      [copy.intro, copy.loop].forEach((video) => {
-        if (!video.getAttribute('src')) video.setAttribute('src', mediaUrl(video.dataset.mediaKey));
-      });
-      copy.intro.addEventListener('ended', () => onIntroEnded(copy));
-      copies.push(copy);
+      frames.push(frame);
+      if (intro) {
+        frame.querySelectorAll('video').forEach((video) => video.remove());
+      } else {
+        intro = frame.querySelector('.about-logo-intro');
+        loop = frame.querySelector('.about-logo-loop');
+        [intro, loop].forEach((video) => {
+          if (!video.getAttribute('src')) video.setAttribute('src', mediaUrl(video.dataset.mediaKey));
+        });
+        intro.addEventListener('ended', onIntroEnded);
+      }
       paint();
     },
 
-    // This copy is on screen: it plays, everything else stops
+    // The intro is fetched as soon as a copy is seen, so it's ready by the reveal
     show(frame) {
-      const copy = copies.find((c) => c.frame === frame);
-      if (!copy || copy === active) return;
-      const from = active || last;
-      pauseAll();
-      if (from && from !== copy && phase !== 'waiting' && videoOf(from).readyState > 0) {
-        videoOf(copy).currentTime = videoOf(from).currentTime;
-      }
-      active = copy;
-      play(copy);
+      onScreen.add(frame);
+      if (phase === 'waiting') intro.setAttribute('preload', 'auto');
+      update();
     },
 
     hide(frame) {
-      const copy = copies.find((c) => c.frame === frame);
-      if (!copy) return;
-      copy.intro.pause();
-      copy.loop.pause();
-      if (copy === active) {
-        last = copy;
-        active = null;
-      }
+      onScreen.delete(frame);
+      update();
     },
 
     // The mark is on screen: run the intro, once. The loop is fetched now so it's
@@ -93,16 +87,15 @@ export function createLiquidLogo({ reduceMotion = false } = {}) {
     reveal() {
       if (phase !== 'waiting') return;
       phase = 'intro';
-      copies.forEach(({ loop }) => loop.setAttribute('preload', 'auto'));
-      if (active) play(active);
+      loop.setAttribute('preload', 'auto');
+      update();
     },
 
     // Paused holds whichever frame is showing; resuming plays on from it. A reveal
     // while paused still moves to the intro, which then waits on its first frame.
     setPaused(on) {
       paused = on;
-      if (on) pauseAll();
-      else if (active) play(active);
+      update();
     },
   };
 }

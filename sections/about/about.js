@@ -24,8 +24,8 @@ export function initAbout(lenis) {
   const skillsStage = section.querySelector('.skills-graph-stage');
   const reduceMotion = prefersReducedMotion();
 
-  // The liquid logo is added before section 3 clones the slate for the wipe, so the
-  // copy carries its src too (as attributes: LEARNED, cloneNode copies attributes).
+  // The liquid logo is added before section 3 clones the slate for the wipe, so this
+  // copy keeps the one pair of videos and the clone's are dropped (liquid-logo.js).
   // In flow, it plays while seen; landing here without the wipe (a reload further
   // down) runs the intro as soon as it's seen.
   const liquidLogo = createLiquidLogo({ reduceMotion });
@@ -722,7 +722,7 @@ export function initAbout(lenis) {
     if (cutSlate.style.visibility !== visibility) {
       cutSlate.style.visibility = visibility;
       wipeEdge.style.visibility = visibility;
-      // Whichever logo takes over picks up the other's phase and frame (liquid-logo.js)
+      // The logo's videos move to whichever copy is on top (liquid-logo.js)
       if (cutLogoFrame) {
         if (visible) liquidLogo.show(cutLogoFrame);
         else liquidLogo.hide(cutLogoFrame);
