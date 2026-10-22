@@ -1425,6 +1425,8 @@ export function initAbout(lenis) {
 
   const STOP_EPS = 4;          // px tolerance for "at a stop"
   const GESTURE_GAP_MS = 140;  // trackpad momentum keeps firing; a gap means a new gesture
+  const HELD_DELTA_MIN = 50;   // px; a wheel notch (100 on Windows) or a live swipe, not a momentum tail
+  const LINE_PX = 16;          // deltaMode 1 (Firefox wheel) counts lines
   const MAX_BLUR = 12;         // px stdDeviation at peak velocity
   const BLUR_PER_PX = 0.22;    // blur per px/frame of scroll velocity
   const ARRIVE_LERP = 0.1;     // = Lenis's own wheel lerp in main.js, so arriving glides like a scroll
@@ -1434,6 +1436,7 @@ export function initAbout(lenis) {
   let overlayOpen = false;
   let gestureSpent = false;
   let lastWheelAt = 0;
+  let lastWheelMag = 0;
   let finishTimer = null;
 
   window.addEventListener('viewAllStateChange', (e) => { overlayOpen = e.detail.isOpen; });
@@ -1528,6 +1531,9 @@ export function initAbout(lenis) {
     const now = performance.now();
     const sinceLast = now - lastWheelAt;
     lastWheelAt = now;
+    const mag = Math.abs(e.deltaY) * (e.deltaMode === 1 ? LINE_PX : e.deltaMode === 2 ? window.innerHeight : 1);
+    const prevMag = lastWheelMag;
+    lastWheelMag = mag;
 
     if (!stepping && !inLockZone(scrollY(), dir)) {
       // Arriving at the form: the gesture that brings the page down to stops[0] ends
@@ -1546,7 +1552,13 @@ export function initAbout(lenis) {
     e.preventDefault();
     e.stopPropagation();
 
-    if (stepping || (gestureSpent && sinceLast < GESTURE_GAP_MS)) return;
+    if (stepping) return;
+    // A wheel that never pauses is one endless gesture, so the gap rule alone would
+    // step once and then ignore it. Once the step has landed, a gesture still being
+    // driven steps again: wheel notches and a live swipe hold their size, while
+    // momentum only decays, so a fling's tail still can't fire a second step.
+    const held = mag >= HELD_DELTA_MIN && mag >= prevMag;
+    if (gestureSpent && sinceLast < GESTURE_GAP_MS && !held) return;
     gestureSpent = true;
     step(dir);
   }, { capture: true, passive: false });
