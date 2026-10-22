@@ -12,7 +12,7 @@ Finished work is one line here; the detail is in `progress.md` and git history. 
 
 - [x] R2 bucket `najah-luthfi-media` live; 72 files uploaded, served from r2.dev for now (2026-10-03)
 - [ ] Najah: custom domain for the bucket on Cloudflare DNS, then `VITE_MEDIA_BASE_URL=https://<domain>` in Netlify env vars (see Open questions)
-- [ ] Upload About's liquid logo (`liquid-logo-intro.mp4`, `liquid-logo.mp4`): never published, runs from local `media/` in dev only
+- [x] Upload About's liquid logo (`liquid-logo-intro.mp4`, `liquid-logo.mp4`) (2026-10-22)
 - [ ] Encode and upload the remaining videos as they arrive (with Phase 7), through the `add-video` skill: paste a path + details per video; say "publish" to upload pending files and push
 
 ## Phase 6: About section "Final Cut" [G, O for content data]
