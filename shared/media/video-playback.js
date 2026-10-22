@@ -16,7 +16,7 @@ import { showMediaOffline, clearMediaOffline } from '../components/media-offline
 
 // R2 custom domain in production; the gitignored local media/ folder in dev
 // (Vite's dev server serves the project root, the build does not copy it, so a
-// production build needs VITE_MEDIA_BASE_URL set in Netlify).
+// production build needs VITE_MEDIA_BASE_URL set as a Cloudflare build variable).
 const MEDIA_BASE = (import.meta.env.VITE_MEDIA_BASE_URL || '/media').replace(/\/+$/, '');
 
 // Long enough to cover the View All pan coasting a tile out and back, short

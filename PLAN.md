@@ -11,7 +11,7 @@ Finished work is one line here; the detail is in `progress.md` and git history. 
 ## Phase 5: Media pipeline [O]
 
 - [x] R2 bucket `najah-luthfi-media` live; 72 files uploaded, served from r2.dev for now (2026-10-03)
-- [ ] Najah: custom domain for the bucket on Cloudflare DNS, then `VITE_MEDIA_BASE_URL=https://<domain>` in Netlify env vars (see Open questions)
+- [ ] Najah: connect `media.najahluthfi.com` to the bucket (R2 → Settings → Custom Domains), then `VITE_MEDIA_BASE_URL=https://media.najahluthfi.com` in Cloudflare's build variables
 - [x] Upload About's liquid logo (`liquid-logo-intro.mp4`, `liquid-logo.mp4`) (2026-10-22)
 - [ ] Encode and upload the remaining videos as they arrive (with Phase 7), through the `add-video` skill: paste a path + details per video; say "publish" to upload pending files and push
 
@@ -29,7 +29,7 @@ Finished work is one line here; the detail is in `progress.md` and git history. 
 
 ## Phase 8: Launch [O]
 
-- [ ] Netlify site linked to GitHub `main` (`netlify.toml` in the repo; `main` pushed for it 2026-10-03); confirm `VITE_FORMSPREE_ID` and `VITE_MEDIA_BASE_URL` are set
+- [ ] Cloudflare Worker linked to GitHub `main` (`wrangler.jsonc` in the repo; moved from Netlify 2026-10-22); `VITE_FORMSPREE_ID` and `VITE_MEDIA_BASE_URL` set as build variables; `najahluthfi.com` attached as its custom domain; old Netlify site deleted
 - [ ] Opus pre-release review: performance (WebGL, video), console errors, broken links, meta and OG tags
 - [ ] Deploy
 
@@ -51,7 +51,3 @@ Najah runs `/impeccable critique <target>` and `/impeccable audit <target>` on e
 **About** (`sections/about`)
 - [ ] Left from the audit: split `about.js` (when no other session is editing About); profile the step motion blur on a mid-range laptop
 - [ ] Later (Najah): the tagline / ending's words; works for the CU Societies row
-
-## Open questions
-
-- R2 custom domain: Najah is buying `najahluthfi.com` on Cloudflare; plan is `media.najahluthfi.com` for R2 and the apex on Netlify.

@@ -1,0 +1,15 @@
+// Cloudflare Workers build settings, kept in the repo so a deploy never depends on
+// dashboard state. Static assets only: no Worker script, so every request is served
+// straight from dist/ for free.
+// VITE_FORMSPREE_ID and VITE_MEDIA_BASE_URL are NOT set here: Vite bakes them in at
+// build time, so they go in the dashboard's *build* variables (Settings → Build),
+// not the runtime variables, and in .env.local for dev.
+{
+  "name": "najah-luthfi-portfolio",
+  "compatibility_date": "2026-10-01",
+  "assets": {
+    "directory": "./dist",
+    // Any unknown path gets dist/404.html with a real 404 status.
+    "not_found_handling": "404-page"
+  }
+}

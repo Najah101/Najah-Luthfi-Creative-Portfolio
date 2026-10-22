@@ -21,13 +21,13 @@ Web only, desktop first. No other platforms planned. Mobile layout is a post-v1 
 - **Build:** Vite (`npm run dev`, `npm run build`).
 - **Backend / database / auth:** none. Static site; content lives in the repo.
 - **Contact form:** Formspree. No server to maintain.
-- **Hosting:** Netlify, deployed from GitHub `main`.
+- **Hosting:** Cloudflare Workers (static assets only, `wrangler.jsonc`), deployed from GitHub `main` by Workers Builds. Domain `najahluthfi.com` on Cloudflare DNS.
 - **Video media:** Cloudflare R2 behind a custom domain. `*.mp4` is gitignored and never committed. Images live in `/public` or `/resources`.
 
 ## Agent ownership
 
 - **Gemini (Antigravity):** leads the view layer: sections, components, styling, animation, design-token usage.
-- **Claude Code Opus:** leads the Formspree integration, the content data layer, build/deploy (Netlify, R2), performance, architecture and hard debugging.
+- **Claude Code Opus:** leads the Formspree integration, the content data layer, build/deploy (Cloudflare Workers, R2), performance, architecture and hard debugging.
 - Either agent may work in any layer when needed. Note it in `progress.md` in one line. Ownership sets who leads, not who is forbidden.
 
 ## API / data contract

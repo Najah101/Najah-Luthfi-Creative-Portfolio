@@ -39,3 +39,4 @@ dist-ssr
 /hero-layers/
 # Najah's backup of the original hero layers (also in git history)
 /resources/Hero BG/Layers/OG/
+.wrangler/

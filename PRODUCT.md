@@ -34,7 +34,7 @@ A single-page portfolio for Najah Luthfi, filmmaker and photographer. It exists 
 
 ## Capabilities and Constraints
 
-- Static site: vanilla JS, GSAP, Lenis, Three.js, Vite; hosted on Netlify; video on Cloudflare R2. No CMS, accounts or backend.
+- Static site: vanilla JS, GSAP, Lenis, Three.js, Vite; hosted on Cloudflare Workers; video on Cloudflare R2. No CMS, accounts or backend.
 - Content lives in `/shared/content/` (`projects.js`, `stills.js`, `about.js`); shapes are fixed in `GEMINI.md`.
 - Out of scope for v1: mobile layout, CMS, analytics, blog, i18n.
 - Open: R2 custom domain not chosen.

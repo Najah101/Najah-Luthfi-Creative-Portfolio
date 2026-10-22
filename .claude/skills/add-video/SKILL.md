@@ -174,9 +174,9 @@ Then wait for the next video.
    1. Cloudflare → R2 → create bucket `najah-luthfi-media`.
    2. Bucket → Settings → Custom domain (the domain must be on Cloudflare DNS).
    3. `npx wrangler login` (Najah runs it; it opens a browser).
-   4. Netlify → Site configuration → Environment variables: `VITE_MEDIA_BASE_URL=https://<that domain>`.
+   4. Cloudflare → Workers & Pages → najah-luthfi-portfolio → Settings → Build → Variables: `VITE_MEDIA_BASE_URL=https://<that domain>` (a build variable, not a runtime one).
 2. `npm run media:upload -- --pending`. It records each finished file in `media/uploaded.json`, so a failed batch resumes.
-3. Show what's about to deploy (`git log origin/main..HEAD --oneline`), get Najah's yes, then `git push`. Netlify deploys from `main`.
+3. Show what's about to deploy (`git log origin/main..HEAD --oneline`), get Najah's yes, then `git push`. Cloudflare Workers Builds deploys from `main`.
 4. Log one line in `progress.md`.
 
 ## C. All videos added
