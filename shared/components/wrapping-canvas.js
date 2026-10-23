@@ -156,6 +156,26 @@ export function createWrappingCanvas(canvas, {
   window.addEventListener('pointercancel', endDrag);
   if (endDragOnLeave) dragSurface.addEventListener('mouseleave', endDrag);
 
+  // ── Wheel ──
+  // A trackpad's two-finger swipe pans both ways; a mouse wheel pans up and
+  // down, sideways with Shift. It moves the same target the drag does, so it
+  // glides the same way. 1:1 with no coast of its own: a trackpad already
+  // sends its own momentum, and a coast on top would overshoot. Ctrl is a
+  // pinch or Ctrl+wheel, left to the browser's page zoom.
+  const WHEEL_LINE = 16; // px per line for wheels that report lines (Firefox)
+  dragSurface.addEventListener('wheel', (e) => {
+    if (!isLive() || e.ctrlKey || ignoreDrag(e.target)) return;
+    e.preventDefault();
+    const unit = e.deltaMode === 1 ? WHEEL_LINE : e.deltaMode === 2 ? window.innerHeight : 1;
+    let dx = e.deltaX * unit;
+    let dy = e.deltaY * unit;
+    // Windows sends Shift+wheel as deltaX already; swap only when it didn't
+    if (e.shiftKey && !dx) { dx = dy; dy = 0; }
+    velocityX = velocityY = 0;
+    targetPanX -= dx;
+    targetPanY -= dy;
+  }, { passive: false });
+
   // Nothing while closed; at rest it only confirms nothing moved and returns.
   // Tuned at 60fps and scaled by deltaRatio so it feels the same at 120Hz.
   gsap.ticker.add(() => {
