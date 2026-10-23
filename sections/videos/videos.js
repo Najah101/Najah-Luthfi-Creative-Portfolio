@@ -85,7 +85,7 @@ export function initVideos(lenis) {
 
   const blurFilter = document.getElementById('motion-blur');
   const blurElement = blurFilter?.querySelector('.motion-blur-fe');
-  const BLUR_PEAK = 40; // stdDeviation in px at the slide's top speed
+  const BLUR_PEAK = 25; // stdDeviation in px at the slide's top speed
 
   // The blur goes on the screen-wide wrapper, not on the track (every tile
   // end to end, ~9 × 63vw): a filter on the moving track needed a region one
