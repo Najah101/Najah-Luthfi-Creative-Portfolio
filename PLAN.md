@@ -33,8 +33,5 @@ Najah runs `/impeccable critique <target>` and `/impeccable audit <target>` on e
 - [ ] Najah: keep or rethink the centred title layout (critique item; current lean is keep)
 - [ ] **Later:** site-wide pause control for self-running motion (WCAG 2.2.2). Covers the WebGL background, the hero chevron, About's light drift and flicker, the stills row's auto-scroll, and future autoplaying videos. Starts paused under reduced motion and remembers the choice. Needs a `motionPauseChange` event in the GEMINI.md contract, `data-motion="paused"` on `<html>` and a small shared module. Open: where the control lives (scroll rail, nav or a corner chip) and its wording (PLAY / HOLD or MOTION ON / OFF). About already has its own (the viewfinder's REC, 2026-10-16); a site-wide control should drive that one rather than add a second
 
-**Videos** (`sections/videos`)
-- [ ] Carousel slide still not fully smooth (2026-10-23): on landing, `land()` moves a tile from one end of the track to the other and snaps the track back, which rebuilds the moved tile's video layer and repaints the track. Rewrite the loop so tiles never leave the DOM (e.g. place each tile by transform from a slot index, wrapping the end one across), keeping `track.children[center]` users (zones, focus, arrival, open) on slot order. Same look
-
 **Contact** (`sections/contact`)
 - [ ] Contrast in the window light's shade (deferred by Najah)

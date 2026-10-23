@@ -50,6 +50,11 @@
   align-items: center;
   gap: var(--space-lg);
   width: max-content;
+}
+
+/* The track stands still; videos.js slides each tile to its slot by
+   transform, so each is its own layer and a slide repaints nothing */
+.carousel-track > .video-item {
   will-change: transform;
 }
 

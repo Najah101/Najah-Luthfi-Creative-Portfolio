@@ -46,7 +46,29 @@ export function initVideos(lenis) {
   const center = Math.floor(slots.length / 2);
   // Rotate so the first featured project lands in the centre slot, the only clickable one.
   const ordered = slots.map((_, i) => slots[(i - center + slots.length) % slots.length]);
-  track.replaceChildren(...ordered.map(createCarouselItem));
+  const tiles = ordered.map(createCarouselItem);
+  track.replaceChildren(...tiles);
+
+  // Tiles never leave the DOM or change order: moving one rebuilt its video
+  // layer and repainted the track on every landing. The flex row is only the
+  // slot map (DOM index j sits where slot j does); each tile is carried to its
+  // current slot by transform. `shift` counts the net slides: next moves every
+  // tile one slot left.
+  const count = tiles.length;
+  let shift = 0;
+  let step = 0; // one slot: tile width + gap
+  const wrapSlot = (s) => ((s % count) + count) % count;
+  const slotOf = (i, at = shift) => wrapSlot(i - at);
+  const tileAt = (slot) => tiles[wrapSlot(slot + shift)];
+  const slotX = (i, slot) => (slot - i) * step;
+
+  function measureStep() {
+    const gap = parseFloat(window.getComputedStyle(track).gap) || 0;
+    step = tiles[0].offsetWidth + gap;
+  }
+  function placeTiles() {
+    tiles.forEach((tile, i) => gsap.set(tile, { x: slotX(i, slotOf(i)) }));
+  }
 
   // The section sits in the viewport from load, faded out behind the hero
   // (the fly-through tweens its opacity), so an IntersectionObserver alone
@@ -65,13 +87,13 @@ export function initVideos(lenis) {
 
   // Position zones exactly over the bleeding video frames. From layout, not
   // rects: the arrival can leave the side tiles mid-transform when this runs.
-  // The track's will-change: transform makes it the tiles' offsetParent, so a
-  // tile's place in the wrapper (where the zones live) is the track's own
-  // offset (negative: it overflows both sides) plus the tile's.
+  // Layout ignores the slot transforms, so DOM index center ± 1 is where the
+  // side slots are. The track (position: relative) is the tiles'
+  // offsetParent, so a slot's place in the wrapper (where the zones live) is
+  // the track's own offset (negative: it overflows both sides) plus the tile's.
   function updateNavZones() {
-    const items = track.children;
-    const leftItem = items[center - 1];
-    const rightItem = items[center + 1];
+    const leftItem = tiles[center - 1];
+    const rightItem = tiles[center + 1];
 
     leftZone.style.left = `${track.offsetLeft + leftItem.offsetLeft}px`;
     leftZone.style.width = `${leftItem.offsetWidth}px`;
@@ -113,15 +135,18 @@ export function initVideos(lenis) {
     track.style.left = `${-(track.firstElementChild.offsetWidth + gap) / 2}px`;
   }
 
-  // Update on init and on window resize. (No need to update on slide since the shuffled items land in identical physical positions)
+  // On init and on resize; the slots themselves never move, so a slide needs none of it
   centreTrack();
+  measureStep();
+  placeTiles();
   updateNavZones();
   fitBlurRegion();
   window.addEventListener('resize', () => {
     centreTrack();
+    measureStep();
     updateNavZones();
     fitBlurRegion();
-    rebuildArrival();
+    rebuildArrival(); // places the tiles at the new step
   });
 
   let isAnimating = false;
@@ -140,11 +165,8 @@ export function initVideos(lenis) {
     isAnimating = true;
     syncZoneHover();
 
-    const item = track.querySelector('.video-item');
-    const gap = parseFloat(window.getComputedStyle(track).gap) || 0;
-    const distance = item.offsetWidth + gap;
-
-    const xMove = direction === 'next' ? -distance : distance;
+    const delta = direction === 'next' ? 1 : -1;
+    const nextShift = shift + delta;
 
     // Nothing should decode under the blur, and the centre tile slides out
     // from under the pointer without a pointerout to stop its loop. Only a
@@ -157,15 +179,11 @@ export function initVideos(lenis) {
     // Tiles crossing the screen edge would load or drop their previews mid-slide
     holdVideoLoading(track);
 
-    // The tiles shift one slot and the track snaps back under them, so every
-    // tile lands in an identical physical position
+    // `shift` moves only on landing: until then the old centre is still the
+    // clickable one, and the hover and focus syncs read the old slots
     const land = () => {
-      if (direction === 'next') {
-        track.appendChild(track.firstElementChild);
-      } else {
-        track.prepend(track.lastElementChild);
-      }
-      gsap.set(track, { x: 0 });
+      shift = nextShift;
+      placeTiles(); // a no-op unless a resize changed the step mid-slide
       resumeVideoLoading(track);
       isAnimating = false;
       syncZoneHover();
@@ -173,6 +191,7 @@ export function initVideos(lenis) {
     };
 
     // Reduced motion: no travel and no blur, a quick dip to the next cut
+    // (land() puts every tile in its new slot while the track is dark)
     if (reduceMotion.matches) {
       gsap.timeline()
         .to(track, { opacity: 0, duration: 0.18, ease: 'power1.in' })
@@ -193,8 +212,17 @@ export function initVideos(lenis) {
         .to(proxy, { blur: 0, duration: 0.5, ease: 'expo.out' });
     }
 
-    gsap.to(track, {
-      x: xMove,
+    // The tile leaving one end wraps to the other first, one slot past the far
+    // end, so it slides in like the rest. Both places are off screen: the end
+    // slots lie wholly past the side tiles, which only bleed in.
+    tiles.forEach((tile, i) => {
+      const from = slotOf(i);
+      const to = slotOf(i, nextShift);
+      if (Math.abs(to - from) > 1) gsap.set(tile, { x: slotX(i, to + delta) });
+    });
+
+    gsap.to(tiles, {
+      x: (i) => slotX(i, slotOf(i, nextShift)),
       duration: 1,
       // Slow off the mark, fast through the middle (where the blur peaks), slow
       // into the slot: the slide reads as one decisive pull
@@ -212,11 +240,11 @@ export function initVideos(lenis) {
   // The side tiles sit under the arrow zones, so CSS :hover never reaches
   // them; the zone lights the tile under it (.is-hovered, same red hairline).
   // Cleared for the slide, then re-lit on whichever tile lands under the
-  // pointer, since the slide reorders the track.
+  // pointer.
   let hoveredOffset = 0; // -1 left zone, 1 right zone, 0 none
   function syncZoneHover() {
-    const lit = !isAnimating && hoveredOffset ? track.children[center + hoveredOffset] : null;
-    for (const item of track.children) item.classList.toggle('is-hovered', item === lit);
+    const lit = !isAnimating && hoveredOffset ? tileAt(center + hoveredOffset) : null;
+    for (const item of tiles) item.classList.toggle('is-hovered', item === lit);
   }
   [[leftZone, -1, 'Previous video'], [rightZone, 1, 'Next video']].forEach(([zone, offset, label]) => {
     zone.addEventListener('pointerenter', () => { hoveredOffset = offset; syncZoneHover(); });
@@ -236,19 +264,20 @@ export function initVideos(lenis) {
   });
 
   function openCentre(item) {
-    if (Array.from(track.children).indexOf(item) !== center) return;
+    if (item !== tileAt(center)) return;
     window.dispatchEvent(new CustomEvent('open-video-detail', { detail: { item } }));
   }
 
   // Only the centre tile opens, so it's the only one Tab reaches. Re-run
-  // after every slide (which reorders the track); if the focused tile slid
-  // out of the centre, focus follows the one that landed.
+  // after every slide; if the focused tile slid out of the centre, focus
+  // follows the one that landed.
   function syncFocusable() {
     const hadFocus = track.contains(document.activeElement);
-    Array.from(track.children).forEach((item, i) => { item.tabIndex = i === center ? 0 : -1; });
-    if (hadFocus) track.children[center].focus({ preventScroll: true });
+    const centreTile = tileAt(center);
+    tiles.forEach((item) => { item.tabIndex = item === centreTile ? 0 : -1; });
+    if (hadFocus) centreTile.focus({ preventScroll: true });
   }
-  Array.from(track.children).forEach((item) => {
+  tiles.forEach((item) => {
     item.setAttribute('role', 'button');
     item.setAttribute('aria-label', `Open ${item.dataset.title}`);
   });
@@ -277,7 +306,7 @@ export function initVideos(lenis) {
   let arrivalCentre = null;
 
   function buildArrival(calm) {
-    const centreTile = track.children[center];
+    const centreTile = tileAt(center);
     const header = section.querySelector('.video-header');
     const tl = gsap.timeline({ paused: true });
     tl.set(section, { pointerEvents: 'auto' }, SKY_THINS);
@@ -304,11 +333,13 @@ export function initVideos(lenis) {
 
     // The view widens as the camera settles: the neighbours slide in from the
     // edges they bleed off. power2.out, like the hero's leaving UI: they answer
-    // the scroll at once and ease into their slots.
-    const sides = Array.from(track.children).filter(tile => tile !== centreTile);
+    // the scroll at once and ease into their slots. xPercent (of the tile's
+    // width, so 12vw is converted), not x: x holds each tile's slot, and GSAP
+    // composes the two.
+    const sides = tiles.filter(tile => tile !== centreTile);
     tl.fromTo(sides,
-      { x: (i, tile) => (tile.offsetLeft < centreTile.offsetLeft ? -1 : 1) * window.innerWidth * 0.12, opacity: 0 },
-      { x: 0, opacity: 1, duration: 0.18, ease: 'power2.out' }, 0.82);
+      { xPercent: (_, tile) => (slotOf(tiles.indexOf(tile)) < center ? -12 : 12) * window.innerWidth / tile.offsetWidth, opacity: 0 },
+      { xPercent: 0, opacity: 1, duration: 0.18, ease: 'power2.out' }, 0.82);
 
     // The title card follows the shot: a dissolve once the camera has stopped
     if (header) tl.fromTo(header, { opacity: 0 }, { opacity: 1, duration: 0.1, ease: 'sine.inOut' }, 0.9);
@@ -317,19 +348,22 @@ export function initVideos(lenis) {
 
   // Rebuilt on resize (the vanishing point moves) and when a slide has put a
   // different tile in the centre, so scrolling back up flies away from the one
-  // on screen. Not mid-slide: the track is moving and about to reorder.
+  // on screen. Not mid-slide: the tiles are moving and the centre is about to change.
   function rebuildArrival() {
     if (isAnimating) return;
+    // revert() puts back the transforms from when the arrival was built,
+    // slots from before any slide since, so re-place the tiles after it
     if (arrival) arrival.revert();
+    placeTiles();
     arrival = buildArrival(reduceMotion.matches);
-    arrivalCentre = track.children[center];
+    arrivalCentre = tileAt(center);
     arrival.progress(flight);
   }
 
   rebuildArrival();
   window.addEventListener('heroFlight', (e) => {
     flight = e.detail.progress;
-    if (track.children[center] !== arrivalCentre) rebuildArrival();
+    if (tileAt(center) !== arrivalCentre) rebuildArrival();
     else arrival.progress(flight);
   });
   reduceMotion.addEventListener('change', rebuildArrival);
