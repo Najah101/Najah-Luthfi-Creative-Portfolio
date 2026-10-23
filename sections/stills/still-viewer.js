@@ -540,7 +540,7 @@ function createStillViewer() {
   }
 
   let isPending = false;
-  // Tiles round their image by --radius-sm; the flight eases it to sharp corners
+  // Tiles round their image by --radius-xs; the flight eases it to sharp corners
   let tileRadius = 0;
 
   // Called once the close flight has landed back on the tile, or right away if

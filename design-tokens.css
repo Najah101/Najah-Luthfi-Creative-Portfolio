@@ -69,8 +69,7 @@
 
   /* ── Radii: sharp by default ── */
   --radius-none: 0;
-  --radius-xs: 2px;
-  --radius-sm: 4px;
+  --radius-xs: 3.5px;
   --radius-pill: 50px;
   --radius-round: 50%;
 

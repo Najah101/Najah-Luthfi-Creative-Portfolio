@@ -4,7 +4,8 @@
   display: inline-flex;
   align-items: center;
   justify-content: center;
-  background-color: rgba(255, 255, 255, 0.04); /* Lighter frosted glass tint */
+  background-color: rgba(255, 255, 255, 0.04);
+  /* Lighter frosted glass tint */
   backdrop-filter: var(--glass-blur);
   -webkit-backdrop-filter: var(--glass-blur);
   color: var(--color-alabaster-grey);
@@ -22,10 +23,10 @@
   cursor: pointer;
   white-space: nowrap;
   transition: transform 0.4s var(--ease-out-quart), border-color 0.4s, background-color 0.4s;
-  
+
   /* 4 Hollow Rivets in Corners */
   background-repeat: no-repeat;
-  background-image: 
+  background-image:
     radial-gradient(circle at 10px 10px, transparent 1.5px, var(--color-alabaster-grey) 1.5px, var(--color-alabaster-grey) 3.5px, transparent 3.5px),
     radial-gradient(circle at calc(100% - 10px) 10px, transparent 1.5px, var(--color-alabaster-grey) 1.5px, var(--color-alabaster-grey) 3.5px, transparent 3.5px),
     radial-gradient(circle at 10px calc(100% - 10px), transparent 1.5px, var(--color-alabaster-grey) 1.5px, var(--color-alabaster-grey) 3.5px, transparent 3.5px),
@@ -38,7 +39,8 @@
   width: 0;
   height: 0;
   border-radius: var(--radius-round);
-  background: var(--color-cod-gray); /* Solid Cod Gray ripple to cover background */
+  background: var(--color-cod-gray);
+  /* Solid Cod Gray ripple to cover background */
   transform: translate(-50%, -50%);
   transition: width 0.9s var(--ease-out-quart), padding-bottom 0.9s var(--ease-out-quart);
   z-index: 0;
@@ -46,22 +48,35 @@
 }
 
 @keyframes buttonBounce {
-  0% { transform: translateY(0); }
-  40% { transform: translateY(-3px); }
-  70% { transform: translateY(1px); }
-  100% { transform: translateY(0); }
+  0% {
+    transform: translateY(0);
+  }
+
+  40% {
+    transform: translateY(-3px);
+  }
+
+  70% {
+    transform: translateY(1px);
+  }
+
+  100% {
+    transform: translateY(0);
+  }
 }
 
 /* Hover States */
-.industrial-btn:hover { 
-  border-color: var(--color-alabaster-grey); 
+.industrial-btn:hover {
+  border-color: var(--color-alabaster-grey);
   animation: buttonBounce 0.5s ease;
 }
 
 /* Reduced motion: no hop. The border and the ripple fill are colour, not
    movement, so the hover still answers. */
 @media (prefers-reduced-motion: reduce) {
-  .industrial-btn:hover { animation: none; }
+  .industrial-btn:hover {
+    animation: none;
+  }
 }
 
 /* Keyboard focus: a hairline standing off the frame, in Alabaster, since the
@@ -73,13 +88,14 @@
   outline-offset: 0.35rem;
 }
 
-.industrial-btn:active { 
-  transform: scale(0.98); 
+.industrial-btn:active {
+  transform: scale(0.98);
 }
 
 .industrial-btn:hover .btn-ripple {
   width: 300%;
-  padding-bottom: 300%; /* Keeps aspect ratio 1:1 */
+  padding-bottom: 300%;
+  /* Keeps aspect ratio 1:1 */
 }
 
 .btn-content {
@@ -87,7 +103,8 @@
   align-items: center;
   gap: 12px;
   position: relative;
-  z-index: 2; /* Ensures text stays above the dark ripple background */
+  z-index: 2;
+  /* Ensures text stays above the dark ripple background */
 }
 
 /* Arrow SVG Animation */
@@ -100,5 +117,6 @@
 
 .industrial-btn:hover .animated-arrow .arrow-head-1,
 .industrial-btn:hover .animated-arrow .arrow-head-2 {
-  stroke-dashoffset: 0; /* Unmasks the arrow head on hover */
+  stroke-dashoffset: 0;
+  /* Unmasks the arrow head on hover */
 }
