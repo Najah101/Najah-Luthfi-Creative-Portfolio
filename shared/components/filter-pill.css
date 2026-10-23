@@ -39,6 +39,14 @@
   background: color-mix(in srgb, var(--color-alabaster-grey) 10%, var(--pill-fill));
 }
 
+/* Keyboard focus: the site's Alabaster hairline, standing off the pill (both
+   overlay headers are dark, where the red accent is under 3:1). The outline
+   follows the pill's radius */
+.filter-pill:focus-visible {
+  outline: 1px solid var(--color-alabaster-grey);
+  outline-offset: 3px;
+}
+
 .filter-pill .pill-text {
   position: relative;
   z-index: 2;

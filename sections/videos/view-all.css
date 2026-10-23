@@ -78,6 +78,12 @@
   padding: 0;
 }
 
+/* Keyboard focus: the Alabaster hairline the filter pills use */
+.sort-toggle:focus-visible {
+  outline: 1px solid var(--color-alabaster-grey);
+  outline-offset: 4px;
+}
+
 .sort-arrow-svg .sort-head-up-1,
 .sort-arrow-svg .sort-head-up-2,
 .sort-arrow-svg .sort-head-down-1,
@@ -141,6 +147,13 @@
 
 .filter-clear:hover {
   color: var(--text-primary);
+}
+
+/* Keyboard focus: the same Alabaster hairline, drawn just inside the edge,
+   since the wipe's clip-path would cut off a ring outside it */
+.filter-clear:focus-visible {
+  outline: 1px solid var(--color-alabaster-grey);
+  outline-offset: -1px;
 }
 
 .filter-clear .clear-count {

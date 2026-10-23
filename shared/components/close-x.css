@@ -48,9 +48,10 @@
 
 /* Keyboard focus: each overlay opens with focus here (dialog-focus.js). The
    same hairline ring as the detail view's Instagram link, and the X re-marks
-   itself as on hover */
+   itself as on hover. Alabaster, not the X's red: every X sits on a dark
+   overlay, where Brown Red is under the 3:1 a focus ring needs (WCAG 1.4.11) */
 .close-x:focus-visible {
-  outline: 1px solid var(--color-accent);
+  outline: 1px solid var(--color-alabaster-grey);
   outline-offset: 2px;
 }
 

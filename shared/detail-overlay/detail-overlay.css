@@ -113,8 +113,9 @@
   transform: translate(2px, -2px);
 }
 
+/* Alabaster on the black overlay: Brown Red is under 3:1 there (close-x.css) */
 .detail-instagram-link:focus-visible {
-  outline: 1px solid var(--color-accent);
+  outline: 1px solid var(--color-alabaster-grey);
   outline-offset: 2px;
 }
 

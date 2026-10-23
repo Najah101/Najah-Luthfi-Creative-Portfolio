@@ -207,8 +207,10 @@
 /* LEARNED: interactive children scoped to the active state */
 .scroll-rail.is-open .rail-label { pointer-events: auto; }
 
+/* The rail's own ink, so the ring flips with the surface (Alabaster on dark,
+   Cod Gray on the light end); red fell under 3:1 on the dark scenes */
 .rail-label:focus-visible {
-  outline: 1px solid var(--color-accent);
+  outline: 1px solid var(--rail-ink);
   outline-offset: 4px;
 }
 

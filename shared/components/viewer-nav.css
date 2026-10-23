@@ -59,7 +59,7 @@
 
 /* Keyboard focus: the close X's hairline ring (close-x.css), on the 48px hit area */
 .viewer-arrow:focus-visible {
-  outline: 1px solid var(--color-accent);
+  outline: 1px solid var(--color-alabaster-grey);
   outline-offset: -4px;
 }
 
