@@ -765,6 +765,15 @@ export function initViewAll(lenis) {
     new MutationObserver(sync).observe(toggle, { attributes: true, attributeFilter: [attr] });
   });
 
+  // Hover previews the state a click would set (view-all.css). Straight after
+  // a click the toggle already shows it, so the preview waits for the pointer
+  // to leave instead of jumping on to the state after
+  [aspectToggle, yearToggle, durationToggle].forEach((toggle) => {
+    if (!toggle) return;
+    toggle.addEventListener('click', () => toggle.classList.add('is-just-set'));
+    toggle.addEventListener('pointerleave', () => toggle.classList.remove('is-just-set'));
+  });
+
   // ── 4. Keyboard ──────────────────────────────────────────────────
   // On the canvas, roving tab stop and arrow keys live in the wrapping
   // canvas; the list is plain tab order. Focus shows the hover hairline

@@ -103,6 +103,35 @@
   stroke-dashoffset: 0;
 }
 
+/* Hover previews the click: the icon takes the state a click would set, at
+   half ink, and the click commits it to full. Year cycles none → desc → asc,
+   Duration none → asc → desc (view-all.js). .is-just-set (view-all.js) holds
+   the preview back after a click until the pointer leaves, or it would jump
+   straight on to the state after. */
+.sort-arrow-svg,
+.aspect-box-container {
+  transition: opacity 0.3s var(--ease-out-quart);
+}
+
+.sort-toggle:hover:not(.is-just-set) .sort-arrow-svg,
+.sort-toggle:hover:not(.is-just-set) .aspect-box-container {
+  opacity: 0.5;
+}
+
+.year-toggle[data-sort-state="none"]:hover:not(.is-just-set) :is(.sort-head-down-1, .sort-head-down-2),
+.year-toggle[data-sort-state="desc"]:hover:not(.is-just-set) :is(.sort-head-up-1, .sort-head-up-2),
+.duration-toggle[data-sort-state="none"]:hover:not(.is-just-set) :is(.sort-head-up-1, .sort-head-up-2),
+.duration-toggle[data-sort-state="asc"]:hover:not(.is-just-set) :is(.sort-head-down-1, .sort-head-down-2) {
+  stroke-dashoffset: 0;
+}
+
+.year-toggle[data-sort-state="desc"]:hover:not(.is-just-set) :is(.sort-head-down-1, .sort-head-down-2),
+.year-toggle[data-sort-state="asc"]:hover:not(.is-just-set) :is(.sort-head-up-1, .sort-head-up-2),
+.duration-toggle[data-sort-state="asc"]:hover:not(.is-just-set) :is(.sort-head-up-1, .sort-head-up-2),
+.duration-toggle[data-sort-state="desc"]:hover:not(.is-just-set) :is(.sort-head-down-1, .sort-head-down-2) {
+  stroke-dashoffset: 10;
+}
+
 /* Close X (shared/components/close-x.css). Its right edge sits on the
    header's 2vw inset, the same spot the detail overlay's X takes, so the X
    holds still when a project opens. */
@@ -394,4 +423,25 @@
   width: 14px;
   height: 26px;
   background-color: var(--text-primary);
+}
+
+/* Hover preview (see the sort arrows above): the box takes the next shape,
+   outline only; default → 16:9 → 9:16 → default */
+.aspect-toggle:hover:not(.is-just-set) .aspect-box {
+  background-color: transparent;
+}
+
+.aspect-toggle[data-aspect-state="default"]:hover:not(.is-just-set) .aspect-box {
+  width: 26px;
+  height: 14px;
+}
+
+.aspect-toggle[data-aspect-state="16:9"]:hover:not(.is-just-set) .aspect-box {
+  width: 14px;
+  height: 26px;
+}
+
+.aspect-toggle[data-aspect-state="9:16"]:hover:not(.is-just-set) .aspect-box {
+  width: 14px;
+  height: 14px;
 }
