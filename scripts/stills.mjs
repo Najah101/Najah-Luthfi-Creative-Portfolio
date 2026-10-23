@@ -1,4 +1,4 @@
-// Stills pipeline: masters in stills/<category>/ → web sizes in public/stills/.
+// Stills pipeline: masters in stills/<category>/ → web sizes in media/stills/ (mirrored to R2).
 //
 //   npm run media:stills            encode new or changed masters
 //   npm run media:stills -- --force re-encode everything
@@ -6,12 +6,14 @@
 // stills/ is Najah's gitignored master folder (like works/ for video). The site never
 // serves a master: a 4000px photo decoded into a 169px moodboard tile costs ~60 MB of
 // bitmap. Each master becomes three WebP files named by its id in shared/content/stills.js:
-//   public/stills/<id>-sm.webp   View All moodboard tiles
-//   public/stills/<id>-md.webp   stills preview row
-//   public/stills/<id>-lg.webp   detail overlay, swapped in on click
+//   media/stills/<id>-sm.webp   View All moodboard tiles
+//   media/stills/<id>-md.webp   stills preview row
+//   media/stills/<id>-lg.webp   detail overlay, swapped in on click
+// media/ is gitignored; `npm run media:upload -- --pending` puts new files on R2.
 //
 // A folder inside a category is an Instagram scroll post: its images are the
 // slides, in natural order (2 before 10), and slide n becomes <id>-<n>-<size>.webp.
+// An image loose in stills/ itself has no category.
 
 import { existsSync, mkdirSync, readdirSync, statSync } from 'node:fs';
 import path from 'node:path';
@@ -19,7 +21,7 @@ import sharp from 'sharp';
 import { stills, stillId } from '../shared/content/stills.js';
 
 const MASTER_DIR = 'stills';
-const OUT_DIR = 'public/stills';
+const OUT_DIR = 'media/stills';
 const MASTER_EXT = /\.(jpe?g|png|webp|tiff?)$/i;
 
 // Short-side sizes, because every still is cropped to fill (object-fit: cover):
@@ -38,7 +40,10 @@ const imagesIn = (dir) => readdirSync(dir).filter(f => MASTER_EXT.test(f)).sort(
 // post's folder); slides lists a post's image paths, null for a single still
 function listMasters() {
   if (!existsSync(MASTER_DIR)) return [];
-  return readdirSync(MASTER_DIR, { withFileTypes: true })
+  const entries = readdirSync(MASTER_DIR, { withFileTypes: true });
+  const loose = entries.filter(e => e.isFile() && MASTER_EXT.test(e.name))
+    .map(e => ({ rel: e.name, slides: null }));
+  return loose.concat(entries
     .filter(d => d.isDirectory())
     .flatMap(category => readdirSync(path.join(MASTER_DIR, category.name), { withFileTypes: true })
       .flatMap(entry => {
@@ -48,7 +53,7 @@ function listMasters() {
           return slides.length ? [{ rel, slides }] : [];
         }
         return MASTER_EXT.test(entry.name) ? [{ rel, slides: null }] : [];
-      }));
+      })));
 }
 
 const isFresh = (out, master) => existsSync(out) && statSync(out).mtimeMs >= statSync(master).mtimeMs;
@@ -103,7 +108,8 @@ for (const master of masters) await encode(master);
 // Report drift between the folder and the data, both ways
 const masterById = new Map(masters.map(m => [stillId(m.rel), m]));
 const dataById = new Map(stills.map(s => [s.id, s]));
-const categoryOf = (rel) => `${rel[0].toUpperCase()}${rel.slice(1).split('/')[0]}`;
+// 'cafe/x.jpg' → "['Cafe']"; a loose master → '[]'
+const categoriesOf = (rel) => (rel.includes('/') ? `['${rel[0].toUpperCase()}${rel.slice(1).split('/')[0]}']` : '[]');
 const notInData = masters.filter(m => !dataById.has(stillId(m.rel)));
 const noMaster = stills.filter(s => !masterById.has(s.id)).map(s => s.id);
 const countDrift = masters.filter(m => {
@@ -117,8 +123,8 @@ const clashes = masters.filter(m => !m.slides && slideNames.has(stillId(m.rel)))
 if (notInData.length) {
   console.log('\nMasters not in shared/content/stills.js yet:');
   notInData.forEach(m => console.log(m.slides
-    ? `  scroll('${m.rel}', ${m.slides.length}, ['${categoryOf(m.rel)}']),`
-    : `  still('${m.rel}', ['${categoryOf(m.rel)}']),`));
+    ? `  scroll('${m.rel}', ${m.slides.length}, ${categoriesOf(m.rel)}),`
+    : `  still('${m.rel}', ${categoriesOf(m.rel)}),`));
 }
 if (countDrift.length) {
   console.log('\nSlide count in stills.js differs from the folder (fix the number in stills.js):');

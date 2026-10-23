@@ -1,16 +1,17 @@
-// Media pipeline for project videos (PLAN.md Phase 5).
+// Media pipeline for project videos (PLAN.md Phase 5), and the R2 upload for stills too.
 //
 //   npm run media:encode -- <id> "<source.mp4>" [--from <sec>] [--length <sec>] [--poster "<image>"]
 //   npm run media:poster -- <id> "<image>"      your own poster, no re-encode
 //   npm run media:poster -- <id> <sec>          a different frame from the master
-//   npm run media:upload -- [<id> ...]          (no ids = everything in media/videos)
-//   npm run media:upload -- --pending [--dry-run]   only new or re-encoded files (the publish step)
+//   npm run media:upload -- [<id> ...]          those projects' videos (no ids = all of media/videos and media/stills)
+//   npm run media:upload -- --pending [--dry-run]   only new or re-encoded files, videos and stills (the publish step)
 //
 // encode writes three files per project, named by its `id` in shared/content/projects.js:
 //   media/videos/<id>.mp4          full cut, opened in the detail overlay (sound)
 //   media/videos/<id>-preview.mp4  short silent loop the tiles play while on screen
 //   public/posters/<id>.webp       frame shown before and instead of playback
 // media/ is gitignored and mirrored to R2 by upload; posters are committed with the site.
+// media/stills/ is written by scripts/stills.mjs; upload sends it to the same bucket.
 // media/sources.json remembers each id's master, so `media:poster <id> <sec>` can grab a frame.
 
 import { spawnSync } from 'node:child_process';
@@ -18,9 +19,10 @@ import { existsSync, mkdirSync, readdirSync, readFileSync, statSync, writeFileSy
 import path from 'node:path';
 
 const VIDEO_DIR = 'media/videos';
+const STILLS_DIR = 'media/stills';
 const POSTER_DIR = 'public/posters';
 const SOURCES_FILE = 'media/sources.json';
-const UPLOADED_FILE = 'media/uploaded.json'; // file name → upload time, for --pending
+const UPLOADED_FILE = 'media/uploaded.json'; // R2 key → upload time, for --pending
 const BUCKET = process.env.R2_BUCKET || 'najah-luthfi-media';
 // Object names are stable (re-encoding overwrites them), so cache for a week rather
 // than forever: a re-cut reaches visitors without renaming every key.
@@ -189,43 +191,50 @@ function readUploaded() {
   return existsSync(UPLOADED_FILE) ? JSON.parse(readFileSync(UPLOADED_FILE, 'utf8')) : {};
 }
 
+// Every uploadable file under media/, keyed as on R2 (the path inside media/)
+function localMedia() {
+  const list = (dir, ext, type) => (existsSync(dir) ? readdirSync(dir) : [])
+    .filter(f => f.endsWith(ext))
+    .map(f => ({ key: `${path.basename(dir)}/${f}`, file: `${dir}/${f}`, type }));
+  return [...list(VIDEO_DIR, '.mp4', 'video/mp4'), ...list(STILLS_DIR, '.webp', 'image/webp')];
+}
+
 // Pending = never uploaded, or re-encoded since (newer mtime than the recorded upload).
-const isPending = (file, uploaded) =>
-  !(file in uploaded) || statSync(path.join(VIDEO_DIR, file)).mtimeMs > uploaded[file];
+const isPending = ({ key, file }, uploaded) => !(key in uploaded) || statSync(file).mtimeMs > uploaded[key];
+
+// A project's two videos; ids name projects, so they never pick out stills
+const isProjectVideo = (key, ids) => ids.includes(key.replace(/^videos\//, '').replace(/(-preview)?\.mp4$/, ''));
 
 function upload(args) {
   const pendingOnly = args.includes('--pending');
   const dryRun = args.includes('--dry-run');
   const ids = args.filter(a => !a.startsWith('--'));
-  if (!existsSync(VIDEO_DIR)) fail(`Nothing to upload: ${VIDEO_DIR} doesn't exist. Run media:encode first.`);
 
   const uploaded = readUploaded();
-  const files = readdirSync(VIDEO_DIR)
-    .filter(f => f.endsWith('.mp4'))
-    .filter(f => ids.length === 0 || ids.includes(f.replace(/(-preview)?\.mp4$/, '')))
-    .filter(f => !pendingOnly || isPending(f, uploaded));
+  const files = localMedia()
+    .filter(m => ids.length === 0 || isProjectVideo(m.key, ids))
+    .filter(m => !pendingOnly || isPending(m, uploaded));
 
   if (files.length === 0) {
-    if (pendingOnly) return console.log('\nNothing pending: every encoded video is already on R2.\n');
-    fail(`No encoded files in ${VIDEO_DIR} for: ${ids.join(', ')}`);
+    if (pendingOnly) return console.log('\nNothing pending: every encoded video and still is already on R2.\n');
+    fail(ids.length ? `No encoded files in ${VIDEO_DIR} for: ${ids.join(', ')}` : 'Nothing to upload: media/ is empty. Run media:encode or media:stills first.');
   }
   if (dryRun) {
     console.log(`\n${files.length} file(s) would upload to ${BUCKET}:`);
-    files.forEach(f => console.log(`  ${f} (${megabytes(path.join(VIDEO_DIR, f))})`));
+    files.forEach(m => console.log(`  ${m.key} (${megabytes(m.file)})`));
     return console.log('');
   }
 
-  for (const file of files) {
-    const key = `videos/${file}`;
-    console.log(`\n→ ${BUCKET}/${key} (${megabytes(path.join(VIDEO_DIR, file))})`);
+  for (const [i, { key, file, type }] of files.entries()) {
+    console.log(`\n→ [${i + 1}/${files.length}] ${BUCKET}/${key} (${megabytes(file)})`);
     // shell: true so Windows resolves npx.cmd; every argument is a slug path, no spaces.
     run('npx', [
       '--yes', 'wrangler@4', 'r2', 'object', 'put', `${BUCKET}/${key}`,
-      '--file', `${VIDEO_DIR}/${file}`, '--remote',
-      '--content-type', 'video/mp4', '--cache-control', `"${CACHE_CONTROL}"`,
+      '--file', file, '--remote',
+      '--content-type', type, '--cache-control', `"${CACHE_CONTROL}"`,
     ], { shell: true });
     // Recorded after each file, so a batch that fails halfway resumes where it stopped.
-    uploaded[file] = Date.now();
+    uploaded[key] = Date.now();
     writeFileSync(UPLOADED_FILE, JSON.stringify(uploaded, null, 2) + '\n');
   }
   console.log(`\nUploaded ${files.length} file(s) to ${BUCKET}.`);

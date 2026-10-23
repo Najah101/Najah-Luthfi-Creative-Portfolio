@@ -1,11 +1,17 @@
 // Stills: single source for the stills preview row and the View All moodboard.
 // Shape is defined in GEMINI.md → API / data contract → Still.
 // Each entry names its master in the gitignored stills/ folder (relative to it);
-// `npm run media:stills` turns that into /stills/<id>-sm|md|lg.webp in /public.
+// `npm run media:stills` turns that into media/stills/<id>-sm|md|lg.webp, which
+// `npm run media:upload -- --pending` mirrors to R2 (they grow with every shoot,
+// and every re-encode would otherwise stay in git history for good).
+// A master loose in stills/ (no category folder) has categories [] and shows
+// only under View All's "All".
 // alt '' = not written yet (PLAN.md Phase 7); sections fall back to a generic label.
 
 // 'cafe/Pixel Stretch (1).jpg' → 'cafe-pixel-stretch-1'. Also used by scripts/stills.mjs
 // to name the files, so the two can never disagree.
+import { mediaUrl } from '../media/media-url.js';
+
 export const stillId = (master) => master
   .replace(/\.[a-z]+$/i, '').toLowerCase().replace(/[^a-z0-9]+/g, '-').replace(/^-|-$/g, '');
 
@@ -27,9 +33,9 @@ const scroll = (folder, slides, categories, featured = false) => ({
 
 // sm = moodboard tile, md = preview row, lg = detail overlay. `slide` is
 // 1-based; tiles never pass it, so a scroll post's tile shows slide 1.
-export const stillUrl = (still, size, slide = 1) => (still.slides > 1
-  ? `/stills/${still.id}-${slide}-${size}.webp`
-  : `/stills/${still.id}-${size}.webp`);
+export const stillUrl = (still, size, slide = 1) => mediaUrl(still.slides > 1
+  ? `stills/${still.id}-${slide}-${size}.webp`
+  : `stills/${still.id}-${size}.webp`);
 
 export const stills = [
   still('cafe/Generated Image (4).jpg', ['Cafe'], true),

@@ -175,7 +175,7 @@ Then wait for the next video.
    2. Bucket → Settings → Custom domain (the domain must be on Cloudflare DNS).
    3. `npx wrangler login` (Najah runs it; it opens a browser).
    4. Cloudflare → Workers & Pages → najah-luthfi-portfolio → Settings → Build → Variables: `VITE_MEDIA_BASE_URL=https://<that domain>` (a build variable, not a runtime one).
-2. `npm run media:upload -- --pending`. It records each finished file in `media/uploaded.json`, so a failed batch resumes.
+2. `npm run media:upload -- --pending`. It sends new or re-encoded videos and stills (from `npm run media:stills`) and records each finished file in `media/uploaded.json` by its R2 key, so a failed batch resumes.
 3. Show what's about to deploy (`git log origin/main..HEAD --oneline`), get Najah's yes, then `git push`. Cloudflare Workers Builds deploys from `main`.
 4. Log one line in `progress.md`.
 

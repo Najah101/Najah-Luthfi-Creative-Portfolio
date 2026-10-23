@@ -2,6 +2,8 @@
 // Shape is defined in GEMINI.md → API / data contract → Experience, Skill.
 // Experience is Najah's real history (2026-10-13), in Najah's chosen order; null = not supplied.
 // `works` are a first guess from the project descriptions and `photo`s are stand-in stills (2026-10-15): Najah to confirm/replace.
+// A photo is a still's encoded file on R2 (see stills.js), so it goes through mediaUrl().
+import { mediaUrl } from '../media/media-url.js';
 
 export const experience = [
   {
@@ -13,7 +15,7 @@ export const experience = [
     link: 'https://www.instagram.com/reslife_covuni/',
     description: "Running the accommodation's social media on my own, from the idea to the post: covering events, shooting and editing reels and stories, and making videos about living there.",
     works: ['dart-tournament', 'security-features'],
-    photo: '/stills/travel-img-9529-md.webp'
+    photo: mediaUrl('stills/travel-img-9529-md.webp')
   },
   {
     id: 'coventry-su',
@@ -24,7 +26,7 @@ export const experience = [
     link: 'https://www.instagram.com/covunistudents/',
     description: 'Shooting and editing for the union: event photography, model shoots, commercial content for the Leaf café, study tips, and videos on what the SU does.',
     works: ['su-leaf', 'su-study-tips'],
-    photo: '/stills/cafe-generated-image-4-md.webp'
+    photo: mediaUrl('stills/cafe-generated-image-4-md.webp')
   },
   {
     id: 'creative-house',
@@ -35,7 +37,7 @@ export const experience = [
     link: null,
     description: 'Editing footage the team shot into social cuts, walkthrough tours and cinematic pieces: close to 30 videos in five months.',
     works: ['clarendon-square-premium-tour', 'garrett-drive-walkaround'],
-    photo: '/stills/travel-img-9531-md.webp'
+    photo: mediaUrl('stills/travel-img-9531-md.webp')
   },
   {
     id: 'french-oven',
@@ -46,7 +48,7 @@ export const experience = [
     link: 'https://www.instagram.com/frenchovenbakes/',
     description: "Shooting, editing and posting all of the café's social content. Started on site in Kerala over the term break and have run it remotely from the UK since.",
     works: ['french-oven-bread'],
-    photo: '/stills/cafe-pixel-stretch-1-md.webp'
+    photo: mediaUrl('stills/cafe-pixel-stretch-1-md.webp')
   },
   {
     id: 'cu-societies',
@@ -57,7 +59,7 @@ export const experience = [
     link: null,
     description: 'Covering events for two Coventry University student societies, in reels, stories and posters.',
     works: [],
-    photo: '/stills/clothing-iq-poster-1-md.webp'
+    photo: mediaUrl('stills/clothing-iq-poster-1-md.webp')
   },
   {
     id: 'nss-mes',
@@ -68,7 +70,7 @@ export const experience = [
     link: 'https://www.instagram.com/nss__mes/',
     description: 'Ran media for a volunteering community: the social accounts, posters, and coverage of its events and community work, plus finding ways to get that work in front of more people.',
     works: ['nss-photo'],
-    photo: '/stills/travel-img-9533-md.webp'
+    photo: mediaUrl('stills/travel-img-9533-md.webp')
   },
   {
     id: 'mes-school-accounts',
@@ -79,7 +81,7 @@ export const experience = [
     link: 'https://www.instagram.com/tm.vatta/',
     description: "Making and posting content for my school's account and for class and friend-group pages, three accounts in all.",
     works: ['girls-relay', 'nokte-nokte'],
-    photo: '/stills/clothing-iq-poster-3-md.webp'
+    photo: mediaUrl('stills/clothing-iq-poster-3-md.webp')
   }
 ];
 

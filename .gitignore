@@ -26,14 +26,14 @@ dist-ssr
 # After Effects / ProRes masters (the site serves H.264 encodes from R2)
 *.mov
 
-# Encoded project videos (mirrored to R2) and the master-path record
+# Encoded project videos and stills (mirrored to R2) and the upload records
 /media/
 
 # Najah's working folders: raw exports, Adobe project files and design references, never committed
 /works/
 /projects/
 /reference images/
-# Still masters; the site serves the WebP sizes in public/stills/ (npm run media:stills)
+# Still masters; the site serves their WebP sizes from R2 (npm run media:stills, then media:upload)
 /stills/
 # Hero layer masters (5504px upscales on white); the site serves the keyed WebPs in resources/Hero BG/Layers/ (npm run media:hero)
 /hero-layers/
