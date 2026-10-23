@@ -19,6 +19,7 @@ Finished work is one line here; the detail is in `progress.md` and git history. 
 ## Phase 8: Launch [O]
 
 - [ ] Opus pre-release review: performance (WebGL, video, About's step motion blur on a mid-range laptop), console errors, broken links, meta description and OG/link-preview tags, sitemap and robots.txt
+- [ ] Privacy page: the contact form collects names and emails, so a short page (what's collected, that it goes through Formspree, how to ask for deletion) linked next to the copyright. Najah decides whether it ships with v1
 - [ ] Najah: add `najahluthfi.com` to Google Search Console (Domain property, verified by a DNS record in Cloudflare), request indexing; put the address in Instagram and LinkedIn bios
 
 ## Phase 9: Impeccable [G, O]
@@ -35,3 +36,6 @@ Najah runs `/impeccable critique <target>` and `/impeccable audit <target>` on e
 
 **Contact** (`sections/contact`)
 - [ ] Contrast in the window light's shade (deferred by Najah)
+
+**Later: sound design** [G]
+- [ ] Subtle, muted mechanical clicks when clicking into or typing in the Mad Libs spans, and a low-frequency hum during the radial wipe. Needs a mute control and must stay silent until the visitor interacts (browsers block autoplaying audio); could share the site-wide pause control's switch
