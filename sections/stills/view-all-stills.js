@@ -11,6 +11,51 @@ import { createWrappingCanvas } from '../../shared/components/wrapping-canvas.js
 
 const reduceMotion = window.matchMedia('(prefers-reduced-motion: reduce)');
 
+// --- Tile scatter ---
+// Which still sits on each cell of the cols × rows board, as indices into
+// `data`. Cycling the list (i % n) repeats it with a fixed period, so any n
+// that isn't far from a multiple of the column count lines its copies up in
+// columns or diagonal stripes. Instead each cell, in reading order, takes the
+// still that clashes least with copies already placed within SCATTER_REACH
+// cells (a near copy costs more than a far one, and edge to edge more than
+// corner to corner, so a filter too small to keep copies apart at least
+// avoids side-by-side and stacked pairs), plus a small cost for being
+// used more than the least-used still, which keeps the counts even. Ties are
+// broken at random, so there is no period to see. The board wraps when
+// panned, so distances wrap too: the last row is checked against the first.
+const SCATTER_REACH = 2;
+const CLASH_SIDE = 10;   // copy directly beside, above or below
+const CLASH_CORNER = 6;  // copy touching at a corner
+const CLASH_NEAR = 2;    // copy one tile away
+const OVERUSE_COST = 1.5;     // per use above the least-used still
+
+function scatterTiles(n, cols, rows) {
+  const cells = new Array(cols * rows);
+  const uses = new Array(n).fill(0);
+  const wrap = (v, size) => (v + size) % size;
+
+  for (let r = 0; r < rows; r++) {
+    for (let c = 0; c < cols; c++) {
+      const cost = uses.map(u => u * OVERUSE_COST);
+      for (let dr = -SCATTER_REACH; dr <= SCATTER_REACH; dr++) {
+        for (let dc = -SCATTER_REACH; dc <= SCATTER_REACH; dc++) {
+          const k = cells[wrap(r + dr, rows) * cols + wrap(c + dc, cols)];
+          if (k === undefined) continue;
+          const reach = Math.max(Math.abs(dr), Math.abs(dc));
+          cost[k] += reach === 2 ? CLASH_NEAR : (dr && dc ? CLASH_CORNER : CLASH_SIDE);
+        }
+      }
+      const lowest = Math.min(...cost);
+      const best = [];
+      cost.forEach((v, k) => { if (v <= lowest + 1e-6) best.push(k); });
+      const pick = best[Math.floor(Math.random() * best.length)];
+      cells[r * cols + c] = pick;
+      uses[pick]++;
+    }
+  }
+  return cells;
+}
+
 // --- Background Grid Shader ---
 // Created on first open: a WebGL context at page load costs GPU memory for an
 // overlay most visitors may never open.
@@ -241,10 +286,11 @@ export function initViewAllStills(lenis) {
     emptyNote.hide();
 
     const fragment = document.createDocumentFragment();
+    const layout = scatterTiles(dataToUse.length, cols, rows);
     let index = 0;
     for (let r = 0; r < rows; r++) {
       for (let c = 0; c < cols; c++) {
-        const still = dataToUse[index % dataToUse.length];
+        const still = dataToUse[layout[index]];
 
         const item = document.createElement('div');
         item.className = 'moodboard-item';
