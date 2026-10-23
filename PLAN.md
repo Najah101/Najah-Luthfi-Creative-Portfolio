@@ -11,7 +11,7 @@ Finished work is one line here; the detail is in `progress.md` and git history. 
 ## Phase 5: Media pipeline [O]
 
 - [x] R2 bucket `najah-luthfi-media` in the works Cloudflare account (najahluthfiworks@gmail.com), served at `media.najahluthfi.com`; all 74 files (72 project videos + About's liquid logo) uploaded and checked serving (2026-10-22)
-- [ ] Najah: delete the old `najah-luthfi-media` bucket in the najahluthfi101 account (unused since the move)
+- [x] Najah: delete the old `najah-luthfi-media` bucket in the najahluthfi101 account (unused since the move)
 - [ ] Encode and upload the remaining videos as they arrive (with Phase 7), through the `add-video` skill: paste a path + details per video; say "publish" to upload pending files and push
 
 ## Phase 6: About section "Final Cut" [G, O for content data]
@@ -48,6 +48,9 @@ Najah runs `/impeccable critique <target>` and `/impeccable audit <target>` on e
 - [ ] Logo intro replaces the plain fade from black (waits on Najah's logo animation). Do the loading fix with it: preload the sky and main cloud, lift once the layers that fill the frame have decoded (audit P2)
 - [ ] Najah: keep or rethink the centred title layout (critique item; current lean is keep)
 - [ ] **Later:** site-wide pause control for self-running motion (WCAG 2.2.2). Covers the WebGL background, the hero chevron, About's light drift and flicker, the stills row's auto-scroll, and future autoplaying videos. Starts paused under reduced motion and remembers the choice. Needs a `motionPauseChange` event in the GEMINI.md contract, `data-motion="paused"` on `<html>` and a small shared module. Open: where the control lives (scroll rail, nav or a corner chip) and its wording (PLAY / HOLD or MOTION ON / OFF). About already has its own (the viewfinder's REC, 2026-10-16); a site-wide control should drive that one rather than add a second
+
+**Videos** (`sections/videos`)
+- [ ] Carousel slide still not fully smooth (2026-10-23): on landing, `land()` moves a tile from one end of the track to the other and snaps the track back, which rebuilds the moved tile's video layer and repaints the track. Rewrite the loop so tiles never leave the DOM (e.g. place each tile by transform from a slot index, wrapping the end one across), keeping `track.children[center]` users (zones, focus, arrival, open) on slot order. Same look
 
 **Contact** (`sections/contact`)
 - [ ] Contrast in the window light's shade (deferred by Najah)
