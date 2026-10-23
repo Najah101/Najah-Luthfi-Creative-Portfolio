@@ -10,8 +10,6 @@ Finished work is one line here; the detail is in `progress.md` and git history. 
 
 ## Phase 5: Media pipeline [O]
 
-- [x] R2 bucket `najah-luthfi-media` in the works Cloudflare account (najahluthfiworks@gmail.com), served at `media.najahluthfi.com`; all 74 files (72 project videos + About's liquid logo) uploaded and checked serving (2026-10-22)
-- [x] Najah: delete the old `najah-luthfi-media` bucket in the najahluthfi101 account (unused since the move)
 - [ ] Encode and upload the remaining videos as they arrive (with Phase 7), through the `add-video` skill: paste a path + details per video; say "publish" to upload pending files and push
 
 ## Phase 7: Real content [G + Najah]
@@ -20,11 +18,6 @@ Finished work is one line here; the detail is in `progress.md` and git history. 
 
 ## Phase 8: Launch [O]
 
-- [x] Hosting moved from Netlify to Cloudflare Workers (`wrangler.jsonc`), built from GitHub `main` by Workers Builds; `VITE_FORMSPREE_ID` and `VITE_MEDIA_BASE_URL` set as build variables; live at `najahluthfi.com` and `www`, 404 page checked (2026-10-22)
-- [x] Site email is najahluthfiworks@gmail.com (`contact-links.js`) (2026-10-22)
-- [x] Najah: delete the old Netlify site, if one was created (2026-10-23)
-- [x] Najah: in Formspree, make najahluthfiworks@gmail.com the form's target email; then send a test message from the live form (2026-10-23)
-- [x] Najah: check the longer email fits its link tile on hover (Contact grid, About sign-off) (2026-10-23)
 - [ ] Opus pre-release review: performance (WebGL, video, About's step motion blur on a mid-range laptop), console errors, broken links, meta description and OG/link-preview tags, sitemap and robots.txt
 - [ ] Najah: add `najahluthfi.com` to Google Search Console (Domain property, verified by a DNS record in Cloudflare), request indexing; put the address in Instagram and LinkedIn bios
 
