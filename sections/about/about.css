@@ -1214,17 +1214,32 @@ button.viewfinder-status:focus-visible {
 }
 
 .edl-work {
+  --tile-ratio: calc(16 / 9);
   --tile-w: min(
     (100cqw - (var(--works-count) - 1) * var(--works-gap)) / var(--works-count),
-    (100cqh - var(--works-caption)) * 16 / 9
+    (100cqh - var(--works-caption)) * var(--tile-ratio)
   );
   position: relative;
   flex: 0 0 var(--tile-w);
   /* The tile is exactly the video's box: the detail view flies the video back
      to fit the tile, so anything else in the box would squash it. Holds its
      size while the video is away. */
-  aspect-ratio: 16 / 9;
+  aspect-ratio: var(--tile-ratio);
   cursor: pointer;
+}
+
+/* A still stands at the Stills row's 3:4, like a print beside the videos.
+   The stills viewer flies the photo out of this image and hides it meanwhile. */
+.edl-work.is-still {
+  --tile-ratio: calc(3 / 4);
+}
+
+.edl-work-still {
+  display: block;
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+  user-select: none;
 }
 
 /* Hangs below the tile, in the height the strip reserves for it */

@@ -3,6 +3,7 @@ import { ScrollTrigger } from 'gsap/ScrollTrigger';
 import { SplitText } from 'gsap/SplitText';
 import { experience } from '../../shared/content/about.js';
 import { projects, projectDetailData } from '../../shared/content/projects.js';
+import { stills, stillUrl } from '../../shared/content/stills.js';
 import { createProjectMedia, observeProjectVideos, releaseProjectVideos, bindHoverPreview } from '../../shared/media/video-playback.js';
 import { initEdlPeek } from './edl-peek.js';
 import { escapeHTML } from './escape-html.js';
@@ -41,6 +42,13 @@ export function initExperienceLog(section, { reduceMotion }) {
   listContainer?.style.setProperty('--edl-rows', experience.length);
 
   const projectsById = new Map(projects.map(project => [project.id, project]));
+  const stillsById = new Map(stills.map(still => [still.id, still]));
+  // A work id names a project or a still; a project id is looked up first
+  const resolveWork = (id) => {
+    if (projectsById.has(id)) return { project: projectsById.get(id) };
+    if (stillsById.has(id)) return { still: stillsById.get(id) };
+    return null;
+  };
   let isPanelOpen = false;
   let isAnimating = false;
   let activeRowIndex = -1;
@@ -212,7 +220,7 @@ export function initExperienceLog(section, { reduceMotion }) {
     const H = Math.round(cRect.height);
 
     const timeStr = `${item.start} → ${item.end ? item.end : 'NOW'}`;
-    const works = item.works.map(id => projectsById.get(id)).filter(Boolean).slice(0, 2);
+    const works = item.works.map(resolveWork).filter(Boolean).slice(0, 2);
     const org = escapeHTML(item.org);
 
     releaseProjectVideos(expandPanel);
@@ -431,26 +439,46 @@ export function initExperienceLog(section, { reduceMotion }) {
     if (reduceMotion) openTl.progress(1);
   }
 
-  // Tiles for the job's work. Each one carries the detail view's data-* (GEMINI.md
-  // open-video-detail), and paging there walks this job's work only.
+  // Tiles for the job's work, videos and stills (GEMINI.md Experience.works). A video
+  // tile carries the detail view's data-* (open-video-detail); a still tile is the
+  // photo the stills viewer flies out of (open-still-detail). Paging in either walks
+  // this job's work of that kind only.
   function fillWorks(strip, works) {
-    const ids = works.map(project => project.id);
-    works.forEach((project) => {
+    const projectIds = works.filter(work => work.project).map(work => work.project.id);
+    const stillIds = works.filter(work => work.still).map(work => work.still.id);
+    works.forEach(({ project, still }) => {
       const tile = document.createElement('div');
       tile.className = 'edl-work';
-      Object.assign(tile.dataset, projectDetailData(project));
       tile.dataset.cursor = 'VIEW';
       tile.setAttribute('role', 'button');
       tile.setAttribute('tabindex', '0');
-      tile.setAttribute('aria-label', `Open ${project.title}`);
-      tile.innerHTML = `
-        <span class="edl-work-caption">
-          <span class="edl-work-title">${escapeHTML(project.title)}</span>
-          ${project.year ? `<span class="edl-work-year">${project.year}</span>` : ''}
-        </span>
-      `;
-      tile.prepend(createProjectMedia(project));
-      const open = () => window.dispatchEvent(new CustomEvent('open-video-detail', { detail: { item: tile, ids } }));
+      let open;
+      if (project) {
+        Object.assign(tile.dataset, projectDetailData(project));
+        tile.setAttribute('aria-label', `Open ${project.title}`);
+        tile.innerHTML = `
+          <span class="edl-work-caption">
+            <span class="edl-work-title">${escapeHTML(project.title)}</span>
+            ${project.year ? `<span class="edl-work-year">${project.year}</span>` : ''}
+          </span>
+        `;
+        tile.prepend(createProjectMedia(project));
+        open = () => window.dispatchEvent(new CustomEvent('open-video-detail', { detail: { item: tile, ids: projectIds } }));
+      } else {
+        // Stills have no title, so the caption says what kind of photo it is
+        const isPost = still.slides > 1;
+        tile.classList.add('is-still');
+        tile.dataset.stillId = still.id;
+        tile.setAttribute('aria-label', isPost ? `Open photo post, ${still.slides} photos` : 'Open photo');
+        tile.innerHTML = `
+          <img class="edl-work-still" src="${stillUrl(still, 'md')}" alt="${escapeHTML(still.alt)}" decoding="async">
+          <span class="edl-work-caption">
+            <span class="edl-work-title">${isPost ? 'Photo post' : 'Photo'}</span>
+            ${isPost ? `<span class="edl-work-year">${still.slides} photos</span>` : ''}
+          </span>
+        `;
+        open = () => window.dispatchEvent(new CustomEvent('open-still-detail', { detail: { item: tile, ids: stillIds } }));
+      }
       tile.addEventListener('click', open);
       tile.addEventListener('keydown', (e) => {
         if (e.key === 'Enter' || e.key === ' ') {
@@ -461,7 +489,7 @@ export function initExperienceLog(section, { reduceMotion }) {
       strip.appendChild(tile);
     });
     observeProjectVideos(strip, { prime: 'hover' });
-    bindHoverPreview(strip, '.edl-work');
+    bindHoverPreview(strip, '.edl-work:not(.is-still)');
   }
 
   window.addEventListener('keydown', (e) => {

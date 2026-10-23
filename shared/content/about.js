@@ -58,7 +58,7 @@ export const experience = [
     end: null,
     link: null,
     description: 'Covering events for two Coventry University student societies, in reels, stories and posters.',
-    works: [],
+    works: ['university-aerospace-society-egg-drop-challenge'],
     photo: mediaUrl('stills/university-aerospace-society-egg-drop-challenge-1-md.webp')
   },
   {

@@ -19,7 +19,7 @@ Finished work is one line here; the detail is in `progress.md` and git history. 
 - [x] Built: slate, origin scenes, EDL experience with split-wipe expand (Revision 4), skills graph (Revision 7), sign-off (tagline, contact links row, full-width name, legal), travelling viewfinder frame, angled wipe in, stepped scroll (Revisions 1–3), lit backdrop. The full spec and revision notes that code comments cite are in `PLAN.md` at commit `9418376`
 - [ ] Najah checks in the dev run: the wipe, the step feel (trackpad and mouse wheel), padding and per-stop framing, the EDL expand
 - [ ] Najah tunes the lighting: light alphas, grain (0.035), setup positions per shot; the EDL panel's flat Cod Gray against the lit backdrop
-- [ ] Najah confirms each experience row's `works` (guessed from project descriptions) and replaces the stand-in hover `photo`s
+- [ ] Najah confirms each experience row's `works` (guessed from project descriptions) and replaces the stand-in hover `photo`s. Done: photos for FutureWorks, French Oven, CU Societies; works for CU Societies (2026-10-23)
 - [x] Liquid logo intro signed off and published (2026-10-22)
 - [ ] Najah checks the slate photo tilt
 
@@ -58,4 +58,4 @@ Najah runs `/impeccable critique <target>` and `/impeccable audit <target>` on e
 **About** (`sections/about`)
 - [x] `about.js` split into one file per job (2026-10-23)
 - [ ] Left from the audit: profile the step motion blur on a mid-range laptop
-- [ ] Later (Najah): the tagline / ending's words; works for the CU Societies row
+- [ ] Later (Najah): the tagline / ending's words

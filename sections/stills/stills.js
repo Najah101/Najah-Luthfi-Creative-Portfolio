@@ -173,6 +173,13 @@ export function initStills() {
     if (item) openTile(item);
   });
 
+  // Other sections open a still through this event (GEMINI.md open-still-detail);
+  // their tile is the one the photo flies out of and back into
+  window.addEventListener('open-still-detail', (e) => {
+    const { item, ids } = e.detail;
+    if (item) openStill(item, { ids });
+  });
+
   function openTile(item) {
     // detailStateChange reports closed as the close flight starts, but the photo
     // is still flying back to this tile then; a row that moved under it would
