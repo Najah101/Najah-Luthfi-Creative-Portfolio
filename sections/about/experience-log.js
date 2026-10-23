@@ -1,4 +1,5 @@
 import gsap from 'gsap';
+import { ScrollTrigger } from 'gsap/ScrollTrigger';
 import { SplitText } from 'gsap/SplitText';
 import { experience } from '../../shared/content/about.js';
 import { projects, projectDetailData } from '../../shared/content/projects.js';
@@ -6,7 +7,7 @@ import { createProjectMedia, observeProjectVideos, releaseProjectVideos, bindHov
 import { initEdlPeek } from './edl-peek.js';
 import { escapeHTML } from './escape-html.js';
 
-gsap.registerPlugin(SplitText);
+gsap.registerPlugin(ScrollTrigger, SplitText);
 
 // A colour token (a 6-digit hex on :root) as rgba(), for GSAP tweens: GSAP can't
 // read var() or color-mix(), so the value comes from the token, never a copy of it
