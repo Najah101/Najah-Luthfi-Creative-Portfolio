@@ -97,7 +97,38 @@ function prime(video) {
 function scheduleUnload(video) {
   video.pause();
   if (!unloadTimers.has(video)) {
-    unloadTimers.set(video, setTimeout(() => unload(video), UNLOAD_DELAY_MS));
+    unloadTimers.set(video, setTimeout(() => {
+      unloadTimers.delete(video);
+      whenUnheld(video, () => unload(video));
+    }, UNLOAD_DELAY_MS));
+  }
+}
+
+// Setting or dropping a source builds or tears down a decoder on the main
+// thread, tens of ms: a dropped frame if it lands mid-slide, which it does,
+// since a slide is exactly what carries tiles across the screen edge. A
+// container that moves its tiles holds that work for the move; each video's
+// latest pending change runs once it's released.
+const holds = new Set();
+const pending = new Map(); // video → its latest held change
+
+function whenUnheld(video, run) {
+  for (const root of holds) {
+    if (root.contains(video)) { pending.set(video, run); return; }
+  }
+  run();
+}
+
+export function holdVideoLoading(root) {
+  holds.add(root);
+}
+
+export function resumeVideoLoading(root) {
+  holds.delete(root);
+  for (const [video, run] of pending) {
+    if (!root.contains(video)) continue;
+    pending.delete(video);
+    run();
   }
 }
 
@@ -113,13 +144,16 @@ function playMuted(video) {
 // the fold, so any bottom margin would prime its first row unseen.
 // Transformed and overflow-clipped ancestors (carousel, pan canvas) are
 // accounted for by the observer itself.
+function applyVisibility(video, visible) {
+  if (isFull(video)) return;
+  if (!visible) scheduleUnload(video);
+  else if (video.dataset.prime === 'hover') cancelUnload(video);
+  else prime(video);
+}
+
 const observer = new IntersectionObserver((entries) => {
-  for (const entry of entries) {
-    const video = entry.target;
-    if (isFull(video)) continue;
-    if (!entry.isIntersecting) scheduleUnload(video);
-    else if (video.dataset.prime === 'hover') cancelUnload(video);
-    else prime(video);
+  for (const { target, isIntersecting } of entries) {
+    whenUnheld(target, () => applyVisibility(target, isIntersecting));
   }
 });
 
