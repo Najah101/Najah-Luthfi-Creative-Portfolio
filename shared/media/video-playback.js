@@ -13,11 +13,7 @@
 // The poster is an <img> under the video, not the video's poster attribute, so
 // the loop can crossfade in (`.is-playing`, see the CSS beside each section).
 import { showMediaOffline, clearMediaOffline } from '../components/media-offline.js';
-
-// R2 custom domain in production; the gitignored local media/ folder in dev
-// (Vite's dev server serves the project root, the build does not copy it, so a
-// production build needs VITE_MEDIA_BASE_URL set as a Cloudflare build variable).
-const MEDIA_BASE = (import.meta.env.VITE_MEDIA_BASE_URL || '/media').replace(/\/+$/, '');
+import { mediaUrl } from './media-url.js';
 
 // Long enough to cover the View All pan coasting a tile out and back, short
 // enough that a closed overlay's videos are gone before the next section loads.
@@ -25,10 +21,6 @@ const UNLOAD_DELAY_MS = 4000;
 
 const reduceMotion = window.matchMedia('(prefers-reduced-motion: reduce)');
 const unloadTimers = new WeakMap();
-
-export function mediaUrl(key) {
-  return key ? `${MEDIA_BASE}/${key}` : null;
-}
 
 // Tiles are cloned for the View All grid, so everything is set as attributes
 // (LEARNED: cloneNode copies attributes, not properties). Listeners would be

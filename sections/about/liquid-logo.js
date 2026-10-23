@@ -13,7 +13,7 @@
 // + video.about-logo-loop, each with a data-media-key. The first copy added keeps its
 // videos; later copies (clones) have theirs removed. CSS shows the video matching
 // data-logo-phase; until the intro starts, its poster (the bare mark) is what shows.
-import { mediaUrl } from '../../shared/media/video-playback.js';
+import { mediaUrl } from '../../shared/media/media-url.js';
 
 export function createLiquidLogo({ reduceMotion = false } = {}) {
   // waiting → intro → loop. Reduced motion skips straight to the loop, which then

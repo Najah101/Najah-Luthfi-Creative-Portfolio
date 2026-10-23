@@ -5,7 +5,7 @@
 // object to pass to createDust() when it moves into the live section.
 import gsap from 'gsap';
 import { grainTileURL } from '/shared/effects/grain-tile.js';
-import { mediaUrl } from '/shared/media/video-playback.js';
+import { mediaUrl } from '/shared/media/media-url.js';
 import { createDust, DUST_DEFAULTS } from '/sections/about/about-dust.js';
 
 const STORAGE_KEY = 'about-dust';
