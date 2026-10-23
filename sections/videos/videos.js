@@ -2,7 +2,7 @@ import gsap from 'gsap';
 import { ScrollTrigger } from 'gsap/ScrollTrigger';
 
 import { projects, projectDetailData } from '../../shared/content/projects.js';
-import { createProjectMedia, observeProjectVideos, bindHoverPreview, stopPreview } from '../../shared/media/video-playback.js';
+import { createProjectMedia, observeProjectVideos, bindHoverPreview, stopPreview, holdVideoLoading, resumeVideoLoading } from '../../shared/media/video-playback.js';
 
 gsap.registerPlugin(ScrollTrigger);
 
@@ -28,6 +28,7 @@ function createCarouselItem(project) {
 export function initVideos(lenis) {
   const section = document.getElementById('videos');
   const track = document.querySelector('.carousel-track');
+  const wrapper = track?.parentElement; // .carousel-wrapper: positioned, the track's offsetParent
   const leftZone = document.querySelector('.nav-left');
   const rightZone = document.querySelector('.nav-right');
 
@@ -86,20 +87,21 @@ export function initVideos(lenis) {
   const blurElement = blurFilter?.querySelector('.motion-blur-fe');
   const BLUR_PEAK = 40; // stdDeviation in px at the slide's top speed
 
-  // The track is every tile laid end to end (~9 × 63vw), but only the
-  // viewport window of it is ever seen. The filter region is cut to that
-  // window: the screen, plus one tile each way for the slide's travel, plus
-  // 3σ of blur spill so the edges sample real pixels. The blur is horizontal
-  // only, so the region needs no vertical margin. The flex wrapper centres
-  // the overflowing track, so the window sits on the track's centre.
+  // The blur goes on the screen-wide wrapper, not on the track (every tile
+  // end to end, ~9 × 63vw): a filter on the moving track needed a region one
+  // tile wider each way to cover its travel, about twice the pixels blurred
+  // every frame. The wrapper stands still while the track slides under it, so
+  // its region is just the screen plus 3σ of blur spill each side, and the
+  // clip margin lets the bleeding tiles paint that far so the screen edges
+  // sample real pixels, not transparent. The blur is horizontal only, so the
+  // region needs no vertical margin.
+  const BLUR_SPILL = BLUR_PEAK * 3;
+  wrapper.style.overflowClipMargin = `${BLUR_SPILL}px`;
   function fitBlurRegion() {
     if (!blurFilter) return;
-    const trackWidth = track.offsetWidth;
-    const gap = parseFloat(getComputedStyle(track).gap) || 0;
-    const reach = window.innerWidth / 2 + track.firstElementChild.offsetWidth + gap + BLUR_PEAK * 3;
-    const half = Math.min(0.5, reach / trackWidth);
-    blurFilter.setAttribute('x', 0.5 - half);
-    blurFilter.setAttribute('width', half * 2);
+    const spill = BLUR_SPILL / wrapper.offsetWidth;
+    blurFilter.setAttribute('x', -spill);
+    blurFilter.setAttribute('width', 1 + spill * 2);
     blurFilter.setAttribute('y', 0);
     blurFilter.setAttribute('height', 1);
   }
@@ -136,8 +138,15 @@ export function initVideos(lenis) {
     const xMove = direction === 'next' ? -distance : distance;
 
     // Nothing should decode under the blur, and the centre tile slides out
-    // from under the pointer without a pointerout to stop its loop.
-    track.querySelectorAll('video').forEach(stopPreview);
+    // from under the pointer without a pointerout to stop its loop. Only a
+    // video that has moved off its first frame: stopPreview seeks to 0, and a
+    // seek decodes a frame even when it's already there, so stopping every
+    // primed tile cost a burst of decodes on the slide's first frame.
+    track.querySelectorAll('video').forEach((video) => {
+      if (!video.paused || video.currentTime > 0) stopPreview(video);
+    });
+    // Tiles crossing the screen edge would load or drop their previews mid-slide
+    holdVideoLoading(track);
 
     // The tiles shift one slot and the track snaps back under them, so every
     // tile lands in an identical physical position
@@ -148,6 +157,7 @@ export function initVideos(lenis) {
         track.prepend(track.lastElementChild);
       }
       gsap.set(track, { x: 0 });
+      resumeVideoLoading(track);
       isAnimating = false;
       syncZoneHover();
       syncFocusable();
@@ -163,7 +173,7 @@ export function initVideos(lenis) {
     }
 
     if (blurElement) {
-      track.style.filter = 'url(#motion-blur)';
+      wrapper.style.filter = 'url(#motion-blur)';
       const proxy = { blur: 0 };
 
       // The position curve is expo.inOut, so speed peaks sharply at 50%.
@@ -181,7 +191,7 @@ export function initVideos(lenis) {
       // into the slot: the slide reads as one decisive pull
       ease: 'expo.inOut',
       onComplete: () => {
-        if (blurElement) track.style.filter = 'none';
+        if (blurElement) wrapper.style.filter = 'none';
         land();
       }
     });
@@ -259,7 +269,6 @@ export function initVideos(lenis) {
 
   function buildArrival(calm) {
     const centreTile = track.children[center];
-    const wrapper = track.parentElement; // positioned: the track's offsetParent (the track is the tiles')
     const header = section.querySelector('.video-header');
     const tl = gsap.timeline({ paused: true });
     tl.set(section, { pointerEvents: 'auto' }, SKY_THINS);

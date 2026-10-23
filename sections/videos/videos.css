@@ -37,8 +37,9 @@
   display: flex;
   justify-content: center;
   align-items: center;
-  /* Hide the off-screen items */
-  overflow: hidden;
+  /* Hide the off-screen items. clip, not hidden: the slide's motion blur sits
+     on this box, and its clip margin (videos.js, the blur's spill) needs clip */
+  overflow: clip;
   /* Allow padding vertically if needed, but we already have padding on #videos */
 }
 
