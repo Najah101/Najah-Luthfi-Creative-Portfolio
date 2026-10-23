@@ -16,8 +16,8 @@ const showSlate = document.getElementById('show-slate');
 const reduceMotion = window.matchMedia('(prefers-reduced-motion: reduce)').matches;
 
 // ---- Backdrop -----------------------------------------------------------------
-// Mirrors about.js §11 (LIGHT_DRIFT and the shots' `light` setups). Copied, not
-// imported: about.js builds them inside initAbout. Keep in step if those change.
+// Mirrors film-light.js LIGHT_DRIFT and the `light` setups on about.js shots. Copied, not
+// imported: neither is exported (the shots are built inside initAbout). Keep in step if those change.
 const LIGHT_NAMES = ['key', 'ember', 'fill'];
 const LIGHT_DRIFT = {
   key: { x: '6vw', y: '-4vh', scale: 1.06, duration: 23 },
@@ -34,7 +34,7 @@ const SHOTS = [
   { label: 'MASTER // 2.39:1', light: { key: [0.5, 0.5, 0.6, 0.1], ember: [0.5, 0.55, 0.5, 0.18], fill: [0.5, 0.5, 0.4, 0] } }
 ];
 
-// Mirrors LIGHT_DUST_GAIN in about.js
+// Mirrors LIGHT_DUST_GAIN in film-light.js
 const LIGHT_GAIN = { key: 1, ember: 0.9, fill: 0.45 };
 
 const backdrop = document.createElement('div');
@@ -171,7 +171,7 @@ bind('show-lamps', (v) => backdrop.classList.toggle('lamps-hidden', !v));
 shotSelect.addEventListener('change', () => goToShot(Number(shotSelect.value)));
 goToShot(0, false);
 
-// Copies the settings object to pass to createDust() in about.js
+// Copies the settings object to pass to createDust() in film-light.js
 const copyButton = document.getElementById('copy-values');
 copyButton.addEventListener('click', async () => {
   const text = `const DUST_SETTINGS = {\n${DUST_KEYS.map(k => `  ${k}: ${values[k]}`).join(',\n')}\n};`;

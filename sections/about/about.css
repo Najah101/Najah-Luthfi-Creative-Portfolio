@@ -21,7 +21,7 @@
 }
 
 /* Fixed copy of the slate revealed by the angled wipe from the contact runway.
-   about.js drives clip-path from scroll progress; display/pointer-events follow it. */
+   slate-wipe.js drives clip-path from scroll progress; display/pointer-events follow it. */
 .about-cut-slate,
 .about-wipe-edge {
   position: fixed;
@@ -38,7 +38,7 @@
   overflow: hidden;
 }
 
-/* Text boxes on the wipe copy rise out of these masks (about.js wraps them) */
+/* Text boxes on the wipe copy rise out of these masks (slate-wipe.js wraps them) */
 .about-reveal-mask {
   display: block;
   overflow: hidden;
@@ -59,7 +59,7 @@
 /* --------------------------------------------------------------------------
    Film Light: soft practicals behind the story, and the exposure flicker
    -------------------------------------------------------------------------- */
-/* about.js adds .has-backdrop once the lit backdrop exists; until then (or without
+/* slate-wipe.js adds .has-backdrop once the lit backdrop exists; until then (or without
    JS) the flat black stays. */
 .about-section.has-backdrop,
 .about-cut-slate.has-backdrop {
@@ -68,7 +68,7 @@
 
 /* Under the section (z 5) once the wipe lands. While the wipe plays it's lifted
    between the wipe copy (50) and the red edge (48), clipped to the same front by
-   about.js, so only the edge's few px above the front stay red. */
+   slate-wipe.js, so only the edge's few px above the front stay red. */
 .about-backdrop {
   position: fixed;
   inset: 0;
@@ -87,7 +87,7 @@
   visibility: visible;
 }
 
-/* A light is positioned by its centre: about.js moves it with x/y (per-shot setup)
+/* A light is positioned by its centre: viewfinder.js moves it with x/y (per-shot setup)
    and xPercent/yPercent (pointer lean); the inner glow carries the slow drift. */
 .backdrop-light {
   --size: 90vmax;
@@ -207,7 +207,7 @@
   100% { opacity: 0.008; }
 }
 
-/* Keep the lighting (it follows scroll), drop the ambient motion (about.js also
+/* Keep the lighting (it follows scroll), drop the ambient motion (film-light.js and viewfinder.js also
    skips the drift and the pointer lean) */
 @media (prefers-reduced-motion: reduce) {
   .filmstock-flicker {
@@ -327,7 +327,7 @@
   gap: 6px;
 }
 
-/* REC is the pause control (about.js). The frame never takes the pointer; only
+/* REC is the pause control (viewfinder.js). The frame never takes the pointer; only
    the button does. Padding grows the hit area, the negative margin keeps the
    label where it always sat. Visible even inside the hidden frame, so Tab can
    reach it from the contact form (WCAG 2.2.2); the frame's opacity still hides
@@ -467,7 +467,7 @@ button.viewfinder-status:hover .viewfinder-rec-text {
   position: relative;
   width: var(--photo-w);
   aspect-ratio: 4 / 3;
-  /* Tilted under the pointer by initPhotoTilt (about.js). Transform only: filter or opacity
+  /* Tilted under the pointer by initPhotoTilt (slate-photo.js). Transform only: filter or opacity
      here would make it a backdrop root (LEARNED) */
   will-change: transform;
 }
@@ -482,7 +482,7 @@ button.viewfinder-status:hover .viewfinder-rec-text {
 
 /* The Stills row's hover ring (same light, size and fade as .still-item::before): a
    2px band just outside the photo, lit by a soft Alabaster spot that follows the
-   pointer (--mouse-x/y, set by about.js), so the edge nearest the cursor glows.
+   pointer (--mouse-x/y, set by slate-photo.js), so the edge nearest the cursor glows.
    The photo is translucent (--portrait-opacity), so unlike the opaque stills the
    light can't simply sit behind it: a content-box mask cuts the middle out and
    leaves only the 2px band. */
@@ -518,7 +518,7 @@ button.viewfinder-status:hover .viewfinder-rec-text {
 
 /* Intro and loop are stacked; only the one data-logo-phase names is painted, since
    both are keyed and the other would show through the black (liquid-logo.js). The
-   black is keyed out by #about-logo-key (about.js §9, beside the motion blur). */
+   black is keyed out by #about-logo-key (about.js, beside the motion blur). */
 .about-logo {
   position: absolute;
   inset: 0;
@@ -533,7 +533,7 @@ button.viewfinder-status:hover .viewfinder-rec-text {
   visibility: hidden;
 }
 
-/* The flash: about.js snaps it on and lets it decay. Alabaster burns the frame out
+/* The flash: slate-photo.js snaps it on and lets it decay. Alabaster burns the frame out
    and the soft shadow is its spill onto the black around the photo. */
 .slate-flash {
   position: absolute;
@@ -590,13 +590,13 @@ button.viewfinder-status:hover .viewfinder-rec-text {
 }
 
 /* The feel-vs-look turn carried by the type: italic, and the site's red trim line
-   under it (drawn by the wipe entrance in about.js; at rest it's simply there). Kept
+   under it (drawn by the wipe entrance in slate-wipe.js; at rest it's simply there). Kept
    just under the baseline so the line masks never clip it. */
 .slate-feels {
   font-style: italic;
 }
 
-/* The wipe copy's line masks (SplitText, about.js): Libre Baskerville's j hangs
+/* The wipe copy's line masks (SplitText, slate-wipe.js): Libre Baskerville's j hangs
    past the 1.08 line box, so each mask gets room below, cancelled by the negative
    margin so the lines don't move (LEARNED) */
 .slate-headline .slate-line-mask {
@@ -748,7 +748,7 @@ button.viewfinder-status:hover .viewfinder-rec-text {
   color: var(--color-alabaster-grey);
 }
 
-/* Motion blur while stepping between stops: about.js sets the filter only for the
+/* Motion blur while stepping between stops: stepper.js sets the filter only for the
    duration of a step, so there's no filter cost at rest. */
 .about-part.is-stepping {
   filter: url(#about-motion-blur);
@@ -777,7 +777,7 @@ button.viewfinder-status:hover .viewfinder-rec-text {
   --edl-link-size: 1.15rem;
 }
 
-/* The viewfinder hugs the table 28px out (FRAME_PAD in about.js) with REC
+/* The viewfinder hugs the table 28px out (FRAME_PAD in viewfinder.js) with REC
    26px above that, so the table keeps --space-lg clear of the header rule, as
    the skills stage does. The table sits right under it (Najah); spare height
    on tall screens goes below. */
@@ -839,7 +839,7 @@ button.viewfinder-status:hover .viewfinder-rec-text {
 .edl-list-container {
   position: relative;
   width: 100%;
-  /* --edl-rows is set by about.js from the experience list */
+  /* --edl-rows is set by experience-log.js from the experience list */
   height: calc(var(--edl-rows, 7) * var(--edl-row-h));
   flex: 0 1 auto;
   min-height: 0;
@@ -1285,7 +1285,7 @@ button.viewfinder-status:focus-visible {
 }
 
 /* Hover photo: a print of the job held up beside the pointer while a row is
-   hovered (about.js `initEdlPeek`). Lives in the table so it rides the
+   hovered (edl-peek.js `initEdlPeek`). Lives in the table so it rides the
    stepper with it; never takes the pointer. */
 .edl-peek {
   position: absolute;
@@ -1641,7 +1641,7 @@ button.viewfinder-status:focus-visible {
    a small tagline, the contact links in one row standing on a red band that
    runs off the bottom and both sides, holding the name edge to edge with the
    legal line in its bottom-right corner.
-   about.js adds .is-shown once the part arrives (section 8); the reveals below
+   closing.js adds .is-shown once the part arrives; the reveals below
    are CSS transitions keyed off it, the name's letters are GSAP.
    -------------------------------------------------------------------------- */
 .about-tagline {
@@ -1708,7 +1708,7 @@ button.viewfinder-status:focus-visible {
 
 .closing-tagline-accent { color: var(--color-accent); }
 
-/* Its lines rise out of a mask (about.js), last in the sequence. The mask leaves
+/* Its lines rise out of a mask (closing.js), last in the sequence. The mask leaves
    room for the descenders below and the italic's overhang on the right. */
 .closing-tagline-line-mask {
   padding: 0 0.15em 0.25em 0;
@@ -1783,7 +1783,7 @@ button.viewfinder-status:focus-visible {
 }
 
 /* The red band rises from the bottom first, then the name comes up inside it.
-   about.js (balanceClosingBand) sets the top and bottom padding: room for the j
+   closing.js (balanceClosingBand) sets the top and bottom padding: room for the j
    under the baseline plus half of --space-sm, and the same above the letters. The sides keep the
    narrow edge so the name lines up with the tiles. */
 .closing-signature {
@@ -1795,7 +1795,7 @@ button.viewfinder-status:focus-visible {
   transition: clip-path 1.1s var(--ease-out-expo) 0.15s;
 }
 
-/* Fitted to the box's content width by about.js (fitClosingName); the vw value
+/* Fitted to the box's content width by closing.js (fitClosingName); the vw value
    is the first paint before fonts load. */
 .closing-name {
   margin: 0;
@@ -1813,7 +1813,7 @@ button.viewfinder-status:focus-visible {
 
 /* At line-height 0.92 Libre Baskerville's ascenders (N, L, h, f) reach past the
    line box and its descender (the j) hangs below it: the letter mask needs room
-   on both sides. about.js starts the letters below this whole mask. */
+   on both sides. closing.js starts the letters below this whole mask. */
 .closing-name-line-mask {
   padding: 0.15em 0 0.2em;
   margin: -0.15em 0 -0.2em;

@@ -56,5 +56,6 @@ Najah runs `/impeccable critique <target>` and `/impeccable audit <target>` on e
 - [ ] Contrast in the window light's shade (deferred by Najah)
 
 **About** (`sections/about`)
-- [ ] Left from the audit: split `about.js` (when no other session is editing About); profile the step motion blur on a mid-range laptop
+- [x] `about.js` split into one file per job (2026-10-23)
+- [ ] Left from the audit: profile the step motion blur on a mid-range laptop
 - [ ] Later (Najah): the tagline / ending's words; works for the CU Societies row
