@@ -6,22 +6,13 @@ Most of the site is already built, so this plan covers restructuring and finishi
 
 Legend: **[G]** Gemini leads · **[O]** Opus leads
 
-Finished work is one line here; the detail is in `progress.md` and git history. Phases 0 (docs restructure), 1 (tokens and recolour), 2 (structural cleanup), 3 (contact form), 4 (missing states) and 6b (scroll rail) are done and removed, as are finished tasks no longer needed for context. Phase numbers are kept because code comments and `progress.md` refer to them.
+Finished work is one line here; the detail is in `progress.md` and git history. Phases 0 (docs restructure), 1 (tokens and recolour), 2 (structural cleanup), 3 (contact form), 4 (missing states), 6 (About "Final Cut") and 6b (scroll rail) are done and removed, as are finished tasks no longer needed for context. About's full spec and the revision notes code comments cite are in `PLAN.md` at commit `9418376`. Phase numbers are kept because code comments and `progress.md` refer to them.
 
 ## Phase 5: Media pipeline [O]
 
 - [x] R2 bucket `najah-luthfi-media` in the works Cloudflare account (najahluthfiworks@gmail.com), served at `media.najahluthfi.com`; all 74 files (72 project videos + About's liquid logo) uploaded and checked serving (2026-10-22)
 - [x] Najah: delete the old `najah-luthfi-media` bucket in the najahluthfi101 account (unused since the move)
 - [ ] Encode and upload the remaining videos as they arrive (with Phase 7), through the `add-video` skill: paste a path + details per video; say "publish" to upload pending files and push
-
-## Phase 6: About section "Final Cut" [G, O for content data]
-
-- [x] Built: slate, origin scenes, EDL experience with split-wipe expand (Revision 4), skills graph (Revision 7), sign-off (tagline, contact links row, full-width name, legal), travelling viewfinder frame, angled wipe in, stepped scroll (Revisions 1–3), lit backdrop. The full spec and revision notes that code comments cite are in `PLAN.md` at commit `9418376`
-- [ ] Najah checks in the dev run: the wipe, the step feel (trackpad and mouse wheel), padding and per-stop framing, the EDL expand
-- [ ] Najah tunes the lighting: light alphas, grain (0.035), setup positions per shot; the EDL panel's flat Cod Gray against the lit backdrop
-- [ ] Najah confirms each experience row's `works` (guessed from project descriptions) and replaces the stand-in hover `photo`s. Done: photos for FutureWorks, French Oven, CU Societies; works for CU Societies (2026-10-23)
-- [x] Liquid logo intro signed off and published (2026-10-22)
-- [ ] Najah checks the slate photo tilt
 
 ## Phase 7: Real content [G + Najah]
 
@@ -34,7 +25,7 @@ Finished work is one line here; the detail is in `progress.md` and git history. 
 - [ ] Najah: delete the old Netlify site, if one was created
 - [ ] Najah: in Formspree, make najahluthfiworks@gmail.com the form's target email; then send a test message from the live form
 - [ ] Najah: check the longer email fits its link tile on hover (Contact grid, About sign-off)
-- [ ] Opus pre-release review: performance (WebGL, video), console errors, broken links, meta description and OG/link-preview tags, sitemap and robots.txt
+- [ ] Opus pre-release review: performance (WebGL, video, About's step motion blur on a mid-range laptop), console errors, broken links, meta description and OG/link-preview tags, sitemap and robots.txt
 - [ ] Najah: add `najahluthfi.com` to Google Search Console (Domain property, verified by a DNS record in Cloudflare), request indexing; put the address in Instagram and LinkedIn bios
 
 ## Phase 9: Impeccable [G, O]
@@ -54,8 +45,3 @@ Najah runs `/impeccable critique <target>` and `/impeccable audit <target>` on e
 
 **Contact** (`sections/contact`)
 - [ ] Contrast in the window light's shade (deferred by Najah)
-
-**About** (`sections/about`)
-- [x] `about.js` split into one file per job (2026-10-23)
-- [ ] Left from the audit: profile the step motion blur on a mid-range laptop
-- [ ] Later (Najah): the tagline / ending's words
