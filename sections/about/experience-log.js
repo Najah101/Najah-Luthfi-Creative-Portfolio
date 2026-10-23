@@ -465,17 +465,14 @@ export function initExperienceLog(section, { reduceMotion }) {
         tile.prepend(createProjectMedia(project));
         open = () => window.dispatchEvent(new CustomEvent('open-video-detail', { detail: { item: tile, ids: projectIds } }));
       } else {
-        // Stills have no title, so the caption says what kind of photo it is
-        const isPost = still.slides > 1;
+        // Stills carry no words (Najah); the empty caption is kept only for the
+        // red trim line it draws on hover, like the video tiles
         tile.classList.add('is-still');
         tile.dataset.stillId = still.id;
-        tile.setAttribute('aria-label', isPost ? `Open photo post, ${still.slides} photos` : 'Open photo');
+        tile.setAttribute('aria-label', still.slides > 1 ? `Open photo post, ${still.slides} photos` : 'Open photo');
         tile.innerHTML = `
           <img class="edl-work-still" src="${stillUrl(still, 'md')}" alt="${escapeHTML(still.alt)}" decoding="async">
-          <span class="edl-work-caption">
-            <span class="edl-work-title">${isPost ? 'Photo post' : 'Photo'}</span>
-            ${isPost ? `<span class="edl-work-year">${still.slides} photos</span>` : ''}
-          </span>
+          <span class="edl-work-caption" aria-hidden="true"></span>
         `;
         open = () => window.dispatchEvent(new CustomEvent('open-still-detail', { detail: { item: tile, ids: stillIds } }));
       }
