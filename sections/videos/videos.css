@@ -44,6 +44,8 @@
 }
 
 .carousel-track {
+  /* relative: videos.js offsets it half a slot (`left`) when the tile count is even */
+  position: relative;
   display: flex;
   align-items: center;
   gap: var(--space-lg);

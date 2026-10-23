@@ -35,17 +35,14 @@ export function initVideos(lenis) {
   if (!track || !leftZone || !rightZone) return;
 
   // The seamless loop needs at least 5 tiles (two bleeding off each side of
-  // the centre) and an odd count, because the flex track centres its middle
-  // tile. Fewer than 5 featured projects are repeated whole, so the order
-  // stays A, B, C, A, B, C… while sliding: 3 featured become 9 tiles.
-  // An even featured count can never repeat to an odd total; it stops at 5+
-  // and the centre tile sits half a tile off. Keep the featured count odd.
+  // the centre). Fewer than 5 featured projects are repeated whole, so the
+  // order stays A, B, C, D, A, B, C, D… while sliding: 4 featured become 8
+  // tiles. An even total has no middle tile, so centreTrack() shifts the
+  // track half a slot to put tile `center` mid-screen.
   const featured = projects.filter(p => p.featured).slice(0, 5);
   if (!featured.length) return;
   let slots = featured;
-  while (slots.length < 5 || (slots.length % 2 === 0 && featured.length % 2 === 1)) {
-    slots = [...slots, ...featured];
-  }
+  while (slots.length < 5) slots = [...slots, ...featured];
   const center = Math.floor(slots.length / 2);
   // Rotate so the first featured project lands in the centre slot, the only clickable one.
   const ordered = slots.map((_, i) => slots[(i - center + slots.length) % slots.length]);
@@ -106,10 +103,22 @@ export function initVideos(lenis) {
     blurFilter.setAttribute('height', 1);
   }
 
+  // The wrapper centres the track, so with an even tile count the screen's
+  // middle falls in the gap left of tile `center`; pull the track back half a
+  // slot. `left` (the track is position: relative), not a transform: the slide
+  // owns the transform, and offsetLeft, which the zones read, includes `left`.
+  function centreTrack() {
+    if (slots.length % 2) return;
+    const gap = parseFloat(window.getComputedStyle(track).gap) || 0;
+    track.style.left = `${-(track.firstElementChild.offsetWidth + gap) / 2}px`;
+  }
+
   // Update on init and on window resize. (No need to update on slide since the shuffled items land in identical physical positions)
+  centreTrack();
   updateNavZones();
   fitBlurRegion();
   window.addEventListener('resize', () => {
+    centreTrack();
     updateNavZones();
     fitBlurRegion();
     rebuildArrival();
