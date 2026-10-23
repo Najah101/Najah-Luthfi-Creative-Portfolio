@@ -124,8 +124,8 @@ function createStillViewer() {
     <div class="still-viewer-slide-nav">
       <span class="still-viewer-edge is-prev" aria-hidden="true"></span>
       <span class="still-viewer-edge is-next" aria-hidden="true"></span>
-      <button class="still-viewer-slide-arrow is-prev" data-cursor-icon="left" aria-label="Previous slide">${ARROW_PREV}</button>
-      <button class="still-viewer-slide-arrow is-next" data-cursor-icon="right" aria-label="Next slide">${ARROW_NEXT}</button>
+      <button class="viewer-chevron still-viewer-slide-arrow is-prev" data-cursor-icon="left" aria-label="Previous slide">${ARROW_PREV}</button>
+      <button class="viewer-chevron still-viewer-slide-arrow is-next" data-cursor-icon="right" aria-label="Next slide">${ARROW_NEXT}</button>
       <p class="still-viewer-slide-count" aria-live="polite">
         <span class="still-viewer-slide-mask"><span>01</span></span>
         <span class="still-viewer-slide-total">/ 01</span>

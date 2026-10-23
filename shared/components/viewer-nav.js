@@ -74,8 +74,8 @@ export function createViewerNav(root, { noun, blurId }) {
         <feGaussianBlur stdDeviation="0 0" />
       </filter>
     </svg>
-    <button class="viewer-arrow is-prev" data-cursor-icon="left" aria-label="Previous ${noun}">${ARROW_PREV}</button>
-    <button class="viewer-arrow is-next" data-cursor-icon="right" aria-label="Next ${noun}">${ARROW_NEXT}</button>
+    <button class="viewer-chevron viewer-arrow is-prev" data-cursor-icon="left" aria-label="Previous ${noun}">${ARROW_PREV}</button>
+    <button class="viewer-chevron viewer-arrow is-next" data-cursor-icon="right" aria-label="Next ${noun}">${ARROW_NEXT}</button>
     <p class="viewer-counter" aria-live="polite">
       <span class="viewer-count-mask"><span class="viewer-count">01</span></span>
       <span class="viewer-count-sep">/</span>

@@ -113,52 +113,21 @@
 .still-viewer-edge.is-prev { left: 0; }
 .still-viewer-edge.is-next { right: 0; }
 
-/* The viewer arrows' hairline chevron, smaller, centred on each edge */
+/* The viewer arrows' hairline chevron (.viewer-chevron, viewer-nav.css),
+   smaller, centred on each edge */
 .still-viewer-slide-arrow {
+  --chevron-hit: 40px;
+  --chevron-glyph: 18px;
+  --chevron-lean: 3px;
   position: absolute;
   top: 50%;
-  width: 40px;
-  height: 40px;
-  margin: -20px 0 0 -20px;
-  display: inline-flex;
-  align-items: center;
-  justify-content: center;
-  padding: 0;
-  background: transparent;
-  border: none;
-  color: var(--color-alabaster-grey);
-  cursor: pointer;
+  margin: calc(var(--chevron-hit) / -2) 0 0 calc(var(--chevron-hit) / -2);
   pointer-events: auto;
   transition: translate 0.35s var(--ease-out-quart), opacity 0.3s var(--ease-out-quart);
 }
 
 .still-viewer-slide-arrow.is-prev { left: calc(var(--edge) / 2); }
 .still-viewer-slide-arrow.is-next { left: calc(100% - var(--edge) / 2); }
-
-.still-viewer-slide-arrow svg {
-  display: block;
-  width: 18px;
-  height: 18px;
-}
-
-.still-viewer-slide-arrow path {
-  stroke-dasharray: 24;
-  stroke-dashoffset: 0;
-}
-
-.still-viewer-slide-arrow.is-prev:hover { translate: -3px 0; }
-.still-viewer-slide-arrow.is-next:hover { translate: 3px 0; }
-
-/* Same re-mark as the viewer arrows (viewer-nav.css keyframes) */
-.still-viewer-slide-arrow:hover path,
-.still-viewer-slide-arrow:focus-visible path {
-  animation: viewer-arrow-redraw 0.5s var(--ease-in-out-cubic);
-}
-
-.still-viewer-slide-arrow:focus-visible {
-  outline: 1px solid var(--color-alabaster-grey);
-  outline-offset: -4px;
-}
 
 .is-first > .still-viewer-edge.is-prev,
 .is-first > .still-viewer-slide-arrow.is-prev,
@@ -201,8 +170,6 @@
 @media (prefers-reduced-motion: reduce) {
   .still-viewer-edge,
   .still-viewer-slide-arrow { transition: none; }
-  .still-viewer-slide-arrow:hover path,
-  .still-viewer-slide-arrow:focus-visible path { animation: none; }
 }
 
 /* Darkroom crop marks: L-shaped hairlines that ride the clip's corners and

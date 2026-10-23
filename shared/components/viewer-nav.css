@@ -12,15 +12,14 @@
   overflow: hidden;
 }
 
-/* Prev / next: hairline chevrons 24px inside the close X's 2vw inset, so the
-   right one sits clear of the scroll rail; centred on the viewport */
-.viewer-arrow {
-  position: absolute;
-  top: 50%;
-  z-index: 3;
-  width: 48px;
-  height: 48px;
-  margin-top: -24px;
+/* The hairline chevron button: the look, the hover and the focus ring, shared
+   by the viewer arrows below and the stills viewer's slide arrows. Size and
+   lean come in as custom properties with the defaults as fallbacks, so a user
+   sets those and its own position only and never competes with these rules
+   on load order (this file is imported by JS, the sections' are <link>ed). */
+.viewer-chevron {
+  width: var(--chevron-hit, 48px);
+  height: var(--chevron-hit, 48px);
   display: inline-flex;
   align-items: center;
   justify-content: center;
@@ -29,39 +28,49 @@
   border: none;
   color: var(--color-alabaster-grey);
   cursor: pointer;
-  opacity: 0;
-  transition: translate 0.35s var(--ease-out-quart);
 }
 
-.viewer-arrow.is-prev { left: calc(2vw + 24px); }
-.viewer-arrow.is-next { right: calc(2vw + 24px); }
-
-.viewer-arrow svg {
+.viewer-chevron svg {
   display: block;
-  width: 24px;
-  height: 24px;
+  width: var(--chevron-glyph, 24px);
+  height: var(--chevron-glyph, 24px);
 }
 
-.viewer-arrow path {
+.viewer-chevron path {
   stroke-dasharray: 24;
   stroke-dashoffset: 0;
 }
 
 /* Leans toward where it goes, and the chevron re-marks itself, in the close
    X's stroke-redraw language */
-.viewer-arrow.is-prev:hover { translate: -4px 0; }
-.viewer-arrow.is-next:hover { translate: 4px 0; }
+.viewer-chevron.is-prev:hover { translate: calc(-1 * var(--chevron-lean, 4px)) 0; }
+.viewer-chevron.is-next:hover { translate: var(--chevron-lean, 4px) 0; }
 
-.viewer-arrow:hover path,
-.viewer-arrow:focus-visible path {
+.viewer-chevron:hover path,
+.viewer-chevron:focus-visible path {
   animation: viewer-arrow-redraw 0.5s var(--ease-in-out-cubic);
 }
 
-/* Keyboard focus: the close X's hairline ring (close-x.css), on the 48px hit area */
-.viewer-arrow:focus-visible {
+/* Keyboard focus: the close X's hairline ring (close-x.css), inside the hit area */
+.viewer-chevron:focus-visible {
   outline: 1px solid var(--color-alabaster-grey);
   outline-offset: -4px;
 }
+
+/* Prev / next: 24px inside the close X's 2vw inset, so the right one sits
+   clear of the scroll rail; centred on the viewport. Opacity is GSAP's
+   (viewer-nav.js), so only translate transitions */
+.viewer-arrow {
+  position: absolute;
+  top: 50%;
+  z-index: 3;
+  margin-top: -24px;
+  opacity: 0;
+  transition: translate 0.35s var(--ease-out-quart);
+}
+
+.viewer-arrow.is-prev { left: calc(2vw + 24px); }
+.viewer-arrow.is-next { right: calc(2vw + 24px); }
 
 @keyframes viewer-arrow-redraw {
   0% { stroke-dashoffset: 0; }
@@ -112,6 +121,6 @@
 
 @media (prefers-reduced-motion: reduce) {
   .viewer-arrow { transition: none; }
-  .viewer-arrow:hover path,
-  .viewer-arrow:focus-visible path { animation: none; }
+  .viewer-chevron:hover path,
+  .viewer-chevron:focus-visible path { animation: none; }
 }
