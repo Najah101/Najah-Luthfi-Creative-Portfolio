@@ -15,7 +15,7 @@ export const experience = [
     link: 'https://www.instagram.com/reslife_covuni/',
     description: "Running the accommodation's social media on my own, from the idea to the post: covering events, shooting and editing reels and stories, and making videos about living there.",
     works: ['dart-tournament', 'security-features'],
-    photo: mediaUrl('stills/travel-img-9529-md.webp')
+    photo: mediaUrl('stills/university-reslife-paint-and-sip-1-md.webp')
   },
   {
     id: 'coventry-su',
@@ -48,7 +48,7 @@ export const experience = [
     link: 'https://www.instagram.com/frenchovenbakes/',
     description: "Shooting, editing and posting all of the café's social content. Started on site in Kerala over the term break and have run it remotely from the UK since.",
     works: ['french-oven-bread'],
-    photo: mediaUrl('stills/cafe-pixel-stretch-1-md.webp')
+    photo: mediaUrl('stills/cafe-generated-image-4-md.webp')
   },
   {
     id: 'cu-societies',
@@ -59,7 +59,7 @@ export const experience = [
     link: null,
     description: 'Covering events for two Coventry University student societies, in reels, stories and posters.',
     works: [],
-    photo: mediaUrl('stills/clothing-iq-poster-1-md.webp')
+    photo: mediaUrl('stills/university-aerospace-society-egg-drop-challenge-1-md.webp')
   },
   {
     id: 'nss-mes',
