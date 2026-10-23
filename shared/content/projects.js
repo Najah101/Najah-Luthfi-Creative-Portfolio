@@ -425,7 +425,7 @@ export const projects = [
     durationSec: 60,
     categories: ['Personal', 'Cinematic'],
     aspect: '16:9',
-    featured: false,
+    featured: true,
     videoUrl: 'videos/sent-off-promo.mp4',
     previewUrl: 'videos/sent-off-promo-preview.mp4',
     posterUrl: '/posters/sent-off-promo.webp',
