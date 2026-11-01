@@ -1,4 +1,3 @@
-import * as THREE from 'three';
 import gsap from 'gsap';
 import { stills, stillUrl } from '../../shared/content/stills.js';
 import { openStill } from './still-viewer.js';
@@ -8,6 +7,7 @@ import { createEmptyNote } from '../../shared/components/empty-note.js';
 import { watchFailedStills } from '../../shared/components/media-offline.js';
 import { createDialogFocus } from '../../shared/components/dialog-focus.js';
 import { createWrappingCanvas } from '../../shared/components/wrapping-canvas.js';
+import { createFullscreenShader } from '../../shared/effects/fullscreen-shader.js';
 
 const reduceMotion = window.matchMedia('(prefers-reduced-motion: reduce)');
 
@@ -60,31 +60,12 @@ function scatterTiles(n, cols, rows) {
 // Created on first open: a WebGL context at page load costs GPU memory for an
 // overlay most visitors may never open.
 function createGridBackground(canvas) {
-  // No MSAA: one full-screen quad has no geometry edges, and the shader
-  // anti-aliases its own lines with smoothstep.
-  const renderer = new THREE.WebGLRenderer({ canvas, alpha: true, antialias: false });
-  renderer.setPixelRatio(Math.min(window.devicePixelRatio, 2));
-
-  const scene = new THREE.Scene();
-  const camera = new THREE.OrthographicCamera(-1, 1, 1, -1, 0, 1);
-
-  const geometry = new THREE.PlaneGeometry(2, 2);
-  const uniforms = {
-    uMouse: { value: new THREE.Vector2(0.5, 0.5) },
-    uResolution: { value: new THREE.Vector2() }
-  };
-
-  const material = new THREE.ShaderMaterial({
-    uniforms: uniforms,
-    vertexShader: `
-      varying vec2 vUv;
-      void main() {
-        vUv = uv;
-        gl_Position = vec4(position, 1.0);
-      }
-    `,
-    fragmentShader: `
-      varying vec2 vUv;
+  // The shader anti-aliases its own lines with smoothstep (no MSAA needed);
+  // vUv and precision come from createFullscreenShader
+  const mouse = [0.5, 0.5];
+  const shader = createFullscreenShader(canvas, {
+    uniforms: { uMouse: mouse, uResolution: [0, 0] },
+    fragment: `
       uniform vec2 uMouse;
       uniform vec2 uResolution;
 
@@ -160,33 +141,36 @@ function createGridBackground(canvas) {
     `
   });
 
-  scene.add(new THREE.Mesh(geometry, material));
-
-  const targetMouse = new THREE.Vector2(0.5, 0.5);
+  const targetMouse = [0.5, 0.5];
   let needsRender = true;
 
   return {
     resize() {
-      renderer.setSize(window.innerWidth, window.innerHeight);
-      uniforms.uResolution.value.set(window.innerWidth, window.innerHeight);
+      shader.resize();
+      shader.set('uResolution', [window.innerWidth, window.innerHeight]);
       needsRender = true;
     },
     setMouse(x, y) {
-      targetMouse.set(x / window.innerWidth, 1.0 - y / window.innerHeight);
+      targetMouse[0] = x / window.innerWidth;
+      targetMouse[1] = 1.0 - y / window.innerHeight;
     },
     // The grid is static except for the crosshairs easing toward the mouse,
     // so it draws only while that ease is moving (or after a resize).
     // Tuned at 60fps; deltaRatio keeps the trail the same at 120Hz.
     tick(dr) {
-      const mouse = uniforms.uMouse.value;
-      if (mouse.distanceToSquared(targetMouse) < 1e-8) {
-        if (!mouse.equals(targetMouse)) { mouse.copy(targetMouse); needsRender = true; }
+      const dx = targetMouse[0] - mouse[0];
+      const dy = targetMouse[1] - mouse[1];
+      if (dx * dx + dy * dy < 1e-8) {
+        if (dx || dy) { mouse[0] = targetMouse[0]; mouse[1] = targetMouse[1]; needsRender = true; }
       } else {
-        mouse.lerp(targetMouse, 1 - Math.pow(1 - 0.1, dr));
+        const follow = 1 - Math.pow(1 - 0.1, dr);
+        mouse[0] += dx * follow;
+        mouse[1] += dy * follow;
         needsRender = true;
       }
       if (!needsRender) return;
-      renderer.render(scene, camera);
+      shader.set('uMouse', mouse);
+      shader.render();
       needsRender = false;
     },
   };

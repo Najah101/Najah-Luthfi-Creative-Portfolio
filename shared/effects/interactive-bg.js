@@ -1,21 +1,12 @@
-import * as THREE from 'three';
 import gsap from 'gsap';
+import { createFullscreenShader } from './fullscreen-shader.js';
 
-const vertexShader = `
-  varying vec2 vUv;
-  void main() {
-    vUv = uv;
-    gl_Position = projectionMatrix * modelViewMatrix * vec4(position, 1.0);
-  }
-`;
-
+// vUv and precision come from createFullscreenShader
 const fragmentShader = `
   uniform float uTime;
   uniform vec2 uMouse;
   uniform vec2 uResolution;
   uniform float uTheme; // 0.0 = dark, 1.0 = light
-
-  varying vec2 vUv;
 
   vec3 palette(float t, float theme) {
       // Pure monochrome sine wave
@@ -72,42 +63,29 @@ export function initInteractiveBg() {
   const canvas = document.getElementById('global-interactive-bg');
   if (!canvas) return;
 
-  const scene = new THREE.Scene();
-  const camera = new THREE.OrthographicCamera(-1, 1, 1, -1, 0, 1);
-  camera.position.z = 1;
-
-  const renderer = new THREE.WebGLRenderer({ canvas, alpha: true, antialias: false });
-  renderer.setPixelRatio(Math.min(window.devicePixelRatio, 2));
-  
-  function resize() {
-    renderer.setSize(window.innerWidth, window.innerHeight);
-    if (material) {
-      material.uniforms.uResolution.value.set(window.innerWidth, window.innerHeight);
-    }
-  }
-
-  const geometry = new THREE.PlaneGeometry(2, 2);
-  const material = new THREE.ShaderMaterial({
-    vertexShader,
-    fragmentShader,
+  const shader = createFullscreenShader(canvas, {
+    fragment: fragmentShader,
     uniforms: {
-      uTime: { value: 0 },
-      uMouse: { value: new THREE.Vector2(0.5, 0.5) },
-      uResolution: { value: new THREE.Vector2(window.innerWidth, window.innerHeight) },
-      uTheme: { value: 0.0 } // 0.0 = dark (videos), 1.0 = light (stills)
+      uTime: 0,
+      uMouse: [0.5, 0.5],
+      uResolution: [window.innerWidth, window.innerHeight],
+      uTheme: 0.0 // 0.0 = dark (videos), 1.0 = light (stills)
     }
   });
 
-  const mesh = new THREE.Mesh(geometry, material);
-  scene.add(mesh);
+  function resize() {
+    shader.resize();
+    shader.set('uResolution', [window.innerWidth, window.innerHeight]);
+  }
 
   window.addEventListener('resize', resize);
   resize();
 
-  let targetMouse = new THREE.Vector2(0.5, 0.5);
+  const mouse = [0.5, 0.5];
+  const targetMouse = [0.5, 0.5];
   window.addEventListener('mousemove', (e) => {
-    targetMouse.x = e.clientX / window.innerWidth;
-    targetMouse.y = 1.0 - (e.clientY / window.innerHeight);
+    targetMouse[0] = e.clientX / window.innerWidth;
+    targetMouse[1] = 1.0 - (e.clientY / window.innerHeight);
   });
 
   // The dark-to-light blend is anchored to where the stills stack starts (its pin start,
@@ -142,10 +120,13 @@ export function initInteractiveBg() {
     if (window.scrollY >= coveredFrom) return;
     if (window.scrollY >= clearFrom) lastNeeded = time;
     else if (time - lastNeeded > SCRUB_LAG_S) return;
-    material.uniforms.uTime.value = time;
+    shader.set('uTime', time);
 
     // 0.05 per 60fps frame, normalised so the trail feels the same at 30 or 120fps
-    material.uniforms.uMouse.value.lerp(targetMouse, 1 - Math.pow(0.95, gsap.ticker.deltaRatio()));
+    const follow = 1 - Math.pow(0.95, gsap.ticker.deltaRatio());
+    mouse[0] += (targetMouse[0] - mouse[0]) * follow;
+    mouse[1] += (targetMouse[1] - mouse[1]) * follow;
+    shader.set('uMouse', mouse);
 
     // Scroll interpolation for Theme
     const scrollY = window.scrollY;
@@ -160,9 +141,9 @@ export function initInteractiveBg() {
 
     const easeProgress = progress * progress * (3.0 - 2.0 * progress);
 
-    material.uniforms.uTheme.value = easeProgress;
+    shader.set('uTheme', easeProgress);
 
-    renderer.render(scene, camera);
+    shader.render();
   }
 
   gsap.ticker.add(animate);

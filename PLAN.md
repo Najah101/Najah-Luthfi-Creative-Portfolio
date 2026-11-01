@@ -29,6 +29,12 @@ Source: Opus audit, 2026-10-23, done by reading the code plus a production build
 - A new shared module or event is a contract change: update `GEMINI.md` first and flag it in the commit and `progress.md`.
 - A slower frame is not always the code: before blaming a change, restart `npm run dev` and hard-reload (2026-10-22 LEARNED).
 
+**Najah's to-dos** (collected as the steps run; none blocks the next step)
+- [ ] Add `VITE_MEDIA_BASE_URL=https://media.najahluthfi.com` to `.env.local`, so local builds load media without it on the command line (10.1)
+- [ ] Delete the old files in `perf/` (the `*-x1.json` / `*-x6.json` traces are ~500 MB; gitignored) (10.1)
+- [ ] Optional: Paint-flashing screenshots of the Contact pan and About (DevTools → ⋮ → More tools → Rendering → Paint flashing) (10.1)
+- [ ] In `npm run dev`: hover the scroll rail (it still brightens), drag along it (the ghost marker follows smoothly), move the mouse in About (the lights still lean) (10.2)
+
 **Steps**
 
 - [x] **10.1 Baseline measurement.** (2026-11-01; Paint-flashing screenshots still to take by hand) Nothing gets optimised before this exists. Record every number in `progress.md` under a "Perf baseline" line; 10.13 repeats it.
@@ -45,7 +51,7 @@ Source: Opus audit, 2026-10-23, done by reading the code plus a production build
   - Check the rest stay gated: stills row (already: on screen + no overlay), All Works list Lenis (already), skills graph (runs only while its part is visible; its float is by design, so leave it for the lite tier in 10.11), `sections/about/stepper.js` blur ticker (cheap; leave it).
   - Verify: DevTools Performance, page at rest for 5 s with the mouse still: scripting time per frame near zero outside About.
 
-- [ ] **10.3 Replace Three.js with a small shared WebGL helper.** No visible change, about half the JS bundle. Three is used only for two full-screen quads with a fragment shader: `shared/effects/interactive-bg.js` (the liquid background) and `createGridBackground()` in `sections/stills/view-all-stills.js` (All Stills' crosshair grid). Neither uses textures, meshes or a camera in any real way.
+- [x] **10.3 Replace Three.js with a small shared WebGL helper.** (2026-11-01) No visible change, about half the JS bundle. Three is used only for two full-screen quads with a fragment shader: `shared/effects/interactive-bg.js` (the liquid background) and `createGridBackground()` in `sections/stills/view-all-stills.js` (All Stills' crosshair grid). Neither uses textures, meshes or a camera in any real way.
   - Contract/stack change: update `GEMINI.md` → Stack ("Three.js only where…" becomes "raw WebGL through `shared/effects/fullscreen-shader.js`") before the code, and get Najah's OK.
   - New `shared/effects/fullscreen-shader.js` → `createFullscreenShader(canvas, { fragment, uniforms, resolutionScale = 1 })` returns `{ set(name, value), render(), resize(), destroy() }`. One triangle covering the screen (no index buffer), WebGL1 context `{ alpha: true, antialias: false, premultipliedAlpha: true, powerPreference: 'low-power' }` (match Three's defaults so the colours don't shift), and a fixed vertex shader that passes `vUv`. The fragment source gets `precision highp float;` prepended (Three injected it). Uniform locations cached once. Handle `webglcontextlost` / `webglcontextrestored` (rebuild the program; until then draw nothing, and the CSS background under the canvas stays).
   - Port both shaders unchanged apart from removing `projectionMatrix * modelViewMatrix`. Keep their tickers, scroll marks and mouse lerps exactly as they are.
