@@ -99,10 +99,18 @@ export function initInteractiveBg() {
   // last frame drawn is already fully covered.
   let coveredFrom = Infinity;
   const COVER_MARGIN_PX = 4;
+  // Earlier still: from contact's `contact` mark (the stills fully out of frame)
+  // the runway's and the contact panel's opaque Alabaster paper fill the screen,
+  // and About's wipe slides over that paper, so nothing here shows again. Checked
+  // by hiding this canvas over a magenta page and screenshotting the scroll both
+  // ways (2026-11-01): last visible at 8214 px down / 8306 px up, mark at 8353.
+  let paperFrom = Infinity;
   // Above the hero's `sky-clear` mark its opaque sky covers this canvas too. The
   // hero's fade is scrubbed (scrub: 1), so on the way back up the sky returns up
   // to a second behind the scroll: keep drawing for that long after crossing back,
-  // or the fading-in sky would show a frozen frame through it.
+  // or the fading-in sky would show a frozen frame through it. Contact's pan is
+  // scrubbed too (scrub: 0.8), so the same lag covers its paper arriving late on
+  // the way down.
   let clearFrom = 0;
   const SCRUB_LAG_S = 1.2;
   let lastNeeded = -Infinity;
@@ -110,6 +118,7 @@ export function initInteractiveBg() {
     for (const mark of e.detail.marks) {
       if (mark.id === 'sky-clear') clearFrom = mark.y - COVER_MARGIN_PX;
       if (mark.id === 'stills') stillsTop = mark.y;
+      if (mark.id === 'contact') paperFrom = mark.y + COVER_MARGIN_PX;
       if (mark.id === 'about') coveredFrom = mark.y + COVER_MARGIN_PX;
     }
   });
@@ -118,7 +127,7 @@ export function initInteractiveBg() {
   // with Lenis and the lerp can be made frame-rate independent
   function animate(time) {
     if (window.scrollY >= coveredFrom) return;
-    if (window.scrollY >= clearFrom) lastNeeded = time;
+    if (window.scrollY >= clearFrom && window.scrollY < paperFrom) lastNeeded = time;
     else if (time - lastNeeded > SCRUB_LAG_S) return;
     shader.set('uTime', time);
 
