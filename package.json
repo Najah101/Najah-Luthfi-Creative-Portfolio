@@ -12,6 +12,7 @@
     "media:upload": "node scripts/media.mjs upload",
     "media:stills": "node scripts/stills.mjs",
     "media:hero": "node scripts/hero-layers.mjs",
+    "media:nav-mark": "node scripts/nav-mark-frame.mjs",
     "perf:trace": "node scripts/perf-trace.mjs"
   },
   "devDependencies": {
