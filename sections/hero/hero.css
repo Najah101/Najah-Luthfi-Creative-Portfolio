@@ -16,19 +16,37 @@
 }
 
 .hero-layer {
+  --layer-w: 105vw;
+  --layer-h: 105vh;
   position: absolute;
   top: -2.5vh;
   left: -2.5vw;
-  width: 105vw;
-  height: 105vh;
-  background-size: cover;
-  background-position: center center;
-  background-repeat: no-repeat;
+  width: var(--layer-w);
+  height: var(--layer-h);
   pointer-events: none;
   /* No filter: the fly-through's blurs were removed, and a hint for it on seven
      full-screen layers held GPU memory for nothing */
   will-change: transform, opacity;
   backface-visibility: hidden;
+}
+
+/* The layer's art is cropped to its painted box (scripts/hero-layers.mjs). This box
+   is the uncropped frame, sized and centred as background-size: cover would place
+   it on the layer, so the crop, positioned inside it in percentages by hero.js,
+   lands on the same pixels the full frame did. */
+.hero-layer-frame {
+  --frame-w: max(var(--layer-w), var(--layer-h) * var(--frame-aspect));
+  --frame-h: max(var(--layer-h), var(--layer-w) / var(--frame-aspect));
+  position: absolute;
+  left: calc((var(--layer-w) - var(--frame-w)) / 2);
+  top: calc((var(--layer-h) - var(--frame-h)) / 2);
+  width: var(--frame-w);
+  height: var(--frame-h);
+}
+
+.hero-layer-art {
+  position: absolute;
+  max-width: none;
 }
 
 .hero-text-hit-area {

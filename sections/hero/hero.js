@@ -1,5 +1,7 @@
 import gsap from 'gsap';
 import { ScrollTrigger } from 'gsap/ScrollTrigger';
+// Each encode is cropped to its painted box; this says where the box sat in its frame
+import LAYER_BOXES from '../../resources/Hero BG/Layers/layers.json';
 
 // Two encodes per layer from scripts/hero-layers.mjs (npm run media:hero)
 const LAYER_URLS = import.meta.glob('../../resources/Hero BG/Layers/*.webp', {
@@ -7,8 +9,8 @@ const LAYER_URLS = import.meta.glob('../../resources/Hero BG/Layers/*.webp', {
 });
 const LAYER_ASPECT = 5504 / 3072; // the masters' frame
 
-// The layers are 105vw × 105vh at background-size: cover, so the width they must
-// fill is the larger of the two sides at the masters' aspect, in device pixels. Up
+// The layers are 105vw × 105vh, each frame placed as background-size: cover, so the
+// width it must fill is the larger of the two sides at the masters' aspect, in device pixels. Up
 // to 15% past 2560 still reads sharp at rest (the fly-through zooms past any size),
 // and the 2560 set is half the download and half the decoded memory of the 3840.
 // Picked once at load: a later resize keeps what has already decoded.
@@ -19,6 +21,32 @@ function layerWidth() {
 
 function layerUrl(slug, width) {
   return LAYER_URLS[`../../resources/Hero BG/Layers/${slug}-${width}.webp`];
+}
+
+// The layer covers itself with a frame box exactly as background-size: cover would
+// place the uncropped encode (hero.css), and the crop sits in that frame at its
+// box, so every pixel lands where it did. The frame takes the encode's own aspect
+// (2560×1429, not quite the masters' 5504:3072), as cover did.
+// No decoding="async" on the <img>: with it Chrome drew tiles before the decode
+// landed, and on 2x screens (the 3840 set) parts of the main cloud were missing
+// for seconds after the curtain lifted.
+function createLayerArt(slug, width) {
+  const { frame: [frameW, frameH], box: [x, y, w, h] } = LAYER_BOXES[slug][width];
+  const frame = document.createElement('div');
+  frame.className = 'hero-layer-frame';
+  frame.style.setProperty('--frame-aspect', frameW / frameH);
+  const img = document.createElement('img');
+  img.className = 'hero-layer-art';
+  img.alt = '';
+  img.src = layerUrl(slug, width);
+  Object.assign(img.style, {
+    left: `${(x / frameW) * 100}%`,
+    top: `${(y / frameH) * 100}%`,
+    width: `${(w / frameW) * 100}%`,
+    height: `${(h / frameH) * 100}%`
+  });
+  frame.appendChild(img);
+  return { frame, img };
 }
 
 gsap.registerPlugin(ScrollTrigger);
@@ -54,15 +82,11 @@ const FLIGHT_DURATION = 1;
 // Holds the hero's curtain until the title and every layer have downloaded and
 // decoded, then lifts it in one fade from black (the film opening, not a UI
 // fade). sine.inOut keeps both ends soft so the black never "snaps" off.
-function revealWhenDecoded(container, layerUrls) {
+function revealWhenDecoded(container, layerImages) {
   const curtain = container.querySelector('.hero-curtain');
   if (!curtain) return;
 
-  const decodes = layerUrls.map(url => {
-    const img = new Image();
-    img.src = url;
-    return img.decode();
-  });
+  const decodes = layerImages.map(img => img.decode());
   const title = container.querySelector('.hero-image-title');
   if (title) decodes.push(title.decode());
 
@@ -107,13 +131,13 @@ export function initHero(containerId, lenis) {
 
   const width = layerWidth();
   const layerData = [
-    { url: layerUrl('sky', width), z: 0, speed: 0.01 },
-    { url: layerUrl('stars', width), z: 5, speed: 0.05 },
-    { url: layerUrl('moon', width), z: 10, speed: 0.05 },
-    { url: layerUrl('distant-clouds', width), z: 20, speed: 0.15 },
-    { url: layerUrl('main-cloud', width), z: 30, speed: 0.3 },       // the tower behind the title
-    { url: layerUrl('midground-clouds', width), z: 40, speed: 0.6 },
-    { url: layerUrl('foreground-clouds', width), z: 50, speed: 1.2 }
+    { slug: 'sky', z: 0, speed: 0.01 },
+    { slug: 'stars', z: 5, speed: 0.05 },
+    { slug: 'moon', z: 10, speed: 0.05 },
+    { slug: 'distant-clouds', z: 20, speed: 0.15 },
+    { slug: 'main-cloud', z: 30, speed: 0.3 },       // the tower behind the title
+    { slug: 'midground-clouds', z: 40, speed: 0.6 },
+    { slug: 'foreground-clouds', z: 50, speed: 1.2 }
   ];
 
   const layers = [];
@@ -121,13 +145,14 @@ export function initHero(containerId, lenis) {
   layerData.forEach((layer) => {
     const el = document.createElement('div');
     el.classList.add('hero-layer');
-    el.style.backgroundImage = `url("${layer.url}")`;
     el.style.zIndex = layer.z;
+    const { frame, img } = createLayerArt(layer.slug, width);
+    el.appendChild(frame);
     container.appendChild(el);
-    layers.push({ el, speed: layer.speed });
+    layers.push({ el, img, speed: layer.speed });
   });
 
-  revealWhenDecoded(container, layerData.map(layer => layer.url));
+  revealWhenDecoded(container, layers.map(layer => layer.img));
 
   let mouseX = 0;
   let mouseY = 0;

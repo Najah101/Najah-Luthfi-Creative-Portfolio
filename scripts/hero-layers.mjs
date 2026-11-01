@@ -10,11 +10,16 @@
 //   <slug>-2560.webp   1x screens up to ~2560 device px
 //   <slug>-3840.webp   Retina laptops, 4K and anything wider
 //
+// Most of each cloud, star and moon frame is transparent, and a full frame still
+// costs full-frame decode memory (the moon is 0.3% of its frame). So each layer is
+// cropped to its painted box after resizing, and the box goes into layers.json,
+// which hero.js reads to put the crop back exactly where it sat in the frame.
+//
 // The title lockup rides along: its master is resources/Najah Luthfi.png (the brand
 // file, kept in git), shown at up to 800 CSS px, so 1600 covers 2x screens and 2400
-// the sharpest; index.html picks between them with srcset.
+// the sharpest; index.html picks between them with srcset. Not cropped.
 
-import { existsSync, mkdirSync, statSync } from 'node:fs';
+import { existsSync, mkdirSync, readFileSync, statSync, writeFileSync } from 'node:fs';
 import path from 'node:path';
 import sharp from 'sharp';
 
@@ -22,6 +27,16 @@ const MASTER_DIR = 'hero-layers';
 const OUT_DIR = 'resources/Hero BG/Layers';
 const WIDTHS = [2560, 3840];
 const QUALITY = 85; // the halftone dots smear below ~80
+const BOXES_FILE = path.join(OUT_DIR, 'layers.json');
+// Transparent pixels kept around each crop. The browser's image filter reads a
+// couple of pixels past each sample, and past the image's edge it repeats the edge
+// pixel; with clear pixels there, the rim samples exactly as it did in the full frame.
+const CROP_MARGIN = 4;
+// WebP codes 16 px macroblocks. A crop starting off that grid cuts every block
+// differently and the halftone dots come out of the lossy encode visibly changed;
+// on the grid they match the full-frame encode.
+const MACROBLOCK = 16;
+const alignDown = (v) => Math.floor(v / MACROBLOCK) * MACROBLOCK;
 
 // key: 'none'   opaque, encode as is (the sky)
 //      'alpha'  master already has transparency (the moon)
@@ -37,7 +52,7 @@ const LAYERS = [
   { master: 'Midground Clouds.jpg', slug: 'midground-clouds', key: 'flood' },
   { master: 'Foreground Clouds.jpg', slug: 'foreground-clouds', key: 'flood' },
   // No spaces in the output folder: srcset splits its URLs on whitespace
-  { master: 'Najah Luthfi.png', slug: 'title', key: 'alpha', masterDir: 'resources', outDir: 'resources/hero-title', widths: [1600, 2400] }
+  { master: 'Najah Luthfi.png', slug: 'title', key: 'alpha', masterDir: 'resources', outDir: 'resources/hero-title', widths: [1600, 2400], crop: false }
 ];
 
 // Distance from white = how far the darkest channel sits below 255. Measured on the
@@ -158,6 +173,34 @@ async function keyed(layer, masterPath) {
   return sharp(unblendFromWhite(data, alpha, n), { raw: { width: w, height: h, channels: 4 } });
 }
 
+// Smallest box holding every pixel with any alpha, plus CROP_MARGIN, in the resized
+// image's pixels. Measured after the resize, so the crop's edges sit on the same
+// pixel grid as the full frame and the browser samples identical pixels.
+async function paintedBox(resized) {
+  const { data, info } = await resized.clone().ensureAlpha().raw().toBuffer({ resolveWithObject: true });
+  const { width: w, height: h } = info;
+  let left = w, top = h, right = -1, bottom = -1;
+  for (let y = 0; y < h; y++) {
+    for (let x = 0; x < w; x++) {
+      if (!data[(y * w + x) * 4 + 3]) continue;
+      if (x < left) left = x;
+      if (x > right) right = x;
+      if (y < top) top = y;
+      if (y > bottom) bottom = y;
+    }
+  }
+  if (right < 0) return { frame: [w, h], box: [0, 0, w, h] }; // nothing painted: keep the frame
+  left = Math.max(0, alignDown(left - CROP_MARGIN));
+  top = Math.max(0, alignDown(top - CROP_MARGIN));
+  right = Math.min(w - 1, right + CROP_MARGIN);
+  bottom = Math.min(h - 1, bottom + CROP_MARGIN);
+  return { frame: [w, h], box: [left, top, right - left + 1, bottom - top + 1] };
+}
+
+// { [slug]: { [width]: { frame: [w, h], box: [x, y, w, h] } } }, kept for layers
+// this run skips as up to date
+const boxes = existsSync(BOXES_FILE) ? JSON.parse(readFileSync(BOXES_FILE, 'utf8')) : {};
+
 let encoded = 0;
 for (const layer of LAYERS) {
   const masterPath = path.join(layer.masterDir ?? MASTER_DIR, layer.master);
@@ -165,18 +208,30 @@ for (const layer of LAYERS) {
   const outDir = layer.outDir ?? OUT_DIR;
   mkdirSync(outDir, { recursive: true });
   const outs = (layer.widths ?? WIDTHS).map(width => ({ width, file: path.join(outDir, `${layer.slug}-${width}.webp`) }));
-  if (!force && outs.every(o => isFresh(o.file, masterPath))) continue;
+  const crop = layer.crop !== false;
+  const boxed = !crop || outs.every(o => boxes[layer.slug]?.[o.width]);
+  if (!force && boxed && outs.every(o => isFresh(o.file, masterPath))) continue;
 
   const image = await keyed(layer, masterPath);
   // One materialised RGBA buffer, resized per width (sharp premultiplies alpha on resize)
   const source = await image.png({ compressionLevel: 0 }).toBuffer();
   for (const { width, file } of outs) {
-    await sharp(source)
-      .resize({ width })
+    let resized = sharp(source).resize({ width });
+    if (crop) {
+      const placement = await paintedBox(resized);
+      const [left, top, w, h] = placement.box;
+      // Chained after resize(), sharp crops the resized image
+      resized = resized.extract({ left, top, width: w, height: h });
+      (boxes[layer.slug] ??= {})[width] = placement;
+    }
+    await resized
       .webp({ quality: QUALITY, alphaQuality: 90, smartSubsample: true, effort: 5 })
       .toFile(file);
     console.log(`${file}  ${(statSync(file).size / 1024).toFixed(0)} KB`);
   }
   encoded++;
 }
+// Number arrays on one line, so each box reads at a glance
+const json = JSON.stringify(boxes, null, 2).replace(/\[\s+([\d,\s]+?)\s+\]/g, (_, nums) => `[${nums.split(/,\s*/).join(', ')}]`);
+writeFileSync(BOXES_FILE, json + '\n');
 console.log(encoded ? `encoded ${encoded} layer(s)` : 'all hero layers up to date');
