@@ -40,3 +40,6 @@ dist-ssr
 # Najah's backup of the original hero layers (also in git history)
 /resources/Hero BG/Layers/OG/
 .wrangler/
+
+# Perf traces and summaries from npm run perf:trace (large; numbers go into progress.md)
+/perf/
