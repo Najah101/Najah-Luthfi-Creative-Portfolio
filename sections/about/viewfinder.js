@@ -116,6 +116,7 @@ export function createViewfinder({ app, section, backdrop, reduceMotion, getScro
   let frameTl = null;
   let lightTl = null;
   let frameProgress = 0;
+  let appliedProgress = NaN; // last progress the two timelines were moved to
   let stops = [];
   let frameActiveY = Infinity;
   let frameEndY = Infinity;
@@ -123,6 +124,9 @@ export function createViewfinder({ app, section, backdrop, reduceMotion, getScro
   // Backdrop pointer lean (percent of each light's own size), set once per tick
   let leanX = 0;
   let leanY = 0;
+  let appliedLeanX = NaN;
+  let appliedLeanY = NaN;
+  const LEAN_EPS = 1e-4; // of the screen: a hundredth of a percent of a light's size
   const setKeyLeanX = gsap.quickSetter(backdrop.lights.key, 'xPercent');
   const setKeyLeanY = gsap.quickSetter(backdrop.lights.key, 'yPercent');
   const setEmberLeanX = gsap.quickSetter(backdrop.lights.ember, 'xPercent');
@@ -179,6 +183,7 @@ export function createViewfinder({ app, section, backdrop, reduceMotion, getScro
       }
     }
     lightTl.progress(frameProgress);
+    appliedProgress = frameProgress;
   }
 
   let dustLastY = getScrollY();
@@ -197,6 +202,7 @@ export function createViewfinder({ app, section, backdrop, reduceMotion, getScro
         frameProgress = targetProgress;
         frameTl.progress(frameProgress);
         lightTl.progress(frameProgress);
+        appliedProgress = frameProgress;
       }
       dustLastY = y;
       return;
@@ -213,20 +219,35 @@ export function createViewfinder({ app, section, backdrop, reduceMotion, getScro
     frameProgress = reduceMotion
       ? targetProgress
       : frameProgress + (targetProgress - frameProgress) * (1 - Math.pow(1 - 0.14, dt));
-    frameTl.progress(frameProgress);
-    lightTl.progress(frameProgress);
+    // Snap the tail so a settled shot stops scrubbing both timelines every frame
+    if (Math.abs(targetProgress - frameProgress) < 1e-5) frameProgress = targetProgress;
+    if (frameProgress !== appliedProgress) {
+      appliedProgress = frameProgress;
+      frameTl.progress(frameProgress);
+      lightTl.progress(frameProgress);
+    }
 
     // The key leans toward the pointer and the ember away from it, like two lamps
     // at different depths. Slower than the frame's drift: lights are heavier than
     // a handheld camera. xPercent composes with the setup's x, so they never fight.
     if (!reduceMotion) {
       const lean = 1 - Math.pow(1 - 0.025, dt);
-      leanX += ((mouseX / window.innerWidth - 0.5) - leanX) * lean;
-      leanY += ((mouseY / window.innerHeight - 0.5) - leanY) * lean;
-      setKeyLeanX(leanX * 6);
-      setKeyLeanY(leanY * 5);
-      setEmberLeanX(leanX * -3);
-      setEmberLeanY(leanY * -2.5);
+      const targetLeanX = mouseX / window.innerWidth - 0.5;
+      const targetLeanY = mouseY / window.innerHeight - 0.5;
+      leanX += (targetLeanX - leanX) * lean;
+      leanY += (targetLeanY - leanY) * lean;
+      if (Math.abs(targetLeanX - leanX) < LEAN_EPS) leanX = targetLeanX;
+      if (Math.abs(targetLeanY - leanY) < LEAN_EPS) leanY = targetLeanY;
+      if (leanX !== appliedLeanX) {
+        appliedLeanX = leanX;
+        setKeyLeanX(leanX * 6);
+        setEmberLeanX(leanX * -3);
+      }
+      if (leanY !== appliedLeanY) {
+        appliedLeanY = leanY;
+        setKeyLeanY(leanY * 5);
+        setEmberLeanY(leanY * -2.5);
+      }
     }
 
     if (!vf.classList.contains('is-active')) return;

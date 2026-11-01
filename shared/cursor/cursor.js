@@ -18,6 +18,8 @@ export function initCursor() {
   let currentOffsetX = -33;
   let currentOffsetY = -28;
   const visual = cursor.querySelector('.cursor-visual');
+  let lastRotate = '';
+  let lastTranslate = '';
 
   gsap.ticker.add(() => {
     // Delta ratio normalizes to 60fps. If fps drops to 30, dt = 2. If it spikes to 120, dt = 0.5.
@@ -31,6 +33,11 @@ export function initCursor() {
     const dy = mouseY - cursorY;
     cursorX += dx * lerpFactor;
     cursorY += dy * lerpFactor;
+    // Snap the tail of the lerp so a resting cursor stops writing transforms
+    if (Math.abs(mouseX - cursorX) < 0.1 && Math.abs(mouseY - cursorY) < 0.1) {
+      cursorX = mouseX;
+      cursorY = mouseY;
+    }
 
     // Calculate rotation angle
     const distance = Math.sqrt(dx * dx + dy * dy);
@@ -49,12 +56,20 @@ export function initCursor() {
 
     currentOffsetX += (targetOffsetX - currentOffsetX) * lerpFactor;
     currentOffsetY += (targetOffsetY - currentOffsetY) * lerpFactor;
-    
-    if (visual) {
-       visual.style.transform = `rotate(${angle * targetAngleMult}deg)`;
+    if (Math.abs(targetOffsetX - currentOffsetX) < 0.01) currentOffsetX = targetOffsetX;
+    if (Math.abs(targetOffsetY - currentOffsetY) < 0.01) currentOffsetY = targetOffsetY;
+
+    const rotate = `rotate(${angle * targetAngleMult}deg)`;
+    if (visual && rotate !== lastRotate) {
+      lastRotate = rotate;
+      visual.style.transform = rotate;
     }
 
-    cursor.style.transform = `translate3d(${cursorX + currentOffsetX}px, ${cursorY + currentOffsetY}px, 0)`;
+    const translate = `translate3d(${cursorX + currentOffsetX}px, ${cursorY + currentOffsetY}px, 0)`;
+    if (translate !== lastTranslate) {
+      lastTranslate = translate;
+      cursor.style.transform = translate;
+    }
   });
 
   // Attach hover events using event delegation for maximum reliability

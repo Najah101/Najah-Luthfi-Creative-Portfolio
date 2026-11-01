@@ -566,6 +566,9 @@ export function initScrollRail(lenis, { map = RAIL_MAP, settings = {} } = {}) {
   // 5. Frame loop
   // --------------------------------------------------------------------------
   const lastRendered = { p: -1, seg: -1, sub: null, surface: '' };
+  // Last values written, so a still page costs no style writes: --wake on the
+  // root restyles the whole rail, and each gsap.set is a transform write
+  const lastWritten = { wake: '', idle: null, ph: null, phX: null, tickY: null, tickOn: null, ghost: null };
   let lastMoveAt = performance.now();
   let lastScroll = lenis.scroll;
 
@@ -576,13 +579,23 @@ export function initScrollRail(lenis, { map = RAIL_MAP, settings = {} } = {}) {
     const dr = gsap.ticker.deltaRatio();
     const ease = (k) => 1 - Math.pow(1 - k, dr);
 
+    // Snap the last thousandth, or the lerp would creep (and write) forever
     wake += (wakeTarget - wake) * ease(0.16);
-    root.style.setProperty('--wake', wake.toFixed(3));
+    if (Math.abs(wakeTarget - wake) < 0.001) wake = wakeTarget;
+    const wakeStr = wake.toFixed(3);
+    if (wakeStr !== lastWritten.wake) {
+      lastWritten.wake = wakeStr;
+      root.style.setProperty('--wake', wakeStr);
+    }
 
     const y = lenis.scroll;
     if (Math.abs(y - lastScroll) > 0.5) lastMoveAt = now;
     lastScroll = y;
-    root.classList.toggle('is-idle', !isOpen && !drag && !overlayId && now - lastMoveAt > s.idleDelay);
+    const idle = !isOpen && !drag && !overlayId && now - lastMoveAt > s.idleDelay;
+    if (idle !== lastWritten.idle) {
+      lastWritten.idle = idle;
+      root.classList.toggle('is-idle', idle);
+    }
 
     const pV1 = yToP(y);
     const segI = segIndexAt(y);
@@ -598,8 +611,18 @@ export function initScrollRail(lenis, { map = RAIL_MAP, settings = {} } = {}) {
     // Playhead: slides on V1 toward the V2 clip's centre (hop.y), then steps across (hop.x)
     const pV2 = hopOverlay ? (hopOverlay.p0 + hopOverlay.p1) / 2 : pV1;
     const ph = pV1 + (pV2 - pV1) * hop.y;
-    gsap.set(playhead, { y: ph, x: -s.laneGap * hop.x });
-    gsap.set(leftTick, { y: pV1, autoAlpha: hop.y > 0.05 ? 1 : 0 });
+    const phX = -s.laneGap * hop.x;
+    if (ph !== lastWritten.ph || phX !== lastWritten.phX) {
+      lastWritten.ph = ph;
+      lastWritten.phX = phX;
+      gsap.set(playhead, { y: ph, x: phX });
+    }
+    const tickOn = hop.y > 0.05;
+    if (pV1 !== lastWritten.tickY || tickOn !== lastWritten.tickOn) {
+      lastWritten.tickY = pV1;
+      lastWritten.tickOn = tickOn;
+      gsap.set(leftTick, { y: pV1, autoAlpha: tickOn ? 1 : 0 });
+    }
 
     if (Math.abs(pV1 - lastRendered.p) > 0.2) {
       lastRendered.p = pV1;
@@ -640,7 +663,11 @@ export function initScrollRail(lenis, { map = RAIL_MAP, settings = {} } = {}) {
 
     if (ghostTarget !== null) {
       ghostP += (ghostTarget - ghostP) * ease(0.3);
-      gsap.set(ghost, { y: ghostP });
+      if (Math.abs(ghostTarget - ghostP) < 0.1) ghostP = ghostTarget;
+      if (ghostP !== lastWritten.ghost) {
+        lastWritten.ghost = ghostP;
+        gsap.set(ghost, { y: ghostP });
+      }
     }
   });
 
