@@ -34,6 +34,9 @@ Source: Opus audit, 2026-10-23, done by reading the code plus a production build
 - [ ] Delete the old files in `perf/` (the `*-x1.json` / `*-x6.json` traces are ~500 MB; gitignored) (10.1)
 - [ ] Optional: Paint-flashing screenshots of the Contact pan and About (DevTools → ⋮ → More tools → Rendering → Paint flashing) (10.1)
 - [ ] In `npm run dev`: hover the scroll rail (it still brightens), drag along it (the ghost marker follows smoothly), move the mouse in About (the lights still lean) (10.2)
+- [ ] Answer 10.7f: does the hero title lockup (`hero-image-title`, 200–336 KB WebP) exist as vector art (SVG/AI/PDF export)? An SVG would be a few KB and sharp at any size
+- [ ] Decide 10.7c (look check, not built): merge sky + stars + moon into one image (7 layers → 5); stars and moon would then stop growing slightly (1.5×) during the fly-through
+- [ ] Decide 10.7g (look check, not built): lift the curtain once the sky, main cloud and title have decoded instead of all seven layers; the rest fade in as they arrive
 - [ ] Decide 10.4b and 10.4c (look checks, not built yet; Claude builds both behind a switch for a side-by-side when you're free): the liquid background drawn at half resolution (only its fine grain could change, moved to a CSS grain layer), and drawn at 30 fps instead of every frame (the mouse stir may feel less smooth)
 
 **Steps**
@@ -75,7 +78,7 @@ Source: Opus audit, 2026-10-23, done by reading the code plus a production build
   - `<link rel="preload" as="font" type="font/woff2" crossorigin>` only the serif style the hero's `.hero-title-line` uses (hero.js `revealWhenDecoded()` waits for it before lifting the curtain).
   - Verify the curtain lifts no later than before, and the text renders identically (same fallback metrics).
 
-- [ ] **10.7 Hero: lighter layers, faster first frame.** Overlaps Phase 9's hero item "preload the sky and main cloud…": do it here and tick both. Files: `scripts/hero-layers.mjs`, `sections/hero/hero.js`, `hero.css`, `index.html`.
+- [ ] **10.7 Hero: lighter layers, faster first frame.** (2026-11-01: surveyed, see progress.md; e measured and dropped) Overlaps Phase 9's hero item "preload the sky and main cloud…": do it here and tick both. Files: `scripts/hero-layers.mjs`, `sections/hero/hero.js`, `hero.css`, `index.html`.
   - a) No visible change: crop each layer to its content. Most of each frame is transparent, but it still costs full-frame decode memory and full-screen drawing. In `hero-layers.mjs`, find each master's opaque bounding box (sharp `trim()` or by reading the alpha channel), crop to it plus a small margin, and print the box as fractions of the 5504×3072 frame into a generated `resources/Hero BG/Layers/layers.json`. In `hero.js`, each `.hero-layer` keeps its current size and transforms; inside it, a child box reproduces the frame's `cover` placement (aspect `LAYER_ASPECT`, centred, covering the layer), and the cropped image is placed in that box at the stored percentages. Check every layer lines up pixel-exact against the old build (screenshot diff at rest and mid fly-through).
   - b) Add a 1920 set and pick it in `layerWidth()` for small viewports × DPR (and for the lite tier, 10.11).
   - c) **(look check)** Merge sky + stars + moon into one image if Najah accepts the small motion change (sky doesn't scale, stars and moon do, at 1.5×, starting at 0.30 and 0.25). 7 layers → 5.
