@@ -162,8 +162,16 @@ export function createWindowLight({ stack, track, runway, contact, words, tiles 
       const dx = r.left + r.width / 2 - sunX, dy = r.top + r.height / 2 - lightSource.y;
       const d = Math.hypot(dx, dy);
       const len = length * (1 + 0.4 * Math.min(1, Math.abs(dx) / (W * 2)));
-      el.style.setProperty('--shadow-x', `${(dx / d * len).toFixed(2)}px`);
-      el.style.setProperty('--shadow-y', `${(dy / d * len).toFixed(2)}px`);
+      // Each write repaints the caster's blurred shadow. The offset turns slowly
+      // (the sun is ~1.6 screens away), so in 0.5 px steps, which can't be seen
+      // under a 10 px blur, most frames of the pan leave it unchanged and skip it.
+      const sx = Math.round(dx / d * len * 2) / 2, sy = Math.round(dy / d * len * 2) / 2;
+      const caster = casters[i];
+      if (sx === caster.sx && sy === caster.sy) return;
+      caster.sx = sx;
+      caster.sy = sy;
+      el.style.setProperty('--shadow-x', `${sx}px`);
+      el.style.setProperty('--shadow-y', `${sy}px`);
     });
   }
 
