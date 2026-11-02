@@ -30,15 +30,17 @@ Source: Opus audit, 2026-10-23, done by reading the code plus a production build
 - A slower frame is not always the code: before blaming a change, restart `npm run dev` and hard-reload (2026-10-22 LEARNED).
 
 **Najah's to-dos** (collected as the steps run; none blocks the next step)
-- [ ] Push `main` when ready: 11 commits ahead of GitHub as of 2026-11-02 (Phase 10.1–10.7a and their docs); a push deploys the live site through Workers Builds
+- [ ] Push `main` when ready: 11 commits ahead of GitHub as of 2026-11-02 (Phase 10.1–10.7a and their docs); a push deploys the live site through Workers Builds (Najah: after Phase 10 is done)
 - [ ] Optional: stop the old `vite preview` servers left running on ports 4173–4175 from earlier sessions (they hold the port `perf:trace` expects)
 - [ ] Add `VITE_MEDIA_BASE_URL=https://media.najahluthfi.com` to `.env.local`, so local builds load media without it on the command line (10.1)
 - [ ] Delete the old files in `perf/` (the `*-x1.json` / `*-x6.json` traces are ~500 MB; gitignored) (10.1)
 - [ ] Optional: Paint-flashing screenshots of the Contact pan and About (DevTools → ⋮ → More tools → Rendering → Paint flashing) (10.1)
-- [ ] In `npm run dev`: hover the scroll rail (it still brightens), drag along it (the ghost marker follows smoothly), move the mouse in About (the lights still lean) (10.2)
-- [ ] Answer 10.7f: does the hero title lockup (`hero-image-title`, 200–336 KB WebP) exist as vector art (SVG/AI/PDF export)? An SVG would be a few KB and sharp at any size
-- [ ] Decide 10.7c (look check, not built): merge sky + stars + moon into one image (7 layers → 5); stars and moon would then stop growing slightly (1.5×) during the fly-through
-- [ ] Decide 10.7g (look check, not built): lift the curtain once the sky, main cloud and title have decoded instead of all seven layers; the rest fade in as they arrive
+- [x] In `npm run dev`: hover the scroll rail (it still brightens), drag along it (the ghost marker follows smoothly), move the mouse in About (the lights still lean) (10.2) (2026-11-02: fine)
+- [x] Answer 10.7f: does the hero title lockup exist as vector art? (2026-11-02: no, it's a Photoshop raster with blur, so no SVG; Claude tries a lower WebP quality instead and shows a side-by-side)
+- [x] Decide 10.7c (look check, not built): merge sky + stars + moon into one image (7 layers → 5); stars and moon would then stop growing slightly (1.5×) during the fly-through (2026-11-02: skipped; after 10.7a it would only save ~15 MB and one layer)
+- [ ] Decide 10.7g (look check, not built): lift the curtain once the sky, main cloud and title have decoded instead of all seven layers; the rest fade in as they arrive (2026-11-02: Najah wants it after he makes the hero intro animation)
+- [ ] Judge 10.7b: on a 1080p screen, the 1920 hero set (1.3 MB instead of 2.2 MB) makes the clouds' halftone dots slightly softer. Use it for 1080p screens, or only in the low-end mode (10.11)?
+- [ ] Judge 10.7f: open the title comparison page Claude made and pick the smallest quality that looks the same
 - [ ] Decide 10.4b and 10.4c (look checks, not built yet; Claude builds both behind a switch for a side-by-side when you're free): the liquid background drawn at half resolution (only its fine grain could change, moved to a CSS grain layer), and drawn at 30 fps instead of every frame (the mouse stir may feel less smooth)
 
 **Steps**
@@ -80,7 +82,7 @@ Source: Opus audit, 2026-10-23, done by reading the code plus a production build
   - `<link rel="preload" as="font" type="font/woff2" crossorigin>` only the serif style the hero's `.hero-title-line` uses (hero.js `revealWhenDecoded()` waits for it before lifting the curtain).
   - Verify the curtain lifts no later than before, and the text renders identically (same fallback metrics).
 
-- [ ] **10.7 Hero: lighter layers, faster first frame.** (2026-11-01: surveyed, see progress.md; a done 2026-11-01; e measured and dropped; **next: b, then d**; c, f, g wait for Najah) Overlaps Phase 9's hero item "preload the sky and main cloud…": do it here and tick both. Files: `scripts/hero-layers.mjs`, `sections/hero/hero.js`, `hero.css`, `index.html`.
+- [ ] **10.7 Hero: lighter layers, faster first frame.** (2026-11-01: surveyed, see progress.md; a done 2026-11-01; e measured and dropped; b encoded 2026-11-02, waits for Najah's look; c skipped; **next: d**; f, g wait for Najah) Overlaps Phase 9's hero item "preload the sky and main cloud…": do it here and tick both. Files: `scripts/hero-layers.mjs`, `sections/hero/hero.js`, `hero.css`, `index.html`.
   - a) **Done** (`9e4052c`): decoded memory 98 → 61 MB (2560 set), 220 → 137 MB (3840 set); crops placed by `layers.json` + `.hero-layer-frame`; verification method and the two LEARNEDs (no `decoding="async"`, 16 px macroblock-aligned crops) in progress.md. Original spec: crop each layer to its content. Most of each frame is transparent, but it still costs full-frame decode memory and full-screen drawing. In `hero-layers.mjs`, find each master's opaque bounding box (sharp `trim()` or by reading the alpha channel), crop to it plus a small margin, and print the box as fractions of the 5504×3072 frame into a generated `resources/Hero BG/Layers/layers.json`. In `hero.js`, each `.hero-layer` keeps its current size and transforms; inside it, a child box reproduces the frame's `cover` placement (aspect `LAYER_ASPECT`, centred, covering the layer), and the cropped image is placed in that box at the stored percentages. Check every layer lines up pixel-exact against the old build (screenshot diff at rest and mid fly-through).
   - b) Add a 1920 set and pick it in `layerWidth()` for small viewports × DPR (and for the lite tier, 10.11). Since 10.7a: add 1920 to `WIDTHS` in `hero-layers.mjs` (it writes the 1920 boxes into `layers.json` too) and leave the committed sky files as they are unless the sky gains a 1920 encode. Verify the same way as a: headful puppeteer screenshots of the old and new builds (on separate preview ports) at rest and at 4 points of the fly-through, at a viewport that picks 1920, and diff them.
   - c) **(look check)** Merge sky + stars + moon into one image if Najah accepts the small motion change (sky doesn't scale, stars and moon do, at 1.5×, starting at 0.30 and 0.25). 7 layers → 5.
