@@ -1,5 +1,6 @@
 import gsap from 'gsap';
 import { createFullscreenShader } from './fullscreen-shader.js';
+import { grainTileURL } from './grain-tile.js';
 
 // vUv and precision come from createFullscreenShader
 const fragmentShader = `
@@ -7,6 +8,7 @@ const fragmentShader = `
   uniform vec2 uMouse;
   uniform vec2 uResolution;
   uniform float uTheme; // 0.0 = dark, 1.0 = light
+  uniform float uGrain; // grain amplitude; 0 when the CSS grain layer draws it instead
 
   vec3 palette(float t, float theme) {
       // Pure monochrome sine wave
@@ -53,29 +55,88 @@ const fragmentShader = `
     
     // Cinematic film grain
     float grain = fract(sin(dot(vUv, vec2(12.9898, 78.233))) * 43758.5453);
-    col += (grain - 0.5) * 0.05;
+    col += (grain - 0.5) * uGrain;
     
     gl_FragColor = vec4(col, 1.0);
   }
 `;
 
+const SHADER_GRAIN = 0.05;
+
+// How the background is drawn. The defaults are the look as it has always been;
+// the rest are Phase 10.4b/c candidates, switchable live from the dev-only panel
+// (bg-look-check.js) until Najah picks.
+//   scale: backing-store resolution (1, 0.5, 0.35). The liquid is soft, so a
+//     stretched half-size canvas reads the same; only per-pixel grain would go
+//     blocky, which is why grain can move out of the shader.
+//   grain: 'shader' (per backing pixel, in the fragment) or 'css' (a fixed tile
+//     over the canvas, one speck per device pixel at any scale).
+//   fps: 0 = every frame (165 draws/s on a 165 Hz screen), or a cap. The liquid
+//     moves slowly (uTime * 0.05), so a cap mostly shows in the mouse stir.
+const DEFAULT_LOOK = { scale: 1, grain: 'shader', fps: 0 };
+
+// The CSS grain is ordinary alpha compositing, not the shader's ± add: a white
+// speck lifts a dark pixel by about its alpha, a black one barely darkens it.
+// Opacity tuned against the shader grain's measured strength (see progress.md).
+const CSS_GRAIN_OPACITY = 0.047;
+const GRAIN_TILE_PX = 256; // grain-tile.js's size; drawn at one speck per device pixel
+
 export function initInteractiveBg(lenis) {
   const canvas = document.getElementById('global-interactive-bg');
   if (!canvas) return;
 
+  const look = { ...DEFAULT_LOOK };
+
   const shader = createFullscreenShader(canvas, {
     fragment: fragmentShader,
+    resolutionScale: look.scale,
     uniforms: {
       uTime: 0,
       uMouse: [0.5, 0.5],
       uResolution: [window.innerWidth, window.innerHeight],
-      uTheme: 0.0 // 0.0 = dark (videos), 1.0 = light (stills)
+      uTheme: 0.0, // 0.0 = dark (videos), 1.0 = light (stills)
+      uGrain: SHADER_GRAIN
     }
   });
+
+  // Fixed beside the canvas at the same z-index, later in the DOM, so it sits on
+  // the canvas and whatever covers the canvas covers it too. Built on first use.
+  let grainLayer = null;
+  function sizeGrain() {
+    if (!grainLayer) return;
+    // The shader's grain was one speck per backing pixel, at most 2 per CSS px
+    const dpr = Math.min(window.devicePixelRatio, 2);
+    grainLayer.style.backgroundSize = `${GRAIN_TILE_PX / dpr}px`;
+  }
+  function showCssGrain(on) {
+    if (on && !grainLayer) {
+      grainLayer = document.createElement('div');
+      grainLayer.id = 'global-interactive-bg-grain';
+      grainLayer.setAttribute('aria-hidden', 'true');
+      grainLayer.style.backgroundImage = `url(${grainTileURL()})`;
+      grainLayer.style.opacity = CSS_GRAIN_OPACITY;
+      canvas.after(grainLayer);
+      sizeGrain();
+    }
+    if (grainLayer) grainLayer.hidden = !on;
+  }
+
+  let nextDrawAt = 0;
+  let lastDrawAt = null;
+  let draws = []; // draw times over the last second, for the dev panel's readout
+  function setLook(next) {
+    Object.assign(look, next);
+    shader.setResolutionScale(look.scale);
+    shader.set('uGrain', look.grain === 'shader' ? SHADER_GRAIN : 0);
+    showCssGrain(look.grain === 'css');
+    nextDrawAt = 0; // draw on the next frame: a resize has cleared the canvas
+  }
 
   function resize() {
     shader.resize();
     shader.set('uResolution', [window.innerWidth, window.innerHeight]);
+    sizeGrain();
+    nextDrawAt = 0;
   }
 
   window.addEventListener('resize', resize);
@@ -134,11 +195,28 @@ export function initInteractiveBg(lenis) {
     const scrollY = getScroll();
     if (scrollY >= coveredFrom) return;
     if (scrollY >= clearFrom && scrollY < paperFrom) lastNeeded = time;
-    else if (time - lastNeeded > SCRUB_LAG_S) return;
+    else if (time - lastNeeded > SCRUB_LAG_S) {
+      lastDrawAt = null;
+      return;
+    }
+
+    // Frame cap: due times step by the interval, with a couple of ms of slack so
+    // vsync jitter doesn't push a due frame to the next tick (a 30 fps cap on a
+    // 60 Hz screen draws every second frame, not every third)
+    if (look.fps) {
+      if (time < nextDrawAt - 0.002) return;
+      const interval = 1 / look.fps;
+      nextDrawAt = Math.max(nextDrawAt + interval, time + interval * 0.5);
+    }
+
     shader.set('uTime', time);
 
-    // 0.05 per 60fps frame, normalised so the trail feels the same at 30 or 120fps
-    const follow = 1 - Math.pow(0.95, gsap.ticker.deltaRatio());
+    // 0.05 per 60fps frame, normalised by the time since the last draw, so the
+    // trail feels the same at any refresh rate or cap. Capped so a resume after
+    // a pause eases in rather than snapping.
+    const dt = lastDrawAt === null ? 1 / 60 : Math.min(time - lastDrawAt, 0.1);
+    lastDrawAt = time;
+    const follow = 1 - Math.pow(0.95, dt * 60);
     mouse[0] += (targetMouse[0] - mouse[0]) * follow;
     mouse[1] += (targetMouse[1] - mouse[1]) * follow;
     shader.set('uMouse', mouse);
@@ -158,7 +236,21 @@ export function initInteractiveBg(lenis) {
     shader.set('uTheme', easeProgress);
 
     shader.render();
+    if (import.meta.env.DEV) draws.push(time);
   }
 
   gsap.ticker.add(animate);
+
+  // Dev only: the look-check panel. The build drops this branch and its chunk.
+  if (import.meta.env.DEV) {
+    import('./bg-look-check.js').then(({ mountBgLookCheck }) => mountBgLookCheck({
+      look,
+      setLook,
+      drawRate() {
+        const now = gsap.ticker.time;
+        draws = draws.filter((t) => now - t < 1);
+        return draws.length;
+      }
+    }));
+  }
 }
