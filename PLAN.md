@@ -30,10 +30,10 @@ Source: Opus audit, 2026-10-23, done by reading the code plus a production build
 - A slower frame is not always the code: before blaming a change, restart `npm run dev` and hard-reload (2026-10-22 LEARNED).
 
 **Najah's to-dos** (collected as the steps run; none blocks the next step)
-- [ ] Push `main` when ready: 11 commits ahead of GitHub as of 2026-11-02 (Phase 10.1–10.7a and their docs); a push deploys the live site through Workers Builds (Najah: after Phase 10 is done)
-- [ ] Optional: stop the old `vite preview` servers left running on ports 4173–4175 from earlier sessions (they hold the port `perf:trace` expects)
-- [ ] Add `VITE_MEDIA_BASE_URL=https://media.najahluthfi.com` to `.env.local`, so local builds load media without it on the command line (10.1)
-- [ ] Delete the old files in `perf/` (the `*-x1.json` / `*-x6.json` traces are ~500 MB; gitignored) (10.1)
+- [ ] Push `main` when ready: 26 commits ahead of GitHub as of 2026-11-02 evening (Phase 10.1–10.12 so far and their docs); a push deploys the live site through Workers Builds (Najah: after Phase 10 is done)
+- [x] Optional: stop the old `vite preview` servers left running on ports 4173–4175 from earlier sessions (2026-11-02: already free)
+- [x] Add `VITE_MEDIA_BASE_URL=https://media.najahluthfi.com` to `.env.local`, so local builds load media without it on the command line (10.1) (2026-11-02)
+- [x] Delete the old files in `perf/` (the `*-x1.json` / `*-x6.json` traces are ~500 MB; gitignored) (10.1) (2026-11-02; the 2026-11-02 traces since then can go too, any time)
 - [ ] Optional: Paint-flashing screenshots of the Contact pan and About (DevTools → ⋮ → More tools → Rendering → Paint flashing) (10.1)
 - [x] In `npm run dev`: hover the scroll rail (it still brightens), drag along it (the ghost marker follows smoothly), move the mouse in About (the lights still lean) (10.2) (2026-11-02: fine)
 - [x] Answer 10.7f: does the hero title lockup exist as vector art? (2026-11-02: no, it's a Photoshop raster with blur, so no SVG; Claude tries a lower WebP quality instead and shows a side-by-side)
@@ -45,6 +45,8 @@ Source: Opus audit, 2026-10-23, done by reading the code plus a production build
 - [ ] Optional, decide (10.12): also switch a playing detail video to 720p when the 1080p one actually stalls (buffering mid-play), for connections Chrome doesn't rate as slow. Claude builds it if you want it
 - [ ] Know (10.10): this laptop's Chrome may draw on the Intel chip (the test browser does); if so, once 10.11 exists you'll see the lite look here. `?perf=full` in the URL forces the full look on this browser (remembered; `?perf=auto` undoes it)
 - [ ] Decide 10.4b and 10.4c (look checks, not built yet; Claude builds both behind a switch for a side-by-side when you're free): the liquid background drawn at half resolution (only its fine grain could change, moved to a CSS grain layer), and drawn at 30 fps instead of every frame (the mouse stir may feel less smooth)
+
+**Next session (start here)** (2026-11-02): everything left needs Najah's eye or hands. Build the look checks one at a time, each behind a switch (old path kept) so Najah flicks between old and new in `npm run dev`, explained in plain words (his memory rule): **10.4b/c first** (background at lower resolution and/or 30 fps; it draws ~165×/s on his 165 Hz screen, so a frame cap matters most), then 10.8c (About dust at 1×), 10.8a (liquid logo as alpha WebM), 10.9b (Contact shadow twins). Then 10.11, item by item with Najah, then 10.13 (re-measure, compare only back-to-back runs: the idle frame interval varied 6–21 ms between runs today). Why these matter: the 2026-11-02 trace showed the pan, About and the hero are GPU-bound on integrated graphics, not main-thread-bound (progress.md).
 
 **Steps**
 
