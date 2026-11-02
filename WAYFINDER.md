@@ -21,6 +21,7 @@ Last verified against the file tree: 2026-10-16.
 
 ## Shared
 
+- **Perf tier:** `/shared/perf/perf-tier.js` → `perfTier()` (`'full'|'lite'`) and `initPerfTier(lenis)`. Imported first in `main.js`; on import it decides the tier (`detectTier()`: software GPU alone, or two of deviceMemory ≤ 4, ≤ 4 cores, Save-Data, an Intel HD/UHD renderer) and sets `data-perf` on `<html>`. `initPerfTier` runs the watchdog on `gsap.ticker`: median frame time over 2 s of Lenis scrolling above max(22 ms, 1.35 × the idle frame interval) → lite once, `perfTierChange` event. `?perf=lite|full` forces and remembers (`localStorage` `perf-tier`), `?perf=auto` clears. Contract in GEMINI.md.
 - **Tokens:** `/design-tokens.css` → `:root`. The single source of truth for the palette and type scale.
 - **Fonts:** `/shared/styles/fonts.css` (`<link>`ed first in `index.html` and `404.html`) self-hosts the six styles in use (Inter 400, Libre Baskerville 400/400 italic/700, Space Mono 400/700) from `/public/fonts/`: the exact files Google Fonts served, every subset with Google's unicode-range. `index.html` preloads the hero's serif italic (latin), which the curtain waits for. A new weight or style means adding its files and rules here.
 - **Global CSS:** `/shared/styles/global.css` imports `reset.css` and `../../design-tokens.css`, sets base type, `#app { overflow: clip }` and the `#global-interactive-bg` canvas position.

@@ -6,6 +6,9 @@ import Lenis from 'lenis'
 
 gsap.registerPlugin(ScrollTrigger)
 
+// First of the site's modules: it sets data-perf on <html> as it loads, before
+// any section reads the tier
+import { initPerfTier } from './shared/perf/perf-tier.js'
 import { initHero } from './sections/hero/hero.js'
 import { initVideos } from './sections/videos/videos.js'
 import { initViewAll } from './sections/videos/view-all.js'
@@ -35,6 +38,8 @@ gsap.ticker.add((time) => {
 })
 
 gsap.ticker.lagSmoothing(0)
+
+initPerfTier(lenis); // the slow-scroll watchdog
 
 // Initialize Sections
 initCursor();
