@@ -3,11 +3,14 @@
 //   npm run media:encode -- <id> "<source.mp4>" [--from <sec>] [--length <sec>] [--poster "<image>"]
 //   npm run media:poster -- <id> "<image>"      your own poster, no re-encode
 //   npm run media:poster -- <id> <sec>          a different frame from the master
+//   npm run media:720 -- [<id> ...]             only the 720p cut, from the remembered master
+//                                               (no ids = every project in media/sources.json without one)
 //   npm run media:upload -- [<id> ...]          those projects' videos (no ids = all of media/videos and media/stills)
 //   npm run media:upload -- --pending [--dry-run]   only new or re-encoded files, videos and stills (the publish step)
 //
-// encode writes three files per project, named by its `id` in shared/content/projects.js:
+// encode writes four files per project, named by its `id` in shared/content/projects.js:
 //   media/videos/<id>.mp4          full cut, opened in the detail overlay (sound)
+//   media/videos/<id>-720.mp4      the same cut at 720p, for slow connections (video-playback.js)
 //   media/videos/<id>-preview.mp4  short silent loop the tiles play while on screen
 //   public/posters/<id>.webp       frame shown before and instead of playback
 // media/ is gitignored and mirrored to R2 by upload; posters are committed with the site.
@@ -32,6 +35,9 @@ const CACHE_CONTROL = 'public, max-age=604800';
 // 2x screen ≈ 2080px, so 1080p); previews only fill a tile, at most 920 CSS px.
 const FULL_LONG_SIDE = 1920;
 const PREVIEW_LONG_SIDE = 1280;
+// The slow-connection rendition: the detail view picks it on Save-Data or when the
+// browser rates the connection 3G or worse, where the 1080p cut's 8 Mbps peaks stall.
+const SLOW_LONG_SIDE = 1280;
 
 function fail(message) {
   console.error(`\n${message}\n`);
@@ -142,6 +148,8 @@ function encode(args) {
     '-movflags', '+faststart', full,
   ]);
 
+  const slow = encodeSlowCut(id, source);
+
   console.log(`\n→ preview loop (${from.toFixed(1)}s + ${length}s): ${preview}`);
   run('ffmpeg', [
     '-y', '-hide_banner', '-loglevel', 'warning', '-stats',
@@ -159,7 +167,7 @@ function encode(args) {
 
   const aspect = src.width >= src.height ? '16:9' : '9:16';
   console.log(`
-Done: full ${megabytes(full)}, preview ${megabytes(preview)}, poster ${megabytes(poster)}.
+Done: full ${megabytes(full)}, 720p ${megabytes(slow)}, preview ${megabytes(preview)}, poster ${megabytes(poster)}.
 
 Set these on '${id}' in shared/content/projects.js:
   durationSec: ${Math.round(src.duration)}, aspect: '${aspect}',
@@ -167,6 +175,42 @@ Set these on '${id}' in shared/content/projects.js:
 
 Then: npm run media:upload -- ${id}
 `);
+}
+
+// 720p for slow connections: the same cut and sound, CRF 23 and a 3 Mbps cap so
+// it streams where the 1080p one stalls.
+function encodeSlowCut(id, source) {
+  const out = path.join(VIDEO_DIR, `${id}-720.mp4`);
+  console.log(`\n→ 720p cut: ${out}`);
+  run('ffmpeg', [
+    '-y', '-hide_banner', '-loglevel', 'warning', '-stats', '-i', source,
+    '-map', '0:v:0', '-map', '0:a:0?', '-vf', fitLongSide(SLOW_LONG_SIDE),
+    '-c:v', 'libx264', '-preset', 'slow', '-crf', '23', '-maxrate', '3M', '-bufsize', '6M',
+    '-profile:v', 'high', '-pix_fmt', 'yuv420p',
+    '-c:a', 'aac', '-b:a', '128k',
+    '-movflags', '+faststart', out,
+  ]);
+  return out;
+}
+
+// The 720p cut alone, for projects encoded before it existed. Masters come from
+// media/sources.json; one that has moved since is listed at the end.
+function encodeSlowCuts(ids) {
+  const sources = readSources();
+  const todo = ids.length ? ids : Object.keys(sources)
+    .filter(id => !existsSync(path.join(VIDEO_DIR, `${id}-720.mp4`)));
+  if (!todo.length) return console.log('\nEvery project in media/sources.json already has a 720p cut.\n');
+  mkdirSync(VIDEO_DIR, { recursive: true });
+  const missing = [];
+  for (const [i, id] of todo.entries()) {
+    checkId(id);
+    const source = sources[id];
+    if (!source || !existsSync(source)) { missing.push(id); continue; }
+    console.log(`\n[${i + 1}/${todo.length}] ${id}`);
+    console.log(`  ${megabytes(encodeSlowCut(id, source))}`);
+  }
+  if (missing.length) console.log(`\nNo master found for: ${missing.join(', ')} (re-run media:encode for those)`);
+  console.log('\nThen: npm run media:upload -- --pending\n');
 }
 
 function poster(args) {
@@ -202,8 +246,8 @@ function localMedia() {
 // Pending = never uploaded, or re-encoded since (newer mtime than the recorded upload).
 const isPending = ({ key, file }, uploaded) => !(key in uploaded) || statSync(file).mtimeMs > uploaded[key];
 
-// A project's two videos; ids name projects, so they never pick out stills
-const isProjectVideo = (key, ids) => ids.includes(key.replace(/^videos\//, '').replace(/(-preview)?\.mp4$/, ''));
+// A project's videos (full, 720p, preview); ids name projects, so they never pick out stills
+const isProjectVideo = (key, ids) => ids.includes(key.replace(/^videos\//, '').replace(/(-preview|-720)?\.mp4$/, ''));
 
 function upload(args) {
   const pendingOnly = args.includes('--pending');
@@ -243,5 +287,6 @@ function upload(args) {
 const [command, ...args] = process.argv.slice(2);
 if (command === 'encode') encode(args);
 else if (command === 'poster') poster(args);
+else if (command === '720') encodeSlowCuts(args);
 else if (command === 'upload') upload(args);
-else fail('Usage: node scripts/media.mjs encode|poster|upload ...');
+else fail('Usage: node scripts/media.mjs encode|720|poster|upload ...');

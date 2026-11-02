@@ -218,12 +218,37 @@ document.addEventListener('emptied', (e) => {
 // poster up, which reads as a frozen video, so the frame says MEDIA OFFLINE
 // over it. A failed preview just stays on its poster, which is the tile's
 // resting look anyway.
+// A missing 720p cut isn't offline: the 1080p one takes over, and plays on if
+// the overlay had already started it.
 document.addEventListener('error', (e) => {
   const video = e.target;
   if (!(video instanceof HTMLVideoElement) || !isFull(video)) return;
+  const fallback = video.dataset.fullFallback;
+  if (fallback) {
+    delete video.dataset.fullFallback;
+    const started = video.controls;
+    setSource(video, fallback, 'auto');
+    if (started) video.play().catch(() => playMuted(video));
+    return;
+  }
   video.controls = false;
   showMediaOffline(video.parentElement);
 }, true);
+
+// The browser's own read of the connection (Chromium; elsewhere unknown, so
+// 1080p): Save-Data, or a connection it rates 3G or worse. Not `downlink`: on a
+// line that streams the 1080p cut smoothly Chrome estimated 1.7 Mbps (2026-11-02),
+// so any Mbps threshold would serve 720p to most desktops. Not the perf tier
+// either: that measures graphics, and any GPU decodes 1080p H.264.
+const SLOW_CONNECTIONS = ['slow-2g', '2g', '3g'];
+function wantsSlowCut() {
+  const connection = navigator.connection;
+  return Boolean(connection && (connection.saveData || SLOW_CONNECTIONS.includes(connection.effectiveType)));
+}
+
+// <id>-720.mp4 beside <id>.mp4 (GEMINI.md, Project): a naming convention, so
+// projects.js needs no field for it
+const slowCutOf = (src) => (/\.mp4$/.test(src) ? src.replace(/\.mp4$/, '-720.mp4') : null);
 
 // Detail overlay, as the flight starts: switch to the full cut. The poster
 // covers the frame while it buffers, so the source changes before the flight
@@ -234,7 +259,11 @@ export function loadFullCut(video) {
   video.dataset.playback = 'full';
   video.pause();
   video.loop = false;
-  setSource(video, video.dataset.fullSrc, 'auto');
+  const full = video.dataset.fullSrc;
+  const slow = full && wantsSlowCut() ? slowCutOf(full) : null;
+  if (slow) video.dataset.fullFallback = full;
+  else delete video.dataset.fullFallback;
+  setSource(video, slow || full, 'auto');
 }
 
 // Detail overlay, once landed: sound on. The click that opened it counts as
@@ -252,7 +281,10 @@ export function returnToPreview(video) {
   clearMediaOffline(video.parentElement);
   video.loop = true;
   delete video.dataset.playback;
-  if (video.dataset.previewSrc !== video.dataset.fullSrc) unload(video);
+  delete video.dataset.fullFallback;
+  // By what's loaded, not by comparing the two URLs: a tile whose loop is its
+  // full cut may have played the 720p one here
+  if (video.getAttribute('src') !== video.dataset.previewSrc) unload(video);
   else {
     video.pause();
     video.currentTime = 0;
