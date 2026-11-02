@@ -3,8 +3,9 @@ import { ScrollTrigger } from 'gsap/ScrollTrigger';
 // Each encode is cropped to its painted box; this says where the box sat in its frame
 import LAYER_BOXES from '../../resources/Hero BG/Layers/layers.json';
 
-// Three encodes per layer from scripts/hero-layers.mjs (npm run media:hero)
-const LAYER_URLS = import.meta.glob('../../resources/Hero BG/Layers/*.webp', {
+// Three WebP encodes per layer from scripts/hero-layers.mjs (npm run media:hero),
+// plus AVIFs for the layers it marks (the sky)
+const LAYER_URLS = import.meta.glob('../../resources/Hero BG/Layers/*.{webp,avif}', {
   eager: true, query: '?url', import: 'default'
 });
 const LAYER_ASPECT = 5504 / 3072; // the masters' frame
@@ -24,8 +25,8 @@ function layerWidth() {
   return LAYER_WIDTHS.find(w => need <= w * 1.15) ?? LAYER_WIDTHS.at(-1);
 }
 
-function layerUrl(slug, width) {
-  return LAYER_URLS[`../../resources/Hero BG/Layers/${slug}-${width}.webp`];
+function layerUrl(slug, width, format = 'webp') {
+  return LAYER_URLS[`../../resources/Hero BG/Layers/${slug}-${width}.${format}`];
 }
 
 // The layer covers itself with a frame box exactly as background-size: cover would
@@ -43,14 +44,28 @@ function createLayerArt(slug, width) {
   const img = document.createElement('img');
   img.className = 'hero-layer-art';
   img.alt = '';
-  img.src = layerUrl(slug, width);
   Object.assign(img.style, {
     left: `${(x / frameW) * 100}%`,
     top: `${(y / frameH) * 100}%`,
     width: `${(w / frameW) * 100}%`,
     height: `${(h / frameH) * 100}%`
   });
-  frame.appendChild(img);
+  // An AVIF, where one exists, goes first; browsers without AVIF take the WebP.
+  // The <picture> is unpositioned, so the <img> still places itself in the frame.
+  // src is set last: a detached <img> starts fetching the moment it gets one, and
+  // the WebP would download before the <picture> could choose the AVIF.
+  const avif = layerUrl(slug, width, 'avif');
+  if (avif) {
+    const picture = document.createElement('picture');
+    const source = document.createElement('source');
+    source.type = 'image/avif';
+    source.srcset = avif;
+    picture.append(source, img);
+    frame.appendChild(picture);
+  } else {
+    frame.appendChild(img);
+  }
+  img.src = layerUrl(slug, width);
   return { frame, img };
 }
 

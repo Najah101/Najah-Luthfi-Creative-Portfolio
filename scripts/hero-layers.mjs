@@ -45,7 +45,11 @@ const alignDown = (v) => Math.floor(v / MACROBLOCK) * MACROBLOCK;
 //      'global' remove white everywhere: the stars (tiny separate shapes) and the
 //               distant clouds, whose enclosed white gaps are sky showing through
 const LAYERS = [
-  { master: 'BG.jpg', slug: 'sky', key: 'none' },
+  // avif: also encode an AVIF at this quality, served first with the WebP as fallback.
+  // Only the sky: AVIF is half the WebP's size on its smooth gradient and closer to
+  // the source (mean error 0.54 vs 0.94), but on the clouds' halftone dots it needs
+  // quality ~75–80 to match WebP 85, where it is no smaller (10.7d, 2026-11-02)
+  { master: 'BG.jpg', slug: 'sky', key: 'none', avif: 60 },
   { master: 'Stars.jpg', slug: 'stars', key: 'global' },
   { master: 'Moon.png', slug: 'moon', key: 'alpha' },
   { master: 'Distant Clouds.jpg', slug: 'distant-clouds', key: 'global' },
@@ -211,18 +215,23 @@ for (const layer of LAYERS) {
   if (!existsSync(masterPath)) { console.warn(`missing master: ${masterPath}`); continue; }
   const outDir = layer.outDir ?? OUT_DIR;
   mkdirSync(outDir, { recursive: true });
-  const outs = (layer.widths ?? WIDTHS).map(width => ({ width, file: path.join(outDir, `${layer.slug}-${width}.webp`) }));
+  const outs = (layer.widths ?? WIDTHS).map(width => ({
+    width,
+    file: path.join(outDir, `${layer.slug}-${width}.webp`),
+    avifFile: layer.avif ? path.join(outDir, `${layer.slug}-${width}.avif`) : null
+  }));
   const crop = layer.crop !== false;
-  // Only the missing or stale widths: adding a width leaves the committed encodes
-  // of the others byte-for-byte as they are (the sky's predate the current settings)
-  const todo = force ? outs : outs.filter(o =>
-    !isFresh(o.file, masterPath) || (crop && !boxes[layer.slug]?.[o.width]));
+  // Only the missing or stale files: adding a width or a format leaves the committed
+  // encodes byte-for-byte as they are (the sky's WebPs predate the current settings)
+  const stale = file => force || !isFresh(file, masterPath);
+  const todo = outs.filter(o => stale(o.file) || (o.avifFile && stale(o.avifFile)) ||
+    (crop && !boxes[layer.slug]?.[o.width]));
   if (!todo.length) continue;
 
   const image = await keyed(layer, masterPath);
   // One materialised RGBA buffer, resized per width (sharp premultiplies alpha on resize)
   const source = await image.png({ compressionLevel: 0 }).toBuffer();
-  for (const { width, file } of todo) {
+  for (const { width, file, avifFile } of todo) {
     let resized = sharp(source).resize({ width });
     if (crop) {
       const placement = await paintedBox(resized);
@@ -231,10 +240,18 @@ for (const layer of LAYERS) {
       resized = resized.extract({ left, top, width: w, height: h });
       (boxes[layer.slug] ??= {})[width] = placement;
     }
-    await resized
-      .webp({ quality: layer.quality ?? QUALITY, alphaQuality: layer.alphaQuality ?? 90, smartSubsample: true, effort: 5 })
-      .toFile(file);
-    console.log(`${file}  ${(statSync(file).size / 1024).toFixed(0)} KB`);
+    const written = [];
+    if (stale(file)) {
+      await resized.clone()
+        .webp({ quality: layer.quality ?? QUALITY, alphaQuality: layer.alphaQuality ?? 90, smartSubsample: true, effort: 5 })
+        .toFile(file);
+      written.push(file);
+    }
+    if (avifFile && stale(avifFile)) {
+      await resized.clone().avif({ quality: layer.avif, effort: 5, chromaSubsampling: '4:4:4' }).toFile(avifFile);
+      written.push(avifFile);
+    }
+    for (const f of written) console.log(`${f}  ${(statSync(f).size / 1024).toFixed(0)} KB`);
   }
   encoded++;
 }
