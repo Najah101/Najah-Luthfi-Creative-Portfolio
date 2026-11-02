@@ -113,7 +113,7 @@ Source: Opus audit, 2026-10-23, done by reading the code plus a production build
   - WebGL background: 0.35× resolution at 30 fps, or a static frame.
   - About: dust off or a third of the motes; light drift off (setups still change per shot).
   - Contact: shadows fixed at their pin-end direction instead of following the pan.
-  - Hero: the 1920 layer set (10.7b).
+  - Hero: the 1920 layer set (10.7b) even on larger screens (1080p screens already get it).
   - Skills graph: idle float off (`setDrift(false)`, as REC pause already does).
   - Each module reads `perfTier()` at init and listens for `perfTierChange` to downgrade live.
 
