@@ -58,10 +58,16 @@ function recorder() {
   });
   addEventListener('viewAllStateChange', (e) => { p.overlay = e.detail.isOpen ? `view-all-${e.detail.id}` : null; });
   addEventListener('detailStateChange', (e) => { p.overlay = e.detail.isOpen ? `detail-${e.detail.id}` : null; });
-  let last = 0;
+  // scrollY is read in a task after the frame, not in the rAF callback: reading it
+  // there forces a style recalc whenever the site has written styles earlier in the
+  // frame, and the recorder alone cost ~1.5 s of forced recalcs per 6× run. The
+  // position is one frame stale, which only matters for a frame on a section edge.
+  let last = 0, y = 0;
+  const readScroll = () => { y = Math.round(scrollY); };
   const tick = (t) => {
-    if (p.recording && last) p.frames.push([Math.round(t), +(t - last).toFixed(2), Math.round(scrollY), p.overlay]);
+    if (p.recording && last) p.frames.push([Math.round(t), +(t - last).toFixed(2), y, p.overlay]);
     last = t;
+    setTimeout(readScroll, 0);
     requestAnimationFrame(tick);
   };
   requestAnimationFrame(tick);
