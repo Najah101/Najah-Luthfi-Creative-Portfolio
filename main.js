@@ -50,7 +50,7 @@ initStills(lenis);
 initViewAllStills(lenis);
 initContact(lenis);
 initAbout(lenis);
-initInteractiveBg();
+initInteractiveBg(lenis);
 
 // Refresh ScrollTrigger after all DOM manipulations and pins are created
 setTimeout(() => {

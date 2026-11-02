@@ -59,7 +59,7 @@ const fragmentShader = `
   }
 `;
 
-export function initInteractiveBg() {
+export function initInteractiveBg(lenis) {
   const canvas = document.getElementById('global-interactive-bg');
   if (!canvas) return;
 
@@ -123,11 +123,17 @@ export function initInteractiveBg() {
     }
   });
 
+  // Lenis's own scroll value, not window.scrollY: reading scrollY here, after other
+  // loops on the ticker have written styles, forced a full style recalc every frame
+  // (the largest forced recalc on the page in the 2026-11-02 trace).
+  const getScroll = () => (lenis ? lenis.scroll : window.scrollY);
+
   // On gsap.ticker with the rest of the site's loops, so it shares one frame
   // with Lenis and the lerp can be made frame-rate independent
   function animate(time) {
-    if (window.scrollY >= coveredFrom) return;
-    if (window.scrollY >= clearFrom && window.scrollY < paperFrom) lastNeeded = time;
+    const scrollY = getScroll();
+    if (scrollY >= coveredFrom) return;
+    if (scrollY >= clearFrom && scrollY < paperFrom) lastNeeded = time;
     else if (time - lastNeeded > SCRUB_LAG_S) return;
     shader.set('uTime', time);
 
@@ -138,7 +144,6 @@ export function initInteractiveBg() {
     shader.set('uMouse', mouse);
 
     // Scroll interpolation for Theme
-    const scrollY = window.scrollY;
     const vh = window.innerHeight;
     const stillsY = stillsTop ?? vh * 5.0;
     // Begins as Stills' top edge enters from the bottom, lands when it is 80% up the screen
