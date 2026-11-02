@@ -12,13 +12,12 @@ const LAYER_ASPECT = 5504 / 3072; // the masters' frame
 // The layers are 105vw × 105vh, each frame placed as background-size: cover, so the
 // width it must fill is the larger of the two sides at the masters' aspect, in device pixels.
 // Up to 15% past a set's width still reads sharp at rest (the fly-through zooms past
-// any size), so each set covers up to 1.15× its width; the 2560 set is half the
-// download and decoded memory of the 3840.
-// A 1920 set also exists (~60% of the 2560's bytes): a 1080p screen needs ~2030 px,
-// and on it the 1920 set's halftone dots read slightly softer, so it is not picked
-// here until Najah has judged that (PLAN.md 10.7b; the lite tier, 10.11, may use it).
+// any size), so each set covers up to 1.15× its width. A 1080p screen, or a 1080p
+// laptop at 125% scaling, needs ~2030 px and gets the 1920 set: ~60% of the 2560
+// set's bytes, which itself is half the 3840's. Its halftone dots are a touch softer
+// than the 2560's at that size; Najah compared both and chose it (2026-11-02).
 // Picked once at load: a later resize keeps what has already decoded.
-const LAYER_WIDTHS = [2560, 3840];
+const LAYER_WIDTHS = [1920, 2560, 3840];
 function layerWidth() {
   const cssWidth = Math.max(window.innerWidth, window.innerHeight * LAYER_ASPECT) * 1.05;
   const need = cssWidth * (window.devicePixelRatio || 1);
