@@ -5,8 +5,9 @@
 //
 // hero-layers/ is Najah's gitignored master folder (5504×3072 upscales, ~35 MB). The
 // cloud and star masters come from image generators that can't draw transparency, so
-// they arrive on white and are keyed here. Each layer becomes two WebP files that
+// they arrive on white and are keyed here. Each layer becomes three WebP files that
 // hero.js picks between by screen size:
+//   <slug>-1920.webp   1080p screens and 1080p laptops at 125% scaling
 //   <slug>-2560.webp   1x screens up to ~2560 device px
 //   <slug>-3840.webp   Retina laptops, 4K and anything wider
 //
@@ -25,7 +26,7 @@ import sharp from 'sharp';
 
 const MASTER_DIR = 'hero-layers';
 const OUT_DIR = 'resources/Hero BG/Layers';
-const WIDTHS = [2560, 3840];
+const WIDTHS = [1920, 2560, 3840];
 const QUALITY = 85; // the halftone dots smear below ~80
 const BOXES_FILE = path.join(OUT_DIR, 'layers.json');
 // Transparent pixels kept around each crop. The browser's image filter reads a
@@ -209,13 +210,16 @@ for (const layer of LAYERS) {
   mkdirSync(outDir, { recursive: true });
   const outs = (layer.widths ?? WIDTHS).map(width => ({ width, file: path.join(outDir, `${layer.slug}-${width}.webp`) }));
   const crop = layer.crop !== false;
-  const boxed = !crop || outs.every(o => boxes[layer.slug]?.[o.width]);
-  if (!force && boxed && outs.every(o => isFresh(o.file, masterPath))) continue;
+  // Only the missing or stale widths: adding a width leaves the committed encodes
+  // of the others byte-for-byte as they are (the sky's predate the current settings)
+  const todo = force ? outs : outs.filter(o =>
+    !isFresh(o.file, masterPath) || (crop && !boxes[layer.slug]?.[o.width]));
+  if (!todo.length) continue;
 
   const image = await keyed(layer, masterPath);
   // One materialised RGBA buffer, resized per width (sharp premultiplies alpha on resize)
   const source = await image.png({ compressionLevel: 0 }).toBuffer();
-  for (const { width, file } of outs) {
+  for (const { width, file } of todo) {
     let resized = sharp(source).resize({ width });
     if (crop) {
       const placement = await paintedBox(resized);

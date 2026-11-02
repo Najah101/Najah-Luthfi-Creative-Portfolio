@@ -3,20 +3,26 @@ import { ScrollTrigger } from 'gsap/ScrollTrigger';
 // Each encode is cropped to its painted box; this says where the box sat in its frame
 import LAYER_BOXES from '../../resources/Hero BG/Layers/layers.json';
 
-// Two encodes per layer from scripts/hero-layers.mjs (npm run media:hero)
+// Three encodes per layer from scripts/hero-layers.mjs (npm run media:hero)
 const LAYER_URLS = import.meta.glob('../../resources/Hero BG/Layers/*.webp', {
   eager: true, query: '?url', import: 'default'
 });
 const LAYER_ASPECT = 5504 / 3072; // the masters' frame
 
 // The layers are 105vw × 105vh, each frame placed as background-size: cover, so the
-// width it must fill is the larger of the two sides at the masters' aspect, in device pixels. Up
-// to 15% past 2560 still reads sharp at rest (the fly-through zooms past any size),
-// and the 2560 set is half the download and half the decoded memory of the 3840.
+// width it must fill is the larger of the two sides at the masters' aspect, in device pixels.
+// Up to 15% past a set's width still reads sharp at rest (the fly-through zooms past
+// any size), so each set covers up to 1.15× its width; the 2560 set is half the
+// download and decoded memory of the 3840.
+// A 1920 set also exists (~60% of the 2560's bytes): a 1080p screen needs ~2030 px,
+// and on it the 1920 set's halftone dots read slightly softer, so it is not picked
+// here until Najah has judged that (PLAN.md 10.7b; the lite tier, 10.11, may use it).
 // Picked once at load: a later resize keeps what has already decoded.
+const LAYER_WIDTHS = [2560, 3840];
 function layerWidth() {
   const cssWidth = Math.max(window.innerWidth, window.innerHeight * LAYER_ASPECT) * 1.05;
-  return cssWidth * (window.devicePixelRatio || 1) > 2560 * 1.15 ? 3840 : 2560;
+  const need = cssWidth * (window.devicePixelRatio || 1);
+  return LAYER_WIDTHS.find(w => need <= w * 1.15) ?? LAYER_WIDTHS.at(-1);
 }
 
 function layerUrl(slug, width) {
