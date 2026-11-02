@@ -53,7 +53,10 @@ const LAYERS = [
   { master: 'Midground Clouds.jpg', slug: 'midground-clouds', key: 'flood' },
   { master: 'Foreground Clouds.jpg', slug: 'foreground-clouds', key: 'flood' },
   // No spaces in the output folder: srcset splits its URLs on whitespace
-  { master: 'Najah Luthfi.png', slug: 'title', key: 'alpha', masterDir: 'resources', outDir: 'resources/hero-title', widths: [1600, 2400], crop: false }
+  { master: 'Najah Luthfi.png', slug: 'title', key: 'alpha', masterDir: 'resources', outDir: 'resources/hero-title', widths: [1600, 2400], crop: false,
+    // The lockup's soft blurred edges hide compression: Najah compared 85/90 against
+    // this at real size on the sky (2026-11-02) and saw no difference; half the bytes
+    quality: 65, alphaQuality: 50 }
 ];
 
 // Distance from white = how far the darkest channel sits below 255. Measured on the
@@ -229,7 +232,7 @@ for (const layer of LAYERS) {
       (boxes[layer.slug] ??= {})[width] = placement;
     }
     await resized
-      .webp({ quality: QUALITY, alphaQuality: 90, smartSubsample: true, effort: 5 })
+      .webp({ quality: layer.quality ?? QUALITY, alphaQuality: layer.alphaQuality ?? 90, smartSubsample: true, effort: 5 })
       .toFile(file);
     console.log(`${file}  ${(statSync(file).size / 1024).toFixed(0)} KB`);
   }
