@@ -1,6 +1,7 @@
 import gsap from 'gsap';
 import { ScrollTrigger } from 'gsap/ScrollTrigger';
 // Each encode is cropped to its painted box; this says where the box sat in its frame
+import { perfTier } from '../../shared/perf/perf-tier.js';
 import LAYER_BOXES from '../../resources/Hero BG/Layers/layers.json';
 
 // Three WebP encodes per layer from scripts/hero-layers.mjs (npm run media:hero),
@@ -18,11 +19,18 @@ const LAYER_ASPECT = 5504 / 3072; // the masters' frame
 // set's bytes, which itself is half the 3840's. Its halftone dots are a touch softer
 // than the 2560's at that size; Najah compared both and chose it (2026-11-02).
 // Picked once at load: a later resize keeps what has already decoded.
+// Lite (perf-tier.js) stops at the 2560 set: a weak laptop with a 4K or other
+// very sharp screen otherwise downloads and decodes the 3840 set (~4 MB, 2.25×
+// the 2560's pixels), which delays the hero's first paint; the 2560 set there
+// is only slightly softer (Najah, 2026-11-03). A mid-visit downgrade comes
+// after the layers have loaded, so only a tier decided at load applies.
 const LAYER_WIDTHS = [1920, 2560, 3840];
+const LITE_MAX_LAYER_WIDTH = 2560;
 function layerWidth() {
   const cssWidth = Math.max(window.innerWidth, window.innerHeight * LAYER_ASPECT) * 1.05;
   const need = cssWidth * (window.devicePixelRatio || 1);
-  return LAYER_WIDTHS.find(w => need <= w * 1.15) ?? LAYER_WIDTHS.at(-1);
+  const widths = perfTier() === 'lite' ? LAYER_WIDTHS.filter(w => w <= LITE_MAX_LAYER_WIDTH) : LAYER_WIDTHS;
+  return widths.find(w => need <= w * 1.15) ?? widths.at(-1);
 }
 
 function layerUrl(slug, width, format = 'webp') {
