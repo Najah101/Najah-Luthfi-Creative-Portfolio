@@ -115,14 +115,14 @@ Source: Opus audit, 2026-10-23, done by reading the code plus a production build
   - Override for testing and for Najah: `?perf=lite` / `?perf=full`, remembered in localStorage (wrapped in try/catch).
   - Relates to Phase 9's later site-wide pause control: separate concerns, but the two may share the same module style.
 
-- [ ] **10.11 Low-end mode: what changes.** Najah picks, item by item, which effects drop in lite. Explain each one plainly before building it (his memory rule). Proposal:
+- [x] **10.11 Low-end mode: what changes.** Najah picks, item by item, which effects drop in lite. Explain each one plainly before building it (his memory rule). Proposal:
   - **Done** (2026-11-03, Najah picked "off": the same slides, sharp). Motion blurs off (crossfade or plain slide instead): carousel `#motion-blur` (`videos.js`, `BLUR_PEAK` 25 px on a wide track), stills row `#stills-motion-blur`, About's step blur `#about-motion-blur` (`stepper.js`), viewer slides (`viewer-nav.js` `setBlur`). SVG Gaussian blurs on large areas, re-run every moving frame, are among the heaviest things on integrated graphics. Optional, Najah's call: a cheap "smear" (2–3 faded copies trailing by transform) so lite still feels like motion.
   - WebGL background: **done in 10.4c** (30 fps in lite, 60 otherwise; Najah 2026-11-03). Lower resolution was rejected for both tiers.
   - **Done** (2026-11-03, Najah took the recommendation): About keeps a third of the dust; the lamps' slow drift is off (setups still change per shot, the pointer lean stays).
   - **Done** (2026-11-03, Najah picked "fixed"): Contact's shadows hold still through the pan; only the light moves. Each word is aimed as it falls when the camera has it centred, not at the pin end: by then the words have slid off the left edge, at angles full never shows. The tiles are aimed as the camera lands on the form.
   - **Done** (2026-11-03, Najah took the recommendation, capped instead of 1920 everywhere): the hero's cloud layers stop at the 2560 set in lite, so 4K and other 2× screens on weak laptops skip the 3840 set (~4.1 MB); 1080p and 1440p are unchanged. Only a tier decided at load applies (the layers load once).
   - **Done** (2026-11-03, Najah picked "off"): the skills graph has no idle float in lite; the nodes settle and stay put, and still lean from the pointer, light on hover and drag.
-  - Each module reads `perfTier()` at init and listens for `perfTierChange` to downgrade live.
+  - Each module reads `perfTier()` at init and listens for `perfTierChange` to downgrade live. Holds for every item above (the blurs and the graph read it at each use) except the hero's layers, which load once.
 
 - [ ] **10.12 Full video cuts for slow connections.** (code done 2026-11-02, `ba2b070`; waits for Najah's `npm run media:720` + upload. Chosen on Save-Data or a 3G-or-worse connection, not `downlink < 5`: Chrome read 1.7 Mbps on a line that streams 1080p fine, and the perf tier measures graphics, not bandwidth) `scripts/media.mjs` encodes full cuts at 1080p up to 8 Mbps (the largest is 246 MB); on a slow connection the detail view stalls.
   - Add a 720p rendition in `encode` (`-crf 23 -maxrate 3M`) named `videos/<id>-720.mp4`. A naming convention, so `Project` gains no field, but write it in GEMINI.md's data contract. Uploaded with `--pending` as usual.
