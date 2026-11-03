@@ -1,5 +1,6 @@
 import gsap from 'gsap';
 import { grainTileURL } from '../../shared/effects/grain-tile.js';
+import { perfTier } from '../../shared/perf/perf-tier.js';
 
 // Window light over the contact runway and form: sun through a French window
 // falls across the paper, travels with the camera (lagging it a little), and
@@ -50,6 +51,15 @@ export function createWindowLight({ stack, track, runway, contact, words, tiles 
   ];
   let lightSource = { x: 0, y: 0 }; // x before the slant's share (see update)
   let lastTrackX = null;
+  // Lite (perf-tier.js): the shadows are aimed once (aimFixed) and hold there
+  // through the pan; only the light moves. Turning them every frame repainted
+  // each word's blurred shadow (~3 ms a frame at 6× CPU), and on a struggling
+  // laptop a smooth pan matters more.
+  let fixedShadows = perfTier() === 'lite';
+  window.addEventListener('perfTierChange', () => {
+    fixedShadows = true;
+    aimFixed();
+  });
 
   // Where the runway's left edge sits in the frame, from the track's pan.
   const runwayX = (trackX) => trackX + runway.offsetLeft;
@@ -132,47 +142,81 @@ export function createWindowLight({ stack, track, runway, contact, words, tiles 
     // update() moves it left by the current slant's share.
     lightSource = { x: g.centre - endDrift, y: -H * 1.6 };
     lastTrackX = null;
+    if (fixedShadows) aimFixed();
     update();
   }
 
+  // The light's slant with the runway's edge at x: SKEW_START as the runway
+  // enters the frame, easing to SKEW_END as the camera lands on the tiles.
+  function skewAt(x) {
+    const W = window.innerWidth;
+    const landed = gsap.utils.clamp(0, 1, (W - x) / (W - runwayEndX()));
+    return SKEW_START + (SKEW_END - SKEW_START) * landed;
+  }
+
   // Per frame of the pan: hold the light still against the camera (it lives in
-  // the track, so undo the pan, then add the drift), and point every caster's
-  // shadow from the sun through its centre. Far from the sun a shadow lengthens a
-  // little (up to +40%), so words sliding away stretch.
+  // the track, so undo the pan, then add the drift), and turn the on-screen
+  // casters' shadows with it (full tier only).
   function update() {
     const trackX = gsap.getProperty(track, 'x');
     if (trackX === lastTrackX) return;
     lastTrackX = trackX;
 
-    const W = window.innerWidth, H = window.innerHeight;
+    const W = window.innerWidth;
     const x = runwayX(trackX);
     if (x > W) return; // the runway hasn't arrived yet
-    // 0 as the runway enters the frame, 1 when the camera lands on the tiles.
     // Skewing the composited layer, not the SVG, so the blur is never redrawn.
-    const landed = gsap.utils.clamp(0, 1, (W - x) / (W - runwayEndX()));
-    const skew = SKEW_START + (SKEW_END - SKEW_START) * landed;
+    const skew = skewAt(x);
     gsap.set(svg, { x: -x + x * drift, skewX: skew, skewType: 'simple' });
-    const sunX = lightSource.x - H * Math.tan(rad(skew)) * 1.6 + x * drift;
+    if (fixedShadows) return;
     // Every read before any write: a write between reads would force the browser
     // to recompute style for each caster's measurement, every frame of the pan.
     const boxes = casters.map(({ el }) => el.getBoundingClientRect());
-    casters.forEach(({ el, length }, i) => {
+    casters.forEach((caster, i) => {
       const r = boxes[i];
       if (r.right < 0 || r.left > W) return;
-      const dx = r.left + r.width / 2 - sunX, dy = r.top + r.height / 2 - lightSource.y;
-      const d = Math.hypot(dx, dy);
-      const len = length * (1 + 0.4 * Math.min(1, Math.abs(dx) / (W * 2)));
-      // Each write repaints the caster's blurred shadow. The offset turns slowly
-      // (the sun is ~1.6 screens away), so in 0.5 px steps, which can't be seen
-      // under a 10 px blur, most frames of the pan leave it unchanged and skip it.
-      const sx = Math.round(dx / d * len * 2) / 2, sy = Math.round(dy / d * len * 2) / 2;
-      const caster = casters[i];
-      if (sx === caster.sx && sy === caster.sy) return;
-      caster.sx = sx;
-      caster.sy = sy;
-      el.style.setProperty('--shadow-x', `${sx}px`);
-      el.style.setProperty('--shadow-y', `${sy}px`);
+      aimShadow(caster, r.left + r.width / 2, r.top + r.height / 2, x, skew);
     });
+  }
+
+  // Lite: each caster's shadow as it falls when the camera has it centred, or,
+  // for the tiles, which the pan never centres, when it lands on the form. Aiming
+  // the words at the pin's end instead gave them angles never seen in full: by
+  // then they have slid off the left edge. Read from where each sits now plus
+  // the pan to that point, and from its height in the stack, which the pin holds
+  // at the top of the frame (at load it is still far down the page).
+  function aimFixed() {
+    const W = window.innerWidth;
+    const now = runwayX(gsap.getProperty(track, 'x'));
+    const stackTop = stack.getBoundingClientRect().top;
+    const boxes = casters.map(({ el }) => el.getBoundingClientRect());
+    casters.forEach((caster, i) => {
+      const r = boxes[i];
+      const cx = r.left + r.width / 2;
+      const x = Math.max(runwayEndX(), now + W / 2 - cx);
+      aimShadow(caster, cx + x - now, r.top - stackTop + r.height / 2, x, skewAt(x));
+    });
+  }
+
+  // Points a caster's shadow from the sun through its centre (cx, cy in the
+  // frame), with the runway's edge at x and the light slanted by skew. Far from
+  // the sun a shadow lengthens a little (up to +40%), so words sliding away
+  // stretch.
+  function aimShadow(caster, cx, cy, x, skew) {
+    const W = window.innerWidth, H = window.innerHeight;
+    const sunX = lightSource.x - H * Math.tan(rad(skew)) * 1.6 + x * drift;
+    const dx = cx - sunX, dy = cy - lightSource.y;
+    const d = Math.hypot(dx, dy);
+    const len = caster.length * (1 + 0.4 * Math.min(1, Math.abs(dx) / (W * 2)));
+    // Each write repaints the caster's blurred shadow. The offset turns slowly
+    // (the sun is ~1.6 screens away), so in 0.5 px steps, which can't be seen
+    // under a 10 px blur, most frames of the pan leave it unchanged and skip it.
+    const sx = Math.round(dx / d * len * 2) / 2, sy = Math.round(dy / d * len * 2) / 2;
+    if (sx === caster.sx && sy === caster.sy) return;
+    caster.sx = sx;
+    caster.sy = sy;
+    caster.el.style.setProperty('--shadow-x', `${sx}px`);
+    caster.el.style.setProperty('--shadow-y', `${sy}px`);
   }
 
   return { layout, update };
