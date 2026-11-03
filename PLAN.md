@@ -49,7 +49,7 @@ Goal (Najah, 2026-10-30): the site runs smoothly on a low-end laptop (integrated
 - [x] **10.9 Contact shadows repaint less** (2026-11-02). Offsets quantised to 0.5 px, unchanged writes skipped. b) shadow twins skipped by Najah.
 - [x] **10.10 Low-end mode: detection** (2026-11-02). `shared/perf/perf-tier.js`: `perfTier()`, `data-perf`, load signals + runtime watchdog (one-way downgrade, `perfTierChange`), `?perf=` override.
 - [x] **10.11 Low-end mode: what changes** (2026-11-03, each item picked by Najah). In lite: background at 30 fps; no motion blur (carousel, stills row, About steps, viewers); About keeps a third of the dust and still lamps; Contact's shadows hold still (each aimed as when centred in frame); hero layers capped at the 2560 set (at load only); skills graph without idle float. All but the hero follow a mid-visit downgrade.
-- [x] **10.12 Full video cuts for slow connections** (2026-11-02/03). The detail view plays `videos/<id>-720.mp4` on Save-Data or 3G-or-worse, and switches to it at the same moment when the 1080p cut stalls mid-play; a missing 720p cut falls back to 1080p. All 36 cuts on R2. Paint-flashing screenshots skipped (Najah). Not done, optional: measure whether 960 px previews are enough.
+- [x] **10.12 Full video cuts for slow connections** (2026-11-02/03). The detail view plays `videos/<id>-720.mp4` on Save-Data or 3G-or-worse, and switches to it at the same moment when the 1080p cut stalls mid-play; a missing 720p cut falls back to 1080p. All 36 cuts on R2. Paint-flashing screenshots skipped (Najah). Smaller hover previews moved to Post-v1: mobile.
 - [ ] **10.13 Re-measure and hand over.** Repeat 10.1 exactly: `npm run build && npm run preview`, then `npm run perf:trace -- --url "http://localhost:4173/?perf=full"` (and `?perf=lite`; CPU 1× and 6× by default), plus the two Lighthouse runs. Compare only back-to-back runs (the idle frame interval varied 6–21 ms between runs on 2026-11-02): build the pre-Phase-10 code (`ebf83ed`, in a worktree, on another preview port) and run old and new one after the other, laptop otherwise idle (~30 min of Chrome windows). Before/after table in `progress.md`. Anything still janky gets a new step here or a FLAG (and decides 10.8d). Then tick Phase 10 and run Phase 8's pre-release review.
 
 ## Phase 8: Launch [O]
@@ -75,3 +75,8 @@ Najah runs `/impeccable critique <target>` and `/impeccable audit <target>` on e
 
 **Later: sound design** [G]
 - [ ] Subtle, muted mechanical clicks when clicking into or typing in the Mad Libs spans, and a low-frequency hum during the radial wipe. Needs a mute control and must stay silent until the visitor interacts (browsers block autoplaying audio); could share the site-wide pause control's switch
+
+## Post-v1: Mobile [G, O]
+
+Mobile layout is out of scope for v1 (GEMINI.md). Items parked here for that phase:
+- [ ] Smaller hover previews (from 10.12): the silent loops are 1280 px on the long side (avg 1.4 MB, largest 2.7 MB, 50 MB for 36). Try 960 (~0.5 MB less each): on desktop the saving per hover isn't noticeable (Najah, 2026-11-03), on phones (smaller tiles, mobile data) it would be. Compare the look on a sharp screen first; re-encode and re-upload all previews
