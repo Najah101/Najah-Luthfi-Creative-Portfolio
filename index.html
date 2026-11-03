@@ -342,12 +342,13 @@
                 width="1600" height="1200" loading="lazy" decoding="async" />
               <!-- The liquid logo, 4:3 like the photo so its trails leave through the corners:
                      the intro plays once, then the loop (liquid-logo.js; data-logo-phase picks the
-                     one shown). src comes from data-media-key; #about-logo-key keys out the black -->
+                     one shown). src and poster come from data-media-key and data-poster, set by
+                     liquid-logo.js, which picks the alpha WebM or the MP4 + #about-logo-key key -->
               <div class="about-logo-frame" data-logo-phase="intro" role="img" aria-label="Najah Luthfi logo">
                 <video class="about-logo about-logo-loop" data-media-key="videos/liquid-logo.mp4"
-                  poster="/posters/liquid-logo.webp" muted loop playsinline preload="none" aria-hidden="true"></video>
+                  data-poster="/posters/liquid-logo.webp" muted loop playsinline preload="none" aria-hidden="true"></video>
                 <video class="about-logo about-logo-intro" data-media-key="videos/liquid-logo-intro.mp4"
-                  poster="/posters/liquid-logo-intro.webp" muted playsinline preload="none" aria-hidden="true"></video>
+                  data-poster="/posters/liquid-logo-intro.webp" muted playsinline preload="none" aria-hidden="true"></video>
               </div>
               <span class="slate-flash" aria-hidden="true"></span>
             </div>

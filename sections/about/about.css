@@ -517,8 +517,9 @@ button.viewfinder-status:hover .viewfinder-rec-text {
 }
 
 /* Intro and loop are stacked; only the one data-logo-phase names is painted, since
-   both are keyed and the other would show through the black (liquid-logo.js). The
-   black is keyed out by #about-logo-key (about.js, beside the motion blur). */
+   both are see-through and the other would show through (liquid-logo.js). Where
+   the browser plays VP9 alpha the files carry their own alpha (.is-alpha); otherwise
+   the black is keyed out live by #about-logo-key (about.js, beside the motion blur). */
 .about-logo {
   position: absolute;
   inset: 0;
@@ -526,6 +527,10 @@ button.viewfinder-status:hover .viewfinder-rec-text {
   width: 100%;
   height: 100%;
   filter: url(#about-logo-key);
+}
+
+.about-logo.is-alpha {
+  filter: none;
 }
 
 .about-logo-frame[data-logo-phase="intro"] .about-logo-loop,

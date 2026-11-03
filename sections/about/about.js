@@ -33,6 +33,10 @@ export function initAbout(lenis) {
   // In flow, it plays while seen; landing here without the wipe (a reload further
   // down) runs the intro as soon as it's seen.
   const liquidLogo = createLiquidLogo({ reduceMotion });
+  // Dev only: the Phase 10.8a switch (alpha WebM vs MP4 + live key). The build drops it.
+  if (import.meta.env.DEV) {
+    import('./logo-look-check.js').then(({ mountLogoLookCheck }) => mountLogoLookCheck(liquidLogo));
+  }
   const logoFrame = aboutSlate?.querySelector('.about-logo-frame');
   if (logoFrame) {
     liquidLogo.add(logoFrame);
