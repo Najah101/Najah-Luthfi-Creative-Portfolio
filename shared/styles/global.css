@@ -37,16 +37,6 @@ body {
   pointer-events: none; /* Let clicks pass through to the sections */
 }
 
-/* The background's grain when it's drawn here instead of in the shader
-   (interactive-bg.js). Pixelated: one speck per device pixel, never smoothed. */
-#global-interactive-bg-grain {
-  position: fixed;
-  inset: 0;
-  z-index: -1;
-  pointer-events: none;
-  image-rendering: pixelated;
-}
-
 h1, h2, h3, h4, h5, h6 {
   font-family: var(--font-display);
   font-weight: 400;

@@ -38,10 +38,7 @@ const QUAD = new Float32Array([-1, 1, -1, -1, 1, 1, -1, -1, 1, -1, 1, 1]);
 
 const UNIFORM_SETTERS = ['uniform1f', 'uniform2fv', 'uniform3fv', 'uniform4fv'];
 
-// `resolutionScale` (< 1) draws into a smaller backing store while the canvas
-// keeps its full CSS size, so the browser stretches it (bilinear): for soft
-// shaders whose detail survives the upscale.
-export function createFullscreenShader(canvas, { fragment, uniforms = {}, maxPixelRatio = 2, resolutionScale = 1 }) {
+export function createFullscreenShader(canvas, { fragment, uniforms = {}, maxPixelRatio = 2 }) {
   const gl = canvas.getContext('webgl', {
     alpha: true,
     premultipliedAlpha: true,
@@ -105,7 +102,7 @@ export function createFullscreenShader(canvas, { fragment, uniforms = {}, maxPix
   });
 
   function resize() {
-    const ratio = Math.min(window.devicePixelRatio, maxPixelRatio) * resolutionScale;
+    const ratio = Math.min(window.devicePixelRatio, maxPixelRatio);
     const w = window.innerWidth;
     const h = window.innerHeight;
     canvas.width = Math.floor(w * ratio);
@@ -137,12 +134,6 @@ export function createFullscreenShader(canvas, { fragment, uniforms = {}, maxPix
     },
     render,
     resize,
-    // Resizing clears the canvas, so the caller draws again on its next frame
-    setResolutionScale(scale) {
-      if (scale === resolutionScale) return;
-      resolutionScale = scale;
-      resize();
-    },
     destroy() {
       if (!lost) gl.getExtension('WEBGL_lose_context')?.loseContext();
       lost = true;
