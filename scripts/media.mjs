@@ -5,6 +5,7 @@
 //   npm run media:poster -- <id> <sec>          a different frame from the master
 //   npm run media:720 -- [<id> ...]             only the 720p cut, from the remembered master
 //                                               (no ids = every project in media/sources.json without one)
+//   npm run media:logo                          About's liquid logo with alpha (see encodeLiquidLogo)
 //   npm run media:upload -- [<id> ...]          those projects' videos (no ids = all of media/videos and media/stills)
 //   npm run media:upload -- --pending [--dry-run]   only new or re-encoded files, videos and stills (the publish step)
 //
@@ -91,6 +92,54 @@ function writePoster(id, { source, at, image }) {
     '-frames:v', '1', '-vf', fitLongSide(PREVIEW_LONG_SIDE), '-c:v', 'libwebp', '-quality', '80', poster,
   ]);
   return poster;
+}
+
+// About's liquid logo, rendered by Najah on black, with the black turned into alpha
+// in the file (PLAN.md 10.8a). The page used to key it live with an SVG filter on
+// every video frame (#about-logo-key in about.js); this bakes the same key in, so
+// browsers that play VP9 alpha draw the video as is. Safari can't, and keeps the
+// MP4 + filter. Alpha is the filter's own formula (2.4 R + 1.6 G + 0.6 B on the
+// sRGB values, clamped), colour left as is (straight alpha, which is what VP9 alpha
+// and the filter both give), so it composites the same: checked in Chrome over a
+// dark and a lit backdrop (2026-11-03; numbers below).
+const LIQUID_LOGO = [
+  // The loop master's last frame repeats its first: dropped, or the wrap stutters
+  { master: 'resources/NL Liquid Logo Intro.mov', key: 'liquid-logo-intro', frames: 31 },
+  { master: 'resources/NL Liquid Logo Loop.mov', key: 'liquid-logo', frames: 119 },
+];
+const LUMA_KEY = [
+  'scale=in_color_matrix=bt709:in_range=tv:out_range=pc', 'format=gbrap',
+  "geq=r='r(X,Y)':g='g(X,Y)':b='b(X,Y)':a='clip(2.4*r(X,Y)+1.6*g(X,Y)+0.6*b(X,Y),0,255)'",
+  'scale=out_color_matrix=bt709:out_range=tv', 'format=yuva420p',
+].join(',');
+
+function encodeLiquidLogo() {
+  mkdirSync(VIDEO_DIR, { recursive: true });
+  for (const { master, key, frames } of LIQUID_LOGO) {
+    if (!existsSync(master)) fail(`Master not found: ${master}`);
+    const video = path.join(VIDEO_DIR, `${key}.webm`);
+    const poster = path.join(POSTER_DIR, `${key}-alpha.webp`);
+    console.log(`\n→ ${video}`);
+    // CRF 40: alpha is coded as a second picture, so CRF 30 tripled the MP4's size
+    // (loop 484 KB vs 164). Measured against the filtered MP4 in Chrome at 2x over
+    // dark and lit backdrops, CRF 30/36/42 gave mean 0.25/0.26/0.30 of 255, and side
+    // by side crops can't be told apart; 40 sits under the MP4's size.
+    run('ffmpeg', [
+      '-y', '-hide_banner', '-loglevel', 'warning', '-i', master, '-frames:v', String(frames),
+      '-vf', LUMA_KEY, '-c:v', 'libvpx-vp9', '-crf', '40', '-b:v', '0', '-row-mt', '1',
+      '-auto-alt-ref', '0', '-an',
+      '-colorspace', 'bt709', '-color_primaries', 'bt709', '-color_trc', 'bt709', '-color_range', 'tv',
+      video,
+    ]);
+    // The poster is the first frame, as the MP4 path's posters are
+    console.log(`→ ${poster}`);
+    run('ffmpeg', [
+      '-y', '-hide_banner', '-loglevel', 'warning', '-i', master, '-frames:v', '1',
+      '-vf', LUMA_KEY, '-c:v', 'libwebp', '-quality', '80', poster,
+    ]);
+    console.log(`  ${megabytes(video)}, poster ${megabytes(poster)}`);
+  }
+  console.log('\nThen: npm run media:upload -- --pending (and commit the posters)\n');
 }
 
 function readStringFlag(args, name) {
@@ -240,7 +289,11 @@ function localMedia() {
   const list = (dir, ext, type) => (existsSync(dir) ? readdirSync(dir) : [])
     .filter(f => f.endsWith(ext))
     .map(f => ({ key: `${path.basename(dir)}/${f}`, file: `${dir}/${f}`, type }));
-  return [...list(VIDEO_DIR, '.mp4', 'video/mp4'), ...list(STILLS_DIR, '.webp', 'image/webp')];
+  return [
+    ...list(VIDEO_DIR, '.mp4', 'video/mp4'),
+    ...list(VIDEO_DIR, '.webm', 'video/webm'),
+    ...list(STILLS_DIR, '.webp', 'image/webp'),
+  ];
 }
 
 // Pending = never uploaded, or re-encoded since (newer mtime than the recorded upload).
@@ -288,5 +341,6 @@ const [command, ...args] = process.argv.slice(2);
 if (command === 'encode') encode(args);
 else if (command === 'poster') poster(args);
 else if (command === '720') encodeSlowCuts(args);
+else if (command === 'logo') encodeLiquidLogo();
 else if (command === 'upload') upload(args);
-else fail('Usage: node scripts/media.mjs encode|720|poster|upload ...');
+else fail('Usage: node scripts/media.mjs encode|720|poster|logo|upload ...');
