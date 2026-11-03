@@ -83,8 +83,10 @@ function bokehSprite([r, g, b]) {
  * @param {object} options
  * @param {() => {x:number,y:number,r:number,strength:number,warm:boolean}[]} options.getLights
  *        light centres and radii in viewport px; strength 0..1; warm = the ember
+ * @param {number} [options.maxPixelRatio] cap on the canvas's pixel density (Phase 10.8c
+ *        look check: 2 today; 1 has a quarter of the pixels to clear and blend per frame)
  */
-export function createDust(canvas, { getLights, settings = {}, reduceMotion = false }) {
+export function createDust(canvas, { getLights, settings = {}, reduceMotion = false, maxPixelRatio = 2 }) {
   const ctx = canvas.getContext('2d');
   const s = { ...DUST_DEFAULTS, ...settings };
 
@@ -140,12 +142,17 @@ export function createDust(canvas, { getLights, settings = {}, reduceMotion = fa
     }
   }
 
-  function resize() {
-    dpr = Math.min(window.devicePixelRatio || 1, 2);
+  function sizeCanvas() {
+    dpr = Math.min(window.devicePixelRatio || 1, maxPixelRatio);
     W = window.innerWidth;
     H = window.innerHeight;
     canvas.width = Math.round(W * dpr);
     canvas.height = Math.round(H * dpr);
+    dirty = true; // resizing cleared the canvas
+  }
+
+  function resize() {
+    sizeCanvas();
     populate();
   }
 
@@ -301,6 +308,13 @@ export function createDust(canvas, { getLights, settings = {}, reduceMotion = fa
     setFrozen(on) {
       frozen = on;
       dirty = true;
+    },
+
+    // Keeps the motes where they are, so a live switch compares like with like
+    setMaxPixelRatio(ratio) {
+      if (ratio === maxPixelRatio) return;
+      maxPixelRatio = ratio;
+      sizeCanvas();
     },
 
     setSettings(next) {

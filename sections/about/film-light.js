@@ -125,6 +125,12 @@ export function createBackdrop(parent) {
     })
   });
 
+  // Dev only: the Phase 10.8c switch (dust at 2×, 1.5× or 1× pixel density).
+  // The build drops this branch and its chunk.
+  if (import.meta.env.DEV) {
+    import('./dust-look-check.js').then(({ mountDustLookCheck }) => mountDustLookCheck(dust));
+  }
+
   let active = false;
   let paused = false;
   const syncDrift = () => drift.forEach(t => (active && !paused && !prefersReducedMotion() ? t.play() : t.pause()));
