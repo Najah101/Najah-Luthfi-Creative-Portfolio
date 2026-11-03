@@ -83,8 +83,9 @@ function bokehSprite([r, g, b]) {
  * @param {object} options
  * @param {() => {x:number,y:number,r:number,strength:number,warm:boolean}[]} options.getLights
  *        light centres and radii in viewport px; strength 0..1; warm = the ember
+ * @param {number} [options.density] share of the motes kept (the lite tier keeps a third)
  */
-export function createDust(canvas, { getLights, settings = {}, reduceMotion = false }) {
+export function createDust(canvas, { getLights, settings = {}, reduceMotion = false, density = 1 }) {
   const ctx = canvas.getContext('2d');
   const s = { ...DUST_DEFAULTS, ...settings };
 
@@ -135,7 +136,7 @@ export function createDust(canvas, { getLights, settings = {}, reduceMotion = fa
     const scale = (W * H) / REFERENCE_AREA;
     motes = [];
     for (const layer of LAYERS) {
-      const n = Math.round(s.count * layer.share * scale * (layer.bokeh ? s.bokeh * 2.2 : 1));
+      const n = Math.round(s.count * layer.share * scale * density * (layer.bokeh ? s.bokeh * 2.2 : 1));
       for (let i = 0; i < n; i++) motes.push(spawn(layer, true));
     }
   }
@@ -303,6 +304,17 @@ export function createDust(canvas, { getLights, settings = {}, reduceMotion = fa
     // light as the stepper relights each shot
     setFrozen(on) {
       frozen = on;
+      dirty = true;
+    },
+
+    // Thins the motes already in the air rather than respawning them, so a switch
+    // mid-view drops specks instead of scattering the whole field. Evenly spaced
+    // through the list (built layer by layer), so every depth keeps its share.
+    setDensity(next) {
+      if (next >= density) return;
+      const keep = next / density;
+      density = next;
+      motes = motes.filter((_, i) => Math.floor((i + 1) * keep) > Math.floor(i * keep));
       dirty = true;
     },
 

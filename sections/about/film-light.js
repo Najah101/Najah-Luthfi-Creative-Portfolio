@@ -2,6 +2,13 @@ import gsap from 'gsap';
 import { createDust } from './about-dust.js';
 import { grainTileURL } from '../../shared/effects/grain-tile.js';
 import { prefersReducedMotion } from './reduced-motion.js';
+import { perfTier } from '../../shared/perf/perf-tier.js';
+
+// Lite tier (Najah, PLAN.md 10.11): a third of the dust, and the lamps hold still
+// inside each shot's setup instead of breathing (the per-shot relight and the
+// pointer lean stay). The drift moves three larger-than-screen glows every frame.
+const LITE_DUST_DENSITY = 1 / 3;
+const isLite = () => perfTier() === 'lite';
 
 // --------------------------------------------------------------------------
 // Film Light: out-of-focus practicals behind the story, plus the flicker
@@ -109,6 +116,7 @@ export function createBackdrop(parent) {
 
   const dust = createDust(layer.querySelector('.about-dust'), {
     reduceMotion: prefersReducedMotion(),
+    density: isLite() ? LITE_DUST_DENSITY : 1,
     getLights: () => LIGHT_NAMES.map((name) => {
       const light = lights[name];
       const glow = light.firstElementChild;
@@ -127,7 +135,11 @@ export function createBackdrop(parent) {
 
   let active = false;
   let paused = false;
-  const syncDrift = () => drift.forEach(t => (active && !paused && !prefersReducedMotion() ? t.play() : t.pause()));
+  const syncDrift = () => drift.forEach(t => (active && !paused && !prefersReducedMotion() && !isLite() ? t.play() : t.pause()));
+  window.addEventListener('perfTierChange', () => {
+    syncDrift();
+    dust.setDensity(LITE_DUST_DENSITY);
+  });
 
   return {
     lights,
