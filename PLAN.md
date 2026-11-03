@@ -119,7 +119,7 @@ Source: Opus audit, 2026-10-23, done by reading the code plus a production build
   - **Done** (2026-11-03, Najah picked "off": the same slides, sharp). Motion blurs off (crossfade or plain slide instead): carousel `#motion-blur` (`videos.js`, `BLUR_PEAK` 25 px on a wide track), stills row `#stills-motion-blur`, About's step blur `#about-motion-blur` (`stepper.js`), viewer slides (`viewer-nav.js` `setBlur`). SVG Gaussian blurs on large areas, re-run every moving frame, are among the heaviest things on integrated graphics. Optional, Najah's call: a cheap "smear" (2–3 faded copies trailing by transform) so lite still feels like motion.
   - WebGL background: **done in 10.4c** (30 fps in lite, 60 otherwise; Najah 2026-11-03). Lower resolution was rejected for both tiers.
   - **Done** (2026-11-03, Najah took the recommendation): About keeps a third of the dust; the lamps' slow drift is off (setups still change per shot, the pointer lean stays).
-  - Contact: shadows fixed at their pin-end direction instead of following the pan.
+  - **Done** (2026-11-03, Najah picked "fixed"): Contact's shadows hold still through the pan; only the light moves. Each word is aimed as it falls when the camera has it centred, not at the pin end: by then the words have slid off the left edge, at angles full never shows. The tiles are aimed as the camera lands on the form.
   - Hero: the 1920 layer set (10.7b) even on larger screens (1080p screens already get it).
   - Skills graph: idle float off (`setDrift(false)`, as REC pause already does).
   - Each module reads `perfTier()` at init and listens for `perfTierChange` to downgrade live.
