@@ -120,7 +120,7 @@ Source: Opus audit, 2026-10-23, done by reading the code plus a production build
   - WebGL background: **done in 10.4c** (30 fps in lite, 60 otherwise; Najah 2026-11-03). Lower resolution was rejected for both tiers.
   - **Done** (2026-11-03, Najah took the recommendation): About keeps a third of the dust; the lamps' slow drift is off (setups still change per shot, the pointer lean stays).
   - **Done** (2026-11-03, Najah picked "fixed"): Contact's shadows hold still through the pan; only the light moves. Each word is aimed as it falls when the camera has it centred, not at the pin end: by then the words have slid off the left edge, at angles full never shows. The tiles are aimed as the camera lands on the form.
-  - Hero: the 1920 layer set (10.7b) even on larger screens (1080p screens already get it).
+  - **Done** (2026-11-03, Najah took the recommendation, capped instead of 1920 everywhere): the hero's cloud layers stop at the 2560 set in lite, so 4K and other 2× screens on weak laptops skip the 3840 set (~4.1 MB); 1080p and 1440p are unchanged. Only a tier decided at load applies (the layers load once).
   - Skills graph: idle float off (`setDrift(false)`, as REC pause already does).
   - Each module reads `perfTier()` at init and listens for `perfTierChange` to downgrade live.
 
