@@ -29,7 +29,7 @@ Goal (Najah, 2026-10-30): the site runs smoothly on a low-end laptop (integrated
 **Next session (start here)** (2026-11-03): 10.13. Everything else in Phase 10 is done or waits on Najah.
 
 **Najah's to-dos**
-- [ ] Push `main` after Phase 10 is done (52 commits ahead of GitHub on 2026-11-03); a push deploys the live site through Workers Builds
+- [x] Push `main` (2026-11-03, up to `19491f3`; push again after 10.13)
 - [ ] Run `npm run media:720` (every project without a 720p cut; long) then `npm run media:upload -- --pending` (10.12). Until then slow connections fall back to the 1080p cut
 - [ ] Decide 10.7g after making the hero intro animation
 - [ ] Optional: Paint-flashing screenshots of the Contact pan and About (DevTools → Rendering → Paint flashing)
