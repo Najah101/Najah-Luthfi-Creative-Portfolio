@@ -83,10 +83,8 @@ function bokehSprite([r, g, b]) {
  * @param {object} options
  * @param {() => {x:number,y:number,r:number,strength:number,warm:boolean}[]} options.getLights
  *        light centres and radii in viewport px; strength 0..1; warm = the ember
- * @param {number} [options.maxPixelRatio] cap on the canvas's pixel density (Phase 10.8c
- *        look check: 2 today; 1 has a quarter of the pixels to clear and blend per frame)
  */
-export function createDust(canvas, { getLights, settings = {}, reduceMotion = false, maxPixelRatio = 2 }) {
+export function createDust(canvas, { getLights, settings = {}, reduceMotion = false }) {
   const ctx = canvas.getContext('2d');
   const s = { ...DUST_DEFAULTS, ...settings };
 
@@ -101,7 +99,7 @@ export function createDust(canvas, { getLights, settings = {}, reduceMotion = fa
     bokeh: [bokehSprite(neutral), bokehSprite(warm)]
   };
 
-  let W = 0, H = 0, dpr = 1;
+  let W = 0, H = 0;
   let motes = [];
   let time = 0;
   let active = false;
@@ -142,17 +140,15 @@ export function createDust(canvas, { getLights, settings = {}, reduceMotion = fa
     }
   }
 
-  function sizeCanvas() {
-    dpr = Math.min(window.devicePixelRatio || 1, maxPixelRatio);
+  // One canvas px per CSS px, even on 2x screens: the motes are soft glows, and
+  // Najah saw no difference from 2x on his 2x laptop (Phase 10.8c, 2026-11-03),
+  // while 2x had four times the pixels to clear and blend every frame.
+  // The browser stretches the canvas to its CSS size.
+  function resize() {
     W = window.innerWidth;
     H = window.innerHeight;
-    canvas.width = Math.round(W * dpr);
-    canvas.height = Math.round(H * dpr);
-    dirty = true; // resizing cleared the canvas
-  }
-
-  function resize() {
-    sizeCanvas();
+    canvas.width = W;
+    canvas.height = H;
     populate();
   }
 
@@ -235,7 +231,7 @@ export function createDust(canvas, { getLights, settings = {}, reduceMotion = fa
   }
 
   function draw(lights) {
-    ctx.setTransform(dpr, 0, 0, dpr, 0, 0);
+    ctx.setTransform(1, 0, 0, 1, 0, 0);
     ctx.clearRect(0, 0, W, H);
     ctx.globalCompositeOperation = 'lighter';  // overlapping motes add up like light
 
@@ -308,13 +304,6 @@ export function createDust(canvas, { getLights, settings = {}, reduceMotion = fa
     setFrozen(on) {
       frozen = on;
       dirty = true;
-    },
-
-    // Keeps the motes where they are, so a live switch compares like with like
-    setMaxPixelRatio(ratio) {
-      if (ratio === maxPixelRatio) return;
-      maxPixelRatio = ratio;
-      sizeCanvas();
     },
 
     setSettings(next) {
