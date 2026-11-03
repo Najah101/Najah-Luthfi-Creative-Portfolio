@@ -1,5 +1,6 @@
 import gsap from 'gsap';
 import './viewer-nav.css';
+import { perfTier } from '../perf/perf-tier.js';
 
 // Paging for the full-screen viewers (the stills viewer and the video detail):
 // hairline prev/next chevrons, an 01 / 30 counter whose number rolls in the
@@ -139,8 +140,10 @@ export function createViewerNav(root, { noun, blurId }) {
     const side = dir;
     const state = { p: 0 };
     let lastP = 0;
+    // Lite slides sharp: the blur re-filters both full-screen layers every frame (Najah, PLAN.md 10.11)
+    const blur = perfTier() !== 'lite';
     gsap.set(inc, { x: side * W });
-    out.style.filter = inc.style.filter = `url(#${blurId})`;
+    if (blur) out.style.filter = inc.style.filter = `url(#${blurId})`;
     // Slow out of the frame, fast across, soft landing: power4 keeps both ends
     // still enough that the blur only lives in the middle of the pull
     return gsap.to(state, {
@@ -154,7 +157,7 @@ export function createViewerNav(root, { noun, blurId }) {
         // Per-60fps-frame speed, so the blur reads the same at any refresh rate
         const speed = Math.abs(p - lastP) * W / gsap.ticker.deltaRatio(60);
         lastP = p;
-        setBlur(Math.min(speed * BLUR_PER_SPEED, BLUR_MAX));
+        if (blur) setBlur(Math.min(speed * BLUR_PER_SPEED, BLUR_MAX));
         onProgress?.(p);
       },
       onComplete: done,

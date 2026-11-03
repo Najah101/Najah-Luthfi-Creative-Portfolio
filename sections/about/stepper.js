@@ -1,6 +1,7 @@
 import gsap from 'gsap';
 import { ScrollTrigger } from 'gsap/ScrollTrigger';
 import { CustomEase } from 'gsap/CustomEase';
+import { perfTier } from '../../shared/perf/perf-tier.js';
 
 gsap.registerPlugin(ScrollTrigger, CustomEase);
 
@@ -103,8 +104,9 @@ export function initStepper({ section, lenis, getStops, blurFe, reduceMotion, on
     if (Math.abs(target - y) > window.innerHeight * 1.5) move = LONG_JUMP;
     else if (index === 0 || (from === 0 && index === 1)) move = WIPE;
 
-    // The wipe copy covers the in-flow panels during the wipe, so blur would be wasted there
-    blurring = move !== WIPE;
+    // The wipe copy covers the in-flow panels during the wipe, so blur would be wasted
+    // there. Lite steps sharp: the blur re-filters a full-screen part every frame (Najah, PLAN.md 10.11)
+    blurring = move !== WIPE && perfTier() !== 'lite';
     if (blurring) panels.forEach(p => p.classList.add('is-stepping'));
 
     lenis.scrollTo(target, {

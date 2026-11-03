@@ -2,6 +2,7 @@ import gsap from 'gsap';
 import { stills, stillUrl } from '../../shared/content/stills.js';
 import { openStill } from './still-viewer.js';
 import { watchFailedStills } from '../../shared/components/media-offline.js';
+import { perfTier } from '../../shared/perf/perf-tier.js';
 
 const reduceMotion = window.matchMedia('(prefers-reduced-motion: reduce)');
 
@@ -326,6 +327,9 @@ export function initStills() {
   let renderedBlur = 0;
 
   function renderBlur(amount) {
+    // Lite: the drag stays sharp (a switch mid-drag turns the blur off cleanly
+    // through the BLUR_OFF branch) (Najah, PLAN.md 10.11)
+    if (perfTier() === 'lite') amount = 0;
     if (!blurOn && amount > BLUR_ON) {
       blurOn = true;
       wrapperContainer.style.filter = 'url(#stills-motion-blur)';

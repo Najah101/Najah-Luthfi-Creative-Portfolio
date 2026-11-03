@@ -3,6 +3,7 @@ import { ScrollTrigger } from 'gsap/ScrollTrigger';
 
 import { projects, projectDetailData } from '../../shared/content/projects.js';
 import { createProjectMedia, observeProjectVideos, bindHoverPreview, stopPreview, holdVideoLoading, resumeVideoLoading } from '../../shared/media/video-playback.js';
+import { perfTier } from '../../shared/perf/perf-tier.js';
 
 gsap.registerPlugin(ScrollTrigger);
 
@@ -200,7 +201,10 @@ export function initVideos(lenis) {
       return;
     }
 
-    if (blurElement) {
+    // Lite: the same slide, sharp. Re-blurring a screen-wide layer every frame
+    // is what integrated graphics stutter on, and a stuttering blur reads as
+    // judder, not speed (Najah, PLAN.md 10.11)
+    if (blurElement && perfTier() !== 'lite') {
       wrapper.style.filter = 'url(#motion-blur)';
       const proxy = { blur: 0 };
 
