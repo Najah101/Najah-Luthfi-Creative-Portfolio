@@ -20,12 +20,9 @@
 // (`npm run media:logo`: <key>.webm beside the MP4, <poster>-alpha.webp beside the
 // poster) and the videos get .is-alpha, which drops the live SVG key: that filter
 // reprocessed every video frame (PLAN.md 10.8a). Safari can't decode VP9 alpha (and
-// every iOS browser is Safari underneath), so it keeps the MP4 + filter.
+// every iOS browser is Safari underneath), so it keeps the MP4 + filter. Najah saw no
+// difference between the two (2026-11-03); Firefox checked to draw the alpha too.
 import { mediaUrl } from '../../shared/media/media-url.js';
-
-// PLAN.md 10.8a look check: today's MP4 + filter until Najah has compared the two
-// in dev (logo-look-check.js) and approved; then true, and the panel goes.
-const ALPHA_APPROVED = false;
 
 const playsAlphaWebm = () => navigator.vendor !== 'Apple Computer, Inc.'
   && document.createElement('video').canPlayType('video/webm; codecs="vp9"') !== '';
@@ -41,7 +38,7 @@ export function createLiquidLogo({ reduceMotion = false } = {}) {
   let intro = null;
   let loop = null;
   let paused = false; // About's pause control: hold the current frame
-  let alpha = ALPHA_APPROVED && playsAlphaWebm();
+  let alpha = playsAlphaWebm();
 
   function paint() {
     const shown = phase === 'loop' ? 'loop' : 'intro';
@@ -129,16 +126,6 @@ export function createLiquidLogo({ reduceMotion = false } = {}) {
     // while paused still moves to the intro, which then waits on its first frame.
     setPaused(on) {
       paused = on;
-      update();
-    },
-
-    // Dev only (logo-look-check.js): flip between the alpha WebM and the MP4 + filter.
-    // A new src starts the shown video from its first frame.
-    setAlpha(on) {
-      on = on && playsAlphaWebm();
-      if (on === alpha || !intro) return;
-      alpha = on;
-      applySource();
       update();
     },
   };
