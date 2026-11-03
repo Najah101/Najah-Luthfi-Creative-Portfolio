@@ -6,6 +6,7 @@
 // and SVG lines only (no Canvas, no library). Prototype: prototypes/skills/graph.html.
 import gsap from 'gsap';
 import { escapeHTML } from './escape-html.js';
+import { perfTier } from '../../shared/perf/perf-tier.js';
 
 // Tuned by Najah in the prototype's live settings (2026-09-27)
 const SIM = {
@@ -161,6 +162,10 @@ export function createSkillsGraph(stage, { skills, areas, reduceMotion }) {
   let lockedId = null;
   let drag = null;
   let active = false;
+  // The idle float: on unless REC pauses it (setDrift), and never in lite
+  // (perf-tier.js), where About's lamps hold still too and the float's per-frame
+  // line redraws are better spent on the scroll (Najah, 2026-11-03). perfTier()
+  // is read each frame, so a mid-visit downgrade settles the nodes in place.
   let drifting = true;
 
   function step(dt, t) {
@@ -225,7 +230,7 @@ export function createSkillsGraph(stage, { skills, areas, reduceMotion }) {
       n.vx += (ax * W - n.x) * k;
       n.vy += (ay * H - n.y) * k;
 
-      if (!reduceMotion && drifting) {
+      if (!reduceMotion && drifting && perfTier() !== 'lite') {
         const a = (SIM.drift * 0.04 * dt) / n.mass;
         n.vx += Math.sin(t * n.fx + n.px) * a;
         n.vy += Math.cos(t * n.fy + n.py) * a;
