@@ -121,7 +121,7 @@ Source: Opus audit, 2026-10-23, done by reading the code plus a production build
   - **Done** (2026-11-03, Najah took the recommendation): About keeps a third of the dust; the lamps' slow drift is off (setups still change per shot, the pointer lean stays).
   - **Done** (2026-11-03, Najah picked "fixed"): Contact's shadows hold still through the pan; only the light moves. Each word is aimed as it falls when the camera has it centred, not at the pin end: by then the words have slid off the left edge, at angles full never shows. The tiles are aimed as the camera lands on the form.
   - **Done** (2026-11-03, Najah took the recommendation, capped instead of 1920 everywhere): the hero's cloud layers stop at the 2560 set in lite, so 4K and other 2× screens on weak laptops skip the 3840 set (~4.1 MB); 1080p and 1440p are unchanged. Only a tier decided at load applies (the layers load once).
-  - Skills graph: idle float off (`setDrift(false)`, as REC pause already does).
+  - **Done** (2026-11-03, Najah picked "off"): the skills graph has no idle float in lite; the nodes settle and stay put, and still lean from the pointer, light on hover and drag.
   - Each module reads `perfTier()` at init and listens for `perfTierChange` to downgrade live.
 
 - [ ] **10.12 Full video cuts for slow connections.** (code done 2026-11-02, `ba2b070`; waits for Najah's `npm run media:720` + upload. Chosen on Save-Data or a 3G-or-worse connection, not `downlink < 5`: Chrome read 1.7 Mbps on a line that streams 1080p fine, and the perf tier measures graphics, not bandwidth) `scripts/media.mjs` encodes full cuts at 1080p up to 8 Mbps (the largest is 246 MB); on a slow connection the detail view stalls.
