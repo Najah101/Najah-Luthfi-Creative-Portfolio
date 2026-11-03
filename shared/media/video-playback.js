@@ -219,16 +219,20 @@ document.addEventListener('emptied', (e) => {
 // over it. A failed preview just stays on its poster, which is the tile's
 // resting look anyway.
 // A missing 720p cut isn't offline: the 1080p one takes over, and plays on if
-// the overlay had already started it.
+// the overlay had already started it, from where a mid-play switch left off.
+// It doesn't switch down again in this opening.
 document.addEventListener('error', (e) => {
   const video = e.target;
   if (!(video instanceof HTMLVideoElement) || !isFull(video)) return;
   const fallback = video.dataset.fullFallback;
   if (fallback) {
     delete video.dataset.fullFallback;
+    video.dataset.noSlowCut = '';
     const started = video.controls;
+    const at = Number(video.dataset.resumeAt || 0);
+    delete video.dataset.resumeAt;
     setSource(video, fallback, 'auto');
-    if (started) video.play().catch(() => playMuted(video));
+    resumeAt(video, at, started);
     return;
   }
   video.controls = false;
@@ -250,6 +254,74 @@ function wantsSlowCut() {
 // projects.js needs no field for it
 const slowCutOf = (src) => (/\.mp4$/.test(src) ? src.replace(/\.mp4$/, '-720.mp4') : null);
 
+// Mid-play stalls. A connection Chrome doesn't rate as slow (weak hotel or café
+// Wi-Fi) can still starve the 1080p cut, so once a full cut has played, a stall
+// lasting STALL_SWITCH_MS, or a second stall within STALL_WINDOW_MS of one that
+// lasted STALL_MIN_MS, moves it to the 720p cut at the same moment (Najah,
+// 2026-11-03). The first buffer, the waits after a seek and blips too short to
+// see don't count. Once per opening; the 720p cut never switches back up.
+const STALL_SWITCH_MS = 2000;
+const STALL_WINDOW_MS = 30000;
+const STALL_MIN_MS = 500;
+const stalls = new WeakMap(); // video → { timer, since, last }
+
+function clearStall(video) {
+  clearTimeout(stalls.get(video)?.timer);
+  stalls.delete(video);
+}
+
+const onFullCut = (video) => isFull(video) && video.getAttribute('src') === video.dataset.fullSrc
+  && !('noSlowCut' in video.dataset) && slowCutOf(video.dataset.fullSrc);
+
+document.addEventListener('playing', (e) => {
+  const video = e.target;
+  if (!(video instanceof HTMLVideoElement) || !isFull(video)) return;
+  video.dataset.fullPlayed = '';
+  const stall = stalls.get(video);
+  if (!stall?.since) return;
+  clearTimeout(stall.timer);
+  // A stall that ended: remembered for the second-stall rule only if it was long enough to notice
+  if (performance.now() - stall.since >= STALL_MIN_MS) stall.last = stall.since;
+  stall.since = null;
+}, true);
+
+document.addEventListener('waiting', (e) => {
+  const video = e.target;
+  if (!(video instanceof HTMLVideoElement) || video.seeking) return;
+  if (!('fullPlayed' in video.dataset) || !onFullCut(video)) return;
+  const stall = stalls.get(video) || {};
+  const now = performance.now();
+  if (stall.last && now - stall.last < STALL_WINDOW_MS) return switchToSlowCut(video);
+  stall.since ??= now;
+  clearTimeout(stall.timer);
+  // Still short of data after the wait: a real stall, not a hiccup
+  stall.timer = setTimeout(() => {
+    if (onFullCut(video) && !video.paused && video.readyState < HTMLMediaElement.HAVE_FUTURE_DATA) switchToSlowCut(video);
+  }, STALL_SWITCH_MS);
+  stalls.set(video, stall);
+}, true);
+
+function switchToSlowCut(video) {
+  clearStall(video);
+  const at = video.currentTime;
+  const playing = !video.paused;
+  video.dataset.fullFallback = video.dataset.fullSrc;
+  video.dataset.resumeAt = at;
+  setSource(video, slowCutOf(video.dataset.fullSrc), 'auto');
+  resumeAt(video, at, playing);
+}
+
+// After a source swap: back to the same moment, playing if it was. The poster
+// covers the frame until it moves again ('emptied' / 'playing' above).
+function resumeAt(video, at, play) {
+  if (at > 0) {
+    video.addEventListener('loadedmetadata', () => { video.currentTime = at; }, { once: true });
+  }
+  // Only an autoplay refusal falls back to muted: a play() aborted by a failed
+  // source (a missing 720p cut, which the error listener replaces) must not mute
+  if (play) video.play().catch((err) => { if (err.name === 'NotAllowedError') playMuted(video); });
+}
+
 // Detail overlay, as the flight starts: switch to the full cut. The poster
 // covers the frame while it buffers, so the source changes before the flight
 // lands rather than after.
@@ -259,6 +331,10 @@ export function loadFullCut(video) {
   video.dataset.playback = 'full';
   video.pause();
   video.loop = false;
+  clearStall(video);
+  delete video.dataset.fullPlayed;
+  delete video.dataset.noSlowCut;
+  delete video.dataset.resumeAt;
   const full = video.dataset.fullSrc;
   const slow = full && wantsSlowCut() ? slowCutOf(full) : null;
   if (slow) video.dataset.fullFallback = full;
@@ -282,6 +358,10 @@ export function returnToPreview(video) {
   video.loop = true;
   delete video.dataset.playback;
   delete video.dataset.fullFallback;
+  delete video.dataset.fullPlayed;
+  delete video.dataset.noSlowCut;
+  delete video.dataset.resumeAt;
+  clearStall(video);
   // By what's loaded, not by comparing the two URLs: a tile whose loop is its
   // full cut may have played the 720p one here
   if (video.getAttribute('src') !== video.dataset.previewSrc) unload(video);
