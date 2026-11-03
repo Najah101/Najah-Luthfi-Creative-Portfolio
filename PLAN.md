@@ -30,10 +30,8 @@ Goal (Najah, 2026-10-30): the site runs smoothly on a low-end laptop (integrated
 
 **Najah's to-dos**
 - [x] Push `main` (2026-11-03, up to `19491f3`; push again after 10.13)
-- [ ] Run `npm run media:720` (every project without a 720p cut; long) then `npm run media:upload -- --pending` (10.12). Until then slow connections fall back to the 1080p cut
+- [x] 720p cuts encoded and uploaded (2026-11-03, all 36 projects, 429 MB)
 - [ ] Decide 10.7g after making the hero intro animation
-- [ ] Optional: Paint-flashing screenshots of the Contact pan and About (DevTools → Rendering → Paint flashing)
-- [ ] Optional, decide (10.12): also switch a playing detail video to 720p when the 1080p one stalls mid-play
 - Know: this laptop's Chrome may draw on the Intel chip, so you may see the lite look; `?perf=full` forces the full look (remembered), `?perf=auto` undoes it. `?perf=lite` previews lite.
 
 **Steps**
@@ -51,7 +49,7 @@ Goal (Najah, 2026-10-30): the site runs smoothly on a low-end laptop (integrated
 - [x] **10.9 Contact shadows repaint less** (2026-11-02). Offsets quantised to 0.5 px, unchanged writes skipped. b) shadow twins skipped by Najah.
 - [x] **10.10 Low-end mode: detection** (2026-11-02). `shared/perf/perf-tier.js`: `perfTier()`, `data-perf`, load signals + runtime watchdog (one-way downgrade, `perfTierChange`), `?perf=` override.
 - [x] **10.11 Low-end mode: what changes** (2026-11-03, each item picked by Najah). In lite: background at 30 fps; no motion blur (carousel, stills row, About steps, viewers); About keeps a third of the dust and still lamps; Contact's shadows hold still (each aimed as when centred in frame); hero layers capped at the 2560 set (at load only); skills graph without idle float. All but the hero follow a mid-visit downgrade.
-- [ ] **10.12 Full video cuts for slow connections.** Code done (`ba2b070`): the detail view plays `videos/<id>-720.mp4` on Save-Data or 3G-or-worse, falling back to the 1080p cut. Waits for Najah's encode + upload (to-dos above). Optional: measure whether 960 px previews are enough.
+- [x] **10.12 Full video cuts for slow connections** (2026-11-02/03). The detail view plays `videos/<id>-720.mp4` on Save-Data or 3G-or-worse, and switches to it at the same moment when the 1080p cut stalls mid-play; a missing 720p cut falls back to 1080p. All 36 cuts on R2. Paint-flashing screenshots skipped (Najah). Not done, optional: measure whether 960 px previews are enough.
 - [ ] **10.13 Re-measure and hand over.** Repeat 10.1 exactly: `npm run build && npm run preview`, then `npm run perf:trace -- --url "http://localhost:4173/?perf=full"` (and `?perf=lite`; CPU 1× and 6× by default), plus the two Lighthouse runs. Compare only back-to-back runs (the idle frame interval varied 6–21 ms between runs on 2026-11-02): build the pre-Phase-10 code (`ebf83ed`, in a worktree, on another preview port) and run old and new one after the other, laptop otherwise idle (~30 min of Chrome windows). Before/after table in `progress.md`. Anything still janky gets a new step here or a FLAG (and decides 10.8d). Then tick Phase 10 and run Phase 8's pre-release review.
 
 ## Phase 8: Launch [O]
