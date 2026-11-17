@@ -13,6 +13,7 @@ ScrollTrigger.config({ ignoreMobileResize: true })
 // they load, before any section reads them (the tier asks the layout)
 import { isMobileLayout } from './shared/layout/layout-mode.js'
 import { initPerfTier } from './shared/perf/perf-tier.js'
+import { initScrollLock } from './shared/layout/scroll-lock.js'
 import { initHero } from './sections/hero/hero.js'
 import { initVideos } from './sections/videos/videos.js'
 import { initViewAll } from './sections/videos/view-all.js'
@@ -48,6 +49,7 @@ initPerfTier(lenis); // the slow-scroll watchdog
 // Initialize Sections
 // No pointer to trail on a touch screen: the cursor would sit mid-screen for good
 if (!isMobileLayout()) initCursor();
+initScrollLock(); // mobile only: holds the page still under an open viewer
 const rail = initScrollRail(lenis); // before the sections: About emits its scroll marks during init
 initDirectory(lenis, rail); // navigates through the rail
 initNav(lenis)

@@ -228,14 +228,9 @@
 /* ── Mobile layout (shared/layout/layout-mode.js) ─────────────────────────
    The frame spans the screen with the details stacked under it, like a post
    with its caption; the overlay scrolls if a long description runs past the
-   bottom, and the page behind it is held still while it's open (a swipe on
-   the overlay would otherwise scroll the story underneath). The close X sits
-   in the top corner, clear of the notch; the paging controls along the bottom
-   (viewer-nav.css), clear of the home bar. */
-:root.is-detail-open {
-  overflow: hidden;
-}
-
+   bottom (the page behind is held still, shared/layout/scroll-lock.js). The
+   close X sits in the top corner, clear of the notch; the paging controls
+   along the bottom (viewer-nav.css), clear of the home bar. */
 :root[data-layout="mobile"] .project-detail-overlay {
   align-items: flex-start;
   padding:

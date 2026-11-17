@@ -76,3 +76,9 @@ html.lenis, html.lenis body {
 :root[data-layout="mobile"] body {
   overflow-x: clip;
 }
+
+/* A viewer is open on a phone: the page behind it holds still
+   (shared/layout/scroll-lock.js) */
+:root[data-layout="mobile"].is-scroll-locked {
+  overflow: hidden;
+}

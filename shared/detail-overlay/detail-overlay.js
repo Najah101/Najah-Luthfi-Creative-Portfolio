@@ -179,7 +179,6 @@ export function initDetailOverlay() {
     // Desktop: the frame takes 65% of the row beside the info column. Mobile
     // stacks them, and the column's flex basis would be a height there.
     if (!mobile) detailVideoContainer.style.flex = '0 0 65%';
-    if (mobile) document.documentElement.classList.add('is-detail-open');
 
     const state = Flip.getState(media);
     detailVideoContainer.appendChild(media);
@@ -346,7 +345,6 @@ export function initDetailOverlay() {
     detailVideoContainer.style.height = rect.height + 'px';
 
     detailOverlay.classList.remove('is-active');
-    document.documentElement.classList.remove('is-detail-open');
     dialog.close();
     // The X fades out under a still pointer (LEARNED: clear cursor on close)
     resetCursorHover();
