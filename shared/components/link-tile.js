@@ -1,6 +1,7 @@
 import gsap from 'gsap';
 import { CustomEase } from 'gsap/CustomEase';
 import './link-tile.css';
+import { isMobileLayout } from '../layout/layout-mode.js';
 
 gsap.registerPlugin(CustomEase);
 
@@ -46,7 +47,9 @@ export function renderLinkTiles(container, links, { className = '', srStatus = n
     tile.querySelector('.is-value').textContent = link.value;
     container.appendChild(tile);
 
-    if (link.copy) initCopyTile(tile, link.value, srStatus);
+    // On a phone a tap on Email opens the mail app, as every other site's does;
+    // copying it there hides the address and leaves the visitor a paste to do
+    if (link.copy && !isMobileLayout()) initCopyTile(tile, link.value, srStatus);
     return tile;
   });
 }

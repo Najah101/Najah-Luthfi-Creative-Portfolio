@@ -3,6 +3,7 @@ import { ScrollTrigger } from 'gsap/ScrollTrigger';
 import { createWindowLight } from './window-light.js';
 import { contactLinks } from '../../shared/content/contact-links.js';
 import { renderLinkTiles } from '../../shared/components/link-tile.js';
+import { isMobileLayout } from '../../shared/layout/layout-mode.js';
 
 gsap.registerPlugin(ScrollTrigger);
 
@@ -13,6 +14,14 @@ export function initContact(lenis) {
   const contact = document.getElementById('contact');
   
   if (!stack || !track || !stills || !contact) return;
+
+  // Mobile: the form leaves the pinned track and follows it in the page's own
+  // flow, so the runway pans to "talk to me." and the page then scrolls down
+  // onto the form. In the track, a phone's keyboard opening under a field
+  // scrolls the page to show it, which moves the pin and pans the form away
+  // mid-word. Moved before anything measures the track.
+  const mobile = isMobileLayout();
+  if (mobile) stack.after(contact);
 
   // Built first: the runway curve and the window light measure the tiles
   const contactGrid = contact.querySelector('.contact-info-grid');
@@ -69,8 +78,10 @@ export function initContact(lenis) {
     // The curve runs past the runway into the contact panel and ends on the grid's
     // middle line at its left edge. Measured against the runway's box: both live in
     // the panned track, so the pan cancels out.
+    // Mobile: the form isn't in the track, so the wave settles on the runway's
+    // own end, level on the middle line, and the page carries on down from there.
     const runwayBox = runway.getBoundingClientRect();
-    const gridBox = contactGrid ? contactGrid.getBoundingClientRect() : null;
+    const gridBox = contactGrid && !mobile ? contactGrid.getBoundingClientRect() : null;
     const xEnd = gridBox ? gridBox.left - runwayBox.left : runway.offsetWidth;
     const yEnd = gridBox ? gridBox.top + gridBox.height / 2 - runwayBox.top : yMid;
     curveEndX = xEnd;
@@ -175,9 +186,11 @@ export function initContact(lenis) {
   // --------------------------------------------------------------------------
   // 2. Scroll-Triggered Text Mask (Reveal Once) & Scroll-Interactive Underline
   // --------------------------------------------------------------------------
+  // Mobile: the form isn't on the runway, so the pan can't reveal it; it rises
+  // as it scrolls up into view instead (section 3)
   const allRevealItems = [
     ...document.querySelectorAll('.runway-beat'),
-    document.querySelector('#contact')
+    mobile ? null : contact
   ].filter(Boolean);
 
   // Text Mask Reveal: animates in the first time and stays revealed
@@ -271,14 +284,18 @@ export function initContact(lenis) {
   // How far the camera pans: from the track's start to the contact panel's right
   // edge, the last panel. Not track.scrollWidth: anything moved by transform inside
   // the track (the stills lag, the window light) can stretch that while it moves.
-  const panLength = () => contact.offsetLeft + contact.offsetWidth - window.innerWidth;
+  // Mobile: the runway is the last panel (the form follows in the page's flow).
+  const lastPanel = mobile ? runway : contact;
+  const panLength = () => lastPanel.offsetLeft + lastPanel.offsetWidth - window.innerWidth;
   const getScrollAmount = () => -panLength();
 
   // The pan runs over PAN_SCREENS of scroll (PAN_DURATION timeline seconds), with
   // HOLD_SCREENS of stillness either side: on the stills row before it starts and
   // on the form after it ends. Without the holds each was framed at a single
   // scroll pixel, so scrolling by hand ran straight on into the pan or into About.
-  const PAN_SCREENS = 4.2;
+  // A phone's runway is about as many screens wide as a desktop's but each
+  // screen is short, so fewer of them keep the pan from crawling under the thumb
+  const PAN_SCREENS = mobile ? 3.2 : 4.2;
   const HOLD_SCREENS = 0.5;
   const PAN_DURATION = 10;
   const HOLD_DURATION = PAN_DURATION * HOLD_SCREENS / PAN_SCREENS;
@@ -290,10 +307,7 @@ export function initContact(lenis) {
       end: `+=${(PAN_SCREENS + HOLD_SCREENS * 2) * 100}%`, // Generous cinematic scroll distance
       scrub: 0.8,
       pin: true,
-      invalidateOnRefresh: true,
-      onUpdate: () => {
-        onScrollUpdate();
-      }
+      invalidateOnRefresh: true
     }
   });
 
@@ -307,13 +321,15 @@ export function initContact(lenis) {
 
   // Window light over the runway and form, with the words' and tiles' shadows
   // (window-light.js). Rebuilt on every refresh, after the runway is laid out.
+  // Mobile: the light falls on the runway alone and lands on its end (no tiles
+  // in the track to land on, and none to cast shadows)
   const windowLight = createWindowLight({
     stack,
     track,
     runway,
-    contact,
+    contact: mobile ? null : contact,
     words: beats,
-    tiles: contact.querySelectorAll('.contact-info-item')
+    tiles: mobile ? [] : contact.querySelectorAll('.contact-info-item')
   });
   windowLight.layout();
   ScrollTrigger.addEventListener('refresh', windowLight.layout);
@@ -329,6 +345,11 @@ export function initContact(lenis) {
       const overlap = gsap.utils.clamp(0, window.innerWidth, panX - lead);
       gsap.set(stills, { x: overlap * stillsLag });
       windowLight.update();
+      // Reveals, underlines and the wave's trim follow the track where it is
+      // drawn, after the scrub's smoothing: run from the scroll event, they
+      // checked before an instant jump (reduced motion, a nav link) had
+      // arrived and left the form blank until the next scroll (PLAN.md 11.1)
+      onScrollUpdate();
     }
   }, HOLD_DURATION);
   // The hold on the form: nothing moves, the scrub just runs on
@@ -371,12 +392,22 @@ export function initContact(lenis) {
     else window.scrollTo({ top: targetScroll, behavior: cut ? 'auto' : 'smooth' });
   };
 
+  // Where the form is whole on screen: the pin's end, or on a phone the form's
+  // own top in the page's flow
+  const formY = () => (mobile ? contact.getBoundingClientRect().top + window.scrollY : tl.scrollTrigger.end);
+
   document.querySelectorAll('a[href="#contact"], industrial-btn[href="#contact"]').forEach(link => {
     link.addEventListener('click', (e) => {
       e.preventDefault();
-      if (tl.scrollTrigger) jumpTo(tl.scrollTrigger.end, 1.8);
+      if (tl.scrollTrigger) jumpTo(formY(), 1.8);
     });
   });
+
+  // Mobile: the form rises out of its masks as it comes up into view (on the
+  // runway the pan does that, checkTextReveals above)
+  if (mobile) {
+    ScrollTrigger.create({ trigger: contact, start: 'top 70%', once: true, onEnter: () => revealItem(contact) });
+  }
 
   document.querySelectorAll('a[href="#stills"]').forEach(link => {
     link.addEventListener('click', (e) => {
@@ -402,6 +433,10 @@ export function initContact(lenis) {
     const st = tl.scrollTrigger;
     if (!st) return;
     const toY = panToScrollY;
+    // Mobile: Contact starts where the runway has panned home ("talk to me."
+    // whole), and the form is the page's next screen down, held flat on the
+    // rail since the form scrolls by rather than holding still
+    const formTop = formY();
     window.dispatchEvent(new CustomEvent('scrollMarks', {
       detail: {
         owner: 'contact',
@@ -409,9 +444,9 @@ export function initContact(lenis) {
           { id: 'stills', y: st.start },
           { id: 'stills-hold-end', y: toY(0) },
           { id: 'runway', y: toY(stills.offsetWidth - window.innerWidth + RAIL_INSET) },
-          { id: 'contact', y: toY(stills.offsetWidth) },
-          { id: 'contact-form-hold', y: toY(panLength()) },
-          { id: 'contact-form', y: st.end }
+          { id: 'contact', y: mobile ? st.end : toY(stills.offsetWidth) },
+          { id: 'contact-form-hold', y: mobile ? formTop : toY(panLength()) },
+          { id: 'contact-form', y: mobile ? formTop : st.end }
         ]
       }
     }));

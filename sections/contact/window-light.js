@@ -61,26 +61,34 @@ export function createWindowLight({ stack, track, runway, contact, words, tiles 
     aimFixed();
   });
 
+  // `contact` is null when the form isn't in the track (the mobile layout): the
+  // pan then ends on the runway's own right edge, and the window lands on the
+  // frame there instead of on the contact tiles.
+  const lastPanel = contact ?? runway;
+
   // Where the runway's left edge sits in the frame, from the track's pan.
   const runwayX = (trackX) => trackX + runway.offsetLeft;
   // ...and where it sits once the pin has finished (form fully on screen): the pan
-  // ends with the contact panel's right edge on the frame's. Measured from the
+  // ends with the last panel's right edge on the frame's. Measured from the
   // panels, not track.scrollWidth, which transformed children can stretch.
-  const runwayEndX = () => runway.offsetLeft - (contact.offsetLeft + contact.offsetWidth - window.innerWidth);
+  const runwayEndX = () => runway.offsetLeft - (lastPanel.offsetLeft + lastPanel.offsetWidth - window.innerWidth);
 
-  function layout() {
-    const W = window.innerWidth, H = window.innerHeight;
-    clip.style.left = `${runway.offsetLeft}px`;
-    clip.style.width = `${runway.offsetWidth + contact.offsetWidth}px`;
-    // The contact grid's lines in frame coordinates at the end of the pin, read
-    // from the four tiles relative to their panel.
+  // The grid the window's middle four lites land on at the end of the pin, in
+  // frame coordinates: the four contact tiles, or with no form in the track, a
+  // window's worth of the frame's middle (the lites one gutter in from each
+  // side, the bars a fifth of the height above and below the centre line).
+  function landingGrid(W, H) {
+    if (!contact) {
+      return { left: W * 0.1, right: W * 0.9, top: H * 0.3, bottom: H * 0.7, centre: W / 2, middle: H / 2 };
+    }
+    // The contact grid's lines, read from the four tiles relative to their panel.
     const panel = contact.getBoundingClientRect();
     const cells = [...tiles].map((el) => {
       const r = el.getBoundingClientRect();
       return { l: r.left - panel.left, r: r.right - panel.left, t: r.top - panel.top, b: r.bottom - panel.top };
     });
     const contactEndX = runwayEndX() + (contact.offsetLeft - runway.offsetLeft);
-    const g = {
+    return {
       left: contactEndX + Math.min(...cells.map((c) => c.l)),
       right: contactEndX + Math.max(...cells.map((c) => c.r)),
       top: Math.min(...cells.map((c) => c.t)),
@@ -88,6 +96,13 @@ export function createWindowLight({ stack, track, runway, contact, words, tiles 
       centre: contactEndX + cells[0].r, // the first tile (Email) ends on the centre line
       middle: cells[0].b, // ...and on the middle line
     };
+  }
+
+  function layout() {
+    const W = window.innerWidth, H = window.innerHeight;
+    clip.style.left = `${runway.offsetLeft}px`;
+    clip.style.width = `${runway.offsetWidth + (contact ? contact.offsetWidth : 0)}px`;
+    const g = landingGrid(W, H);
 
     // A French window: two casements split by a thick centre mullion, glazing bars
     // into four lites each. The middle four lites are built from the grid, so on

@@ -796,3 +796,95 @@
   #contact .industrial-btn .rec-dot { animation: none; }
   .inline-input.is-invalid { transition: border-color 0.3s ease, background-color 0.3s ease, color 0.3s ease; }
 }
+
+/* ── Mobile layout (shared/layout/layout-mode.js) ─────────────────────────
+   The runway still pans sideways ("talk to me." is the last thing it shows),
+   and the form follows it in the page's own flow (contact.js moves #contact
+   out of the track), on the same grained Alabaster, so the page simply turns
+   downward onto the sentence. The sentence comes first, as the runway's
+   answer; the four link tiles sit under it, 2×2, for the visitor who would
+   rather just email or DM. */
+:root[data-layout="mobile"] #stills-contact-stack,
+:root[data-layout="mobile"] .horizontal-track,
+:root[data-layout="mobile"] .typographic-runway,
+:root[data-layout="mobile"] .runway-panel {
+  height: 100svh;
+}
+
+:root[data-layout="mobile"] #contact.runway-panel {
+  width: 100%;
+  height: auto;
+  min-height: 100svh;
+  display: flex;
+  align-items: center;
+  padding:
+    calc(var(--space-section-top) + env(safe-area-inset-top, 0px))
+    var(--mobile-gutter)
+    var(--mobile-dock-clearance);
+}
+
+:root[data-layout="mobile"] .contact-inner {
+  flex-direction: column;
+  max-height: none;
+  padding: 0;
+  gap: var(--space-lg);
+}
+
+/* The sentence first: it answers the runway's "talk to me." */
+:root[data-layout="mobile"] .contact-right {
+  order: -1;
+  --footer-gap: var(--space-md);
+  /* The button's row, then up to four lines of note under it */
+  --footer-reserve: calc(var(--footer-gap) + var(--touch-target) + var(--space-sm) + 4 * var(--text-label) * 1.7);
+}
+
+:root[data-layout="mobile"] .contact-right::before {
+  display: none;
+}
+
+:root[data-layout="mobile"] .mad-libs-sentence {
+  font-size: clamp(1.6rem, 7.4vw, 2.25rem);
+  line-height: 1.4;
+}
+
+/* The button under the sentence's start, the note under the button: side by
+   side, a phone's width left the note a word a line */
+:root[data-layout="mobile"] .contact-footer {
+  left: 0;
+  right: auto;
+}
+
+:root[data-layout="mobile"] .contact-note {
+  max-width: 100%;
+  margin-top: calc(var(--footer-gap) + var(--touch-target) + var(--space-sm));
+}
+
+:root[data-layout="mobile"] #contact .industrial-btn {
+  min-height: var(--touch-target);
+}
+
+:root[data-layout="mobile"] .success-title {
+  font-size: clamp(2.5rem, 12vw, 3.5rem);
+}
+
+/* The drafting grid stays within its own box: the desktop's lines run off
+   the frame, but here the sentence sits right above it */
+:root[data-layout="mobile"] .grid-vertical-line {
+  top: 0;
+  bottom: 0;
+}
+
+:root[data-layout="mobile"] .grid-horizontal-line {
+  left: calc(-1 * var(--mobile-gutter));
+  right: calc(-1 * var(--mobile-gutter));
+}
+
+:root[data-layout="mobile"] .contact-info-item {
+  padding: var(--space-md) var(--space-sm);
+  /* No window light reaches the form here, so no shadow to cast */
+  text-shadow: none;
+}
+
+:root[data-layout="mobile"] .contact-left {
+  mix-blend-mode: normal;
+}
