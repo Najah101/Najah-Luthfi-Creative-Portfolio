@@ -136,3 +136,92 @@
   outline: none;
 }
 
+
+/* ── Mobile layout (shared/layout/layout-mode.js) ─────────────────────────
+   One tile across most of the screen with its neighbours peeking in at the
+   edges (a swipe pages it, videos.js), centred in the visible height with the
+   title card above it and the caption below: on a tall phone the desktop's
+   top-aligned stack left half the screen empty under the tile. */
+:root[data-layout="mobile"] #videos {
+  height: 100svh;
+  padding: var(--space-section-top) 0 var(--mobile-dock-clearance);
+  justify-content: center;
+  gap: var(--space-md);
+}
+
+:root[data-layout="mobile"] .video-header {
+  padding: 0 var(--mobile-gutter);
+  align-items: center;
+  gap: var(--space-sm);
+}
+
+:root[data-layout="mobile"] .video-header h2 {
+  font-size: clamp(1.75rem, 8vw, 2.55rem);
+  line-height: 1.05;
+}
+
+:root[data-layout="mobile"] .carousel-track {
+  gap: var(--space-sm);
+}
+
+:root[data-layout="mobile"] .video-item {
+  width: 84vw;
+  min-width: 0;
+  max-width: none;
+}
+
+/* Landscape phone: the tile is capped by the height, so the header and the
+   caption still fit around it */
+@media (orientation: landscape) {
+  :root[data-layout="mobile"] .video-item {
+    width: min(84vw, (100svh - 13rem) * 16 / 9);
+  }
+}
+
+/* The caption under the carousel (videos.js createCaption): title in the
+   display serif, credits and the gesture hint in mono, set on the header's
+   inset like a lower third */
+.video-caption {
+  width: 100%;
+  padding: 0 var(--mobile-gutter);
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-xs);
+}
+
+.video-caption-mask {
+  display: inline-grid;
+  overflow: hidden;
+  /* Baskerville descenders (LEARNED) */
+  padding-bottom: 0.2em;
+  margin-bottom: -0.2em;
+}
+
+.video-caption-mask > * {
+  grid-area: 1 / 1;
+}
+
+.video-caption-title {
+  font-family: var(--font-display);
+  font-size: var(--text-subheading);
+  line-height: 1.15;
+  color: var(--text-primary);
+}
+
+.video-caption-meta,
+.video-caption-hint {
+  font-family: var(--font-mono);
+  font-size: var(--text-label);
+  letter-spacing: var(--tracking-label);
+  text-transform: uppercase;
+  color: var(--text-secondary);
+}
+
+.video-caption-meta:empty {
+  display: none;
+}
+
+.video-caption-hint {
+  margin-top: var(--space-xs);
+  color: color-mix(in srgb, var(--text-secondary) 60%, transparent);
+}

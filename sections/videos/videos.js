@@ -2,8 +2,11 @@ import gsap from 'gsap';
 import { ScrollTrigger } from 'gsap/ScrollTrigger';
 
 import { projects, projectDetailData } from '../../shared/content/projects.js';
-import { createProjectMedia, observeProjectVideos, bindHoverPreview, stopPreview, holdVideoLoading, resumeVideoLoading } from '../../shared/media/video-playback.js';
+import { createProjectMedia, observeProjectVideos, bindHoverPreview, playPreview, stopPreview, holdVideoLoading, resumeVideoLoading } from '../../shared/media/video-playback.js';
 import { perfTier } from '../../shared/perf/perf-tier.js';
+import { isMobileLayout } from '../../shared/layout/layout-mode.js';
+import { onSwipe } from '../../shared/components/swipe.js';
+import { rollCount } from '../../shared/components/viewer-nav.js';
 
 gsap.registerPlugin(ScrollTrigger);
 
@@ -49,6 +52,11 @@ export function initVideos(lenis) {
   const ordered = slots.map((_, i) => slots[(i - center + slots.length) % slots.length]);
   const tiles = ordered.map(createCarouselItem);
   track.replaceChildren(...tiles);
+
+  // Mobile: no hover to say what a tile is before it's opened, so the centred
+  // project's title and credits sit under the carousel, the title rolling in
+  // the direction of each swipe like the viewers' counter
+  const caption = isMobileLayout() ? createCaption(wrapper) : null;
 
   // Tiles never leave the DOM or change order: moving one rebuilt its video
   // layer and repainted the track on every landing. The flex row is only the
@@ -151,6 +159,7 @@ export function initVideos(lenis) {
   });
 
   let isAnimating = false;
+  let onLanded = null; // (delta) => after each slide lands; the mobile block below sets it
   let renderedBlur = 0;
   // Each stdDeviation write re-filters the track, so write only when the
   // value moves by a visible step (0.5px)
@@ -189,6 +198,7 @@ export function initVideos(lenis) {
       isAnimating = false;
       syncZoneHover();
       syncFocusable();
+      onLanded?.(delta);
     };
 
     // Reduced motion: no travel and no blur, a quick dip to the next cut
@@ -346,7 +356,9 @@ export function initVideos(lenis) {
       { xPercent: 0, opacity: 1, duration: 0.18, ease: 'power2.out' }, 0.82);
 
     // The title card follows the shot: a dissolve once the camera has stopped
-    if (header) tl.fromTo(header, { opacity: 0 }, { opacity: 1, duration: 0.1, ease: 'sine.inOut' }, 0.9);
+    // (with the mobile caption, the same card's second half)
+    const titleCard = [header, caption?.el].filter(Boolean);
+    if (titleCard.length) tl.fromTo(titleCard, { opacity: 0 }, { opacity: 1, duration: 0.1, ease: 'sine.inOut' }, 0.9);
     return tl;
   }
 
@@ -393,4 +405,67 @@ export function initVideos(lenis) {
       if (e.key === 'ArrowLeft') slide('prev');
     }
   });
+
+  // 3. Mobile layout: a thumb, not a mouse
+  if (!isMobileLayout()) return;
+
+  // The side tiles are only slivers on a phone, so a swipe anywhere on the
+  // carousel pages it, the same slide the arrows play
+  onSwipe(wrapper, (dir) => slide(dir > 0 ? 'next' : 'prev'));
+
+  // Nothing hovers, so the centred tile plays its loop on its own: once the
+  // camera has landed on Works, while the carousel is on screen, never mid-slide
+  // and never under the detail view (which has taken that tile's video)
+  let inView = false;
+  let detailOpen = false;
+  function syncCentrePlayback() {
+    const centreTile = tileAt(center);
+    tiles.forEach((tile) => {
+      const video = tile.querySelector('video[data-preview-src]');
+      if (!video) return;
+      const play = tile === centreTile && inView && !isAnimating && !detailOpen && flight >= 1;
+      if (play) playPreview(video);
+      else if (!video.paused) stopPreview(video);
+    });
+  }
+  new IntersectionObserver(([entry]) => {
+    inView = entry.isIntersecting;
+    syncCentrePlayback();
+  }, { threshold: 0.6 }).observe(wrapper);
+  window.addEventListener('heroFlight', syncCentrePlayback);
+  window.addEventListener('detailStateChange', (e) => {
+    if (e.detail.id !== 'video') return;
+    detailOpen = e.detail.isOpen;
+    // On close the video flies home first (0.8s) and is handed back to its tile
+    if (detailOpen) syncCentrePlayback();
+    else setTimeout(syncCentrePlayback, 1000);
+  });
+
+  caption.fill(tileAt(center).dataset, 0);
+  onLanded = (delta) => {
+    caption.fill(tileAt(center).dataset, delta);
+    syncCentrePlayback();
+  };
+}
+
+// The mobile caption under the carousel: the centred project's title (rolled
+// in its mask by the shared counter roll) over its year and role
+function createCaption(wrapper) {
+  const el = document.createElement('div');
+  el.className = 'video-caption';
+  el.setAttribute('aria-hidden', 'true'); // the tile itself is labelled "Open <title>"
+  el.innerHTML = `
+    <span class="video-caption-mask"><span class="video-caption-title"></span></span>
+    <span class="video-caption-meta"></span>
+    <span class="video-caption-hint">Swipe · Tap to watch</span>`;
+  wrapper.after(el);
+  const mask = el.querySelector('.video-caption-mask');
+  const meta = el.querySelector('.video-caption-meta');
+  return {
+    el,
+    fill(data, dir) {
+      rollCount(mask, data.title || '', dir);
+      meta.textContent = [data.year, data.role].filter(Boolean).join(' · ');
+    },
+  };
 }

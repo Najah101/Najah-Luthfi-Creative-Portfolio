@@ -180,17 +180,29 @@ export function bindHoverPreview(container, itemSelector) {
     return video && !isFull(video) ? video : null;
   };
 
+  // A finger doesn't hover: a tap fires pointerover just before the click that
+  // opens the detail view, which would start a loop download for nothing. On a
+  // phone the carousel plays its centre tile instead (playPreview).
   container.addEventListener('pointerover', (e) => {
+    if (e.pointerType === 'touch') return;
     const video = videoOf(e);
-    if (!video || reduceMotion.matches) return;
-    setSource(video, video.dataset.previewSrc, 'auto');
-    playMuted(video);
+    if (video) playPreview(video);
   });
 
   container.addEventListener('pointerout', (e) => {
+    if (e.pointerType === 'touch') return;
     const video = videoOf(e);
     if (video) stopPreview(video);
   });
+}
+
+// The tile's silent loop, from wherever it is primed. For hover, and for the
+// mobile carousel, which plays whichever tile is centred.
+export function playPreview(video) {
+  if (reduceMotion.matches || isFull(video) || !video.dataset.previewSrc) return;
+  cancelUnload(video);
+  setSource(video, video.dataset.previewSrc, 'auto');
+  playMuted(video);
 }
 
 // Back to the loop's first frame (the default poster frame) and fade the
