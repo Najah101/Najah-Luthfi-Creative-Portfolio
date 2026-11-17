@@ -1894,3 +1894,228 @@ button.viewfinder-status:focus-visible {
   height: 0;
   overflow: hidden;
 }
+
+/* ==========================================================================
+   Mobile layout (shared/layout/layout-mode.js)
+   About scrolls freely on a phone (stepper.js `free`), so a part is at least
+   one screen rather than exactly one: anything taller just carries on. Every
+   part is laid out from its top (never centred in its own height), so the
+   wipe's fixed copy of the slate, as tall as the screen, lands on the in-flow
+   slate exactly however tall that turns out.
+   ========================================================================== */
+:root[data-layout="mobile"] .about-section,
+:root[data-layout="mobile"] .about-cut-slate {
+  --about-gutter: var(--mobile-gutter);
+}
+
+:root[data-layout="mobile"] .about-part {
+  height: auto;
+  min-height: 100svh;
+  padding: calc(var(--space-section-top) + env(safe-area-inset-top, 0px)) var(--about-gutter) var(--space-lg);
+}
+
+/* ── Slate: the photo over its caption, then the words, one column ── */
+:root[data-layout="mobile"] .slate-grid {
+  flex: none;
+  container-type: normal;
+  display: flex;
+  flex-direction: column;
+  /* Full width: the desktop's `end` would push the text column (an inline-size
+     container, so no width of its own) against the right edge at zero width */
+  align-items: stretch;
+  gap: var(--space-md);
+  margin-top: var(--space-md);
+}
+
+:root[data-layout="mobile"] .slate-grid > * {
+  --photo-w: 100%;
+  margin-bottom: 0;
+}
+
+:root[data-layout="mobile"] .slate-lead-text {
+  font-size: var(--text-body);
+  margin-bottom: var(--space-sm-md);
+}
+
+:root[data-layout="mobile"] .slate-specs {
+  gap: var(--space-sm);
+  padding-top: var(--space-sm-md);
+}
+
+:root[data-layout="mobile"] .spec-item {
+  gap: var(--space-xs);
+}
+
+/* No pointer to light the edge or tilt the photo */
+:root[data-layout="mobile"] .slate-photo::before {
+  display: none;
+}
+
+/* ── Scenes: a third of a screen between them, not a whole one ── */
+/* Scrolled freely, a full screen of black between paragraphs reads as the page
+   having ended; a third keeps one scene in focus at a time and the next in reach */
+:root[data-layout="mobile"] .scenes-container {
+  --scene-gap: 30svh;
+  padding-top: var(--space-md);
+}
+
+:root[data-layout="mobile"] .scene-1,
+:root[data-layout="mobile"] .scene-2,
+:root[data-layout="mobile"] .scene-3 {
+  max-width: none;
+  margin-left: 0;
+  margin-right: 0;
+}
+
+/* Still off-centre, the way the desktop's offsets are, but a phone's width */
+:root[data-layout="mobile"] .scene-2 {
+  padding-left: 8vw;
+}
+
+:root[data-layout="mobile"] .scene-serif-text {
+  font-size: clamp(1.4rem, 6.2vw, 1.9rem);
+}
+
+/* ── Experience: each row on two lines (where | when, then what), the link
+   in its own column; the expanded row's quote, work and close stack ── */
+:root[data-layout="mobile"] .about-edl {
+  --edl-row-h: 4.5rem;
+  --edl-row-pad: 0.6rem;
+  --edl-row-font: 0.82rem;
+}
+
+:root[data-layout="mobile"] .about-edl .about-part-header {
+  margin-bottom: var(--space-md);
+}
+
+:root[data-layout="mobile"] .edl-col-headers {
+  display: none;
+}
+
+:root[data-layout="mobile"] .edl-row,
+:root[data-layout="mobile"] .edl-expand-header {
+  grid-template-columns: minmax(0, 1fr) var(--touch-target);
+  gap: var(--space-sm);
+  padding: 0 var(--space-xs);
+}
+
+:root[data-layout="mobile"] .edl-row-toggle,
+:root[data-layout="mobile"] .edl-row-static,
+:root[data-layout="mobile"] .edl-expand-header-cells {
+  grid-column: 1 / 2;
+  grid-template-columns: minmax(0, 1fr) auto;
+  grid-template-areas: "org time" "role role";
+  column-gap: var(--space-sm);
+  row-gap: 0.2rem;
+}
+
+:root[data-layout="mobile"] :is(.edl-row-toggle, .edl-row-static, .edl-expand-header-cells) > .col-org { grid-area: org; }
+:root[data-layout="mobile"] :is(.edl-row-toggle, .edl-row-static, .edl-expand-header-cells) > .col-time { grid-area: time; }
+:root[data-layout="mobile"] :is(.edl-row-toggle, .edl-row-static, .edl-expand-header-cells) > .col-role { grid-area: role; }
+
+:root[data-layout="mobile"] .edl-row-link,
+:root[data-layout="mobile"] .edl-row-empty,
+:root[data-layout="mobile"] .edl-expand-link {
+  grid-column: 2 / 3;
+}
+
+:root[data-layout="mobile"] .edl-marker {
+  display: none;
+}
+
+/* The panel covers the list (experience-log.js), and on a phone its quote and
+   work can run taller than the rows: the body scrolls inside it instead */
+:root[data-layout="mobile"] .edl-expand-body {
+  grid-template-columns: minmax(0, 1fr);
+  grid-template-rows: auto auto auto;
+  row-gap: var(--space-sm-md);
+  padding: var(--space-sm-md) var(--space-xs) var(--space-sm);
+  overflow-y: auto;
+  overscroll-behavior: contain;
+}
+
+:root[data-layout="mobile"] .edl-expand-desc-wrap { grid-area: 1 / 1; }
+:root[data-layout="mobile"] .edl-works { grid-area: 2 / 1; }
+
+:root[data-layout="mobile"] .edl-expand-close {
+  grid-area: 3 / 1;
+  justify-self: start;
+  min-height: var(--touch-target);
+}
+
+/* No Escape key on a phone */
+:root[data-layout="mobile"] .edl-close-esc {
+  display: none;
+}
+
+:root[data-layout="mobile"] .edl-expand-desc {
+  font-size: clamp(1.1rem, 4.8vw, 1.35rem);
+}
+
+/* A size container needs a height of its own here: the column no longer gives it one */
+:root[data-layout="mobile"] .edl-works-strip {
+  flex: none;
+  height: calc(9rem + var(--works-caption));
+}
+
+/* ── Skills: the graph over its inspector. A vertical swipe across the graph
+   scrolls the page; only a node (touch-action: none) takes the finger ── */
+:root[data-layout="mobile"] .skills-graph-stage {
+  flex: none;
+  grid-template-columns: minmax(0, 1fr);
+  grid-template-rows: min(64svh, 118vw) auto;
+  gap: var(--space-md);
+  margin-top: var(--space-md);
+}
+
+:root[data-layout="mobile"] .skills-graph {
+  touch-action: pan-y;
+}
+
+:root[data-layout="mobile"] .skills-insp-name {
+  font-size: clamp(1.75rem, 8vw, 2.5rem);
+}
+
+:root[data-layout="mobile"] .skills-chip {
+  min-height: 36px;
+  align-items: center;
+}
+
+/* ── The end: the thank-you sized to a phone, links in their one row but
+   tall enough to tap ── */
+:root[data-layout="mobile"] .about-tagline {
+  --closing-edge: var(--mobile-gutter);
+  padding-top: calc(var(--nav-height) + env(safe-area-inset-top, 0px));
+}
+
+:root[data-layout="mobile"] .closing-thanks {
+  font-size: clamp(2.6rem, 12.5vw, 4rem);
+}
+
+:root[data-layout="mobile"] .closing-links .link-tile {
+  padding: 0 var(--space-xs);
+}
+
+:root[data-layout="mobile"] .closing-links .wipe-stage {
+  height: var(--touch-target);
+}
+
+:root[data-layout="mobile"] .closing-signature {
+  padding-bottom: calc(var(--space-sm) + env(safe-area-inset-bottom, 0px));
+}
+
+:root[data-layout="mobile"] .closing-legal {
+  bottom: calc(var(--space-sm) + env(safe-area-inset-bottom, 0px));
+  gap: var(--space-sm);
+}
+
+/* The name fills the band's width on a phone, so the legal line can't tuck
+   under "fi": it sits under the name instead, across the band */
+:root[data-layout="mobile"] .closing-legal {
+  position: static;
+  justify-content: space-between;
+  margin-top: var(--space-sm);
+  /* The band's padding is set by closing.js for the name alone: clear the
+     home bar here */
+  margin-bottom: env(safe-area-inset-bottom, 0px);
+}

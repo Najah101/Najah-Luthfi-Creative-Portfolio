@@ -1,5 +1,6 @@
 import gsap from 'gsap';
 import { LIGHT_NAMES, lightVars } from './film-light.js';
+import { isMobileLayout } from '../../shared/layout/layout-mode.js';
 
 // --------------------------------------------------------------------------
 // Travelling Viewfinder Frame and the backdrop's relighting
@@ -9,7 +10,9 @@ import { LIGHT_NAMES, lightVars } from './film-light.js';
 // the first and last stop. about.js measures the stops and hands them to build().
 
 // Numbers only: GSAP interpolates digits inside strings, so never tween text here.
-const FRAME_PAD = 28;
+// A phone's gutter is 16px, so the frame stands just inside it there rather
+// than 28px out, past the screen's edge (with REC clipped)
+const FRAME_PAD = isMobileLayout() ? 10 : 28;
 
 // Width and height are layout, so only write when the frame has really moved:
 // on a settled stop the lerps converge and the ticker stops touching the DOM.

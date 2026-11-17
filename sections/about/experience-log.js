@@ -262,7 +262,7 @@ export function initExperienceLog(section, { reduceMotion }) {
           <button class="edl-expand-close" data-cursor="CLOSE" type="button" aria-label="Close experience details">
             <span class="edl-close-mask">
               <span class="edl-close-inner">
-                <span class="edl-close-bracket">[</span> ESC <span class="edl-close-bracket">]</span> CLOSE
+                <span class="edl-close-esc"><span class="edl-close-bracket">[</span> ESC <span class="edl-close-bracket">]</span> </span>CLOSE
               </span>
             </span>
           </button>

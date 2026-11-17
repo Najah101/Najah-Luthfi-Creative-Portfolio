@@ -30,7 +30,12 @@ const MAX_BLUR = 12;         // px stdDeviation at peak velocity
 const BLUR_PER_PX = 0.22;    // blur per px/frame of scroll velocity
 const ARRIVE_LERP = 0.1;     // = Lenis's own wheel lerp in main.js, so arriving glides like a scroll
 
-export function initStepper({ section, lenis, getStops, blurFe, reduceMotion, onLand }) {
+// `free` (the mobile layout): About scrolls under the thumb like the rest of
+// the page. No wheel or key stepping (a phone sends neither), and no settling
+// on the nearest stop, which on touch would yank the page out from under a
+// finger mid-read, and would never let a part taller than the screen be read
+// to its end. goToStop still serves the About links and REC.
+export function initStepper({ section, lenis, getStops, blurFe, reduceMotion, onLand, free = false }) {
   const panels = [...section.querySelectorAll(':scope > .about-part')];
   const scrollY = () => (lenis ? lenis.scroll : window.scrollY);
 
@@ -127,7 +132,7 @@ export function initStepper({ section, lenis, getStops, blurFe, reduceMotion, on
   // Capture phase on window runs before Lenis's own wheel listener, so stopping
   // propagation here keeps Lenis from also smooth-scrolling the same gesture.
   window.addEventListener('wheel', (e) => {
-    if (overlayOpen || e.ctrlKey) return;
+    if (free || overlayOpen || e.ctrlKey) return;
     const dir = Math.sign(e.deltaY);
     if (!dir) return;
 
@@ -172,7 +177,7 @@ export function initStepper({ section, lenis, getStops, blurFe, reduceMotion, on
   const KEY_DIR = { ArrowDown: 1, PageDown: 1, ' ': 1, ArrowUp: -1, PageUp: -1 };
   window.addEventListener('keydown', (e) => {
     let dir = KEY_DIR[e.key];
-    if (!dir || overlayOpen || e.altKey || e.ctrlKey || e.metaKey) return;
+    if (free || !dir || overlayOpen || e.altKey || e.ctrlKey || e.metaKey) return;
     if (e.target instanceof Element && e.target.closest('input, textarea, select, [contenteditable]')) return;
     // Space presses a focused control (row toggle, graph node, link tile); only
     // with nothing focused does it page
@@ -188,13 +193,15 @@ export function initStepper({ section, lenis, getStops, blurFe, reduceMotion, on
 
   // Anything that leaves the page parked between stops inside About (scrollbar drag,
   // Lenis overshooting off the runway into the wipe) settles on the nearest stop.
+  // Free: the page rests wherever the thumb leaves it; only the EDL's close-on-
+  // leave still needs to know where that is.
   ScrollTrigger.addEventListener('scrollEnd', () => {
     const stops = getStops();
     if (stepping || overlayOpen || !stops.length) return;
     const y = scrollY();
     if (y <= stops[0] + STOP_EPS || y >= lastStop() - STOP_EPS) return;
     const i = nearestStop(y);
-    if (Math.abs(stops[i] - y) > STOP_EPS) goToStop(i);
+    if (!free && Math.abs(stops[i] - y) > STOP_EPS) goToStop(i);
     onLand(i);
   });
 

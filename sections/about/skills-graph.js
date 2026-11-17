@@ -7,6 +7,7 @@
 import gsap from 'gsap';
 import { escapeHTML } from './escape-html.js';
 import { perfTier } from '../../shared/perf/perf-tier.js';
+import { isMobileLayout } from '../../shared/layout/layout-mode.js';
 
 // Tuned by Najah in the prototype's live settings (2026-09-27)
 const SIM = {
@@ -27,6 +28,11 @@ const NODE_RADIUS = 18;
 // Area anchors as fractions of the field: software high right, AI upper left, craft low
 const ANCHORS = { ai: [0.2, 0.28], core: [0.919, 0.093], craft: [0.403, 0.891] };
 const SVGNS = 'http://www.w3.org/2000/svg';
+// The inspector before anything is picked: how to use the graph, in the words
+// of the hand that's holding it (a phone has no hover, no Tab)
+const EMPTY = isMobileLayout()
+  ? { title: 'Tap a node', body: 'Three areas, one practice. Lines show which skills feed each other. Tap a node to pin it, drag one to rearrange.' }
+  : { title: 'Hover a node', body: 'Three areas, one practice. Lines show which skills feed each other. Click a node (or Tab to it and press Enter) to pin it, drag to rearrange.' };
 const pad2 = (n) => String(n).padStart(2, '0');
 const f1 = (v) => v.toFixed(1);
 
@@ -314,8 +320,8 @@ export function createSkillsGraph(stage, { skills, areas, reduceMotion }) {
   function inspectorHTML(id) {
     if (!id) {
       return `
-        <div class="skills-mask"><div class="skills-mask-inner skills-insp-name skills-insp-name--empty">Hover a node</div></div>
-        <div class="skills-mask"><p class="skills-mask-inner skills-insp-desc">Three areas, one practice. Lines show which skills feed each other. Click a node (or Tab to it and press Enter) to pin it, drag to rearrange.</p></div>
+        <div class="skills-mask"><div class="skills-mask-inner skills-insp-name skills-insp-name--empty">${EMPTY.title}</div></div>
+        <div class="skills-mask"><p class="skills-mask-inner skills-insp-desc">${EMPTY.body}</p></div>
         <div class="skills-mask"><div class="skills-mask-inner skills-insp-stats">${countText}</div></div>`;
     }
     const n = byId[id];

@@ -12,6 +12,7 @@ import { textBounds, boxBounds } from './content-bounds.js';
 import { initClosing } from './closing.js';
 import { initStepper } from './stepper.js';
 import { prefersReducedMotion } from './reduced-motion.js';
+import { isMobileLayout } from '../../shared/layout/layout-mode.js';
 
 gsap.registerPlugin(ScrollTrigger, SplitText);
 
@@ -275,6 +276,8 @@ export function initAbout(lenis) {
     section, lenis, reduceMotion,
     getStops: () => stops,
     blurFe: fxDefs.querySelector('feGaussianBlur'),
-    onLand: (index) => { if (index !== EDL_STOP) experienceLog.snapClose(); }
+    onLand: (index) => { if (index !== EDL_STOP) experienceLog.snapClose(); },
+    // Mobile: scrolled freely, not stepped (stepper.js)
+    free: isMobileLayout()
   });
 }
