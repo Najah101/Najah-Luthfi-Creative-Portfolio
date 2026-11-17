@@ -445,3 +445,112 @@
   width: 14px;
   height: 14px;
 }
+
+/* ── Mobile layout (shared/layout/layout-mode.js) ─────────────────────────
+   Title and close X on the first row, the sort toggles on a row of their own,
+   then the filter pills on one line that scrolls sideways under the thumb
+   (wrapped, nine pills would eat a third of the screen). Tiles at 62vw (TILE_VW
+   in view-all.js); the finite list is two across. The board takes every
+   gesture (touch-action: none), so a drag pans it instead of the page. */
+:root[data-layout="mobile"] #view-all-works {
+  height: 100svh;
+  padding: calc(env(safe-area-inset-top, 0px) + 10px) var(--mobile-gutter) 0;
+}
+
+:root[data-layout="mobile"] .view-all-header {
+  gap: var(--space-xs);
+}
+
+:root[data-layout="mobile"] .view-all-header-row {
+  flex-wrap: wrap;
+  row-gap: var(--space-xs);
+}
+
+:root[data-layout="mobile"] #view-all-works .view-all-title {
+  font-size: clamp(1.75rem, 8vw, 2.55rem);
+}
+
+/* The toggles drop under the title and spread across the row; the close X
+   stays up beside the title (absolute, on the header's first line) */
+:root[data-layout="mobile"] .sort-controls {
+  order: 2;
+  width: 100%;
+  justify-content: space-between;
+  padding-right: 0;
+}
+
+:root[data-layout="mobile"] .sort-toggle {
+  min-height: var(--touch-target);
+}
+
+:root[data-layout="mobile"] .view-all-close {
+  position: absolute;
+  top: 0;
+  right: -6px;
+  width: var(--touch-target);
+  height: var(--touch-target);
+  margin: 0;
+}
+
+/* One sideways-scrolling line, bled to the screen edges so pills slide out
+   under the edge rather than stopping short of it */
+:root[data-layout="mobile"] #view-all-works .filter-pills {
+  flex-wrap: nowrap;
+  overflow-x: auto;
+  margin: 0 calc(-1 * var(--mobile-gutter));
+  padding: 2px var(--mobile-gutter) var(--space-xs);
+  scrollbar-width: none;
+  overscroll-behavior-x: contain;
+  -webkit-mask-image: linear-gradient(to right, transparent, #000 var(--mobile-gutter), #000 calc(100% - var(--mobile-gutter)), transparent);
+  mask-image: linear-gradient(to right, transparent, #000 var(--mobile-gutter), #000 calc(100% - var(--mobile-gutter)), transparent);
+}
+
+:root[data-layout="mobile"] #view-all-works .filter-pills::-webkit-scrollbar {
+  display: none;
+}
+
+:root[data-layout="mobile"] #view-all-works .filter-pill,
+:root[data-layout="mobile"] .filter-clear {
+  flex-shrink: 0;
+}
+
+:root[data-layout="mobile"] .view-all-grid-wrapper {
+  touch-action: none;
+}
+
+:root[data-layout="mobile"] .grid-item {
+  width: 62vw;
+  height: 34.875vw;
+}
+
+:root[data-layout="mobile"] .view-all-list {
+  margin: 0 calc(-1 * var(--mobile-gutter));
+  padding: var(--space-sm) var(--mobile-gutter) calc(var(--space-lg) + env(safe-area-inset-bottom, 0px));
+  -webkit-overflow-scrolling: touch;
+}
+
+:root[data-layout="mobile"] .view-all-list-grid {
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+}
+
+:root[data-layout="mobile"] .view-all-drag-hint {
+  left: var(--mobile-gutter);
+  bottom: calc(env(safe-area-inset-bottom, 0px) + 18px);
+}
+
+/* On a phone the board fills the screen right up to the notch, so tiles pan
+   straight under the title and the toggles: a Cod Gray scrim behind the
+   header (fading out below the pills) keeps them legible over any frame */
+:root[data-layout="mobile"] .view-all-header::before {
+  content: '';
+  position: absolute;
+  z-index: -1;
+  top: calc(-10px - env(safe-area-inset-top, 0px));
+  left: calc(-1 * var(--mobile-gutter));
+  right: calc(-1 * var(--mobile-gutter));
+  bottom: calc(-1 * var(--space-md));
+  background: linear-gradient(to bottom,
+    color-mix(in srgb, var(--color-cod-gray) 94%, transparent) 70%,
+    transparent);
+  pointer-events: none;
+}

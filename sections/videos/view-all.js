@@ -8,10 +8,15 @@ import { decoratePill } from '../../shared/components/filter-pill.js';
 import { createEmptyNote } from '../../shared/components/empty-note.js';
 import { createDialogFocus } from '../../shared/components/dialog-focus.js';
 import { createWrappingCanvas } from '../../shared/components/wrapping-canvas.js';
+import { isMobileLayout } from '../../shared/layout/layout-mode.js';
 
 gsap.registerPlugin(Flip);
 
 const reduceMotion = window.matchMedia('(prefers-reduced-motion: reduce)');
+const mobile = isMobileLayout();
+// A tile's width as a share of the screen's (view-all.css sizes it the same).
+// A phone gets a tile big enough to tell one film from another and to tap.
+const TILE_VW = mobile ? 0.62 : 0.24;
 
 // Grid tiles are cloned from these templates on every rebuild, so media
 // flags must be attributes: cloneNode copies attributes, not properties
@@ -78,13 +83,17 @@ export function initViewAll(lenis) {
   // the pointer 1:1, gliding after the hand; no momentum, so it stops where
   // the drag ends. Tiles count as on screen one tile past each edge, so a
   // pan still gliding animates the tiles it brings in.
+  // Mobile: a finger pans it, so the board stays under the finger (a quick
+  // glide, not the mouse's lazy one) and coasts on release like any native
+  // scroll; stopping dead where a flick lets go reads as a broken scroll.
   let isPanActive = false;
   const board = createWrappingCanvas(gridContainer, {
     root: viewAllSection,
     cols, rows,
     tiles: () => items,
     isLive: () => isPanActive && mode === 'canvas' && !isLanding,
-    lerp: 0.12,
+    lerp: mobile ? 0.35 : 0.12,
+    friction: mobile ? 0.94 : 0,
     margin: 1,
     dragSurface: gridWrapper,
     ignoreDrag: (target) => !!target.closest('.view-all-header, .sort-controls'),
@@ -95,8 +104,9 @@ export function initViewAll(lenis) {
   });
 
   function resizeGrid() {
-    // Tiles are sized in vw by CSS (24vw × 13.5vw), so their slots follow
-    board.setTileSize(window.innerWidth * 0.24, window.innerWidth * 0.135, 4);
+    // Tiles are sized in vw by CSS (24vw × 13.5vw; 62vw × 34.875vw on a
+    // phone, view-all.css), so their slots follow
+    board.setTileSize(window.innerWidth * TILE_VW, window.innerWidth * TILE_VW * 9 / 16, 4);
     // Center on init if closed
     if (!isPanActive) board.centre();
     board.render();

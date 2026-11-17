@@ -73,3 +73,8 @@
 .filter-pill.active .pill-ripple {
   transform: translate(-50%, -50%) scale(1.5);
 }
+
+/* Mobile layout: the pill keeps its look, its hit area grows toward a thumb's */
+:root[data-layout="mobile"] .filter-pill {
+  padding: 10px 16px;
+}
