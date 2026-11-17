@@ -192,8 +192,10 @@
 }
 
 :root[data-layout="mobile"] .nav-links a {
-  font-size: clamp(0.62rem, 2.9vw, 0.75rem);
-  letter-spacing: 0.08em;
+  /* Never under 11px (functional text); the tracking closes up instead on
+     the narrowest phones so the four still fit one line */
+  font-size: clamp(0.6875rem, 2.9vw, 0.75rem);
+  letter-spacing: clamp(0.03em, 0.25vw - 0.02em, 0.08em);
   min-height: var(--touch-target);
   justify-content: center;
   /* Narrower on a 360px phone, so ABOUT stays off the edge */
