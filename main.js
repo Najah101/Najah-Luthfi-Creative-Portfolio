@@ -5,9 +5,13 @@ import { ScrollTrigger } from 'gsap/ScrollTrigger'
 import Lenis from 'lenis'
 
 gsap.registerPlugin(ScrollTrigger)
+// A phone's toolbar showing or hiding changes only the window's height; refreshing
+// every pin for that would jump the page under the visitor's thumb
+ScrollTrigger.config({ ignoreMobileResize: true })
 
-// First of the site's modules: it sets data-perf on <html> as it loads, before
-// any section reads the tier
+// First of the site's modules: they set data-layout and data-perf on <html> as
+// they load, before any section reads them (the tier asks the layout)
+import { isMobileLayout } from './shared/layout/layout-mode.js'
 import { initPerfTier } from './shared/perf/perf-tier.js'
 import { initHero } from './sections/hero/hero.js'
 import { initVideos } from './sections/videos/videos.js'
@@ -42,7 +46,8 @@ gsap.ticker.lagSmoothing(0)
 initPerfTier(lenis); // the slow-scroll watchdog
 
 // Initialize Sections
-initCursor();
+// No pointer to trail on a touch screen: the cursor would sit mid-screen for good
+if (!isMobileLayout()) initCursor();
 const rail = initScrollRail(lenis); // before the sections: About emits its scroll marks during init
 initDirectory(lenis, rail); // navigates through the rail
 initNav(lenis)

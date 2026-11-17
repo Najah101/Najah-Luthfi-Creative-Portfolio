@@ -100,3 +100,9 @@
 #custom-cursor.is-on-light-bg.is-hovering-btn .cursor-path {
   fill: var(--color-brown-red);
 }
+
+/* Mobile layout: no pointer to trail (main.js skips initCursor), so the
+   cursor would otherwise sit mid-screen for the whole visit */
+:root[data-layout="mobile"] #custom-cursor {
+  display: none;
+}

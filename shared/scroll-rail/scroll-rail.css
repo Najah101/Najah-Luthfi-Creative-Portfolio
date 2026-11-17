@@ -247,3 +247,11 @@
 @media (prefers-reduced-motion: reduce) {
   .scroll-rail, .rail-tracks, .rail-clip-v2 { transition: none; }
 }
+
+/* Mobile layout (shared/layout/layout-mode.js): no rail. It is read by hovering
+   and dragged with a mouse, and on a phone the system's own overlay scrollbar
+   already shows where you are. Still built and still fed its marks, since the
+   Directory jumps through it (goToSection, openViewAll). */
+:root[data-layout="mobile"] .scroll-rail {
+  display: none;
+}

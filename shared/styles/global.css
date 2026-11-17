@@ -63,3 +63,16 @@ html.lenis, html.lenis body {
 .lenis.lenis-smooth iframe {
   pointer-events: none;
 }
+
+/* Mobile layout (shared/layout/layout-mode.js): taps draw no grey flash (every
+   control has its own pressed or focus state), and the page never scrolls
+   sideways, whatever a section's bleed does */
+:root[data-layout="mobile"] {
+  -webkit-tap-highlight-color: transparent;
+  -webkit-text-size-adjust: 100%;
+  text-size-adjust: 100%;
+}
+
+:root[data-layout="mobile"] body {
+  overflow-x: clip;
+}

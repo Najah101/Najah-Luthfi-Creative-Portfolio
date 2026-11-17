@@ -1,4 +1,5 @@
 import gsap from 'gsap';
+import { isMobileLayout } from '../layout/layout-mode.js';
 
 // --------------------------------------------------------------------------
 // Performance tier: 'full' or 'lite' (GEMINI.md, cross-section interface)
@@ -55,7 +56,12 @@ function gpuRenderer() {
 
 // Two weak signals, or software rendering, make 'lite': any one alone is common
 // on machines that run the site fine (4 cores, a UHD chip beside a discrete GPU).
+// The mobile layout is lite on its own: a phone's GPU can draw the full tier,
+// but on battery, at 3× pixel density and on a thermally throttled chip it
+// can't hold it for a whole visit, and a phone that heats up and drops frames
+// halfway down the page is worse than one that never blurred (shared/layout).
 function detectTier() {
+  if (isMobileLayout()) return 'lite';
   const renderer = gpuRenderer();
   if (SOFTWARE_GPU.test(renderer)) return 'lite';
   const signals = [
