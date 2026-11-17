@@ -119,3 +119,34 @@
   background-color: var(--color-cod-gray);
   pointer-events: none; 
 }
+
+/* ── Mobile layout (shared/layout/layout-mode.js) ─────────────────────────
+   Centred in the small viewport like Works: the title card over a row of
+   prints big enough to read on a phone, about three quarters of the width
+   each so the next one shows at the edge and invites the drag. */
+:root[data-layout="mobile"] .stills-section {
+  min-height: 100svh;
+  height: 100svh;
+  justify-content: center;
+  padding: var(--space-section-top) 0 var(--mobile-dock-clearance);
+}
+
+:root[data-layout="mobile"] .stills-header {
+  padding: 0 var(--mobile-gutter);
+  margin-bottom: var(--space-md);
+  align-items: center;
+  gap: var(--space-sm);
+}
+
+:root[data-layout="mobile"] .stills-header h2 {
+  font-size: clamp(1.75rem, 8vw, 2.55rem);
+  line-height: 1.05;
+}
+
+:root[data-layout="mobile"] .stills-row {
+  gap: var(--space-sm);
+}
+
+:root[data-layout="mobile"] .still-item {
+  height: min(56svh, 98vw);
+}

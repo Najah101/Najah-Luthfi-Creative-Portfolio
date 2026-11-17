@@ -197,3 +197,19 @@
   right: 2vw;
   opacity: 0;
 }
+
+/* ── Mobile layout (shared/layout/layout-mode.js) ─────────────────────────
+   The photo takes the screen's width (margins() in still-viewer.js); the
+   close X moves into the top corner at a thumb's size, clear of the notch,
+   and the outer arrows and counter sit along the bottom (viewer-nav.css). A
+   scroll post's slide arrows grow to a thumb's reach. */
+:root[data-layout="mobile"] .still-viewer-close {
+  top: calc(env(safe-area-inset-top, 0px) + 0.75rem);
+  right: calc(var(--mobile-gutter) - 6px);
+  width: var(--touch-target);
+  height: var(--touch-target);
+}
+
+:root[data-layout="mobile"] .still-viewer-slide-arrow {
+  --chevron-hit: var(--touch-target);
+}

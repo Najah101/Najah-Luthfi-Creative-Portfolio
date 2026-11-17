@@ -8,6 +8,7 @@ import { watchFailedStills } from '../../shared/components/media-offline.js';
 import { createDialogFocus } from '../../shared/components/dialog-focus.js';
 import { createWrappingCanvas } from '../../shared/components/wrapping-canvas.js';
 import { createFullscreenShader } from '../../shared/effects/fullscreen-shader.js';
+import { isMobileLayout } from '../../shared/layout/layout-mode.js';
 
 const reduceMotion = window.matchMedia('(prefers-reduced-motion: reduce)');
 
@@ -237,9 +238,11 @@ export function initViewAllStills(lenis) {
     tiles: () => items,
     leaving: () => oldItemsForPan,
     isLive: () => isActive,
-    lerp: 0.1,
+    // Mobile: the board stays under the finger (1:1, a quick glide); 1.5× a
+    // thumb's travel threw the photo out from under it
+    lerp: isMobileLayout() ? 0.35 : 0.1,
     friction: 0.92,
-    dragScale: 1.5,
+    dragScale: isMobileLayout() ? 1 : 1.5,
     endDragOnLeave: true,
     onFrame: (dr) => gridBg.tick(dr),
     onOpen: (item) => openFrame(item.frame),

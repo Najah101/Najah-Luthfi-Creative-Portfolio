@@ -4,6 +4,8 @@ import { showMediaOffline, clearMediaOffline } from '../../shared/components/med
 import { resetCursorHover } from '../../shared/cursor/cursor.js';
 import { createViewerNav, nearestVisible, rollCount, pad, ARROW_PREV, ARROW_NEXT } from '../../shared/components/viewer-nav.js';
 import { createDialogFocus } from '../../shared/components/dialog-focus.js';
+import { isMobileLayout } from '../../shared/layout/layout-mode.js';
+import { onSwipe } from '../../shared/components/swipe.js';
 
 // Stills viewer: stills have no details to show, so they don't use the video
 // detail overlay. A tile shows a crop of its photo (object-fit: cover); the
@@ -60,6 +62,15 @@ const FLICK_SPEED = 0.35;
 let viewer = null;
 
 function margins() {
+  // Mobile: the arrows sit along the bottom (viewer-nav.css), so the photo
+  // takes the width less the gutter and the crop marks' reach, and the height
+  // less the close X above and the arrow row below
+  if (isMobileLayout()) {
+    return {
+      x: 16 + MARK_GAP + MARK / 2,
+      y: Math.max(window.innerHeight * 0.1, 76),
+    };
+  }
   // Sides clear the arrows (2vw + 24px inset, clear of the scroll rail, + 48px
   // hit area + 16px air), never less
   // than 4vw; top and bottom clear the close X (18px inset + 32px hit area)
@@ -799,6 +810,11 @@ function createStillViewer() {
     el.addEventListener('pointerup', onDragEnd);
     el.addEventListener('pointercancel', onDragEnd);
     el.addEventListener('wheel', onWheel, { passive: false });
+  });
+  // A swipe pages between stills like the outer arrows, except on a scroll
+  // post's photo, where the same gesture pans its slides (the drag above)
+  onSwipe(root, (dir) => go(dir), {
+    ignore: (e) => cur.slides > 1 && cur.el.contains(e.target),
   });
   window.addEventListener('keydown', (e) => {
     if (!tileEl) return;

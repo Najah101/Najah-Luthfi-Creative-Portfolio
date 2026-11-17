@@ -214,3 +214,53 @@
   outline: 1px solid var(--color-accent);
   outline-offset: 3px;
 }
+
+/* ── Mobile layout (shared/layout/layout-mode.js) ─────────────────────────
+   Title and close X on the first line, the pills on a line of their own that
+   scrolls sideways under the thumb, all clear of the notch. */
+:root[data-layout="mobile"] #view-all-stills,
+:root[data-layout="mobile"] #stills-grid-bg,
+:root[data-layout="mobile"] .stills-moodboard-container {
+  height: 100svh;
+}
+
+:root[data-layout="mobile"] .view-all-stills-header {
+  top: calc(env(safe-area-inset-top, 0px) + 10px);
+  flex-wrap: wrap;
+  row-gap: var(--space-xs);
+  padding: 0 var(--mobile-gutter);
+}
+
+:root[data-layout="mobile"] .view-all-stills-header .view-all-title {
+  font-size: clamp(1.75rem, 8vw, 2.55rem);
+}
+
+:root[data-layout="mobile"] .view-all-stills-close {
+  margin-left: auto;
+  margin-right: -6px;
+  width: var(--touch-target);
+  height: var(--touch-target);
+}
+
+:root[data-layout="mobile"] .stills-filters {
+  order: 3;
+  width: calc(100% + 2 * var(--mobile-gutter));
+  margin: 0 calc(-1 * var(--mobile-gutter));
+  padding: 2px var(--mobile-gutter) var(--space-xs);
+  overflow-x: auto;
+  scrollbar-width: none;
+  overscroll-behavior-x: contain;
+}
+
+:root[data-layout="mobile"] .stills-filters::-webkit-scrollbar {
+  display: none;
+}
+
+:root[data-layout="mobile"] .stills-filters .filter-pill {
+  flex-shrink: 0;
+}
+
+:root[data-layout="mobile"] .view-all-stills-drag-hint {
+  left: var(--mobile-gutter);
+  bottom: calc(env(safe-area-inset-bottom, 0px) + 18px);
+}
