@@ -2,6 +2,7 @@ import gsap from 'gsap';
 import { ScrollTrigger } from 'gsap/ScrollTrigger';
 // Each encode is cropped to its painted box; this says where the box sat in its frame
 import { perfTier } from '../../shared/perf/perf-tier.js';
+import { isMobileLayout } from '../../shared/layout/layout-mode.js';
 import LAYER_BOXES from '../../resources/Hero BG/Layers/layers.json';
 
 // Three WebP encodes per layer from scripts/hero-layers.mjs (npm run media:hero),
@@ -29,7 +30,12 @@ const LITE_MAX_LAYER_WIDTH = 2560;
 function layerWidth() {
   const cssWidth = Math.max(window.innerWidth, window.innerHeight * LAYER_ASPECT) * 1.05;
   const need = cssWidth * (window.devicePixelRatio || 1);
-  const widths = perfTier() === 'lite' ? LAYER_WIDTHS.filter(w => w <= LITE_MAX_LAYER_WIDTH) : LAYER_WIDTHS;
+  // A phone in portrait shows only the middle quarter of a frame, yet its 3×
+  // screen asks for the 3840 set: seven layers of that decoded is more image
+  // memory than mobile Safari allows a tab, so phones stop at 2560 whatever
+  // the tier (a forced ?perf=full included)
+  const capped = perfTier() === 'lite' || isMobileLayout();
+  const widths = capped ? LAYER_WIDTHS.filter(w => w <= LITE_MAX_LAYER_WIDTH) : LAYER_WIDTHS;
   return widths.find(w => need <= w * 1.15) ?? widths.at(-1);
 }
 
@@ -103,7 +109,9 @@ const EASE = { leave: 'power2.out', push: 'power2.in', dissolve: 'sine.inOut' };
 // The fly-through runs over FLIGHT_SCREENS of scroll, in timeline seconds 0–1.
 // Then the pin holds Works still for HOLD_SCREENS more: without it Works sat
 // framed at a single scroll pixel, and scrolling by hand always ran past it.
-const FLIGHT_SCREENS = 4;
+// A phone's screen is short, so four of them is a lot of thumb travel through
+// clouds: three keeps the push readable without the swipe feeling endless.
+const FLIGHT_SCREENS = isMobileLayout() ? 3 : 4;
 const HOLD_SCREENS = 0.5;
 const FLIGHT_DURATION = 1;
 

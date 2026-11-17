@@ -244,3 +244,46 @@
 .hero-buttons .industrial-btn {
   background-color: color-mix(in srgb, var(--color-cod-gray) 40%, transparent);
 }
+
+/* ── Mobile layout (shared/layout/layout-mode.js) ─────────────────────────
+   Sized to the small viewport (svh): with the browser's toolbars showing, the
+   buttons and the chevron must still sit above them, and 100vh on a phone is
+   the height with the toolbars gone. The title takes the width of the screen;
+   the lines and buttons no longer scale with it (--hero-scale would shrink a
+   phone's buttons to a third and its lines to 8px), they keep phone sizes. */
+:root[data-layout="mobile"] #hero {
+  height: 100svh;
+}
+
+:root[data-layout="mobile"] .hero-image-title {
+  width: min(88vw, 62svh);
+}
+
+:root[data-layout="mobile"] .hero-title-line {
+  font-size: clamp(0.95rem, 4.2vw, 1.2rem);
+}
+
+:root[data-layout="mobile"] .hero-bottom-text {
+  zoom: 1;
+  bottom: calc(var(--space-sm) + env(safe-area-inset-bottom, 0px));
+  width: calc(100vw - 2 * var(--mobile-gutter));
+}
+
+:root[data-layout="mobile"] .hero-buttons {
+  justify-content: center;
+  gap: var(--space-xs);
+  margin-bottom: var(--space-sm);
+}
+
+:root[data-layout="mobile"] .hero-buttons .industrial-btn {
+  min-height: var(--touch-target);
+  padding: 12px 18px;
+  font-size: var(--text-label);
+}
+
+/* The chevron's hit area grows to a thumb's; the glyph stays small */
+:root[data-layout="mobile"] .scroll-indicator {
+  width: var(--touch-target);
+  height: var(--touch-target);
+  justify-content: center;
+}
