@@ -171,3 +171,42 @@
 .nav-links a:hover::after {
   transform: scaleX(1);
 }
+
+/* ── Mobile layout (shared/layout/layout-mode.js) ─────────────────────────
+   Mark left, the four links right, on one line down to a 320px phone: the
+   links drop to label size and close up, and each keeps a thumb-sized hit
+   area through its padding (the text doesn't grow). There's no hover, so the
+   mark plays its name only on focus. */
+:root[data-layout="mobile"] .nav-inner {
+  padding: calc(env(safe-area-inset-top, 0px) + 10px) var(--mobile-gutter) 0;
+  align-items: center;
+}
+
+:root[data-layout="mobile"] .nav-mark {
+  --nav-mark-height: 1.2rem;
+}
+
+:root[data-layout="mobile"] .nav-links {
+  gap: clamp(0.15rem, 1.6vw, 1rem);
+  margin-right: calc(-1 * var(--space-xs));
+}
+
+:root[data-layout="mobile"] .nav-links a {
+  font-size: clamp(0.62rem, 2.9vw, 0.75rem);
+  letter-spacing: 0.08em;
+  min-height: var(--touch-target);
+  justify-content: center;
+  padding: 0 var(--space-xs);
+}
+
+/* The underline hangs from the text, not the padded box */
+:root[data-layout="mobile"] .nav-links a::after {
+  bottom: calc(50% - 0.85em);
+  left: var(--space-xs);
+  width: calc(100% - 2 * var(--space-xs));
+}
+
+/* A tap leaves :hover stuck on touch screens; the bold weight would stay on */
+:root[data-layout="mobile"] .nav-links a:hover {
+  font-weight: 400;
+}

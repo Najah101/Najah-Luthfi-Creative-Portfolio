@@ -224,3 +224,21 @@
     transition: none;
   }
 }
+
+/* ── Mobile layout (shared/layout/layout-mode.js) ─────────────────────────
+   The Directory is the phone's main navigation: the bar sits in the thumb's
+   reach, so it comes up to full size (its cells clear the 44px touch target)
+   and keeps clear of the home bar. With no hover to draw them, the tiles'
+   corner arrows are always on: they're what tells a tile from a label. */
+:root[data-layout="mobile"] .directory {
+  --directory-scale: 1;
+  bottom: calc(var(--space-sm) + env(safe-area-inset-bottom, 0px));
+}
+
+:root[data-layout="mobile"] .directory-bar {
+  height: var(--touch-target);
+}
+
+:root[data-layout="mobile"] .directory-tile-arrow {
+  clip-path: inset(0 0 0 0);
+}

@@ -1,5 +1,6 @@
 import gsap from 'gsap';
 import { resetCursorHover } from '../cursor/cursor.js';
+import { isMobileLayout } from '../layout/layout-mode.js';
 
 // ============================================================================
 // Directory: a floating logo | Directory bar at the bottom centre. It arrives
@@ -121,7 +122,22 @@ export function initDirectory(lenis, rail) {
     }
   }
 
-  const update = () => setVisible(lenis.scroll >= showY && lenis.scroll < endY);
+  // Phone: a viewer or a View All has its own controls along the bottom edge
+  // (arrows, counter, drag hint), right where the bar floats, so the bar steps
+  // out while one is open and comes back as it closes. Desktop keeps it: there
+  // the overlays leave the bottom centre clear.
+  const covering = new Set();
+  const isCovered = () => isMobileLayout() && covering.size > 0;
+  const onLayer = (e) => {
+    const key = `${e.type}:${e.detail.id}`;
+    if (e.detail.isOpen) covering.add(key);
+    else covering.delete(key);
+    update();
+  };
+  window.addEventListener('detailStateChange', onLayer);
+  window.addEventListener('viewAllStateChange', onLayer);
+
+  const update = () => setVisible(lenis.scroll >= showY && lenis.scroll < endY && !isCovered());
   lenis.on('scroll', update);
   window.addEventListener('scrollMarks', (e) => {
     const { owner, marks } = e.detail;
@@ -194,6 +210,19 @@ export function initDirectory(lenis, rail) {
   }
 
   toggle.addEventListener('click', () => (open ? closeGrid() : openGrid()));
+
+  // The grid closes like any other open layer: Escape, or a press anywhere
+  // outside it (on a phone the grid covers the middle of the screen, and
+  // reaching back down to the toggle is the long way round)
+  window.addEventListener('keydown', (e) => {
+    if (e.key !== 'Escape' || !open || e.defaultPrevented) return;
+    e.preventDefault();
+    closeGrid();
+    toggle.focus();
+  });
+  document.addEventListener('pointerdown', (e) => {
+    if (open && !root.contains(e.target)) closeGrid();
+  });
 
   root.querySelector('.directory-home').addEventListener('click', () => {
     closeGrid();
