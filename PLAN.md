@@ -58,6 +58,65 @@ Goal (Najah, 2026-10-30): the site runs smoothly on a low-end laptop (integrated
 - [ ] Privacy page: the contact form collects names and emails, so a short page (what's collected, that it goes through Formspree, how to ask for deletion) linked next to the copyright. Najah decides whether it ships with v1
 - [ ] Najah: add `najahluthfi.com` to Google Search Console (Domain property, verified by a DNS record in Cloudflare), request indexing; put the address in Instagram and LinkedIn bios
 
+## Phase 11: Final check findings [O, G]
+
+From the read-only audit of 2026-11-14 (commit `320d4e5`): all site JS and shared CSS read, `npm run build` and a no-undef lint clean, the live site's responses checked, and the production build walked in headless Chrome at 1440×900, 1366×768 and phone size. Nothing was fixed; every item below is open and Najah picks which ones are done. "Reproduced" = seen happening in that run. Passed and needing nothing: no page errors or failed requests, all 376 media files on R2 (every video, 720p cut, preview and still size), the live build matching `main`, form validation and the "Signal lost" state.
+
+Not covered by the audit: real GPU frame rates (10.13), Safari and Firefox, a real Formspree send, section CSS line by line, the media scripts and the prototypes.
+
+**11.1 Bugs (reproduced)**
+- [ ] Closing a video within about a second of opening it plays the full cut with sound and controls for 0.3–0.8 s while it flies back. The opening `Flip.from`'s `onComplete` (`detail-overlay.js` ~L170) still fires after `closeDetail()` has started and calls `playFullCut()`. If the close ends first, `current` is null there and it throws
+- [ ] The cursor keeps its red VIEW circle over the open video, even when the mouse moves inside it, until it touches the arrows or the X. The tile's media is moved into the overlay under a still pointer, so no `mouseout` fires, and `cursor.js` only resets on leaving a labelled element. Reset on open, as on close
+- [ ] All Works' Clothing pill always gives "No takes match": no project has that category (`index.html` ~L574). Remove the pill, or build the pills from the categories in `projects.js`
+- [ ] A filter pill switched on from the keyboard goes blank (dark label on a dark pill). The fill grows from the click point and a keyboard click reports 0,0, so the ripple lands off the pill (`filter-pill.js` L12; measured: pill at x 880–978, ripple at −111–114). Both View Alls. Fall back to the pill's centre when there is no pointer position
+- [ ] Reduced motion: the nav's Contact link (and "Get in touch") lands on a form with no sentence until the next scroll. `checkTextReveals()`, `checkUnderlines()` and `updateRunwayCurveTrim()` run from the ScrollTrigger's `onUpdate` (scroll events), not from the track tween's own `onUpdate`, so an instant jump checks before the scrubbed track arrives (`contact.js` ~L294). Any instant jump does the same
+- [ ] The Directory grid closes only from its toggle or a tile: no Escape, no click outside (`directory.js` ~L196)
+- [ ] The custom cursor shows before the first mouse move: a triangle mid-screen over the hero title at load, and for good on a touch screen. Hide it until the first `mousemove`
+
+**11.2 Smaller code issues (from reading, not reproduced)**
+- [ ] All Stills close: `isActive` stays true and Lenis stays stopped for the whole 1.5 s close, so the page can't scroll, the View All button is ignored, and a second Escape restarts the close (`view-all-stills.js` ~L545). All Works' X clicked twice restarts its close tween too
+- [ ] Escape during the Experience row's opening animation is ignored (`isAnimating`, about a second)
+- [ ] `stepper.js` L45: one `overlayOpen` boolean is written by both `viewAllStateChange` and `detailStateChange`, so closing a detail over a View All clears it. No reachable fault found; a Set, as `stills.js` uses, is safer
+- [ ] ←/→ slide the hidden carousel while the hero still covers it (`videos.js` ~L384 only checks the section's rect)
+- [ ] Unused variable `flightTween` (`still-viewer.js` L199)
+- [ ] Instagram and LinkedIn addresses are written twice: `contact-links.js` and `directory.js` `TILES`
+- [ ] Stale comments: `projects.js` L3 "Placeholder entries"; "Tomato Jam" in `view-all-stills.js` and `contact.css`
+- [ ] `#C4C6C4` at `contact.css` L13 has no token (flag or add one)
+- [ ] `html { font-size: 16px }` (`global.css`) overrides the visitor's browser text size; `100%` respects it
+- [ ] `dialog-focus.js` uses `checkVisibility()`, missing in Safari before 17.4: Tab is not held inside an overlay there
+- [ ] `cursor.css` L32 `transition: all`; duplicated divider comment at `contact.js` L26
+
+**11.3 Live site and hosting**
+- [ ] Najah: `http://najahluthfi.com` answers 200 with no redirect. Turn on "Always Use HTTPS" in Cloudflare
+- [ ] Every file is served `Cache-Control: public, max-age=0, must-revalidate`, hashed JS/CSS, fonts, hero layers and posters included, so a repeat visit re-checks each one. Add `public/_headers`: long-lived and immutable for `/assets/*` and `/fonts/*`, a shorter life for `/posters/*` and `/skills/*`
+- [ ] `www.najahluthfi.com` serves a full copy of the site: redirect it to the apex (Cloudflare rule) and add a canonical tag
+- [ ] No link-preview or search tags: only a `<title>`. Add meta description, Open Graph and Twitter tags with a preview image, canonical, `theme-color`. Also `sitemap.xml`, a `/favicon.ico` and an apple-touch-icon (both 404 today). `robots.txt` is Cloudflare's managed file, not ours. Overlaps Phase 8's first item
+- [ ] No security headers (HSTS, `X-Content-Type-Options`, `Referrer-Policy`): same `_headers` file
+- [ ] `npm audit`: 2 high-severity advisories in Vite 8.3.0 (dev server only). `npm audit fix` moves to 8.3.8. Minor updates also out for gsap, lenis, puppeteer-core
+
+**11.4 Content (with Phase 7)**
+- [ ] Ten featured stills are masters named "Generated Image": if they are placeholders, they are live under Selected Stills
+- [ ] Every still has `alt: ''`, so screen readers hear "STILL 1", "STILL 2"… (120 tiles in the row)
+- [ ] Experience `photo`s are stand-ins: Coventry SU and French Oven share one, Creative House and NSS use travel stills. `works` are still first guesses
+- [ ] Experience dates: French Oven starts 2026 but its video is dated 2024; Creative House reads "2026 → 2026"
+- [ ] Skill and area descriptions are still Opus drafts
+- [ ] Only 4 projects are `featured`, so the carousel repeats them (8 tiles); a fifth removes the repeat
+- [ ] 13 of 36 videos have no `instagramUrl`, most no `instagramViews` (the rows hide)
+- [ ] Najah decides: the phone number is public in Contact and on the End
+- [ ] `© 2026` is hardcoded in `index.html`
+
+**11.5 First-time visitor**
+- [ ] Najah decides: phones get the desktop layout today (nav links cut off, contact tiles clipped, no form sentence, cursor triangle mid-screen), and Instagram and LinkedIn bio links are mostly opened on phones. Hold the bio link until Post-v1: Mobile, or give phones a plain "best on desktop" page with the contact links
+- [ ] The red Directory bar stays over the video detail and the still viewer, under the thing being watched. Hide it while a viewer is open?
+- [ ] All Stills' "Drag or scroll to move" hint is pale text over the photos, hard to read
+- [ ] The Experience hover photo covers the timeline and role cells of three or four rows
+- [ ] No `<main>` landmark around the sections
+
+**11.6 Repo housekeeping**
+- [ ] About 32 MB of tracked files nothing references, in `resources/`: `Hero BG/Dark Sky Portrait*` (3), `Images/Videos BG.jpg`, `Images/Najah Luthfi Camera Selfie WB.jpg`, `Creatively Obsessed.png`, `obsession is going to beat talent every time.png`, `NL Title.svg`, the three `Najah Luthfi Logo *.png`. They don't ship; `.git` is 477 MB. Najah decides: untrack, or also rewrite history (a force push)
+- [ ] Tracked leftovers: an empty `CHECKLIST.md`, `.impeccable/` notes, `wireframes/`
+- [ ] `WAYFINDER.md` still says "Last verified against the file tree: 2026-10-16"
+
 ## Phase 9: Impeccable [G, O]
 
 Najah runs `/impeccable critique <target>` and `/impeccable audit <target>` on each section, then the issues they raise are fixed. Rules:
