@@ -35,6 +35,15 @@ New states are proposed in the existing style and approved before they are built
 - **Camera logic.** When the page reads as a physical surface (the runway), everything moves 1:1 with the camera. Parallax is reserved for scenes with real depth (the hero).
 - **Sharp corners.** Radii are small or zero. Round shapes are only for the cursor and small controls. Soft rounded cards are banned.
 
+## Mobile layout
+
+Phones and tablets (`data-layout="mobile"`, `shared/layout/layout-mode.js`) get the same story, not a reduced site:
+- **Same scenes, touch-native.** The hero still flies, the runway still pans sideways under a vertical swipe, About still wipes in and relights. What only a mouse can do gets a thumb equivalent: swipes page the carousel and both viewers, the centred carousel tile plays its loop on its own, presses (`:active`) replace hovers, which stick after a tap.
+- **Thumb zone.** The Directory bar is the phone's navigation; viewers put their arrows and counter along the bottom, close X top right. Hit areas are at least `--touch-target`.
+- **Small viewport.** Full-screen scenes are sized in `svh`, so nothing sits under the browser's toolbars; fixed controls clear the notch and home bar (`env(safe-area-inset-*)`).
+- **Stacked, then side by side.** Portrait stacks what desktop sets side by side (video over its details, photo over words, graph over inspector); landscape goes back to side by side.
+- **Forms stay in the page's flow**, never inside a pinned or transformed track: the on-screen keyboard scrolls the page.
+
 ## Typography
 
 - The **display serif** does the heavy lifting at editorial scale. Size contrast between display and body is dramatic. Scale single words within a line (for example a tiny "small", an oversized "BIG") to carry meaning.

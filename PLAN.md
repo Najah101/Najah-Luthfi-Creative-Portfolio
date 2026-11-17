@@ -65,12 +65,12 @@ From the read-only audit of 2026-11-14 (commit `320d4e5`): all site JS and share
 Not covered by the audit: real GPU frame rates (10.13), Safari and Firefox, a real Formspree send, section CSS line by line, the media scripts and the prototypes.
 
 **11.1 Bugs (reproduced)**
-- [ ] Closing a video within about a second of opening it plays the full cut with sound and controls for 0.3–0.8 s while it flies back. The opening `Flip.from`'s `onComplete` (`detail-overlay.js` ~L170) still fires after `closeDetail()` has started and calls `playFullCut()`. If the close ends first, `current` is null there and it throws
+- [x] (fixed on `mobile-version`, 2026-11-17) Closing a video within about a second of opening it plays the full cut with sound and controls for 0.3–0.8 s while it flies back. The opening `Flip.from`'s `onComplete` (`detail-overlay.js` ~L170) still fires after `closeDetail()` has started and calls `playFullCut()`. If the close ends first, `current` is null there and it throws
 - [ ] The cursor keeps its red VIEW circle over the open video, even when the mouse moves inside it, until it touches the arrows or the X. The tile's media is moved into the overlay under a still pointer, so no `mouseout` fires, and `cursor.js` only resets on leaving a labelled element. Reset on open, as on close
 - [ ] All Works' Clothing pill always gives "No takes match": no project has that category (`index.html` ~L574). Remove the pill, or build the pills from the categories in `projects.js`
 - [ ] A filter pill switched on from the keyboard goes blank (dark label on a dark pill). The fill grows from the click point and a keyboard click reports 0,0, so the ripple lands off the pill (`filter-pill.js` L12; measured: pill at x 880–978, ripple at −111–114). Both View Alls. Fall back to the pill's centre when there is no pointer position
-- [ ] Reduced motion: the nav's Contact link (and "Get in touch") lands on a form with no sentence until the next scroll. `checkTextReveals()`, `checkUnderlines()` and `updateRunwayCurveTrim()` run from the ScrollTrigger's `onUpdate` (scroll events), not from the track tween's own `onUpdate`, so an instant jump checks before the scrubbed track arrives (`contact.js` ~L294). Any instant jump does the same
-- [ ] The Directory grid closes only from its toggle or a tile: no Escape, no click outside (`directory.js` ~L196)
+- [x] (fixed on `mobile-version`, 2026-11-17: the checks run from the pan's own update) Reduced motion: the nav's Contact link (and "Get in touch") lands on a form with no sentence until the next scroll. `checkTextReveals()`, `checkUnderlines()` and `updateRunwayCurveTrim()` run from the ScrollTrigger's `onUpdate` (scroll events), not from the track tween's own `onUpdate`, so an instant jump checks before the scrubbed track arrives (`contact.js` ~L294). Any instant jump does the same
+- [x] (fixed on `mobile-version`, 2026-11-17) The Directory grid closes only from its toggle or a tile: no Escape, no click outside (`directory.js` ~L196)
 - [ ] The custom cursor shows before the first mouse move: a triangle mid-screen over the hero title at load, and for good on a touch screen. Hide it until the first `mousemove`
 
 **11.2 Smaller code issues (from reading, not reproduced)**
@@ -106,7 +106,7 @@ Not covered by the audit: real GPU frame rates (10.13), Safari and Firefox, a re
 - [ ] `© 2026` is hardcoded in `index.html`
 
 **11.5 First-time visitor**
-- [ ] Najah decides: phones get the desktop layout today (nav links cut off, contact tiles clipped, no form sentence, cursor triangle mid-screen), and Instagram and LinkedIn bio links are mostly opened on phones. Hold the bio link until Post-v1: Mobile, or give phones a plain "best on desktop" page with the contact links
+- [x] (built on `mobile-version`, 2026-11-17: see Mobile layout) Najah decides: phones get the desktop layout today (nav links cut off, contact tiles clipped, no form sentence, cursor triangle mid-screen), and Instagram and LinkedIn bio links are mostly opened on phones. Hold the bio link until Post-v1: Mobile, or give phones a plain "best on desktop" page with the contact links
 - [ ] The red Directory bar stays over the video detail and the still viewer, under the thing being watched. Hide it while a viewer is open?
 - [ ] All Stills' "Drag or scroll to move" hint is pale text over the photos, hard to read
 - [ ] The Experience hover photo covers the timeline and role cells of three or four rows
@@ -135,7 +135,14 @@ Najah runs `/impeccable critique <target>` and `/impeccable audit <target>` on e
 **Later: sound design** [G]
 - [ ] Subtle, muted mechanical clicks when clicking into or typing in the Mad Libs spans, and a low-frequency hum during the radial wipe. Needs a mute control and must stay silent until the visitor interacts (browsers block autoplaying audio); could share the site-wide pause control's switch
 
-## Post-v1: Mobile [G, O]
+## Mobile layout [O] (branch `mobile-version`)
 
-Mobile layout is out of scope for v1 (GEMINI.md). Items parked here for that phase:
+Najah, 2026-11-17: a fully working phone and tablet version, so a visitor arriving from Instagram can go through everything. Same story, phone-native (Najah's pick): phones and tablets, desktop untouched. Built in one go on `mobile-version` (tag `fable-review` = the last desktop-only state); not merged to `main`, so the live site is unchanged. Detail in `progress.md` (2026-11-17), rules in `design.md` → Mobile layout, contract in `GEMINI.md` → Layout mode.
+- [x] Layout mode, tokens, lite tier, no cursor or rail on phones; nav and Directory fitted (Directory = the phone's navigation)
+- [x] Hero, Works carousel (swipe, playing centre tile, caption), detail view (stacked, 4:5 reels, swipe, sound inside the tap), All Works
+- [x] Stills row, stills viewer (swipe), All Stills; page held still under open viewers
+- [x] Runway + Contact (form in the page's flow after the runway, Email opens the mail app), About (free scroll, stacked parts), the end
+- [x] Landscape phones and tablets, notch and home bar, press states instead of sticky hovers
+- [ ] Najah: try it on a real iPhone and an Android phone, from the Instagram in-app browser too (link from the pushed branch's preview build, or `npm run dev -- --host` on the same Wi-Fi): the hero fly-through, a video with sound, swiping the carousel and the viewers, typing in the form with the keyboard up, the About wipe. Headless Chrome can't show real touch momentum, iOS Safari's toolbars or the keyboard
+- [ ] Najah: decide whether to merge `mobile-version` into `main` (that deploys it)
 - [ ] Smaller hover previews (from 10.12): the silent loops are 1280 px on the long side (avg 1.4 MB, largest 2.7 MB, 50 MB for 36). Try 960 (~0.5 MB less each): on desktop the saving per hover isn't noticeable (Najah, 2026-11-03), on phones (smaller tiles, mobile data) it would be. Compare the look on a sharp screen first; re-encode and re-upload all previews

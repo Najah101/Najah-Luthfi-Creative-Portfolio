@@ -6,7 +6,7 @@
 
 web
 
-Desktop first. Mobile layout is a post-v1 phase (see `GEMINI.md`).
+Desktop first. Phones and tablets get the mobile layout: the same story, touch-native (see `GEMINI.md`). Most Instagram and LinkedIn bio taps arrive on a phone.
 
 ## Users
 
@@ -36,7 +36,7 @@ A single-page portfolio for Najah Luthfi, filmmaker and photographer. It exists 
 
 - Static site: vanilla JS, GSAP, Lenis, Three.js, Vite; hosted on Cloudflare Workers; video on Cloudflare R2. No CMS, accounts or backend.
 - Content lives in `/shared/content/` (`projects.js`, `stills.js`, `about.js`); shapes are fixed in `GEMINI.md`.
-- Out of scope for v1: mobile layout, CMS, analytics, blog, i18n.
+- Out of scope for v1: CMS, analytics, blog, i18n.
 - Open: R2 custom domain not chosen.
 
 ## Brand Commitments
