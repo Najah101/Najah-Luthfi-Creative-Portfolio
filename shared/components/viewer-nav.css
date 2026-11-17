@@ -124,3 +124,25 @@
   .viewer-chevron:hover path,
   .viewer-chevron:focus-visible path { animation: none; }
 }
+
+/* ── Mobile layout (shared/layout/layout-mode.js) ─────────────────────────
+   No room beside the photo or the film on a phone, so the arrows drop to the
+   bottom corners, in the thumb's reach and clear of the home bar, with the
+   counter centred between them. A swipe pages too (shared/components/swipe.js). */
+:root[data-layout="mobile"] .viewer-arrow {
+  position: fixed;
+  top: auto;
+  bottom: calc(env(safe-area-inset-bottom, 0px) + var(--space-xs));
+  margin-top: 0;
+  --chevron-hit: 56px;
+}
+
+:root[data-layout="mobile"] .viewer-arrow.is-prev { left: var(--space-xs); }
+:root[data-layout="mobile"] .viewer-arrow.is-next { right: var(--space-xs); }
+
+:root[data-layout="mobile"] .viewer-counter {
+  position: fixed;
+  left: 50%;
+  translate: -50% 0;
+  bottom: calc(env(safe-area-inset-bottom, 0px) + var(--space-xs) + 28px - 0.5em);
+}

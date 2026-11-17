@@ -224,3 +224,83 @@
   line-height: 1.6;
   margin: 0;
 }
+
+/* ── Mobile layout (shared/layout/layout-mode.js) ─────────────────────────
+   The frame spans the screen with the details stacked under it, like a post
+   with its caption; the overlay scrolls if a long description runs past the
+   bottom, and the page behind it is held still while it's open (a swipe on
+   the overlay would otherwise scroll the story underneath). The close X sits
+   in the top corner, clear of the notch; the paging controls along the bottom
+   (viewer-nav.css), clear of the home bar. */
+:root.is-detail-open {
+  overflow: hidden;
+}
+
+:root[data-layout="mobile"] .project-detail-overlay {
+  align-items: flex-start;
+  padding:
+    calc(env(safe-area-inset-top, 0px) + 4.25rem)
+    var(--mobile-gutter)
+    calc(env(safe-area-inset-bottom, 0px) + 5rem);
+  overflow-y: auto;
+  overscroll-behavior: contain;
+}
+
+:root[data-layout="mobile"] .project-detail-overlay:not(.is-active) {
+  overflow: hidden;
+}
+
+/* Fixed, so it stays put when the overlay scrolls */
+:root[data-layout="mobile"] .detail-overlay-bg {
+  position: fixed;
+}
+
+:root[data-layout="mobile"] .detail-content {
+  flex-direction: column;
+  align-items: stretch;
+  gap: var(--space-md);
+  margin: auto 0;
+}
+
+:root[data-layout="mobile"] .detail-video-container {
+  flex: none;
+  width: 100%;
+  max-height: 62svh;
+}
+
+/* Comes up from under the frame rather than in from the side */
+:root[data-layout="mobile"] .detail-info-container {
+  flex: none;
+  gap: var(--space-sm-md);
+  transform: translateY(24px);
+}
+
+:root[data-layout="mobile"] .project-detail-overlay.is-active .detail-info-container {
+  transform: none;
+}
+
+:root[data-layout="mobile"] .detail-title {
+  font-size: clamp(1.6rem, 7vw, 2.2rem);
+}
+
+:root[data-layout="mobile"] .detail-meta-item {
+  gap: var(--space-sm);
+  min-height: 1.6em;
+  align-items: baseline;
+}
+
+:root[data-layout="mobile"] .meta-val {
+  text-align: right;
+}
+
+:root[data-layout="mobile"] .detail-description {
+  font-size: var(--text-body);
+}
+
+:root[data-layout="mobile"] .detail-close {
+  position: fixed;
+  top: calc(env(safe-area-inset-top, 0px) + 0.75rem);
+  right: calc(var(--mobile-gutter) - 6px);
+  width: var(--touch-target);
+  height: var(--touch-target);
+}

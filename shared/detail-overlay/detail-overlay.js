@@ -5,6 +5,8 @@ import { createProjectMedia, loadFullCut, playFullCut, returnToPreview, releaseP
 import { resetCursorHover } from '../cursor/cursor.js';
 import { createViewerNav, nearestVisible } from '../components/viewer-nav.js';
 import { createDialogFocus } from '../components/dialog-focus.js';
+import { isMobileLayout } from '../layout/layout-mode.js';
+import { onSwipe } from '../components/swipe.js';
 
 gsap.registerPlugin(Flip);
 
@@ -28,6 +30,13 @@ const reduceMotion = window.matchMedia('(prefers-reduced-motion: reduce)');
 // Black gap between two videos on the strip while paging (px), like the
 // gutter between frames on film; clears the blur's spill at the slide's peak
 const PAGE_GUTTER = 64;
+
+// Mobile layout: the frame spans the screen's width, and a 9:16 reel
+// pillarboxed in a 16:9 frame that narrow is a sliver. Reels get a 4:5 frame
+// instead (Instagram's own portrait crop, where most visitors arrive from),
+// still showing the whole shot, contained. Desktop keeps one 16:9 frame.
+const mobile = isMobileLayout();
+const frameAspect = (aspect) => (mobile && aspect === '9:16' ? '4 / 5' : '16 / 9');
 
 export function initDetailOverlay() {
   const detailOverlay = document.querySelector('.project-detail-overlay');
@@ -125,6 +134,20 @@ export function initDetailOverlay() {
   // since two can share the frame mid-slide.
   const markPortrait = (media, aspect) => media.classList.toggle('is-portrait', aspect === '9:16');
 
+  // The frame's shape (frameAspect above). Paging between a film and a reel on
+  // a phone reshapes it: the height travels with the slide, on the slide's
+  // own curve, so the strip and the frame land together.
+  function setFrame(aspect, { animate = false } = {}) {
+    const next = frameAspect(aspect);
+    if (detailVideoContainer.dataset.frame === next) return;
+    const from = detailVideoContainer.offsetHeight;
+    detailVideoContainer.dataset.frame = next;
+    detailVideoContainer.style.aspectRatio = next;
+    if (!animate || reduceMotion.matches) return;
+    gsap.fromTo(detailVideoContainer, { height: from },
+      { height: detailVideoContainer.offsetHeight, duration: 0.8, ease: 'power4.inOut', clearProps: 'height' });
+  }
+
   function openDetailFromElement(item, sequence) {
     if (activeGridItem) return;
 
@@ -146,10 +169,17 @@ export function initDetailOverlay() {
     fillInfo(item.dataset);
 
     if (video) loadFullCut(video);
+    // iOS lets a video play with sound only from inside the tap itself, not
+    // from the flight's onComplete 0.9s later (it would fall back to muted),
+    // so on a phone the film starts rolling as it flies in
+    if (video && mobile) playFullCut(video);
 
     markPortrait(media, item.dataset.aspect);
-    detailVideoContainer.style.aspectRatio = '16 / 9';
-    detailVideoContainer.style.flex = '0 0 65%';
+    setFrame(item.dataset.aspect);
+    // Desktop: the frame takes 65% of the row beside the info column. Mobile
+    // stacks them, and the column's flex basis would be a height there.
+    if (!mobile) detailVideoContainer.style.flex = '0 0 65%';
+    if (mobile) document.documentElement.classList.add('is-detail-open');
 
     const state = Flip.getState(media);
     detailVideoContainer.appendChild(media);
@@ -168,6 +198,9 @@ export function initDetailOverlay() {
       scale: true,
       zIndex: 1001,
       onComplete: () => {
+        // Closed before it landed: the close owns the media now (and may
+        // already have cleared `current`), so no sound and no controls
+        if (!current || !detailOverlay.classList.contains('is-active')) return;
         hasLanded = true;
         if (current.video) playFullCut(current.video);
       }
@@ -246,8 +279,11 @@ export function initDetailOverlay() {
     const video = media.querySelector?.('video[data-full-src]') || null;
     // The poster covers the frame while the full cut buffers through the slide
     if (video) loadFullCut(video);
+    // Inside the swipe or tap that paged here, for iOS's sound rule (see open)
+    if (video && mobile) playFullCut(video);
     current = { media, video, fresh: true };
 
+    setFrame(project.aspect, { animate: true });
     swapInfo(projectDetailData(project), dir);
 
     const page = current;
@@ -285,6 +321,7 @@ export function initDetailOverlay() {
     detailVideoContainer.style.height = '';
     detailVideoContainer.style.aspectRatio = '';
     detailVideoContainer.style.flex = '';
+    delete detailVideoContainer.dataset.frame;
     activeGridItem = null;
     current = null;
   }
@@ -309,6 +346,7 @@ export function initDetailOverlay() {
     detailVideoContainer.style.height = rect.height + 'px';
 
     detailOverlay.classList.remove('is-active');
+    document.documentElement.classList.remove('is-detail-open');
     dialog.close();
     // The X fades out under a still pointer (LEARNED: clear cursor on close)
     resetCursorHover();
@@ -361,6 +399,17 @@ export function initDetailOverlay() {
   detailOverlay.querySelector('.detail-close')?.addEventListener('click', closeDetail);
   nav.prev.addEventListener('click', () => go(-1));
   nav.next.addEventListener('click', () => go(1));
+
+  // A swipe pages like the arrows. Not from the bottom of the video, where
+  // the browser's own controls sit: a sideways drag there scrubs the film.
+  onSwipe(detailOverlay, (dir) => go(dir), {
+    ignore: (e) => {
+      const video = e.target.closest?.('video');
+      if (!video) return false;
+      const r = video.getBoundingClientRect();
+      return e.touches[0].clientY > r.bottom - r.height * 0.3;
+    },
+  });
 
   // Escape closes only the top layer: whoever handles it marks it handled
   // (preventDefault), and Works View All skips a handled one, whichever
