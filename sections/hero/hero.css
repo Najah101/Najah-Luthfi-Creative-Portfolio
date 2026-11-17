@@ -287,3 +287,9 @@
   height: var(--touch-target);
   justify-content: center;
 }
+
+/* The desktop pulls the role line 0.3em up into the title's empty line box;
+   at a phone's smaller line that reaches the bottom of the letters */
+:root[data-layout="mobile"] .hero-subtitle {
+  top: calc(50% + var(--hero-image-height, 0px) / 2 + 0.15em);
+}

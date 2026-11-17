@@ -170,11 +170,25 @@
   max-width: none;
 }
 
-/* Landscape phone: the tile is capped by the height, so the header and the
-   caption still fit around it */
+/* Landscape: the screen is short, so the tile is capped by the height and
+   everything around it tightens (the gesture hint goes: the peeking tiles say
+   swipe on their own), so the header and the caption still fit around it */
 @media (orientation: landscape) {
+  :root[data-layout="mobile"] #videos {
+    padding-top: var(--space-sm-md);
+    gap: var(--space-sm);
+  }
+
+  :root[data-layout="mobile"] .video-header h2 {
+    font-size: var(--text-subheading);
+  }
+
   :root[data-layout="mobile"] .video-item {
-    width: min(84vw, (100svh - 13rem) * 16 / 9);
+    width: min(84vw, (100svh - 14rem) * 16 / 9);
+  }
+
+  :root[data-layout="mobile"] .video-caption-hint {
+    display: none;
   }
 }
 

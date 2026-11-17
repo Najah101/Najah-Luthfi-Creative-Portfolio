@@ -2119,3 +2119,28 @@ button.viewfinder-status:focus-visible {
      home bar here */
   margin-bottom: env(safe-area-inset-bottom, 0px);
 }
+
+/* Landscape (a phone on its side, a tablet): the slate goes back to photo
+   beside words, the photo held to the screen's height, and the skills graph
+   takes the width beside its inspector */
+@media (orientation: landscape) {
+  :root[data-layout="mobile"] .slate-grid {
+    flex-direction: row;
+    align-items: flex-start;
+  }
+
+  :root[data-layout="mobile"] .slate-logo-col {
+    flex: 0 0 auto;
+    --photo-w: min(42vw, (100svh - 9rem) * 4 / 3);
+  }
+
+  :root[data-layout="mobile"] .slate-intro-col {
+    flex: 1;
+    min-width: 0;
+  }
+
+  :root[data-layout="mobile"] .skills-graph-stage {
+    grid-template-columns: minmax(0, 1fr) minmax(220px, 34%);
+    grid-template-rows: max(78svh, 300px);
+  }
+}

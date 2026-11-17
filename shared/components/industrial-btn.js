@@ -45,9 +45,16 @@ class IndustrialButton extends HTMLElement {
     // Grows from where the mouse enters, shrinks back towards where it leaves
     el.addEventListener('mouseenter', placeRipple);
     el.addEventListener('mouseleave', placeRipple);
+    // A finger never enters: the press is the fill on a touch screen (CSS
+    // :active, mobile layout), so it grows from where the finger lands
+    el.addEventListener('pointerdown', (e) => { if (e.pointerType !== 'mouse') placeRipple(e); });
 
     this.innerHTML = '';
     this.appendChild(el);
   }
 }
 customElements.define('industrial-btn', IndustrialButton);
+
+// Mobile Safari only applies :active (the press state above) once some touch
+// listener exists on the page; an empty passive one is enough and costs nothing
+document.addEventListener('touchstart', () => {}, { passive: true });

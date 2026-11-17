@@ -120,3 +120,36 @@
   stroke-dashoffset: 0;
   /* Unmasks the arrow head on hover */
 }
+/* ── Mobile layout (shared/layout/layout-mode.js) ─────────────────────────
+   A tap leaves :hover stuck on a touch screen, so the fill would stay on the
+   button after it has done its job. Here the press is the hover: the ripple
+   floods while the finger is down (from where it landed, industrial-btn.js)
+   and drains as it lifts. */
+:root[data-layout="mobile"] .industrial-btn:hover {
+  border-color: color-mix(in srgb, var(--color-alabaster-grey) 25%, transparent);
+  animation: none;
+}
+
+:root[data-layout="mobile"] .industrial-btn:hover .btn-ripple {
+  width: 0;
+  padding-bottom: 0;
+}
+
+:root[data-layout="mobile"] .industrial-btn:hover .animated-arrow .arrow-head-1,
+:root[data-layout="mobile"] .industrial-btn:hover .animated-arrow .arrow-head-2 {
+  stroke-dashoffset: 12;
+}
+
+:root[data-layout="mobile"] .industrial-btn:active {
+  border-color: var(--color-alabaster-grey);
+}
+
+:root[data-layout="mobile"] .industrial-btn:active .btn-ripple {
+  width: 300%;
+  padding-bottom: 300%;
+}
+
+:root[data-layout="mobile"] .industrial-btn:active .animated-arrow .arrow-head-1,
+:root[data-layout="mobile"] .industrial-btn:active .animated-arrow .arrow-head-2 {
+  stroke-dashoffset: 0;
+}

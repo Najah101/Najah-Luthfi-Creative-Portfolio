@@ -778,8 +778,15 @@ export function initViewAll(lenis) {
   // Hover previews the state a click would set (view-all.css). Straight after
   // a click the toggle already shows it, so the preview waits for the pointer
   // to leave instead of jumping on to the state after
+  // A finger has no hover to preview with, and the :hover a tap leaves behind
+  // would show the next state at half ink as if it were set: on a phone the
+  // toggles are always "just set", so only the real state ever shows.
   [aspectToggle, yearToggle, durationToggle].forEach((toggle) => {
     if (!toggle) return;
+    if (mobile) {
+      toggle.classList.add('is-just-set');
+      return;
+    }
     toggle.addEventListener('click', () => toggle.classList.add('is-just-set'));
     toggle.addEventListener('pointerleave', () => toggle.classList.remove('is-just-set'));
   });

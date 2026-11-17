@@ -97,8 +97,9 @@
   --nav-height: 80px;
 
   /* ── Mobile layout (data-layout="mobile", shared/layout/layout-mode.js) ── */
-  /* Side inset for every section on a phone */
-  --mobile-gutter: 1rem;
+  /* Side inset for every section on a phone; on its side, clear of the notch
+     (the page runs under it: viewport-fit=cover in index.html) */
+  --mobile-gutter: max(1rem, env(safe-area-inset-left, 0px), env(safe-area-inset-right, 0px));
   /* Least size of anything a thumb has to hit (Apple HIG, WCAG 2.5.5) */
   --touch-target: 44px;
   /* Room the floating Directory bar takes at the bottom of the screen (its

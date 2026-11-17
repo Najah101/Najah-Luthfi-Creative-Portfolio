@@ -888,3 +888,15 @@
 :root[data-layout="mobile"] .contact-left {
   mix-blend-mode: normal;
 }
+
+/* Mobile: the paper buttons' ink follows the press, not a hover that sticks
+   after the tap (industrial-btn.css) */
+:root[data-layout="mobile"] #contact .industrial-btn:hover {
+  border-color: color-mix(in srgb, var(--color-cod-gray) 35%, transparent);
+  color: var(--color-cod-gray);
+}
+
+:root[data-layout="mobile"] #contact .industrial-btn:active {
+  border-color: var(--color-cod-gray);
+  color: var(--color-alabaster-grey);
+}

@@ -299,3 +299,36 @@
   width: var(--touch-target);
   height: var(--touch-target);
 }
+
+/* Landscape (a phone on its side, a tablet): wider than tall, so back to the
+   desktop's composition, the frame beside its details, the frame sized by the
+   height left between the close X and the arrow row */
+@media (orientation: landscape) {
+  :root[data-layout="mobile"] .project-detail-overlay {
+    padding-top: 3.5rem;
+    padding-bottom: calc(env(safe-area-inset-bottom, 0px) + 4.5rem);
+    padding-left: max(var(--mobile-gutter), env(safe-area-inset-left, 0px));
+    padding-right: max(var(--mobile-gutter), env(safe-area-inset-right, 0px));
+  }
+
+  :root[data-layout="mobile"] .detail-content {
+    flex-direction: row;
+    align-items: center;
+    gap: var(--space-md);
+  }
+
+  :root[data-layout="mobile"] .detail-video-container {
+    width: min(60%, (100svh - 8.5rem) * 16 / 9);
+    max-height: none;
+  }
+
+  :root[data-layout="mobile"] .detail-video-container[data-frame="4 / 5"] {
+    width: min(60%, (100svh - 8.5rem) * 4 / 5);
+  }
+
+  :root[data-layout="mobile"] .detail-info-container {
+    flex: 1;
+    min-width: 0;
+    transform: translateX(24px);
+  }
+}
