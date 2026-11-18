@@ -702,6 +702,23 @@ export const projects = [
     previewUrl: 'videos/food-transition-2-preview.mp4',
     posterUrl: '/posters/food-transition-2.webp',
   },
+  {
+    id: 'what-brought-you-here',
+    title: 'What Brought You Here',
+    year: 2026,
+    role: 'Videographer, Editor',
+    tools: ['DaVinci Resolve'],
+    description: 'A reel for the French Oven cafe. It opens with the question "What brought you here?", then shows close-ups of all the food in the cafe.',
+    instagramUrl: null,
+    instagramViews: null,
+    durationSec: 11,
+    categories: ['Cafe', 'Shortform'],
+    aspect: '9:16',
+    featured: false,
+    videoUrl: 'videos/what-brought-you-here.mp4',
+    previewUrl: 'videos/what-brought-you-here-preview.mp4',
+    posterUrl: '/posters/what-brought-you-here.webp',
+  },
 ];
 
 // The data-* values a video tile carries for the detail overlay (GEMINI.md →
