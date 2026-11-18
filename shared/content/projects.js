@@ -651,6 +651,23 @@ export const projects = [
     previewUrl: 'videos/pixel-stretch-preview.mp4',
     posterUrl: '/posters/pixel-stretch.webp',
   },
+  {
+    id: 'time-freeze',
+    title: 'Time Freeze',
+    year: 2026,
+    role: 'Videographer, Editor',
+    tools: ['After Effects', 'DaVinci Resolve'],
+    description: 'An edit of an Instagram trend, shot at the French Oven cafe. The main character is frozen in time while everything around them moves.',
+    instagramUrl: null,
+    instagramViews: null,
+    durationSec: 10,
+    categories: ['Cafe', 'Shortform'],
+    aspect: '16:9',
+    featured: false,
+    videoUrl: 'videos/time-freeze.mp4',
+    previewUrl: 'videos/time-freeze-preview.mp4',
+    posterUrl: '/posters/time-freeze.webp',
+  },
 ];
 
 // The data-* values a video tile carries for the detail overlay (GEMINI.md →

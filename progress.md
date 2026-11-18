@@ -517,3 +517,4 @@ LEARNED: [2026-11-03] Cloudflare caches the media domain's 404s for 4 hours, so 
 2026-11-18 | najah+opus | Phase 8 Search Console (by Najah): Domain property `najahluthfi.com`, verified through Google's automatic Cloudflare flow (TXT `google-site-verification=…` confirmed live via 1.1.1.1; keep it). Sitemap submitted as the full URL (a Domain property rejects the bare `sitemap.xml`); indexing requested for `/`. Live robots.txt is Cloudflare's managed comments-only file (no Disallow), homepage 200 with no noindex | open: bios, check `site:najahluthfi.com` in ~1–2 weeks
 2026-11-18 | opus | add-video: Menu Scroll (menu-scroll, 7 s, 9:16); French Oven Bread description now names the French Oven cafe | committed, not published
 2026-11-18 | opus | add-video: Pixel Stretch (pixel-stretch, 12 s, 9:16) | committed, not published
+2026-11-18 | opus | add-video: Time Freeze (time-freeze, 10 s, 16:9) | committed, not published
