@@ -385,8 +385,12 @@ export function initVideos(lenis) {
     if (e.defaultPrevented || openViewAlls.size) return;
     if (e.target.tagName === 'INPUT' || e.target.tagName === 'TEXTAREA') return;
 
+    // Works sits under the hero in its pinned stack, so its rect counts as on
+    // screen through the whole fly-through: the keys wait for the arrival to
+    // land (the side tiles settle at progress 1), or they slid a carousel the
+    // hero still covered
     const rect = section.getBoundingClientRect();
-    const isVisible = rect.top < window.innerHeight && rect.bottom > 0;
+    const isVisible = flight >= 0.999 && rect.top < window.innerHeight && rect.bottom > 0;
     
     if (isVisible) {
       if (e.key === 'ArrowRight') slide('next');
