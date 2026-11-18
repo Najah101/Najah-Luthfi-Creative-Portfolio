@@ -634,6 +634,23 @@ export const projects = [
     previewUrl: 'videos/menu-scroll-preview.mp4',
     posterUrl: '/posters/menu-scroll.webp',
   },
+  {
+    id: 'pixel-stretch',
+    title: 'Pixel Stretch',
+    year: 2026,
+    role: 'Videographer, Editor',
+    tools: ['DaVinci Resolve'],
+    description: 'An edit of an Instagram trend, shot at the French Oven cafe, that stretches the pixels of the subject in the image.',
+    instagramUrl: null,
+    instagramViews: null,
+    durationSec: 12,
+    categories: ['Cafe', 'Shortform'],
+    aspect: '9:16',
+    featured: false,
+    videoUrl: 'videos/pixel-stretch.mp4',
+    previewUrl: 'videos/pixel-stretch-preview.mp4',
+    posterUrl: '/posters/pixel-stretch.webp',
+  },
 ];
 
 // The data-* values a video tile carries for the detail overlay (GEMINI.md →
