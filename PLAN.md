@@ -6,7 +6,7 @@ Most of the site is already built, so this plan covers restructuring and finishi
 
 Legend: **[G]** Gemini leads · **[O]** Opus leads
 
-Finished work is one line here; the detail is in `progress.md` and git history. Phases 0 (docs restructure), 1 (tokens and recolour), 2 (structural cleanup), 3 (contact form), 4 (missing states), 6 (About "Final Cut") and 6b (scroll rail) are done and removed, as are finished tasks no longer needed for context. About's full spec and the revision notes code comments cite are in `PLAN.md` at commit `9418376`. Phase numbers are kept because code comments and `progress.md` refer to them.
+Finished work is one line here; the detail is in `progress.md` and git history. Phases 0 (docs restructure), 1 (tokens and recolour), 2 (structural cleanup), 3 (contact form), 4 (missing states), 6 (About "Final Cut") and 6b (scroll rail) are done and removed, and so are Phase 11's 11.1–11.3, as are finished tasks no longer needed for context. About's full spec and the revision notes code comments cite are in `PLAN.md` at commit `9418376`. Phase numbers are kept because code comments and `progress.md` refer to them.
 
 ## Phase 5: Media pipeline [O]
 
@@ -29,70 +29,30 @@ Goal (Najah, 2026-10-30): the site runs smoothly on a low-end laptop (integrated
 **Next session (start here)** (2026-11-03): 10.13. Everything else in Phase 10 is done or waits on Najah.
 
 **Najah's to-dos**
-- [x] Push `main` (2026-11-03, up to `19491f3`; push again after 10.13)
-- [x] 720p cuts encoded and uploaded (2026-11-03, all 36 projects, 429 MB)
 - [ ] Decide 10.7g after making the hero intro animation
 - Know: this laptop's Chrome may draw on the Intel chip, so you may see the lite look; `?perf=full` forces the full look (remembered), `?perf=auto` undoes it. `?perf=lite` previews lite.
 
 **Steps**
 
-- [x] **10.1 Baseline measurement** (2026-11-01). `npm run perf:trace` (`scripts/perf-trace.mjs`: headful Chrome, 1920×1080, CPU 1× and 6×, fixed scroll path, per-section frame-time table; `--trace`, `--layers`), Lighthouse desktop and 6× runs, bundle make-up. Numbers in progress.md ("Perf baseline").
-- [x] **10.2 Idle loops rest** (2026-11-01). Rail, cursor and About viewfinder skip their writes when nothing moves.
-- [x] **10.3 Three.js replaced** (2026-11-01) by `shared/effects/fullscreen-shader.js` (raw WebGL); about half the JS bundle.
-- [x] **10.4 WebGL background draws less** (2026-11-01/03). Stops under Contact's paper; capped at 60 fps (30 in lite). Half resolution rejected.
-- [x] **10.5 Code-split** (2026-11-01). The Lottie player loads after the page; other candidates too small to split.
-- [x] **10.6 Fonts self-hosted** (2026-11-01). Six styles in use, hero serif preloaded.
+Done (detail in `progress.md`; full step text in `PLAN.md` at commit `e42ad10`): 10.1 baseline measurement (`npm run perf:trace`, `scripts/perf-trace.mjs`: headful Chrome, 1920×1080, CPU 1× and 6×, fixed scroll path, per-section frame-time table; Lighthouse desktop and 6× runs; numbers in progress.md "Perf baseline"), 10.2 idle loops rest, 10.3 Three.js replaced by raw WebGL, 10.4 WebGL background draws less, 10.5 code-split, 10.6 fonts self-hosted, 10.9 Contact shadows repaint less, 10.10 low-end mode detection, 10.11 what lite changes, 10.12 720p cuts for slow connections.
+
 - [ ] **10.7 Hero: lighter layers, faster first frame.** Done: a) layers cropped to their content, b) a 1920 set for 1080p screens, d) AVIF sky, f) lighter title (quality 65). Dropped: c) merging sky/stars/moon, e) deferring carousel posters. Open:
   - g) **(look check, waits on Najah's hero intro animation)** Lift the curtain once the sky, main cloud and title have decoded, not all seven layers; the rest fade in as they arrive. Ticks Phase 9's "preload the sky and main cloud" item too.
 - [ ] **10.8 About: fewer layers, no per-frame video filter.** Done: a) liquid logo as alpha VP9 WebM where it plays (Safari keeps MP4 + filter), c) dust canvas at 1×. b) measured, nothing to save. Open:
   - d) Only if the 10.13 trace still shows About heavy: draw the lights, dust and grain in one canvas through the 10.3 helper instead of ~8 stacked layers. Large rewrite; Najah decides.
-- [x] **10.9 Contact shadows repaint less** (2026-11-02). Offsets quantised to 0.5 px, unchanged writes skipped. b) shadow twins skipped by Najah.
-- [x] **10.10 Low-end mode: detection** (2026-11-02). `shared/perf/perf-tier.js`: `perfTier()`, `data-perf`, load signals + runtime watchdog (one-way downgrade, `perfTierChange`), `?perf=` override.
-- [x] **10.11 Low-end mode: what changes** (2026-11-03, each item picked by Najah). In lite: background at 30 fps; no motion blur (carousel, stills row, About steps, viewers); About keeps a third of the dust and still lamps; Contact's shadows hold still (each aimed as when centred in frame); hero layers capped at the 2560 set (at load only); skills graph without idle float. All but the hero follow a mid-visit downgrade.
-- [x] **10.12 Full video cuts for slow connections** (2026-11-02/03). The detail view plays `videos/<id>-720.mp4` on Save-Data or 3G-or-worse, and switches to it at the same moment when the 1080p cut stalls mid-play; a missing 720p cut falls back to 1080p. All 36 cuts on R2. Paint-flashing screenshots skipped (Najah). Smaller hover previews moved to Post-v1: mobile.
 - [ ] **10.13 Re-measure and hand over.** Repeat 10.1 exactly: `npm run build && npm run preview`, then `npm run perf:trace -- --url "http://localhost:4173/?perf=full"` (and `?perf=lite`; CPU 1× and 6× by default), plus the two Lighthouse runs. Compare only back-to-back runs (the idle frame interval varied 6–21 ms between runs on 2026-11-02): build the pre-Phase-10 code (`ebf83ed`, in a worktree, on another preview port) and run old and new one after the other, laptop otherwise idle (~30 min of Chrome windows). Before/after table in `progress.md`. Anything still janky gets a new step here or a FLAG (and decides 10.8d). Then tick Phase 10 and run Phase 8's pre-release review.
 
 ## Phase 8: Launch [O]
 
-- [ ] Opus pre-release review (after Phase 10): performance (WebGL, video, About's step motion blur on a mid-range laptop), console errors, broken links, meta description and OG/link-preview tags, sitemap and robots.txt
+- [ ] Opus pre-release review (after Phase 10): performance (WebGL, video, About's step motion blur on a mid-range laptop), console errors, broken links (meta description, Open Graph tags and sitemap were added in 11.3; robots.txt is Cloudflare's managed file)
 - [ ] Privacy page: the contact form collects names and emails, so a short page (what's collected, that it goes through Formspree, how to ask for deletion) linked next to the copyright. Najah decides whether it ships with v1
 - [ ] Najah: add `najahluthfi.com` to Google Search Console (Domain property, verified by a DNS record in Cloudflare), request indexing; put the address in Instagram and LinkedIn bios
 
 ## Phase 11: Final check findings [O, G]
 
-From the read-only audit of 2026-11-14 (commit `320d4e5`): all site JS and shared CSS read, `npm run build` and a no-undef lint clean, the live site's responses checked, and the production build walked in headless Chrome at 1440×900, 1366×768 and phone size. Nothing was fixed; every item below is open and Najah picks which ones are done. "Reproduced" = seen happening in that run. Passed and needing nothing: no page errors or failed requests, all 376 media files on R2 (every video, 720p cut, preview and still size), the live build matching `main`, form validation and the "Signal lost" state.
+From the read-only audit of 2026-11-14 (commit `320d4e5`): all site JS and shared CSS read, `npm run build` and a no-undef lint clean, the live site's responses checked, and the production build walked in headless Chrome at 1440×900, 1366×768 and phone size. Najah picks which items get fixed. 11.1 (bugs), 11.2 (smaller code issues) and 11.3 (live site and hosting) are done (2026-11-18) and removed; what changed is in `progress.md`. "Reproduced" = seen happening in that run. Passed and needing nothing: no page errors or failed requests, all 376 media files on R2 (every video, 720p cut, preview and still size), the live build matching `main`, form validation and the "Signal lost" state.
 
 Not covered by the audit: real GPU frame rates (10.13), Safari and Firefox, a real Formspree send, section CSS line by line, the media scripts and the prototypes.
-
-**11.1 Bugs (reproduced)**
-- [x] Closing a video within about a second of opening it plays the full cut with sound and controls for 0.3–0.8 s while it flies back. The opening `Flip.from`'s `onComplete` (`detail-overlay.js` ~L170) still fires after `closeDetail()` has started and calls `playFullCut()`. If the close ends first, `current` is null there and it throws
-- [x] The cursor keeps its red VIEW circle over the open video, even when the mouse moves inside it, until it touches the arrows or the X. The tile's media is moved into the overlay under a still pointer, so no `mouseout` fires, and `cursor.js` only resets on leaving a labelled element. Reset on open, as on close
-- [x] All Works' Clothing pill always gives "No takes match": no project has that category (`index.html` ~L574). Remove the pill, or build the pills from the categories in `projects.js`
-- [x] A filter pill switched on from the keyboard goes blank (dark label on a dark pill). The fill grows from the click point and a keyboard click reports 0,0, so the ripple lands off the pill (`filter-pill.js` L12; measured: pill at x 880–978, ripple at −111–114). Both View Alls. Fall back to the pill's centre when there is no pointer position
-- [x] Reduced motion: the nav's Contact link (and "Get in touch") lands on a form with no sentence until the next scroll. `checkTextReveals()`, `checkUnderlines()` and `updateRunwayCurveTrim()` run from the ScrollTrigger's `onUpdate` (scroll events), not from the track tween's own `onUpdate`, so an instant jump checks before the scrubbed track arrives (`contact.js` ~L294). Any instant jump does the same
-- [x] The Directory grid closes only from its toggle or a tile: no Escape, no click outside (`directory.js` ~L196)
-- [x] The custom cursor shows before the first mouse move: a triangle mid-screen over the hero title at load, and for good on a touch screen. Hide it until the first `mousemove`
-
-**11.2 Smaller code issues (from reading, not reproduced)**
-- [x] All Stills close: `isActive` stays true and Lenis stays stopped for the whole 1.5 s close, so the page can't scroll, the View All button is ignored, and a second Escape restarts the close (`view-all-stills.js` ~L545). All Works' X clicked twice restarts its close tween too
-- [x] Escape during the Experience row's opening animation is ignored (`isAnimating`, about a second)
-- [x] `stepper.js` L45: one `overlayOpen` boolean is written by both `viewAllStateChange` and `detailStateChange`, so closing a detail over a View All clears it. No reachable fault found; a Set, as `stills.js` uses, is safer
-- [x] ←/→ slide the hidden carousel while the hero still covers it (`videos.js` ~L384 only checks the section's rect)
-- [x] Unused variable `flightTween` (`still-viewer.js` L199)
-- [x] Instagram and LinkedIn addresses are written twice: `contact-links.js` and `directory.js` `TILES`
-- [x] Stale comments: `projects.js` L3 "Placeholder entries"; "Tomato Jam" in `view-all-stills.js` and `contact.css`
-- [x] `#C4C6C4` at `contact.css` L13 has no token (flag or add one). Not needed: it's inside a comment, the measured colour of the window light's shade that the ink contrasts were checked against, not a value anything paints with (2026-11-18)
-- [x] `html { font-size: 16px }` (`global.css`) overrides the visitor's browser text size; `100%` respects it
-- [x] `dialog-focus.js` uses `checkVisibility()`, missing in Safari before 17.4: Tab is not held inside an overlay there
-- [x] `cursor.css` L32 `transition: all`; duplicated divider comment at `contact.js` L26
-
-**11.3 Live site and hosting**
-- [x] Najah: `http://najahluthfi.com` answers 200 with no redirect. Turn on "Always Use HTTPS" in Cloudflare
-- [x] Every file is served `Cache-Control: public, max-age=0, must-revalidate`, hashed JS/CSS, fonts, hero layers and posters included, so a repeat visit re-checks each one. Add `public/_headers`: long-lived and immutable for `/assets/*` and `/fonts/*`, a shorter life for `/posters/*` and `/skills/*`
-- [x] `www.najahluthfi.com` serves a full copy of the site: redirect it to the apex (Cloudflare rule) and add a canonical tag
-- [x] No link-preview or search tags: only a `<title>`. Add meta description, Open Graph and Twitter tags with a preview image, canonical, `theme-color`. Also `sitemap.xml`, a `/favicon.ico` and an apple-touch-icon (both 404 today). `robots.txt` is Cloudflare's managed file, not ours. Overlaps Phase 8's first item
-- [x] No security headers (HSTS, `X-Content-Type-Options`, `Referrer-Policy`): same `_headers` file
-- [x] `npm audit`: 2 high-severity advisories in Vite 8.3.0 (dev server only). `npm audit fix` moves to 8.3.8. Minor updates also out for gsap, lenis, puppeteer-core
 
 **11.4 Content (with Phase 7)**
 - [ ] Ten featured stills are masters named "Generated Image": if they are placeholders, they are live under Selected Stills
