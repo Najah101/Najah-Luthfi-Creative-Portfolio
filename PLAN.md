@@ -87,9 +87,9 @@ Not covered by the audit: real GPU frame rates (10.13), Safari and Firefox, a re
 - [x] `cursor.css` L32 `transition: all`; duplicated divider comment at `contact.js` L26
 
 **11.3 Live site and hosting**
-- [ ] Najah: `http://najahluthfi.com` answers 200 with no redirect. Turn on "Always Use HTTPS" in Cloudflare
+- [x] Najah: `http://najahluthfi.com` answers 200 with no redirect. Turn on "Always Use HTTPS" in Cloudflare
 - [x] Every file is served `Cache-Control: public, max-age=0, must-revalidate`, hashed JS/CSS, fonts, hero layers and posters included, so a repeat visit re-checks each one. Add `public/_headers`: long-lived and immutable for `/assets/*` and `/fonts/*`, a shorter life for `/posters/*` and `/skills/*`
-- [ ] `www.najahluthfi.com` serves a full copy of the site: redirect it to the apex (Cloudflare rule) and add a canonical tag
+- [x] `www.najahluthfi.com` serves a full copy of the site: redirect it to the apex (Cloudflare rule) and add a canonical tag
 - [x] No link-preview or search tags: only a `<title>`. Add meta description, Open Graph and Twitter tags with a preview image, canonical, `theme-color`. Also `sitemap.xml`, a `/favicon.ico` and an apple-touch-icon (both 404 today). `robots.txt` is Cloudflare's managed file, not ours. Overlaps Phase 8's first item
 - [x] No security headers (HSTS, `X-Content-Type-Options`, `Referrer-Policy`): same `_headers` file
 - [x] `npm audit`: 2 high-severity advisories in Vite 8.3.0 (dev server only). `npm audit fix` moves to 8.3.8. Minor updates also out for gsap, lenis, puppeteer-core
