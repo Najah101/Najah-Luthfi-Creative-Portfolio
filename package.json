@@ -15,6 +15,7 @@
     "media:stills": "node scripts/stills.mjs",
     "media:hero": "node scripts/hero-layers.mjs",
     "media:nav-mark": "node scripts/nav-mark-frame.mjs",
+    "media:icons": "node scripts/site-icons.mjs",
     "perf:trace": "node scripts/perf-trace.mjs"
   },
   "devDependencies": {
