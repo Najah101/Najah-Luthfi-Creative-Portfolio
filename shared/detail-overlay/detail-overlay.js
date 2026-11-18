@@ -62,6 +62,10 @@ export function initDetailOverlay() {
   let idx = 0;
   let hasLanded = false;
   let slideTween = null;
+  // The opening flight, so a close that starts mid-flight can stop it: left
+  // running, its onComplete would start the full cut (sound, controls) during
+  // the flight back, or throw once the close has cleared `current`
+  let openTween = null;
 
   // Optional fields: an empty value hides its row.
   function fillOptional(el, value) {
@@ -161,13 +165,14 @@ export function initDetailOverlay() {
     // Reduced motion: no flight; the video is placed at once and fades up
     // as the backdrop does
     const calm = reduceMotion.matches;
-    Flip.from(state, {
+    openTween = Flip.from(state, {
       duration: calm ? 0 : 0.9,
       ease: 'power4.inOut',
       absolute: true,
       scale: true,
       zIndex: 1001,
       onComplete: () => {
+        openTween = null;
         hasLanded = true;
         if (current.video) playFullCut(current.video);
       }
@@ -294,6 +299,8 @@ export function initDetailOverlay() {
 
     // Land any slide, so close starts from one still frame
     if (slideTween) slideTween.progress(1);
+    // Closed mid-flight: the flight back starts from wherever it is now
+    if (openTween) { openTween.kill(); openTween = null; }
     hasLanded = false;
 
     const page = current;
