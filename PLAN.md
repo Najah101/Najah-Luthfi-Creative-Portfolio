@@ -74,7 +74,7 @@ Not covered by the audit: real GPU frame rates (10.13), Safari and Firefox, a re
 - [x] The custom cursor shows before the first mouse move: a triangle mid-screen over the hero title at load, and for good on a touch screen. Hide it until the first `mousemove`
 
 **11.2 Smaller code issues (from reading, not reproduced)**
-- [ ] All Stills close: `isActive` stays true and Lenis stays stopped for the whole 1.5 s close, so the page can't scroll, the View All button is ignored, and a second Escape restarts the close (`view-all-stills.js` ~L545). All Works' X clicked twice restarts its close tween too
+- [x] All Stills close: `isActive` stays true and Lenis stays stopped for the whole 1.5 s close, so the page can't scroll, the View All button is ignored, and a second Escape restarts the close (`view-all-stills.js` ~L545). All Works' X clicked twice restarts its close tween too
 - [ ] Escape during the Experience row's opening animation is ignored (`isAnimating`, about a second)
 - [ ] `stepper.js` L45: one `overlayOpen` boolean is written by both `viewAllStateChange` and `detailStateChange`, so closing a detail over a View All clears it. No reachable fault found; a Set, as `stills.js` uses, is safer
 - [ ] ←/→ slide the hidden carousel while the hero still covers it (`videos.js` ~L384 only checks the section's rect)

@@ -340,6 +340,8 @@ export function initViewAll(lenis) {
       if (window.closeDetailOverlay) window.closeDetailOverlay();
       return;
     }
+    // Already closing (X clicked twice): restarting the slide made it stutter
+    if (!isOpen) return;
 
     isPanActive = false;
     board.endDrag();
