@@ -95,8 +95,51 @@ export function initExperienceLog(section, { reduceMotion }) {
     }
   }
 
+  // Where both closes end, the wipe and the rewound opening
+  function finishClose() {
+    isPanelOpen = false;
+    isAnimating = false;
+    releaseProjectVideos(expandPanel);
+    expandPanel.style.visibility = 'hidden';
+    expandPanel.setAttribute('aria-hidden', 'true');
+    expandPanel.style.clipPath = 'none';
+    gsap.set([topLine, bottomLine], { opacity: 0, height: 1, backgroundColor: SPLIT_REST });
+    // Before the focus moves back: an inert toggle can't take it
+    if (edlList) edlList.inert = false;
+
+    if (activeToggleBtn) {
+      activeToggleBtn.setAttribute('aria-expanded', 'false');
+      activeToggleBtn.focus();
+      activeToggleBtn = null;
+    }
+    activeRowIndex = -1;
+    if (activeSplit) {
+      activeSplit.revert();
+      activeSplit = null;
+    }
+
+    const cursor = document.getElementById('custom-cursor');
+    if (cursor) {
+      cursor.hoverTarget = null;
+      cursor.classList.remove('is-hovering-btn');
+    }
+  }
+
+  // A close while the row is still opening plays the opening backwards from
+  // where it is: the wipe below assumes a fully open panel and would jump.
+  // Faster than it opened (the full opening is ~1.8 s with the works' wipe),
+  // so an early press folds away in well under a second.
+  const REWIND_SPEED = 1.6;
+
   function closeExpand() {
-    if (!isPanelOpen || isAnimating) return;
+    if (!isPanelOpen) return;
+    if (isAnimating) {
+      if (openTl && !openTl.reversed() && openTl.progress() < 1) {
+        openTl.eventCallback('onReverseComplete', finishClose);
+        openTl.timeScale(REWIND_SPEED).reverse();
+      }
+      return;
+    }
     isAnimating = true;
     if (openTl) openTl.kill();
 
@@ -127,36 +170,7 @@ export function initExperienceLog(section, { reduceMotion }) {
     };
 
     if (closeTl) closeTl.kill();
-    closeTl = gsap.timeline({
-      onComplete: () => {
-        isPanelOpen = false;
-        isAnimating = false;
-        releaseProjectVideos(expandPanel);
-        expandPanel.style.visibility = 'hidden';
-        expandPanel.setAttribute('aria-hidden', 'true');
-        expandPanel.style.clipPath = 'none';
-        gsap.set([topLine, bottomLine], { opacity: 0, height: 1, backgroundColor: SPLIT_REST });
-        // Before the focus moves back: an inert toggle can't take it
-        if (edlList) edlList.inert = false;
-
-        if (activeToggleBtn) {
-          activeToggleBtn.setAttribute('aria-expanded', 'false');
-          activeToggleBtn.focus();
-          activeToggleBtn = null;
-        }
-        activeRowIndex = -1;
-        if (activeSplit) {
-          activeSplit.revert();
-          activeSplit = null;
-        }
-
-        const cursor = document.getElementById('custom-cursor');
-        if (cursor) {
-          cursor.hoverTarget = null;
-          cursor.classList.remove('is-hovering-btn');
-        }
-      }
-    });
+    closeTl = gsap.timeline({ onComplete: finishClose });
 
     // 1. Description and ESC CLOSE drop down out of masks (~0.32s)
     if (lines.length) {
