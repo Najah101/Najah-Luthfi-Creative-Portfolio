@@ -159,6 +159,9 @@ export function initDetailOverlay() {
     detailVideoContainer.appendChild(media);
     detailOverlay.classList.add('is-active');
     dialog.open();
+    // The tile's media moves here under a still pointer, so no mouseout
+    // clears its VIEW label: clear it now, as on close
+    resetCursorHover();
     window.dispatchEvent(new CustomEvent('detailStateChange', { detail: { isOpen: true, id: 'video' } }));
 
     hasLanded = false;
