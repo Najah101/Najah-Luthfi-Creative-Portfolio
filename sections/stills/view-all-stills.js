@@ -2,7 +2,7 @@ import gsap from 'gsap';
 import { stills, stillUrl } from '../../shared/content/stills.js';
 import { openStill } from './still-viewer.js';
 import { resetCursorHover } from '../../shared/cursor/cursor.js';
-import { decoratePill } from '../../shared/components/filter-pill.js';
+import { decoratePill, syncPillsToCategories } from '../../shared/components/filter-pill.js';
 import { createEmptyNote } from '../../shared/components/empty-note.js';
 import { watchFailedStills } from '../../shared/components/media-offline.js';
 import { createDialogFocus } from '../../shared/components/dialog-focus.js';
@@ -342,6 +342,7 @@ export function initViewAllStills(lenis) {
   }
 
   // Filter Logic
+  syncPillsToCategories(overlay.querySelector('.filter-pills'), stills);
   const filterPills = overlay.querySelectorAll('.filter-pill');
   let activeFilters = new Set(['all']);
 

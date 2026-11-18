@@ -4,7 +4,7 @@ import Lenis from 'lenis';
 import { projects, projectDetailData } from '../../shared/content/projects.js';
 import { createProjectMedia, observeProjectVideos, releaseProjectVideos, bindHoverPreview } from '../../shared/media/video-playback.js';
 import { resetCursorHover } from '../../shared/cursor/cursor.js';
-import { decoratePill } from '../../shared/components/filter-pill.js';
+import { decoratePill, syncPillsToCategories } from '../../shared/components/filter-pill.js';
 import { createEmptyNote } from '../../shared/components/empty-note.js';
 import { createDialogFocus } from '../../shared/components/dialog-focus.js';
 import { createWrappingCanvas } from '../../shared/components/wrapping-canvas.js';
@@ -586,6 +586,7 @@ export function initViewAll(lenis) {
 
   // ── 1. Category Filtering ────────────────────────────────────────
   // Scoped to this overlay: Stills View All has its own .filter-pill set
+  syncPillsToCategories(viewAllSection.querySelector('.filter-pills'), projects);
   const filterPills = viewAllSection.querySelectorAll('.filter-pill');
   const clearBtn = viewAllSection.querySelector('.filter-clear');
   const clearCountSpan = clearBtn ? clearBtn.querySelector('.clear-count') : null;
