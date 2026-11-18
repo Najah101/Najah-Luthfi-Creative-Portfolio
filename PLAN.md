@@ -78,7 +78,7 @@ Not covered by the audit: real GPU frame rates (10.13), Safari and Firefox, a re
 - [x] Escape during the Experience row's opening animation is ignored (`isAnimating`, about a second)
 - [x] `stepper.js` L45: one `overlayOpen` boolean is written by both `viewAllStateChange` and `detailStateChange`, so closing a detail over a View All clears it. No reachable fault found; a Set, as `stills.js` uses, is safer
 - [x] ←/→ slide the hidden carousel while the hero still covers it (`videos.js` ~L384 only checks the section's rect)
-- [ ] Unused variable `flightTween` (`still-viewer.js` L199)
+- [x] Unused variable `flightTween` (`still-viewer.js` L199)
 - [ ] Instagram and LinkedIn addresses are written twice: `contact-links.js` and `directory.js` `TILES`
 - [ ] Stale comments: `projects.js` L3 "Placeholder entries"; "Tomato Jam" in `view-all-stills.js` and `contact.css`
 - [ ] `#C4C6C4` at `contact.css` L13 has no token (flag or add one)

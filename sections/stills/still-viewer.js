@@ -196,7 +196,6 @@ function createStillViewer() {
   let start = null; // photo box that covers T
   let fromMoodboard = false;
   const flight = { p: 0 };
-  let flightTween = null;
 
   // Paging
   let ids = [];
@@ -619,7 +618,7 @@ function createStillViewer() {
       tileImg.style.visibility = 'hidden';
       gsap.set(stage, { opacity: 1 });
       // Decisive leave, long settle: the photo lands well after the scrim
-      flightTween = gsap.to(flight, { p: 1, duration: 0.95, ease: 'expo.inOut', onUpdate: render, onComplete: land });
+      gsap.to(flight, { p: 1, duration: 0.95, ease: 'expo.inOut', onUpdate: render, onComplete: land });
       gsap.fromTo(scrim, { opacity: 0 }, { opacity: 1, duration: 0.5, ease: 'power2.out' });
       // Marks appear once they've left the tile's edge, controls as the photo lands
       gsap.fromTo(marks, { opacity: 0 }, { opacity: 1, duration: 0.25, ease: 'power1.out', delay: 0.15 });
@@ -716,7 +715,6 @@ function createStillViewer() {
     nav.setBlur(0);
     tileEl = null;
     tileImg = null;
-    flightTween = null;
     const landed = onLanded;
     onLanded = null;
     landed?.();
@@ -769,7 +767,7 @@ function createStillViewer() {
       measureTile();
       render();
       // Quicker exit than entrance; the scrim lifts as the photo reaches the tile
-      flightTween = gsap.to(flight, { p: 0, duration: 0.7, ease: 'power3.inOut', onUpdate: render, onComplete: finishClose });
+      gsap.to(flight, { p: 0, duration: 0.7, ease: 'power3.inOut', onUpdate: render, onComplete: finishClose });
       gsap.to(scrim, { opacity: 0, duration: 0.5, ease: 'power2.in', delay: 0.2 });
       gsap.to(marks, { opacity: 0, duration: 0.2, ease: 'power1.in', delay: 0.45 });
     };
@@ -777,7 +775,7 @@ function createStillViewer() {
     // The tile shows slide 1 alone: the frame closes in and the track runs
     // back to slide 1 together, then the photo flies home
     if (cur.peek || cur.pan) {
-      flightTween = gsap.to(cur, {
+      gsap.to(cur, {
         peek: 0, pan: 0, duration: 0.45, ease: 'power3.inOut', onUpdate: render, onComplete: flyBack,
       });
     } else {
