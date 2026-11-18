@@ -24,7 +24,6 @@ export function initContact(lenis) {
   }
 
   // --------------------------------------------------------------------------
-  // --------------------------------------------------------------------------
   // 1. Dynamic 90% Text Overlap Runway Layout & Dynamic Accent Curve
   // --------------------------------------------------------------------------
   const runway = document.querySelector('.typographic-runway');
