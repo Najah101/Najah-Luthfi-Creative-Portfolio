@@ -37,8 +37,12 @@ export function decoratePill(pill) {
 
   pill.addEventListener('click', (e) => {
     const rect = pill.getBoundingClientRect();
-    ripple.style.left = `${e.clientX - rect.left}px`;
-    ripple.style.top = `${e.clientY - rect.top}px`;
+    // Enter/Space (detail 0, and clientX/Y 0,0) and script clicks have no
+    // click point: from the screen's corner the fill missed the pill and left
+    // a dark label on a dark pill, so they grow from the centre
+    const fromPoint = e.detail > 0;
+    ripple.style.left = `${fromPoint ? e.clientX - rect.left : rect.width / 2}px`;
+    ripple.style.top = `${fromPoint ? e.clientY - rect.top : rect.height / 2}px`;
   });
 
   // Screen readers hear on/off through aria-pressed. It follows `.active`
