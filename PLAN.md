@@ -92,7 +92,7 @@ Not covered by the audit: real GPU frame rates (10.13), Safari and Firefox, a re
 - [ ] `www.najahluthfi.com` serves a full copy of the site: redirect it to the apex (Cloudflare rule) and add a canonical tag
 - [ ] No link-preview or search tags: only a `<title>`. Add meta description, Open Graph and Twitter tags with a preview image, canonical, `theme-color`. Also `sitemap.xml`, a `/favicon.ico` and an apple-touch-icon (both 404 today). `robots.txt` is Cloudflare's managed file, not ours. Overlaps Phase 8's first item
 - [x] No security headers (HSTS, `X-Content-Type-Options`, `Referrer-Policy`): same `_headers` file
-- [ ] `npm audit`: 2 high-severity advisories in Vite 8.3.0 (dev server only). `npm audit fix` moves to 8.3.8. Minor updates also out for gsap, lenis, puppeteer-core
+- [x] `npm audit`: 2 high-severity advisories in Vite 8.3.0 (dev server only). `npm audit fix` moves to 8.3.8. Minor updates also out for gsap, lenis, puppeteer-core
 
 **11.4 Content (with Phase 7)**
 - [ ] Ten featured stills are masters named "Generated Image": if they are placeholders, they are live under Selected Stills
