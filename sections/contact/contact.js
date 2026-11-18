@@ -290,10 +290,7 @@ export function initContact(lenis) {
       end: `+=${(PAN_SCREENS + HOLD_SCREENS * 2) * 100}%`, // Generous cinematic scroll distance
       scrub: 0.8,
       pin: true,
-      invalidateOnRefresh: true,
-      onUpdate: () => {
-        onScrollUpdate();
-      }
+      invalidateOnRefresh: true
     }
   });
 
@@ -329,6 +326,12 @@ export function initContact(lenis) {
       const overlap = gsap.utils.clamp(0, window.innerWidth, panX - lead);
       gsap.set(stills, { x: overlap * stillsLag });
       windowLight.update();
+      // Reveals, underlines and the curve trim read where the words are on
+      // screen, so they follow the track as drawn, not scroll events: the
+      // scrub moves the track for 0.8 s after the last one, and an instant
+      // jump (reduced motion's nav) gets a single scroll event before the
+      // track has arrived, which left the form with no sentence
+      onScrollUpdate();
     }
   }, HOLD_DURATION);
   // The hold on the form: nothing moves, the scrub just runs on
