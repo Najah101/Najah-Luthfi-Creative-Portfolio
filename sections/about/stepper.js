@@ -36,14 +36,21 @@ export function initStepper({ section, lenis, getStops, blurFe, reduceMotion, on
 
   let stepping = false;
   let blurring = false;
-  let overlayOpen = false;
+  // Ids of the overlays open now (works, stills, video, still): a View All and
+  // a viewer can be open together, and closing one must not unpause under the other
+  const openOverlays = new Set();
+  const overlayOpen = () => openOverlays.size > 0;
   let gestureSpent = false;
   let lastWheelAt = 0;
   let lastWheelMag = 0;
   let finishTimer = null;
 
-  window.addEventListener('viewAllStateChange', (e) => { overlayOpen = e.detail.isOpen; });
-  window.addEventListener('detailStateChange', (e) => { overlayOpen = e.detail.isOpen; });
+  const trackOverlay = (e) => {
+    if (e.detail.isOpen) openOverlays.add(e.detail.id);
+    else openOverlays.delete(e.detail.id);
+  };
+  window.addEventListener('viewAllStateChange', trackOverlay);
+  window.addEventListener('detailStateChange', trackOverlay);
 
   const lastStop = () => getStops()[getStops().length - 1];
 
@@ -127,7 +134,7 @@ export function initStepper({ section, lenis, getStops, blurFe, reduceMotion, on
   // Capture phase on window runs before Lenis's own wheel listener, so stopping
   // propagation here keeps Lenis from also smooth-scrolling the same gesture.
   window.addEventListener('wheel', (e) => {
-    if (overlayOpen || e.ctrlKey) return;
+    if (overlayOpen() || e.ctrlKey) return;
     const dir = Math.sign(e.deltaY);
     if (!dir) return;
 
@@ -172,7 +179,7 @@ export function initStepper({ section, lenis, getStops, blurFe, reduceMotion, on
   const KEY_DIR = { ArrowDown: 1, PageDown: 1, ' ': 1, ArrowUp: -1, PageUp: -1 };
   window.addEventListener('keydown', (e) => {
     let dir = KEY_DIR[e.key];
-    if (!dir || overlayOpen || e.altKey || e.ctrlKey || e.metaKey) return;
+    if (!dir || overlayOpen() || e.altKey || e.ctrlKey || e.metaKey) return;
     if (e.target instanceof Element && e.target.closest('input, textarea, select, [contenteditable]')) return;
     // Space presses a focused control (row toggle, graph node, link tile); only
     // with nothing focused does it page
@@ -190,7 +197,7 @@ export function initStepper({ section, lenis, getStops, blurFe, reduceMotion, on
   // Lenis overshooting off the runway into the wipe) settles on the nearest stop.
   ScrollTrigger.addEventListener('scrollEnd', () => {
     const stops = getStops();
-    if (stepping || overlayOpen || !stops.length) return;
+    if (stepping || overlayOpen() || !stops.length) return;
     const y = scrollY();
     if (y <= stops[0] + STOP_EPS || y >= lastStop() - STOP_EPS) return;
     const i = nearestStop(y);
@@ -222,5 +229,5 @@ export function initStepper({ section, lenis, getStops, blurFe, reduceMotion, on
   });
 
   // Idle = free to step: not mid-step and no overlay above About
-  return { goToStop, isIdle: () => !stepping && !overlayOpen };
+  return { goToStop, isIdle: () => !stepping && !overlayOpen() };
 }
