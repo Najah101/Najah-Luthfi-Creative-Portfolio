@@ -6,8 +6,16 @@
   height: 86px;
   pointer-events: none;
   z-index: 9999;
-  transform-origin: 50% 50%; 
+  transform-origin: 50% 50%;
   mix-blend-mode: normal;
+  /* Hidden until the first mouse move (cursor.js adds .is-live); a short
+     decelerating fade, since it appears right where the pointer already is */
+  opacity: 0;
+  transition: opacity 0.3s var(--ease-out-cubic);
+}
+
+#custom-cursor.is-live {
+  opacity: 1;
 }
 
 .cursor-visual {

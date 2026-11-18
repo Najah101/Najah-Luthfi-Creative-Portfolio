@@ -15,6 +15,20 @@ export function initCursor() {
     mouseY = e.clientY;
   });
 
+  // Hidden until a real mouse moves: before that the trail sat mid-screen at
+  // its made-up start (over the hero title), and on a touch screen it never
+  // left. A tap also fires a compatibility mousemove, so the reveal waits for
+  // a pointermove from a mouse. It lands on the pointer rather than trailing
+  // in from the centre.
+  const reveal = (e) => {
+    if (e.pointerType !== 'mouse') return;
+    window.removeEventListener('pointermove', reveal);
+    mouseX = cursorX = e.clientX;
+    mouseY = cursorY = e.clientY;
+    cursor.classList.add('is-live');
+  };
+  window.addEventListener('pointermove', reveal);
+
   let currentOffsetX = -33;
   let currentOffsetY = -28;
   const visual = cursor.querySelector('.cursor-visual');
