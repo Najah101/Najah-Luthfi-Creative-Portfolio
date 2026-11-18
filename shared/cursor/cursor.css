@@ -37,7 +37,10 @@
   fill: var(--text-primary);
   stroke: transparent;
   stroke-width: 1.5px;
-  transition: all 0.4s var(--ease-out-quart);
+  /* The triangle-to-circle morph: only these change (not `all`, which would
+     also animate anything added here later) */
+  transition: d 0.4s var(--ease-out-quart), fill 0.4s var(--ease-out-quart),
+    transform 0.4s var(--ease-out-quart);
 }
 
 #custom-cursor.is-hovering-btn {
