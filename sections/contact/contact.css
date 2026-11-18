@@ -90,7 +90,6 @@
 
 .runway-curve-path {
   stroke: var(--color-accent);
-  /* Tomato Jam */
   stroke-width: 2.5px;
   stroke-linecap: round;
   stroke-linejoin: round;
@@ -192,7 +191,6 @@
   width: 100%;
   height: 3.5px;
   background-color: var(--color-accent);
-  /* Tomato Jam */
   border-radius: var(--radius-xs);
   transform-origin: left center;
   transform: scaleX(0);
@@ -235,7 +233,6 @@
 /* Red ALL-CAPS "SHOOT" (25% bigger) */
 .highlight-big {
   color: var(--color-accent);
-  /* Tomato Jam */
   text-transform: uppercase;
   display: inline-block;
   font-weight: 700;
@@ -254,7 +251,7 @@
 
 .runway-beat.beat-4 .runway-meta-tag {
   color: var(--accent-deep);
-  /* Tomato Jam accent on tag, deepened: it's small text */
+  /* The accent, deepened: it's small text */
 }
 
 /* --------------------------------------------------------------------------
@@ -437,7 +434,6 @@
   border-bottom: 2px solid var(--ink-hint);
   border-radius: var(--radius-none);
   color: var(--color-accent);
-  /* Tomato Jam */
   transition: border-color 0.3s ease, background-color 0.3s ease, color 0.3s ease;
   outline: none;
   cursor: text;

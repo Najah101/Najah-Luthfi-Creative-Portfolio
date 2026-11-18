@@ -1,6 +1,6 @@
 // Video projects: single source for the videos carousel and the View All grid.
 // Shape is defined in GEMINI.md → API / data contract → Project.
-// Placeholder entries until PLAN.md Phase 7 (real content); null = not supplied yet.
+// null or '' = not supplied yet (the sections show placeholders).
 // To add a video: npm run media:encode -- <id> "works/<master>.mp4", paste the
 // printed values into its entry, fill in the words, then npm run media:upload -- <id>.
 

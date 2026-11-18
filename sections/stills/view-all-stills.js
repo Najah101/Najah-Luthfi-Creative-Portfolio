@@ -130,7 +130,7 @@ function createGridBackground(canvas) {
                       
         float crosshair = max(hLine, vLine);
         
-        // Interpolate crosshair color from base to hover (Tomato Jam)
+        // Interpolate crosshair color from base to hover (Brown Red)
         vec3 currentCrosshairColor = mix(crosshairBaseColor, crosshairHoverColor, influence);
         
         // Blend crosshair over the grid
