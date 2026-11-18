@@ -12,9 +12,17 @@ const stack = []; // open dialogs, topmost last (the detail opens over All Works
 
 const FOCUSABLE = 'a[href], button, input, select, textarea, video[controls], [tabindex]';
 
+// checkVisibility() is missing in Safari before 17.4, where calling it threw
+// before preventDefault and Tab walked out of the overlay. The fallback asks
+// the same two things: laid out at all (no display: none on the way up) and
+// not visibility: hidden (inherited, so the computed style already has it).
+const isShown = (el) => (el.checkVisibility
+  ? el.checkVisibility({ visibilityProperty: true })
+  : el.getClientRects().length > 0 && getComputedStyle(el).visibility !== 'hidden');
+
 function tabbablesIn(root) {
   return [...root.querySelectorAll(FOCUSABLE)].filter(el =>
-    el.tabIndex >= 0 && !el.disabled && el.checkVisibility({ visibilityProperty: true }));
+    el.tabIndex >= 0 && !el.disabled && isShown(el));
 }
 
 const focus = (el) => el.focus({ preventScroll: true });
