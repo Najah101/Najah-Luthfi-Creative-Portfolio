@@ -70,7 +70,7 @@ Not covered by the audit: real GPU frame rates (10.13), Safari and Firefox, a re
 - [x] All Works' Clothing pill always gives "No takes match": no project has that category (`index.html` ~L574). Remove the pill, or build the pills from the categories in `projects.js`
 - [x] A filter pill switched on from the keyboard goes blank (dark label on a dark pill). The fill grows from the click point and a keyboard click reports 0,0, so the ripple lands off the pill (`filter-pill.js` L12; measured: pill at x 880–978, ripple at −111–114). Both View Alls. Fall back to the pill's centre when there is no pointer position
 - [x] Reduced motion: the nav's Contact link (and "Get in touch") lands on a form with no sentence until the next scroll. `checkTextReveals()`, `checkUnderlines()` and `updateRunwayCurveTrim()` run from the ScrollTrigger's `onUpdate` (scroll events), not from the track tween's own `onUpdate`, so an instant jump checks before the scrubbed track arrives (`contact.js` ~L294). Any instant jump does the same
-- [ ] The Directory grid closes only from its toggle or a tile: no Escape, no click outside (`directory.js` ~L196)
+- [x] The Directory grid closes only from its toggle or a tile: no Escape, no click outside (`directory.js` ~L196)
 - [ ] The custom cursor shows before the first mouse move: a triangle mid-screen over the hero title at load, and for good on a touch screen. Hide it until the first `mousemove`
 
 **11.2 Smaller code issues (from reading, not reproduced)**

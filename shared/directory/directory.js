@@ -195,6 +195,27 @@ export function initDirectory(lenis, rail) {
 
   toggle.addEventListener('click', () => (open ? closeGrid() : openGrid()));
 
+  // Escape and a click outside close it, as every other overlay closes. A
+  // viewer or View All opened over the grid (Enter on a page tile) keeps
+  // Escape for itself, so one press closes only the top layer.
+  const overlaysOpen = new Set();
+  const trackOverlay = (e) => {
+    if (e.detail.isOpen) overlaysOpen.add(e.detail.id);
+    else overlaysOpen.delete(e.detail.id);
+  };
+  window.addEventListener('viewAllStateChange', trackOverlay);
+  window.addEventListener('detailStateChange', trackOverlay);
+  document.addEventListener('keydown', (e) => {
+    if (e.key !== 'Escape' || !open || overlaysOpen.size) return;
+    const hadFocus = root.contains(document.activeElement);
+    closeGrid();
+    // The grid goes inert; focus inside it would drop to the body
+    if (hadFocus) toggle.focus();
+  });
+  document.addEventListener('click', (e) => {
+    if (open && !root.contains(e.target)) closeGrid();
+  });
+
   root.querySelector('.directory-home').addEventListener('click', () => {
     closeGrid();
     rail.goToSection('home');
