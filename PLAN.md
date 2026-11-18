@@ -46,7 +46,7 @@ Done (detail in `progress.md`; full step text in `PLAN.md` at commit `e42ad10`):
 
 - [ ] Opus pre-release review (after Phase 10): performance (WebGL, video, About's step motion blur on a mid-range laptop), console errors, broken links (meta description, Open Graph tags and sitemap were added in 11.3; robots.txt is Cloudflare's managed file)
 - [ ] Privacy page: the contact form collects names and emails, so a short page (what's collected, that it goes through Formspree, how to ask for deletion) linked next to the copyright. Najah decides whether it ships with v1
-- [ ] Najah: add `najahluthfi.com` to Google Search Console (Domain property, verified by a DNS record in Cloudflare), request indexing; put the address in Instagram and LinkedIn bios
+- [ ] Najah: put `najahluthfi.com` in Instagram and LinkedIn bios (Search Console is set up)
 
 ## Phase 11: Final check findings [O, G]
 
