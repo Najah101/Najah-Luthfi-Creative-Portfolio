@@ -1,5 +1,6 @@
 import gsap from 'gsap';
 import { resetCursorHover } from '../cursor/cursor.js';
+import { contactLinks } from '../content/contact-links.js';
 
 // ============================================================================
 // Directory: a floating logo | Directory bar at the bottom centre. It arrives
@@ -25,6 +26,10 @@ const GLYPHS = {
 };
 
 // Array order is reading order: two wide tiles, then two rows of three
+// Social addresses come from contact-links.js, written once for Contact,
+// About's sign-off and here
+const linkHref = (id) => contactLinks.find(link => link.id === id)?.href;
+
 const TILES = [
   { label: 'Works', go: 'works', wide: true },
   { label: 'Stills', go: 'stills', wide: true },
@@ -32,8 +37,8 @@ const TILES = [
   { label: 'All Stills', viewAll: 'stills' },
   { label: 'Contact', go: 'contact' },
   { label: 'About', go: 'about' },
-  { label: 'Instagram', href: 'https://www.instagram.com/najaahluthfi/', glyph: 'instagram' },
-  { label: 'LinkedIn', href: 'https://www.linkedin.com/in/najahluthfi', glyph: 'linkedin' }
+  { label: 'Instagram', href: linkHref('instagram'), glyph: 'instagram' },
+  { label: 'LinkedIn', href: linkHref('linkedin'), glyph: 'linkedin' }
 ];
 
 const ARROW = '<svg class="directory-tile-arrow" viewBox="0 0 12 12" aria-hidden="true"><path d="M1.5 10.5l9-9M3.5 1.5h7v7"/></svg>';

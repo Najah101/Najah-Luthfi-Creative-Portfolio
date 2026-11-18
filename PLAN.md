@@ -79,7 +79,7 @@ Not covered by the audit: real GPU frame rates (10.13), Safari and Firefox, a re
 - [x] `stepper.js` L45: one `overlayOpen` boolean is written by both `viewAllStateChange` and `detailStateChange`, so closing a detail over a View All clears it. No reachable fault found; a Set, as `stills.js` uses, is safer
 - [x] ←/→ slide the hidden carousel while the hero still covers it (`videos.js` ~L384 only checks the section's rect)
 - [x] Unused variable `flightTween` (`still-viewer.js` L199)
-- [ ] Instagram and LinkedIn addresses are written twice: `contact-links.js` and `directory.js` `TILES`
+- [x] Instagram and LinkedIn addresses are written twice: `contact-links.js` and `directory.js` `TILES`
 - [ ] Stale comments: `projects.js` L3 "Placeholder entries"; "Tomato Jam" in `view-all-stills.js` and `contact.css`
 - [ ] `#C4C6C4` at `contact.css` L13 has no token (flag or add one)
 - [ ] `html { font-size: 16px }` (`global.css`) overrides the visitor's browser text size; `100%` respects it
