@@ -81,7 +81,7 @@ Not covered by the audit: real GPU frame rates (10.13), Safari and Firefox, a re
 - [x] Unused variable `flightTween` (`still-viewer.js` L199)
 - [x] Instagram and LinkedIn addresses are written twice: `contact-links.js` and `directory.js` `TILES`
 - [x] Stale comments: `projects.js` L3 "Placeholder entries"; "Tomato Jam" in `view-all-stills.js` and `contact.css`
-- [ ] `#C4C6C4` at `contact.css` L13 has no token (flag or add one)
+- [x] `#C4C6C4` at `contact.css` L13 has no token (flag or add one). Not needed: it's inside a comment, the measured colour of the window light's shade that the ink contrasts were checked against, not a value anything paints with (2026-11-18)
 - [ ] `html { font-size: 16px }` (`global.css`) overrides the visitor's browser text size; `100%` respects it
 - [ ] `dialog-focus.js` uses `checkVisibility()`, missing in Safari before 17.4: Tab is not held inside an overlay there
 - [ ] `cursor.css` L32 `transition: all`; duplicated divider comment at `contact.js` L26
