@@ -518,3 +518,4 @@ LEARNED: [2026-11-03] Cloudflare caches the media domain's 404s for 4 hours, so 
 2026-11-18 | opus | add-video: Menu Scroll (menu-scroll, 7 s, 9:16); French Oven Bread description now names the French Oven cafe | committed, not published
 2026-11-18 | opus | add-video: Pixel Stretch (pixel-stretch, 12 s, 9:16) | committed, not published
 2026-11-18 | opus | add-video: Time Freeze (time-freeze, 10 s, 16:9) | committed, not published
+2026-11-18 | opus | add-video: Food Transition ×2 (food-transition-1, food-transition-2; 8 s each, 9:16; same title by Najah's choice) | committed, not published
