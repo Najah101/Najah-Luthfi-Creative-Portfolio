@@ -719,6 +719,23 @@ export const projects = [
     previewUrl: 'videos/what-brought-you-here-preview.mp4',
     posterUrl: '/posters/what-brought-you-here.webp',
   },
+  {
+    id: 'what-to-order',
+    title: 'What to Order',
+    year: 2026,
+    role: 'Videographer, Editor',
+    tools: ['DaVinci Resolve'],
+    description: 'A reel for the French Oven cafe. It opens with the question "What to order?", then shows items from the cafe.',
+    instagramUrl: null,
+    instagramViews: null,
+    durationSec: 5,
+    categories: ['Cafe', 'Shortform'],
+    aspect: '16:9',
+    featured: false,
+    videoUrl: 'videos/what-to-order.mp4',
+    previewUrl: 'videos/what-to-order-preview.mp4',
+    posterUrl: '/posters/what-to-order.webp',
+  },
 ];
 
 // The data-* values a video tile carries for the detail overlay (GEMINI.md →

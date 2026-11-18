@@ -520,3 +520,4 @@ LEARNED: [2026-11-03] Cloudflare caches the media domain's 404s for 4 hours, so 
 2026-11-18 | opus | add-video: Time Freeze (time-freeze, 10 s, 16:9) | committed, not published
 2026-11-18 | opus | add-video: Food Transition ×2 (food-transition-1, food-transition-2; 8 s each, 9:16; same title by Najah's choice) | committed, not published
 2026-11-18 | opus | add-video: What Brought You Here (what-brought-you-here, 11 s, 9:16) | committed, not published
+2026-11-18 | opus | add-video: What to Order (what-to-order, 5 s, 16:9). All works/ masters now on the site | committed, not published
