@@ -1,7 +1,7 @@
 import gsap from 'gsap';
 import { Flip } from 'gsap/Flip';
 import { projects, projectDetailData } from '../content/projects.js';
-import { createProjectMedia, loadFullCut, playFullCut, returnToPreview, releaseProjectVideos } from '../media/video-playback.js';
+import { createProjectMedia, loadFullCut, playFullCut, returnToPreview, releaseProjectVideos, parkStrip, unparkStrip } from '../media/video-playback.js';
 import { resetCursorHover } from '../cursor/cursor.js';
 import { createViewerNav, nearestVisible } from '../components/viewer-nav.js';
 import { createDialogFocus } from '../components/dialog-focus.js';
@@ -152,6 +152,9 @@ export function initDetailOverlay() {
     if (video) loadFullCut(video);
 
     markPortrait(media, item.dataset.aspect);
+    // A vertical tile's three frames: only the middle one (the poster) flies,
+    // the side ones stay in the tile until it comes home (retire)
+    current.strip = parkStrip(media, item);
     detailVideoContainer.style.aspectRatio = '16 / 9';
     detailVideoContainer.style.flex = '0 0 65%';
 
@@ -199,6 +202,7 @@ export function initDetailOverlay() {
       gsap.set(page.media, { clearProps: 'all' });
       page.media.classList.remove('is-portrait');
       activeGridItem.appendChild(page.media);
+      unparkStrip(page.strip, page.media);
       if (page.video) returnToPreview(page.video);
       return;
     }
@@ -242,7 +246,7 @@ export function initDetailOverlay() {
 
     let media;
     if (project.videoUrl) {
-      media = createProjectMedia(project);
+      media = createProjectMedia(project, { strip: false });
     } else {
       media = document.createElement('span');
       media.className = 'video-placeholder';
@@ -347,6 +351,8 @@ export function initDetailOverlay() {
     // it until the copy is gone, so the tile never shows twice
     const tileMedia = page.fresh ? target.querySelector('.video-placeholder') : null;
     if (tileMedia) tileMedia.style.visibility = 'hidden';
+    // ...but a vertical tile's side frames stay, so the copy lands in its middle
+    const landingStrip = tileMedia ? parkStrip(tileMedia, target) : null;
 
     // Flip.fit rather than reparent-then-Flip.from: reparenting first would
     // let the small target's overflow crop the media mid-flight.
@@ -359,6 +365,7 @@ export function initDetailOverlay() {
       onComplete: () => {
         retire(page);
         if (tileMedia) tileMedia.style.visibility = '';
+        unparkStrip(landingStrip, tileMedia);
         finishClose();
       }
     });

@@ -4,6 +4,10 @@
 // To add a video: npm run media:encode -- <id> "works/<master>.mp4", paste the
 // printed values into its entry, fill in the words, then npm run media:upload -- <id>.
 
+// Frames Najah picked in the poster picker (npm run posters), by id. Read only to
+// know which 9:16 projects have a three-frame strip; the posters are built from it.
+import posterPicks from './poster-picks.json' with { type: 'json' };
+
 export const projects = [
   {
     id: 'su-leaf',
@@ -737,6 +741,14 @@ export const projects = [
     posterUrl: '/posters/what-to-order.webp',
   },
 ];
+
+// A 9:16 project's tile poster: its three picked frames side by side, filling the
+// 16:9 tile (GEMINI.md → Project). null = no picks yet; the tile crops posterUrl.
+export function stripPosterUrl(project) {
+  return project.aspect === '9:16' && posterPicks[project.id]?.length === 3
+    ? `/posters/${project.id}-strip.webp`
+    : null;
+}
 
 // The data-* values a video tile carries for the detail overlay (GEMINI.md →
 // open-video-detail). Empty fields are left out so the overlay hides their rows.
