@@ -3,6 +3,10 @@
 //   npm run media:encode -- <id> "<source.mp4>" [--from <sec>] [--length <sec>] [--poster "<image>"]
 //   npm run media:poster -- <id> "<image>"      your own poster, no re-encode
 //   npm run media:poster -- <id> <sec>          a different frame from the master
+//   npm run posters                             pick frames by eye instead (scripts/poster-picker/);
+//                                               a 9:16 project picked there also gets its 3-frame strip
+//   npm run media:posters -- [<id> ...]         rebuild picked posters from shared/content/poster-picks.json
+//                                               (no ids = every pick), e.g. after a layout change
 //   npm run media:720 -- [<id> ...]             only the 720p cut, from the remembered master
 //                                               (no ids = every project in media/sources.json without one)
 //   npm run media:logo                          About's liquid logo with alpha (see encodeLiquidLogo)
@@ -21,6 +25,8 @@
 import { spawnSync } from 'node:child_process';
 import { existsSync, mkdirSync, readdirSync, readFileSync, statSync, writeFileSync } from 'node:fs';
 import path from 'node:path';
+import { projects } from '../shared/content/projects.js';
+import { buildPosters, readPicks } from './poster-frames.mjs';
 
 const VIDEO_DIR = 'media/videos';
 const STILLS_DIR = 'media/stills';
@@ -278,6 +284,22 @@ function poster(args) {
     fail(`"${choice}" is neither an image file nor a number of seconds.`);
   }
   console.log(`\nPoster written: ${file} (${megabytes(file)}). Commit it; posterUrl stays '/posters/${id}.webp'.\n`);
+  if (readPicks()[id]) console.log(`Note: ${id} has picked frames (npm run posters); media:posters would put the picked poster back.\n`);
+}
+
+// Rebuild posters from the saved picks: same frames, current layout (poster-frames.mjs)
+async function rebuildPickedPosters(ids) {
+  const picks = readPicks();
+  const aspects = Object.fromEntries(projects.map((p) => [p.id, p.aspect]));
+  const todo = ids.length ? ids : Object.keys(picks);
+  if (!todo.length) return console.log('\nNo picks yet. Choose frames with: npm run posters\n');
+  for (const [i, id] of todo.entries()) {
+    if (!picks[id]) fail(`No picked frames for "${id}" in shared/content/poster-picks.json`);
+    if (!aspects[id]) fail(`"${id}" is not a project in shared/content/projects.js`);
+    const written = await buildPosters(id, picks[id], aspects[id]);
+    console.log(`[${i + 1}/${todo.length}] ${written.map((f) => `${f} (${megabytes(f)})`).join(', ')}`);
+  }
+  console.log('\nCommit public/posters.\n');
 }
 
 function readUploaded() {
@@ -340,7 +362,8 @@ function upload(args) {
 const [command, ...args] = process.argv.slice(2);
 if (command === 'encode') encode(args);
 else if (command === 'poster') poster(args);
+else if (command === 'posters') await rebuildPickedPosters(args);
 else if (command === '720') encodeSlowCuts(args);
 else if (command === 'logo') encodeLiquidLogo();
 else if (command === 'upload') upload(args);
-else fail('Usage: node scripts/media.mjs encode|720|poster|logo|upload ...');
+else fail('Usage: node scripts/media.mjs encode|720|poster|posters|logo|upload ...');

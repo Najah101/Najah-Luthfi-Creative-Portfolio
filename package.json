@@ -9,6 +9,8 @@
     "preview": "vite preview",
     "media:encode": "node scripts/media.mjs encode",
     "media:poster": "node scripts/media.mjs poster",
+    "media:posters": "node scripts/media.mjs posters",
+    "posters": "node scripts/poster-picker/server.mjs",
     "media:720": "node scripts/media.mjs 720",
     "media:logo": "node scripts/media.mjs logo",
     "media:upload": "node scripts/media.mjs upload",
