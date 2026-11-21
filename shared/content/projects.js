@@ -548,7 +548,7 @@ export const projects = [
     durationSec: 171,
     categories: ['Property', 'Cinematic'],
     aspect: '16:9',
-    featured: false,
+    featured: true,
     videoUrl: 'videos/clarendon-square-premium-tour.mp4',
     previewUrl: 'videos/clarendon-square-premium-tour-preview.mp4',
     posterUrl: '/posters/clarendon-square-premium-tour.webp',

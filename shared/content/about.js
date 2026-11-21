@@ -93,7 +93,7 @@ export const skillAreas = [
   { id: 'ai', name: 'AI', icon: '/skills/ai.svg',
     description: 'Tools I direct to research, design and build faster.' },
   { id: 'craft', name: 'Craft', icon: '/skills/craft.svg',
-    description: 'The disciplines the tools serve: what I actually make.' }
+    description: 'The disciplines the tools serve.' }
 ];
 
 // icon: a single-colour SVG in /public/skills/ (used as a CSS mask); null falls back to abbr.
