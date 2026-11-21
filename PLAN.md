@@ -56,9 +56,7 @@ From the read-only audit of 2026-11-14 (commit `320d4e5`): all site JS and share
 Not covered by the audit: real GPU frame rates (10.13), Safari and Firefox, a real Formspree send, section CSS line by line, the media scripts and the prototypes.
 
 **11.6 Repo housekeeping**
-- [ ] About 32 MB of tracked files nothing references, in `resources/`: `Hero BG/Dark Sky Portrait*` (3), `Images/Videos BG.jpg`, `Images/Najah Luthfi Camera Selfie WB.jpg`, `Creatively Obsessed.png`, `obsession is going to beat talent every time.png`, `NL Title.svg`, the three `Najah Luthfi Logo *.png`. They don't ship; `.git` is 477 MB. Najah decides: untrack, or also rewrite history (a force push)
-- [ ] Tracked leftovers: an empty `CHECKLIST.md`, `.impeccable/` notes, `wireframes/`
-- [ ] `WAYFINDER.md` still says "Last verified against the file tree: 2026-10-16"
+- [ ] Najah decides: rewrite history to drop files the site no longer has (about 184 of `.git`'s 232 MB: old stills in `public/` 112 MB, `projects/*.psd` 48 MB, old `resources/` and `reference images/`). Needs a force push to `main` and every branch, and a fresh clone anywhere else the repo lives; Workers Builds rebuilds from the new `main`
 
 ## Phase 9: Impeccable [G, O]
 
