@@ -18,6 +18,11 @@ export function initClosing(section, { reduceMotion }) {
   const closingThanks = q('.closing-thanks');
   const closingTagline = q('.closing-tagline');
   const closingSignature = q('.closing-signature');
+  // The year comes from the visitor's clock so the © line never goes stale;
+  // the HTML keeps a year for the moment before this runs
+  const closingYear = q('.closing-year');
+  if (closingYear) closingYear.textContent = String(new Date().getFullYear());
+
   if (closingLinks) {
     renderLinkTiles(closingLinks, contactLinks, { srStatus: q('.closing-sr-status'), markers: false });
   }

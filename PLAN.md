@@ -56,15 +56,10 @@ From the read-only audit of 2026-11-14 (commit `320d4e5`): all site JS and share
 Not covered by the audit: real GPU frame rates (10.13), Safari and Firefox, a real Formspree send, section CSS line by line, the media scripts and the prototypes.
 
 **11.4 Content (with Phase 7)**
-- [ ] Ten featured stills are masters named "Generated Image": if they are placeholders, they are live under Selected Stills
-- [ ] Every still has `alt: ''`, so screen readers hear "STILL 1", "STILL 2"… (120 tiles in the row)
-- [ ] Experience `photo`s: SU, Creative House, NSS and MES are crops of their own posters (2026-11-21, `npm run media:experience`). French Oven still shows a random café still; ResLife and the societies use their own stills (Najah to confirm). `works` are still first guesses
-- [ ] Experience dates: French Oven starts 2026 but its video is dated 2024; Creative House reads "2026 → 2026"
-- [ ] Skill and area descriptions are still Opus drafts
-- [ ] Only 4 projects are `featured`, so the carousel repeats them (8 tiles); a fifth removes the repeat
-- [ ] 13 of 36 videos have no `instagramUrl`, most no `instagramViews` (the rows hide)
+Settled 2026-11-21 (Najah): the "Generated Image" stills are real work; still alt text stays empty (not this site's audience); Experience photos and dates stay as they are (French Oven's 2024 video predates the Instagram role); videos without Instagram data keep their rows hidden; the © year now comes from the visitor's clock.
+- [ ] Skill and area descriptions are still Opus drafts (Najah and Opus rewrite them together)
+- [ ] Only 4 projects are `featured`, so the carousel repeats them (8 tiles); a fifth removes the repeat (Najah to pick one, or keep 4)
 - [ ] Najah decides: the phone number is public in Contact and on the End
-- [ ] `© 2026` is hardcoded in `index.html`
 
 **11.5 First-time visitor**
 - [ ] Najah decides: phones get the desktop layout today (nav links cut off, contact tiles clipped, no form sentence, cursor triangle mid-screen), and Instagram and LinkedIn bio links are mostly opened on phones. Hold the bio link until Post-v1: Mobile, or give phones a plain "best on desktop" page with the contact links
