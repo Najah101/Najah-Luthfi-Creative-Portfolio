@@ -24,9 +24,12 @@
 /fonts/*
   Cache-Control: public, max-age=31536000, immutable
 
-# Posters, skill icons and the portrait keep their names when replaced, so a
+# Posters, experience photos, skill icons and the portrait keep their names when replaced, so a
 # day's cache, then served stale for up to a week while Cloudflare re-checks.
 /posters/*
+  Cache-Control: public, max-age=86400, stale-while-revalidate=604800
+
+/experience/*
   Cache-Control: public, max-age=86400, stale-while-revalidate=604800
 
 /skills/*
