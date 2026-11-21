@@ -51,16 +51,9 @@ Done (detail in `progress.md`; full step text in `PLAN.md` at commit `e42ad10`):
 
 ## Phase 11: Final check findings [O, G]
 
-From the read-only audit of 2026-11-14 (commit `320d4e5`): all site JS and shared CSS read, `npm run build` and a no-undef lint clean, the live site's responses checked, and the production build walked in headless Chrome at 1440×900, 1366×768 and phone size. Najah picks which items get fixed. 11.1 (bugs), 11.2 (smaller code issues) and 11.3 (live site and hosting) are done (2026-11-18) and removed, as is 11.4 (content, 2026-11-21); what changed is in `progress.md`. "Reproduced" = seen happening in that run. Passed and needing nothing: no page errors or failed requests, all 376 media files on R2 (every video, 720p cut, preview and still size), the live build matching `main`, form validation and the "Signal lost" state.
+From the read-only audit of 2026-11-14 (commit `320d4e5`): all site JS and shared CSS read, `npm run build` and a no-undef lint clean, the live site's responses checked, and the production build walked in headless Chrome at 1440×900, 1366×768 and phone size. Najah picks which items get fixed. 11.1 (bugs), 11.2 (smaller code issues) and 11.3 (live site and hosting) are done (2026-11-18) and removed, as are 11.4 (content) and 11.5 (first-time visitor, all left as is by Najah), both 2026-11-21; what changed is in `progress.md`. "Reproduced" = seen happening in that run. Passed and needing nothing: no page errors or failed requests, all 376 media files on R2 (every video, 720p cut, preview and still size), the live build matching `main`, form validation and the "Signal lost" state.
 
 Not covered by the audit: real GPU frame rates (10.13), Safari and Firefox, a real Formspree send, section CSS line by line, the media scripts and the prototypes.
-
-**11.5 First-time visitor**
-- [ ] Najah decides: phones get the desktop layout today (nav links cut off, contact tiles clipped, no form sentence, cursor triangle mid-screen), and Instagram and LinkedIn bio links are mostly opened on phones. Hold the bio link until Post-v1: Mobile, or give phones a plain "best on desktop" page with the contact links
-- [ ] The red Directory bar stays over the video detail and the still viewer, under the thing being watched. Hide it while a viewer is open?
-- [ ] All Stills' "Drag or scroll to move" hint is pale text over the photos, hard to read
-- [ ] The Experience hover photo covers the timeline and role cells of three or four rows
-- [ ] No `<main>` landmark around the sections
 
 **11.6 Repo housekeeping**
 - [ ] About 32 MB of tracked files nothing references, in `resources/`: `Hero BG/Dark Sky Portrait*` (3), `Images/Videos BG.jpg`, `Images/Najah Luthfi Camera Selfie WB.jpg`, `Creatively Obsessed.png`, `obsession is going to beat talent every time.png`, `NL Title.svg`, the three `Najah Luthfi Logo *.png`. They don't ship; `.git` is 477 MB. Najah decides: untrack, or also rewrite history (a force push)
