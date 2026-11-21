@@ -57,9 +57,8 @@ Not covered by the audit: real GPU frame rates (10.13), Safari and Firefox, a re
 
 **11.4 Content (with Phase 7)**
 Settled 2026-11-21 (Najah): the "Generated Image" stills are real work; still alt text stays empty (not this site's audience); Experience photos and dates stay as they are (French Oven's 2024 video predates the Instagram role); videos without Instagram data keep their rows hidden; the © year now comes from the visitor's clock.
-- [ ] Skill and area descriptions are still Opus drafts (Najah and Opus rewrite them together)
 - [ ] Only 4 projects are `featured`, so the carousel repeats them (8 tiles); a fifth removes the repeat (Najah to pick one, or keep 4)
-- [ ] Najah decides: the phone number is public in Contact and on the End
+Also settled 2026-11-21 (Najah): the phone number stays public, labelled "Phone"; the skill and area copy is approved as is, minus the Tab hint.
 
 **11.5 First-time visitor**
 - [ ] Najah decides: phones get the desktop layout today (nav links cut off, contact tiles clipped, no form sentence, cursor triangle mid-screen), and Instagram and LinkedIn bio links are mostly opened on phones. Hold the bio link until Post-v1: Mobile, or give phones a plain "best on desktop" page with the contact links

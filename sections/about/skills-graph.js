@@ -315,7 +315,7 @@ export function createSkillsGraph(stage, { skills, areas, reduceMotion }) {
     if (!id) {
       return `
         <div class="skills-mask"><div class="skills-mask-inner skills-insp-name skills-insp-name--empty">Hover a node</div></div>
-        <div class="skills-mask"><p class="skills-mask-inner skills-insp-desc">Three areas, one practice. Lines show which skills feed each other. Click a node (or Tab to it and press Enter) to pin it, drag to rearrange.</p></div>
+        <div class="skills-mask"><p class="skills-mask-inner skills-insp-desc">Three areas, one practice. Lines show which skills feed each other. Click a node to pin it, drag to rearrange.</p></div>
         <div class="skills-mask"><div class="skills-mask-inner skills-insp-stats">${countText}</div></div>`;
     }
     const n = byId[id];
