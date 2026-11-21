@@ -15,7 +15,7 @@ Finished work is one line here; the detail is in `progress.md` and git history. 
 ## Phase 7: Real content [G + Najah]
 
 - [ ] Replace placeholder projects, the "Generated Image" stills and placeholder copy with final work
-- [ ] Najah: pick poster frames for all 43 videos with `npm run posters` (1 frame for horizontal, 3 for vertical; suggestions are pre-filled), check the tiles and the open/close flight on `npm run dev`, then commit `public/posters` and `shared/content/poster-picks.json`
+- [x] Najah: pick poster frames for all 43 videos with `npm run posters` (1 frame for horizontal, 3 for vertical; suggestions are pre-filled), check the tiles and the open/close flight on `npm run dev`, then commit `public/posters` and `shared/content/poster-picks.json`
 
 ## Phase 10: Performance improvement [O]
 
