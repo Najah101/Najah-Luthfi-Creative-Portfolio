@@ -70,6 +70,19 @@ div.project-media.video-placeholder {
   width: calc(100% * 426 / 1280);
 }
 
+/* While it plays, the stills step back so only the moving shot holds the
+   tile (Najah: the side frames distracted). Same curves as the video's own
+   fade, mirrored: out as quickly as the video cuts in, back with its slower
+   dissolve, so the two never leave the tile empty or doubled. */
+.project-media > .project-strip {
+  transition: opacity 0.42s var(--ease-out-quart);
+}
+
+.project-media.is-playing > .project-strip {
+  opacity: 0;
+  transition: opacity 0.22s var(--ease-out-quart);
+}
+
 /* Parked in the tile while the middle frame is away: the side frames stay
    where they were, the middle third is the tile's empty ground */
 .project-strip.is-parked {
