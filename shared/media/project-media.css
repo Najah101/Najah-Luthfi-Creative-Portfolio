@@ -58,6 +58,18 @@ div.project-media.video-placeholder {
   visibility: hidden;
 }
 
+/* The hover preview plays in the strip's middle third, over the frame it
+   stands for, instead of zooming the vertical video to the tile's 16:9: the
+   side frames hold still around it. A third (0.59) is a touch wider than
+   9:16 (0.5625), so cover trims ~5% top and bottom, as the strip's own
+   panels do. Only while the strip is in the media: parked for the detail
+   view, the rule lets go and the video is contained whole as before. */
+.project-media:has(> .project-strip) > video {
+  justify-self: center;
+  /* The middle panel's width in the 1280 px strip (poster-frames.mjs) */
+  width: calc(100% * 426 / 1280);
+}
+
 /* Parked in the tile while the middle frame is away: the side frames stay
    where they were, the middle third is the tile's empty ground */
 .project-strip.is-parked {
