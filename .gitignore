@@ -41,5 +41,8 @@ dist-ssr
 /resources/Hero BG/Layers/OG/
 .wrangler/
 
+# Files retired from the repo (unused assets, old reports); kept locally in case they're wanted back
+/trash/
+
 # Perf traces and summaries from npm run perf:trace (large; numbers go into progress.md)
 /perf/

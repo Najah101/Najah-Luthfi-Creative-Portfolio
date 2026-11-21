@@ -4,7 +4,7 @@ Values live in `design-tokens.css`. This file only describes how to use them. Th
 
 ## UI source
 
-The source is the **built site itself**. There is no external design file. Supporting references: `/wireframes/`, and `/reference images/` (local only, gitignored).
+The source is the **built site itself**. There is no external design file. Supporting references: `/reference images/` (local only, gitignored).
 
 Screens and states it covers:
 - **Nav:** full-width bar with a downward-fading frosted gradient. It scrolls away with the hero fly-through, fades out while a View All is open (their headers sit at the top edge), and comes back dark on Alabaster at the end.
