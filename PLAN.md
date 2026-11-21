@@ -6,16 +6,7 @@ Most of the site is already built, so this plan covers restructuring and finishi
 
 Legend: **[G]** Gemini leads · **[O]** Opus leads
 
-Finished work is one line here; the detail is in `progress.md` and git history. Phases 0 (docs restructure), 1 (tokens and recolour), 2 (structural cleanup), 3 (contact form), 4 (missing states), 6 (About "Final Cut") and 6b (scroll rail) are done and removed, and so are Phase 11's 11.1–11.3, as are finished tasks no longer needed for context. About's full spec and the revision notes code comments cite are in `PLAN.md` at commit `c253c97`. Phase numbers are kept because code comments and `progress.md` refer to them.
-
-## Phase 5: Media pipeline [O]
-
-- [ ] Encode and upload the remaining videos as they arrive (with Phase 7), through the `add-video` skill: paste a path + details per video; say "publish" to upload pending files and push
-
-## Phase 7: Real content [G + Najah]
-
-- [ ] Replace placeholder projects, the "Generated Image" stills and placeholder copy with final work
-- [x] Najah: pick poster frames for all 43 videos with `npm run posters` (1 frame for horizontal, 3 for vertical; suggestions are pre-filled), check the tiles and the open/close flight on `npm run dev`, then commit `public/posters` and `shared/content/poster-picks.json`
+Finished work is one line here; the detail is in `progress.md` and git history. Phases 0 (docs restructure), 1 (tokens and recolour), 2 (structural cleanup), 3 (contact form), 4 (missing states), 5 (media pipeline), 6 (About "Final Cut"), 6b (scroll rail) and 7 (real content) are done and removed, and so are Phase 11's 11.1–11.3, as are finished tasks no longer needed for context. About's full spec and the revision notes code comments cite are in `PLAN.md` at commit `c253c97`. Phase numbers are kept because code comments and `progress.md` refer to them.
 
 ## Phase 10: Performance improvement [O]
 
