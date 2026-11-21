@@ -307,6 +307,8 @@
   /* Vertically center the form within the stretched height */
   position: relative;
   z-index: 2;
+  /* The sentence sizes off this column (cqi), see .mad-libs-sentence */
+  container-type: inline-size;
   /* The note and the button hang below the sentence (absolute, so showing the
      note never reflows it). This reserves their row: room for the button or a
      three-line note. */
@@ -417,8 +419,12 @@
 
 .mad-libs-sentence {
   font-family: var(--font-display);
-  font-size: var(--text-display-md);
-  /* Scaled down for half width */
+  /* The token scales with the viewport, but this column stops growing once
+     .contact-inner hits its 1600px max-width, so past ~1600px the sentence
+     wrapped onto 6-8 lines and spilled out of the grid's box. 6.94cqi is the
+     token's 3.5vw expressed in column widths (the column is 50.4vw below 1600px),
+     so the two tie up to there and the column caps it beyond: always 5 lines. */
+  font-size: min(var(--text-display-md), 6.94cqi);
   line-height: 1.35;
   color: var(--color-cod-gray);
   margin: 0;
