@@ -58,7 +58,7 @@ Not covered by the audit: real GPU frame rates (10.13), Safari and Firefox, a re
 **11.4 Content (with Phase 7)**
 - [ ] Ten featured stills are masters named "Generated Image": if they are placeholders, they are live under Selected Stills
 - [ ] Every still has `alt: ''`, so screen readers hear "STILL 1", "STILL 2"… (120 tiles in the row)
-- [ ] Experience `photo`s are stand-ins: Coventry SU and French Oven share one, Creative House and NSS use travel stills. `works` are still first guesses
+- [ ] Experience `photo`s: SU, Creative House, NSS and MES are crops of their own posters (2026-11-21, `npm run media:experience`). French Oven still shows a random café still; ResLife and the societies use their own stills (Najah to confirm). `works` are still first guesses
 - [ ] Experience dates: French Oven starts 2026 but its video is dated 2024; Creative House reads "2026 → 2026"
 - [ ] Skill and area descriptions are still Opus drafts
 - [ ] Only 4 projects are `featured`, so the carousel repeats them (8 tiles); a fifth removes the repeat
