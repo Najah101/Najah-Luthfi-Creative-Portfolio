@@ -51,14 +51,9 @@ Done (detail in `progress.md`; full step text in `PLAN.md` at commit `e42ad10`):
 
 ## Phase 11: Final check findings [O, G]
 
-From the read-only audit of 2026-11-14 (commit `320d4e5`): all site JS and shared CSS read, `npm run build` and a no-undef lint clean, the live site's responses checked, and the production build walked in headless Chrome at 1440×900, 1366×768 and phone size. Najah picks which items get fixed. 11.1 (bugs), 11.2 (smaller code issues) and 11.3 (live site and hosting) are done (2026-11-18) and removed; what changed is in `progress.md`. "Reproduced" = seen happening in that run. Passed and needing nothing: no page errors or failed requests, all 376 media files on R2 (every video, 720p cut, preview and still size), the live build matching `main`, form validation and the "Signal lost" state.
+From the read-only audit of 2026-11-14 (commit `320d4e5`): all site JS and shared CSS read, `npm run build` and a no-undef lint clean, the live site's responses checked, and the production build walked in headless Chrome at 1440×900, 1366×768 and phone size. Najah picks which items get fixed. 11.1 (bugs), 11.2 (smaller code issues) and 11.3 (live site and hosting) are done (2026-11-18) and removed, as is 11.4 (content, 2026-11-21); what changed is in `progress.md`. "Reproduced" = seen happening in that run. Passed and needing nothing: no page errors or failed requests, all 376 media files on R2 (every video, 720p cut, preview and still size), the live build matching `main`, form validation and the "Signal lost" state.
 
 Not covered by the audit: real GPU frame rates (10.13), Safari and Firefox, a real Formspree send, section CSS line by line, the media scripts and the prototypes.
-
-**11.4 Content (with Phase 7)**
-Settled 2026-11-21 (Najah): the "Generated Image" stills are real work; still alt text stays empty (not this site's audience); Experience photos and dates stay as they are (French Oven's 2024 video predates the Instagram role); videos without Instagram data keep their rows hidden; the © year now comes from the visitor's clock.
-- [ ] Only 4 projects are `featured`, so the carousel repeats them (8 tiles); a fifth removes the repeat (Najah to pick one, or keep 4)
-Also settled 2026-11-21 (Najah): the phone number stays public, labelled "Phone"; the skill and area copy is approved as is, minus the Tab hint.
 
 **11.5 First-time visitor**
 - [ ] Najah decides: phones get the desktop layout today (nav links cut off, contact tiles clipped, no form sentence, cursor triangle mid-screen), and Instagram and LinkedIn bio links are mostly opened on phones. Hold the bio link until Post-v1: Mobile, or give phones a plain "best on desktop" page with the contact links
