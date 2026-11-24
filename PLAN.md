@@ -23,20 +23,24 @@ Goal (Najah, 2026-10-30): the site runs smoothly on a low-end laptop (integrated
 **Najah's to-dos**
 - [ ] Decide 10.7g after making the hero intro animation
 - [ ] Decide 10.8d: the 10.13 trace shows About unchanged in the full look (lite already fixes it); recommendation is to skip it for v1
+- [ ] Open All Works in `npm run dev` and check it looks the same after 10.14 (posters now arrive as it opens, not at page load)
+- Before any perf run: plug in, energy saver off, other apps closed, and leave the laptop alone (~20 min). Using it or power saving nearly doubled the slow numbers on 2026-11-21
 - Know: this laptop's Chrome may draw on the Intel chip, so you may see the lite look; `?perf=full` forces the full look (remembered), `?perf=auto` undoes it. `?perf=lite` previews lite.
 
 **Steps**
 
-Done (detail in `progress.md`; full step text in `PLAN.md` at commit `5abcb60`): 10.1 baseline measurement (`npm run perf:trace`, `scripts/perf-trace.mjs`: headful Chrome, 1920×1080, CPU 1× and 6×, fixed scroll path, per-section frame-time table; Lighthouse desktop and 6× runs; numbers in progress.md "Perf baseline"), 10.2 idle loops rest, 10.3 Three.js replaced by raw WebGL, 10.4 WebGL background draws less, 10.5 code-split, 10.6 fonts self-hosted, 10.9 Contact shadows repaint less, 10.10 low-end mode detection, 10.11 what lite changes, 10.12 720p cuts for slow connections, 10.13 re-measure (2026-11-22, before/after in progress.md), 10.14 All Works posters load lazily.
+Done (detail in `progress.md`; full step text in `PLAN.md` at commit `5abcb60`): 10.1 baseline measurement (`npm run perf:trace`, `scripts/perf-trace.mjs`: headful Chrome, 1920×1080, CPU 1× and 6×, fixed scroll path, per-section frame-time table; Lighthouse desktop and 6× runs; numbers in progress.md "Perf baseline"), 10.2 idle loops rest, 10.3 Three.js replaced by raw WebGL, 10.4 WebGL background draws less, 10.5 code-split, 10.6 fonts self-hosted, 10.9 Contact shadows repaint less, 10.10 low-end mode detection, 10.11 what lite changes, 10.12 720p cuts for slow connections, 10.13 re-measure (2026-11-22, before/after in progress.md), 10.14 All Works posters load lazily (2026-11-24).
+
+Where Phase 10 landed (10.13, back to back against the pre-Phase-10 code, Intel UHD): the full look is modestly smoother (slow frames 20% → 18%; Contact and the Hero improved most), About in full is unchanged and is the heaviest section left; the lite look halves About's slow frames, so weak laptops are covered through lite. Load: Lighthouse desktop 80 → 87, hero images 2.3 → 1.25 MB, JS 303 → 183 KB, posters at load 71 → 7. The curtain still lifts at ~5 s on a slow laptop (CPU 6×, 10 Mbps) and barely moved: it waits on processing and decoding, not the download, which is what 10.7g targets.
 
 - [ ] **10.7 Hero: lighter layers, faster first frame.** Done: a) layers cropped to their content, b) a 1920 set for 1080p screens, d) AVIF sky, f) lighter title (quality 65). Dropped: c) merging sky/stars/moon, e) deferring carousel posters. Open:
-  - g) **(look check, waits on Najah's hero intro animation)** Lift the curtain once the sky, main cloud and title have decoded, not all seven layers; the rest fade in as they arrive. Ticks Phase 9's "preload the sky and main cloud" item too.
+  - g) **(look check, waits on Najah's hero intro animation)** Lift the curtain once the sky, main cloud and title have decoded, not all seven layers; the rest fade in as they arrive. Ticks Phase 9's "preload the sky and main cloud" item too. This is the remaining lever on load: 10.14 showed cutting downloads doesn't move the curtain (5.06 → 4.96 s), decoding less before the lift should. Time it with the curtain-lift check (cold, CPU 6×, 10 Mbps, 3 runs, before vs after back to back).
 - [ ] **10.8 About: fewer layers, no per-frame video filter.** Done: a) liquid logo as alpha VP9 WebM where it plays (Safari keeps MP4 + filter), c) dust canvas at 1×. b) measured, nothing to save. Open:
   - d) Only if the 10.13 trace still shows About heavy: draw the lights, dust and grain in one canvas through the 10.3 helper instead of ~8 stacked layers. Large rewrite; Najah decides.
 
 ## Phase 8: Launch [O]
 
-- [ ] Opus pre-release review (after Phase 10): performance (WebGL, video, About's step motion blur on a mid-range laptop), console errors, broken links (meta description, Open Graph tags and sitemap were added in 11.3; robots.txt is Cloudflare's managed file)
+- [ ] Opus pre-release review (after Phase 10; can start now, 10.7g and 10.8d don't block it): performance (WebGL, video, About's step motion blur on a mid-range laptop), console errors, broken links (meta description, Open Graph tags and sitemap were added in 11.3; robots.txt is Cloudflare's managed file)
 - [ ] Privacy page: the contact form collects names and emails, so a short page (what's collected, that it goes through Formspree, how to ask for deletion) linked next to the copyright. Najah decides whether it ships with v1
 - [ ] Najah: put `najahluthfi.com` in Instagram and LinkedIn bios (Search Console is set up)
 
