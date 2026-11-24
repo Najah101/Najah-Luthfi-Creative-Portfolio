@@ -18,13 +18,13 @@ Goal (Najah, 2026-10-30): the site runs smoothly on a low-end laptop (integrated
 - A new shared module or event is a contract change: `GEMINI.md` first, flagged in the commit and `progress.md`.
 - Before blaming a change for a slower frame, restart `npm run dev` and hard-reload (2026-10-22 LEARNED).
 
-**Next session (start here)** (2026-11-24): Phase 10 code work is done; 10.7g and 10.8d wait on Najah. Then Phase 8's pre-release review.
+**Next session (start here)** (2026-11-24): Phase 10 code work is done, 10.7g included; only its timing run is left, when Najah says. Then Phase 8's pre-release review (Najah will start it).
 
 **Najah's to-dos**
-- [ ] Decide 10.7g after making the hero intro animation
+- [ ] Tell Opus when the laptop is ready for the 10.7g timing run (setup below)
 - [ ] Watch the logo intro on the live site (or `?intro` to replay it): the hold, the band opening onto the hero, and the step from the intro's black into the page
-- [ ] Decide 10.8d: the 10.13 trace shows About unchanged in the full look (lite already fixes it); recommendation is to skip it for v1
-- [ ] Open All Works in `npm run dev` and check it looks the same after 10.14 (posters now arrive as it opens, not at page load)
+- [x] Decide 10.8d: skipped for v1 (Najah, 2026-11-24)
+- [x] Open All Works in `npm run dev` and check it looks the same after 10.14 (Najah: fine, 2026-11-24)
 - Before any perf run: plug in, energy saver off, other apps closed, and leave the laptop alone (~20 min). Using it or power saving nearly doubled the slow numbers on 2026-11-21
 - Know: this laptop's Chrome may draw on the Intel chip, so you may see the lite look; `?perf=full` forces the full look (remembered), `?perf=auto` undoes it. `?perf=lite` previews lite.
 
@@ -35,9 +35,9 @@ Done (detail in `progress.md`; full step text in `PLAN.md` at commit `5abcb60`):
 Where Phase 10 landed (10.13, back to back against the pre-Phase-10 code, Intel UHD): the full look is modestly smoother (slow frames 20% → 18%; Contact and the Hero improved most), About in full is unchanged and is the heaviest section left; the lite look halves About's slow frames, so weak laptops are covered through lite. Load: Lighthouse desktop 80 → 87, hero images 2.3 → 1.25 MB, JS 303 → 183 KB, posters at load 71 → 7. The curtain still lifts at ~5 s on a slow laptop (CPU 6×, 10 Mbps) and barely moved: it waits on processing and decoding, not the download, which is what 10.7g targets.
 
 - [ ] **10.7 Hero: lighter layers, faster first frame.** Done: a) layers cropped to their content, b) a 1920 set for 1080p screens, d) AVIF sky, f) lighter title (quality 65). Dropped: c) merging sky/stars/moon, e) deferring carousel posters. Open:
-  - g) **(look check, waits on Najah's hero intro animation)** Lift the curtain once the sky, main cloud and title have decoded, not all seven layers; the rest fade in as they arrive. Ticks Phase 9's "preload the sky and main cloud" item too. This is the remaining lever on load: 10.14 showed cutting downloads doesn't move the curtain (5.06 → 4.96 s), decoding less before the lift should. Time it with the curtain-lift check (cold, CPU 6×, 10 Mbps, 3 runs, before vs after back to back).
+  - g) **Code done 2026-11-24; timing run waits on Najah.** Lift the curtain once the sky, main cloud and title have decoded, not all seven layers; the rest fade in as they arrive. Ticks Phase 9's "preload the sky and main cloud" item too. This is the remaining lever on load: 10.14 showed cutting downloads doesn't move the curtain (5.06 → 4.96 s), decoding less before the lift should. Time it with the curtain-lift check (cold, CPU 6×, 10 Mbps, 3 runs, before vs after back to back).
 - [ ] **10.8 About: fewer layers, no per-frame video filter.** Done: a) liquid logo as alpha VP9 WebM where it plays (Safari keeps MP4 + filter), c) dust canvas at 1×. b) measured, nothing to save. Open:
-  - d) Only if the 10.13 trace still shows About heavy: draw the lights, dust and grain in one canvas through the 10.3 helper instead of ~8 stacked layers. Large rewrite; Najah decides.
+  - d) **Skipped for v1** (Najah, 2026-11-24: the 10.13 trace shows About unchanged in the full look, and lite already fixes it). Was: only if the 10.13 trace still shows About heavy: draw the lights, dust and grain in one canvas through the 10.3 helper instead of ~8 stacked layers. Large rewrite; Najah decides.
 
 ## Phase 8: Launch [O]
 
@@ -58,7 +58,7 @@ Najah runs `/impeccable critique <target>` and `/impeccable audit <target>` on e
 - Fixes follow the usual gate: `npm run build` passes, Najah checks the dev run, one commit per section.
 
 **Hero** (`sections/hero`)
-- [x] Logo intro replaces the plain fade from black, first visit per session (2026-11-24, `hero-intro.js`). The loading half (preload the sky and main cloud, lift once the layers that fill the frame have decoded, audit P2) stays with 10.7g
+- [x] Logo intro replaces the plain fade from black, first visit per session (2026-11-24, `hero-intro.js`). The loading half (audit P2) is 10.7g: the sky and main cloud fetch at high priority and gate the lift, the other layers fade in as they decode
 - [ ] **Later:** tab order (FLAG in progress.md): the first Tab shows the ring on the chevron, not the nav or glass buttons. Parked by Najah 2026-11-21: the audience is unlikely to navigate by keyboard. Start with a focusin console log
 - [ ] **Later:** site-wide pause control for self-running motion (WCAG 2.2.2). Covers the WebGL background, the hero chevron, About's light drift and flicker, the stills row's auto-scroll, and future autoplaying videos. Starts paused under reduced motion and remembers the choice. Needs a `motionPauseChange` event in the GEMINI.md contract, `data-motion="paused"` on `<html>` and a small shared module. Open: where the control lives (scroll rail, nav or a corner chip) and its wording (PLAY / HOLD or MOTION ON / OFF). About already has its own (the viewfinder's REC, 2026-10-16); a site-wide control should drive that one rather than add a second
 
