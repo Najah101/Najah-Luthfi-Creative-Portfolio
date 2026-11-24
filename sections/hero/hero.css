@@ -170,6 +170,40 @@
   pointer-events: none;
 }
 
+/* Najah's logo intro, first visit of a session (hero-intro.js). index.html's
+   head script sets html[data-intro] before the first paint, so this black
+   cover hides the whole page, nav included, until the intro's transition
+   starts. It sits on <html> because nothing else exists that early; it is
+   the hero's, and only this attribute shows it. Above the nav and directory
+   (1000), under the cursor (9999); the canvas sits one above it. It takes
+   clicks, so nothing under it is clicked blind. Pure black, not the
+   curtain's --bg-primary: the intro opens on #000, and the cod grey
+   stepped visibly darker the moment the video started. */
+html[data-intro]::after {
+  content: '';
+  position: fixed;
+  inset: 0;
+  background: var(--color-black);
+  z-index: 2000;
+}
+
+.hero-intro {
+  position: fixed;
+  inset: 0;
+  z-index: 2001;
+  pointer-events: none;
+}
+
+/* The intro's video, in the markup so it loads while the page parses
+   (hero-intro.js); the canvas draws it, so it is never seen itself */
+.hero-intro-source {
+  position: fixed;
+  width: 1px;
+  height: 1px;
+  opacity: 0;
+  pointer-events: none;
+}
+
 /* A real button, so Tab reaches it and Enter or Space glides to Works like a click.
    A button shrinks to its content even as flex, so auto margins centre it. */
 .scroll-indicator {

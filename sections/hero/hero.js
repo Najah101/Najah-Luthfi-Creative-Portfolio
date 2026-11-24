@@ -2,6 +2,7 @@ import gsap from 'gsap';
 import { ScrollTrigger } from 'gsap/ScrollTrigger';
 // Each encode is cropped to its painted box; this says where the box sat in its frame
 import { perfTier } from '../../shared/perf/perf-tier.js';
+import { playIntro } from './hero-intro.js';
 import LAYER_BOXES from '../../resources/Hero BG/Layers/layers.json';
 
 // Three WebP encodes per layer from scripts/hero-layers.mjs (npm run media:hero),
@@ -110,9 +111,15 @@ const FLIGHT_DURATION = 1;
 // Holds the hero's curtain until the title and every layer have downloaded and
 // decoded, then lifts it in one fade from black (the film opening, not a UI
 // fade). sine.inOut keeps both ends soft so the black never "snaps" off.
-function revealWhenDecoded(container, layerImages) {
+// On the first visit of a session Najah's logo intro plays over it instead
+// (hero-intro.js): it holds before its transition until the same decode, then
+// opens onto the hero, and the curtain goes the moment it does.
+function revealWhenDecoded(container, layerImages, intro, markReady) {
   const curtain = container.querySelector('.hero-curtain');
-  if (!curtain) return;
+  if (!curtain) {
+    markReady();
+    return;
+  }
 
   const decodes = layerImages.map(img => img.decode());
   const title = container.querySelector('.hero-image-title');
@@ -131,12 +138,21 @@ function revealWhenDecoded(container, layerImages) {
   const decoded = Promise.allSettled(decodes);
   const timeout = new Promise(resolve => setTimeout(resolve, REVEAL_TIMEOUT_MS));
 
-  Promise.race([decoded, timeout]).then(() => {
-    gsap.to(curtain, {
-      opacity: 0,
-      duration: 1.4,
-      ease: 'sine.inOut',
-      onComplete: () => curtain.remove()
+  const ready = Promise.race([decoded, timeout]);
+  ready.then(markReady);
+
+  intro.then((revealed) => {
+    if (revealed) {
+      curtain.remove();
+      return;
+    }
+    ready.then(() => {
+      gsap.to(curtain, {
+        opacity: 0,
+        duration: 1.4,
+        ease: 'sine.inOut',
+        onComplete: () => curtain.remove()
+      });
     });
   });
 }
@@ -156,6 +172,11 @@ function flightEnd(timeline) {
 export function initHero(containerId, lenis) {
   const container = document.getElementById(containerId);
   if (!container) return;
+
+  // First, so the intro's file is requested ahead of the layers
+  let markReady;
+  const heroReady = new Promise((resolve) => { markReady = resolve; });
+  const intro = playIntro(heroReady, lenis);
 
   const width = layerWidth();
   const layerData = [
@@ -180,7 +201,7 @@ export function initHero(containerId, lenis) {
     layers.push({ el, img, speed: layer.speed });
   });
 
-  revealWhenDecoded(container, layers.map(layer => layer.img));
+  revealWhenDecoded(container, layers.map(layer => layer.img), intro, markReady);
 
   let mouseX = 0;
   let mouseY = 0;
