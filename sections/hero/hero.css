@@ -165,7 +165,9 @@
 .hero-curtain {
   position: absolute;
   inset: 0;
-  background: var(--bg-primary);
+  /* Black like the intro's cover, so every visit opens from the same black
+     (Najah: the cod grey read as grey on a reload) */
+  background: var(--color-black);
   z-index: 110;
   pointer-events: none;
 }
@@ -176,9 +178,8 @@
    starts. It sits on <html> because nothing else exists that early; it is
    the hero's, and only this attribute shows it. Above the nav and directory
    (1000), under the cursor (9999); the canvas sits one above it. It takes
-   clicks, so nothing under it is clicked blind. Pure black, not the
-   curtain's --bg-primary: the intro opens on #000, and the cod grey
-   stepped visibly darker the moment the video started. */
+   clicks, so nothing under it is clicked blind. Pure black: the intro
+   opens on #000, and cod grey stepped visibly darker as the video began. */
 html[data-intro]::after {
   content: '';
   position: fixed;
