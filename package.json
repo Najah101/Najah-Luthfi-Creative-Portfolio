@@ -13,6 +13,7 @@
     "posters": "node scripts/poster-picker/server.mjs",
     "media:720": "node scripts/media.mjs 720",
     "media:logo": "node scripts/media.mjs logo",
+    "media:intro": "node scripts/media.mjs intro",
     "media:upload": "node scripts/media.mjs upload",
     "media:stills": "node scripts/stills.mjs",
     "media:experience": "node scripts/experience-photos.mjs",

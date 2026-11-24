@@ -10,6 +10,7 @@
 //   npm run media:720 -- [<id> ...]             only the 720p cut, from the remembered master
 //                                               (no ids = every project in media/sources.json without one)
 //   npm run media:logo                          About's liquid logo with alpha (see encodeLiquidLogo)
+//   npm run media:intro                         the hero intro, alpha stacked under colour (see encodeIntro)
 //   npm run media:upload -- [<id> ...]          those projects' videos (no ids = all of media/videos and media/stills)
 //   npm run media:upload -- --pending [--dry-run]   only new or re-encoded files, videos and stills (the publish step)
 //
@@ -146,6 +147,42 @@ function encodeLiquidLogo() {
     console.log(`  ${megabytes(video)}, poster ${megabytes(poster)}`);
   }
   console.log('\nThen: npm run media:upload -- --pending (and commit the posters)\n');
+}
+
+// The hero's opening intro (sections/hero/hero-intro.js), rendered by Najah as
+// ProRes 4444 with straight alpha. Browsers have no see-through video that works
+// everywhere (VP9 alpha is Chrome/Firefox only, HEVC alpha is Safari only and can
+// only be encoded on a Mac), so the alpha goes into the picture: colour in the top
+// 1080 rows, alpha as grey from row 1088, and the page's shader puts them back
+// together. The 8-row gap puts the alpha on H.264's 16-row macroblock grid
+// (1080 isn't on it), so neither half's compression bleeds into the other; the
+// height is padded to 2176 for the same reason.
+// Committed with the site, not on R2 (Najah, 2026-11-24): WebGL can only read a
+// cross-origin video's pixels with CORS headers, which the media domain doesn't send.
+// CRF 22: 656 KB; colour PSNR 40.4 dB against the master vs 41.1 at CRF 18 (2.5 MB),
+// both held back by 4:2:0 chroma, and side-by-side crops can't be told apart.
+const INTRO_MASTER = 'works/intro/NL Intro.mov';
+const INTRO_FILE = 'resources/intro/intro-stacked-alpha.mp4';
+const INTRO_STACK = [
+  '[0:v]split[colour][alpha]',
+  '[colour]format=gbrp,format=rgb24,pad=1920:2176:0:0:black[colourpad]',
+  '[alpha]alphaextract,format=gray,format=rgb24[mask]',
+  '[colourpad][mask]overlay=0:1088,scale=out_color_matrix=bt709:out_range=tv,format=yuv420p[v]',
+].join(';');
+
+function encodeIntro() {
+  if (!existsSync(INTRO_MASTER)) fail(`Master not found: ${INTRO_MASTER}`);
+  mkdirSync(path.dirname(INTRO_FILE), { recursive: true });
+  console.log(`\n→ ${INTRO_FILE}`);
+  run('ffmpeg', [
+    '-y', '-hide_banner', '-loglevel', 'warning', '-i', INTRO_MASTER,
+    '-filter_complex', INTRO_STACK, '-map', '[v]', '-an',
+    '-c:v', 'libx264', '-preset', 'slow', '-crf', '22', '-profile:v', 'high', '-tune', 'film',
+    '-movflags', '+faststart',
+    '-colorspace', 'bt709', '-color_primaries', 'bt709', '-color_trc', 'bt709', '-color_range', 'tv',
+    INTRO_FILE,
+  ]);
+  console.log(`  ${megabytes(INTRO_FILE)}\n\nThen commit it: it ships with the site.\n`);
 }
 
 function readStringFlag(args, name) {
@@ -365,5 +402,6 @@ else if (command === 'poster') poster(args);
 else if (command === 'posters') await rebuildPickedPosters(args);
 else if (command === '720') encodeSlowCuts(args);
 else if (command === 'logo') encodeLiquidLogo();
+else if (command === 'intro') encodeIntro();
 else if (command === 'upload') upload(args);
-else fail('Usage: node scripts/media.mjs encode|720|poster|posters|logo|upload ...');
+else fail('Usage: node scripts/media.mjs encode|720|poster|posters|logo|intro|upload ...');

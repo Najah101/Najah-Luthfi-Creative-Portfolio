@@ -23,6 +23,8 @@ dist-ssr
 *.sln
 *.sw?
 *.mp4
+# The hero intro ships with the site (same origin, so WebGL can read its frames): npm run media:intro
+!/resources/intro/intro-stacked-alpha.mp4
 # After Effects / ProRes masters (the site serves H.264 encodes from R2)
 *.mov
 
