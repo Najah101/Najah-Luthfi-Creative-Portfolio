@@ -22,6 +22,7 @@ Goal (Najah, 2026-10-30): the site runs smoothly on a low-end laptop (integrated
 
 **Najah's to-dos**
 - [ ] Decide 10.7g after making the hero intro animation
+- [ ] Watch the logo intro on the live site (or `?intro` to replay it): the hold, the band opening onto the hero, and the step from the intro's black into the page
 - [ ] Decide 10.8d: the 10.13 trace shows About unchanged in the full look (lite already fixes it); recommendation is to skip it for v1
 - [ ] Open All Works in `npm run dev` and check it looks the same after 10.14 (posters now arrive as it opens, not at page load)
 - Before any perf run: plug in, energy saver off, other apps closed, and leave the laptop alone (~20 min). Using it or power saving nearly doubled the slow numbers on 2026-11-21
@@ -57,7 +58,7 @@ Najah runs `/impeccable critique <target>` and `/impeccable audit <target>` on e
 - Fixes follow the usual gate: `npm run build` passes, Najah checks the dev run, one commit per section.
 
 **Hero** (`sections/hero`)
-- [ ] Logo intro replaces the plain fade from black (waits on Najah's logo animation). Do the loading fix with it: preload the sky and main cloud, lift once the layers that fill the frame have decoded (audit P2)
+- [x] Logo intro replaces the plain fade from black, first visit per session (2026-11-24, `hero-intro.js`). The loading half (preload the sky and main cloud, lift once the layers that fill the frame have decoded, audit P2) stays with 10.7g
 - [ ] **Later:** tab order (FLAG in progress.md): the first Tab shows the ring on the chevron, not the nav or glass buttons. Parked by Najah 2026-11-21: the audience is unlikely to navigate by keyboard. Start with a focusin console log
 - [ ] **Later:** site-wide pause control for self-running motion (WCAG 2.2.2). Covers the WebGL background, the hero chevron, About's light drift and flicker, the stills row's auto-scroll, and future autoplaying videos. Starts paused under reduced motion and remembers the choice. Needs a `motionPauseChange` event in the GEMINI.md contract, `data-motion="paused"` on `<html>` and a small shared module. Open: where the control lives (scroll rail, nav or a corner chip) and its wording (PLAY / HOLD or MOTION ON / OFF). About already has its own (the viewfinder's REC, 2026-10-16); a site-wide control should drive that one rather than add a second
 

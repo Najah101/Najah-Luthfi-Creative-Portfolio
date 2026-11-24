@@ -22,7 +22,7 @@ Web only, desktop first. No other platforms planned. Mobile layout is a post-v1 
 - **Backend / database / auth:** none. Static site; content lives in the repo.
 - **Contact form:** Formspree. No server to maintain.
 - **Hosting:** Cloudflare Workers (static assets only, `wrangler.jsonc`), deployed from GitHub `main` by Workers Builds. Domain `najahluthfi.com` on Cloudflare DNS.
-- **Video and stills media:** Cloudflare R2 behind a custom domain. `*.mp4` and the encoded stills (`media/`) are gitignored and never committed. Other images (posters, logos, icons) live in `/public` or `/resources`.
+- **Video and stills media:** Cloudflare R2 behind a custom domain. `*.mp4` and the encoded stills (`media/`) are gitignored and never committed, with one exception: the hero intro, `resources/intro/intro-stacked-alpha.mp4` (656 KB), ships with the site because WebGL can only read a same-origin video's pixels (R2 sends no CORS headers; Najah, 2026-11-24). Other images (posters, logos, icons) live in `/public` or `/resources`.
 
 ## Agent ownership
 
@@ -98,7 +98,7 @@ Required:
 
 Never:
 - Hide the system cursor (`cursor: none`). The custom cursor trails the native one.
-- Commit `.mp4` or other large media to git.
+- Commit `.mp4` or other large media to git (the hero intro above is the one exception).
 - Write or append to files with PowerShell `echo >>` or `>` redirection (UTF-16 corrupts UTF-8 files). Use editor tools.
 
 ## Design
