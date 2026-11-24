@@ -45,7 +45,10 @@ function layerUrl(slug, width, format = 'webp') {
 // No decoding="async" on the <img>: with it Chrome drew tiles before the decode
 // landed, and on 2x screens (the 3840 set) parts of the main cloud were missing
 // for seconds after the curtain lifted.
-function createLayerArt(slug, width) {
+// The layers the reveal waits for (KEY_LAYERS) are fetched at high priority: all
+// seven sit in the viewport, so the browser would otherwise share the line
+// between them evenly.
+function createLayerArt(slug, width, key) {
   const { frame: [frameW, frameH], box: [x, y, w, h] } = LAYER_BOXES[slug][width];
   const frame = document.createElement('div');
   frame.className = 'hero-layer-frame';
@@ -74,6 +77,7 @@ function createLayerArt(slug, width) {
   } else {
     frame.appendChild(img);
   }
+  if (key) img.fetchPriority = 'high';
   img.src = layerUrl(slug, width);
   return { frame, img };
 }
@@ -108,20 +112,45 @@ const FLIGHT_SCREENS = 4;
 const HOLD_SCREENS = 0.5;
 const FLIGHT_DURATION = 1;
 
-// Holds the hero's curtain until the title and every layer have downloaded and
-// decoded, then lifts it in one fade from black (the film opening, not a UI
+// The layers that fill the frame: the reveal waits for these and the title. The
+// sky is the whole backdrop and the main cloud the tower behind the title; the
+// other five are scattered details over them. Waiting for all seven held the
+// curtain on the slowest of them (PLAN 10.7g); those now fade in as they arrive.
+const KEY_LAYERS = new Set(['sky', 'main-cloud']);
+
+// A detail layer that decodes after the reveal fades in rather than popping:
+// sine.out, so it is already mostly there when the eye catches it and settles
+// softly. Slower than a UI fade, as befits scenery.
+const LATE_LAYER_FADE = { duration: 0.9, ease: 'sine.out' };
+
+// Holds the hero's curtain until the title and the key layers have downloaded
+// and decoded, then lifts it in one fade from black (the film opening, not a UI
 // fade). sine.inOut keeps both ends soft so the black never "snaps" off.
 // On the first visit of a session Najah's logo intro plays over it instead
 // (hero-intro.js): it holds before its transition until the same decode, then
 // opens onto the hero, and the curtain goes the moment it does.
-function revealWhenDecoded(container, layerImages, intro, markReady) {
+// The other layers' frames are hidden until their own decode (the fly-through
+// tweens each layer's outer element, never its frame, so this can't fight it).
+function revealWhenDecoded(container, layers, intro, markReady) {
   const curtain = container.querySelector('.hero-curtain');
+  let revealed = false;
+
+  layers.filter(layer => !layer.key).forEach(({ frame, img }) => {
+    gsap.set(frame, { opacity: 0 });
+    // A layer that fails to load stays hidden: the scene reads without it
+    img.decode().then(() => {
+      if (revealed) gsap.to(frame, { opacity: 1, ...LATE_LAYER_FADE });
+      else gsap.set(frame, { opacity: 1 });
+    }, () => {});
+  });
+
   if (!curtain) {
+    revealed = true;
     markReady();
     return;
   }
 
-  const decodes = layerImages.map(img => img.decode());
+  const decodes = layers.filter(layer => layer.key).map(({ img }) => img.decode());
   const title = container.querySelector('.hero-image-title');
   if (title) decodes.push(title.decode());
 
@@ -139,7 +168,11 @@ function revealWhenDecoded(container, layerImages, intro, markReady) {
   const timeout = new Promise(resolve => setTimeout(resolve, REVEAL_TIMEOUT_MS));
 
   const ready = Promise.race([decoded, timeout]);
-  ready.then(markReady);
+  // Set as the curtain starts to go, so a layer decoding mid-lift fades in
+  ready.then(() => {
+    revealed = true;
+    markReady();
+  });
 
   intro.then((revealed) => {
     if (revealed) {
@@ -173,7 +206,7 @@ export function initHero(containerId, lenis) {
   const container = document.getElementById(containerId);
   if (!container) return;
 
-  // First, so the intro's file is requested ahead of the layers
+  // Before the layers exist: the intro locks scroll and hides the page while it plays
   let markReady;
   const heroReady = new Promise((resolve) => { markReady = resolve; });
   const intro = playIntro(heroReady, lenis);
@@ -195,13 +228,14 @@ export function initHero(containerId, lenis) {
     const el = document.createElement('div');
     el.classList.add('hero-layer');
     el.style.zIndex = layer.z;
-    const { frame, img } = createLayerArt(layer.slug, width);
+    const key = KEY_LAYERS.has(layer.slug);
+    const { frame, img } = createLayerArt(layer.slug, width, key);
     el.appendChild(frame);
     container.appendChild(el);
-    layers.push({ el, img, speed: layer.speed });
+    layers.push({ el, frame, img, key, speed: layer.speed });
   });
 
-  revealWhenDecoded(container, layers.map(layer => layer.img), intro, markReady);
+  revealWhenDecoded(container, layers, intro, markReady);
 
   let mouseX = 0;
   let mouseY = 0;
