@@ -27,7 +27,12 @@ const unloadTimers = new WeakMap();
 // (LEARNED: cloneNode copies attributes, not properties). Listeners would be
 // lost too, which is why every handler below is delegated.
 // `strip: false` for the detail view's own copies, which show the single frame.
-export function createProjectMedia(project, { strip = true } = {}) {
+// `lazy: true` for All Works, whose templates are made at load but shown only
+// when it opens: the browser fetches a lazy image only near the viewport, and a
+// detached template's never, so the hero isn't sharing the connection with ~70
+// posters (PLAN 10.14). The attribute is cloned with the tile, so the grid's
+// clones stay lazy too.
+export function createProjectMedia(project, { strip = true, lazy = false } = {}) {
   const media = document.createElement('div');
   media.className = 'video-placeholder project-media';
 
@@ -39,6 +44,7 @@ export function createProjectMedia(project, { strip = true } = {}) {
     const wrap = document.createElement('div');
     wrap.className = 'project-strip';
     const img = document.createElement('img');
+    if (lazy) img.setAttribute('loading', 'lazy');
     img.setAttribute('src', stripUrl);
     img.setAttribute('alt', '');
     img.setAttribute('decoding', 'async');
@@ -50,6 +56,7 @@ export function createProjectMedia(project, { strip = true } = {}) {
   if (project.posterUrl) {
     const poster = document.createElement('img');
     poster.className = 'project-media-poster';
+    if (lazy) poster.setAttribute('loading', 'lazy');
     poster.setAttribute('src', project.posterUrl);
     poster.setAttribute('alt', '');
     poster.setAttribute('decoding', 'async');

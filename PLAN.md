@@ -18,7 +18,7 @@ Goal (Najah, 2026-10-30): the site runs smoothly on a low-end laptop (integrated
 - A new shared module or event is a contract change: `GEMINI.md` first, flagged in the commit and `progress.md`.
 - Before blaming a change for a slower frame, restart `npm run dev` and hard-reload (2026-10-22 LEARNED).
 
-**Next session (start here)** (2026-11-22): 10.14 (after Najah's OK). 10.13 is done; 10.8d waits on Najah's call.
+**Next session (start here)** (2026-11-24): Phase 10 code work is done; 10.7g and 10.8d wait on Najah. Then Phase 8's pre-release review.
 
 **Najah's to-dos**
 - [ ] Decide 10.7g after making the hero intro animation
@@ -27,13 +27,12 @@ Goal (Najah, 2026-10-30): the site runs smoothly on a low-end laptop (integrated
 
 **Steps**
 
-Done (detail in `progress.md`; full step text in `PLAN.md` at commit `5abcb60`): 10.1 baseline measurement (`npm run perf:trace`, `scripts/perf-trace.mjs`: headful Chrome, 1920×1080, CPU 1× and 6×, fixed scroll path, per-section frame-time table; Lighthouse desktop and 6× runs; numbers in progress.md "Perf baseline"), 10.2 idle loops rest, 10.3 Three.js replaced by raw WebGL, 10.4 WebGL background draws less, 10.5 code-split, 10.6 fonts self-hosted, 10.9 Contact shadows repaint less, 10.10 low-end mode detection, 10.11 what lite changes, 10.12 720p cuts for slow connections, 10.13 re-measure (2026-11-22, before/after in progress.md).
+Done (detail in `progress.md`; full step text in `PLAN.md` at commit `5abcb60`): 10.1 baseline measurement (`npm run perf:trace`, `scripts/perf-trace.mjs`: headful Chrome, 1920×1080, CPU 1× and 6×, fixed scroll path, per-section frame-time table; Lighthouse desktop and 6× runs; numbers in progress.md "Perf baseline"), 10.2 idle loops rest, 10.3 Three.js replaced by raw WebGL, 10.4 WebGL background draws less, 10.5 code-split, 10.6 fonts self-hosted, 10.9 Contact shadows repaint less, 10.10 low-end mode detection, 10.11 what lite changes, 10.12 720p cuts for slow connections, 10.13 re-measure (2026-11-22, before/after in progress.md), 10.14 All Works posters load lazily.
 
 - [ ] **10.7 Hero: lighter layers, faster first frame.** Done: a) layers cropped to their content, b) a 1920 set for 1080p screens, d) AVIF sky, f) lighter title (quality 65). Dropped: c) merging sky/stars/moon, e) deferring carousel posters. Open:
   - g) **(look check, waits on Najah's hero intro animation)** Lift the curtain once the sky, main cloud and title have decoded, not all seven layers; the rest fade in as they arrive. Ticks Phase 9's "preload the sky and main cloud" item too.
 - [ ] **10.8 About: fewer layers, no per-frame video filter.** Done: a) liquid logo as alpha VP9 WebM where it plays (Safari keeps MP4 + filter), c) dust canvas at 1×. b) measured, nothing to save. Open:
   - d) Only if the 10.13 trace still shows About heavy: draw the lights, dust and grain in one canvas through the 10.3 helper instead of ~8 stacked layers. Large rewrite; Najah decides.
-- [ ] **10.14 Posters load when they're needed.** 10.13 found the first load downloads every poster and 9:16 strip (71 files, 5.6 MB of 6.9 MB images; the hero is only ~1.25 MB) because All Works builds its grid at init and `createProjectMedia()` sets `src` straight away. Load All Works' (and About's works tiles') posters only when the overlay opens or the row expands; keep the carousel's eager. No visible change intended; check the open flight still has its poster on frame one.
 
 ## Phase 8: Launch [O]
 

@@ -30,7 +30,7 @@ function createGridTemplate(project, index) {
   item.setAttribute('tabindex', '-1');
 
   if (project.videoUrl) {
-    item.appendChild(createProjectMedia(project));
+    item.appendChild(createProjectMedia(project, { lazy: true }));
   } else {
     const placeholder = document.createElement('span');
     placeholder.className = 'video-placeholder';
