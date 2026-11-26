@@ -1,0 +1,54 @@
+/*
+  Privacy sheet (privacy-sheet.js): the policy slid up over the end. The page
+  itself is styled by pages/privacy/privacy.css through .privacy-page; this
+  file only makes it a full-screen layer and swaps the page's way home for
+  the shared close X.
+*/
+.privacy-sheet {
+  position: fixed;
+  inset: 0;
+  /* Over the nav, directory (1000) and the scroll rail (999): a document read
+     on its own, like a viewer. Under the custom cursor (9999). */
+  z-index: 1100;
+  background-color: var(--bg-primary);
+  color: var(--text-secondary);
+  overflow-y: auto;
+  overscroll-behavior: contain;
+  /* The page hides native scrollbars for the rail; the rail is covered here */
+  scrollbar-width: thin;
+  scrollbar-color: var(--color-dust-grey) var(--color-cod-gray);
+  opacity: 0;
+  visibility: hidden;
+  pointer-events: none;
+}
+
+.privacy-sheet::-webkit-scrollbar {
+  display: initial;
+}
+
+.privacy-sheet.active {
+  visibility: visible;
+  pointer-events: auto;
+}
+
+/* The page's top bar, with the close where its home link was. Sticky, so the
+   way out never scrolls away. */
+.privacy-sheet .privacy-sheet-top {
+  position: sticky;
+  top: 0;
+  z-index: 1;
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  padding: var(--space-sm) var(--space-lg);
+  background: linear-gradient(to bottom, var(--bg-primary) 60%, transparent);
+  font-family: var(--font-mono);
+  font-size: var(--text-label);
+  letter-spacing: var(--tracking-label);
+  text-transform: uppercase;
+}
+
+/* The page's own title entrance plays on load; here the sheet's rise runs it */
+.privacy-sheet .privacy-title {
+  animation: none;
+}

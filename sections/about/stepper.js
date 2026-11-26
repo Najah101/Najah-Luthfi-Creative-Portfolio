@@ -229,5 +229,9 @@ export function initStepper({ section, lenis, getStops, blurFe, reduceMotion, on
   });
 
   // Idle = free to step: not mid-step and no overlay above About
-  return { goToStop, isIdle: () => !stepping && !overlayOpen() };
+  // About's own overlays (the privacy sheet) report here directly: they aren't
+  // part of the cross-section events
+  const setOverlay = (id, isOpen) => trackOverlay({ detail: { id, isOpen } });
+
+  return { goToStop, setOverlay, isIdle: () => !stepping && !overlayOpen() };
 }

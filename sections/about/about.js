@@ -11,6 +11,7 @@ import { createViewfinder } from './viewfinder.js';
 import { textBounds, boxBounds } from './content-bounds.js';
 import { initClosing } from './closing.js';
 import { initStepper } from './stepper.js';
+import { initPrivacySheet } from './privacy-sheet.js';
 import { prefersReducedMotion } from './reduced-motion.js';
 
 gsap.registerPlugin(ScrollTrigger, SplitText);
@@ -276,5 +277,12 @@ export function initAbout(lenis) {
     getStops: () => stops,
     blurFe: fxDefs.querySelector('feGaussianBlur'),
     onLand: (index) => { if (index !== EDL_STOP) experienceLog.snapClose(); }
+  });
+
+  // The © line's Privacy link slides the policy up over the end
+  initPrivacySheet({
+    link: section.querySelector('.closing-legal-link'),
+    lenis, reduceMotion,
+    onToggle: (isOpen) => stepper.setOverlay('privacy', isOpen),
   });
 }
