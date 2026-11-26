@@ -6,7 +6,7 @@ Most of the site is already built, so this plan covers restructuring and finishi
 
 Legend: **[G]** Gemini leads · **[O]** Opus leads
 
-Finished work is one line here; the detail is in `progress.md` and git history. Phases 0 (docs restructure), 1 (tokens and recolour), 2 (structural cleanup), 3 (contact form), 4 (missing states), 5 (media pipeline), 6 (About "Final Cut"), 6b (scroll rail), 7 (real content) and 9 (Impeccable; its deferred items moved to Later) are done and removed, and so are Phase 11's 11.1–11.3, as are finished tasks no longer needed for context. About's full spec and the revision notes code comments cite are in `PLAN.md` at commit `c253c97`. Phase numbers are kept because code comments and `progress.md` refer to them.
+Finished work is one line here; the detail is in `progress.md` and git history. Phases 0 (docs restructure), 1 (tokens and recolour), 2 (structural cleanup), 3 (contact form), 4 (missing states), 5 (media pipeline), 6 (About "Final Cut"), 6b (scroll rail), 7 (real content) 9 (Impeccable; its deferred items moved to Later) and 11 (final check findings, from the 2026-11-14 audit at commit `c947500`; its untested gaps moved to Phase 8) are done and removed, as are finished tasks no longer needed for context. About's full spec and the revision notes code comments cite are in `PLAN.md` at commit `c253c97`. Phase numbers are kept because code comments and `progress.md` refer to them.
 
 ## Phase 10: Performance improvement [O]
 
@@ -41,15 +41,12 @@ Where Phase 10 landed (10.13, back to back against the pre-Phase-10 code, Intel 
 
 ## Phase 8: Launch [O]
 
-- [ ] Opus pre-release review (after Phase 10; can start now, 10.7g and 10.8d don't block it): performance (WebGL, video, About's step motion blur on a mid-range laptop), console errors, broken links (meta description, Open Graph tags and sitemap were added in 11.3; robots.txt is Cloudflare's managed file)
+- [ ] Opus pre-release review (Phase 10 is done, so it can start): performance (WebGL, video, About's step motion blur on a mid-range laptop), console errors, broken links (meta description, Open Graph tags and sitemap were added in 11.3; robots.txt is Cloudflare's managed file)
+- [ ] Safari and Firefox: walk the live site in both (never tested; the 2026-11-14 audit covered Chrome only)
+- [ ] Not yet read by any check: each section's CSS line by line, the media scripts (`scripts/`) and the prototypes. Low priority; the review decides whether it's worth it
+- [x] Real Formspree send: Najah sent several forms from the live site, all arrived (2026-11-26)
 - [ ] Privacy page: the contact form collects names and emails, so a short page (what's collected, that it goes through Formspree, how to ask for deletion) linked next to the copyright. Najah decides whether it ships with v1
 - [ ] Najah: put `najahluthfi.com` in Instagram and LinkedIn bios (Search Console is set up)
-
-## Phase 11: Final check findings [O, G]
-
-From the read-only audit of 2026-11-14 (commit `c947500`): all site JS and shared CSS read, `npm run build` and a no-undef lint clean, the live site's responses checked, and the production build walked in headless Chrome at 1440×900, 1366×768 and phone size. Najah picks which items get fixed. 11.1 (bugs), 11.2 (smaller code issues) and 11.3 (live site and hosting) are done (2026-11-18) and removed, as are 11.4 (content) and 11.5 (first-time visitor, all left as is by Najah), both 2026-11-21; what changed is in `progress.md`. "Reproduced" = seen happening in that run. Passed and needing nothing: no page errors or failed requests, all 376 media files on R2 (every video, 720p cut, preview and still size), the live build matching `main`, form validation and the "Signal lost" state.
-
-Not covered by the audit: real GPU frame rates (10.13), Safari and Firefox, a real Formspree send, section CSS line by line, the media scripts and the prototypes.
 
 ## Later [G, O]
 
