@@ -1858,6 +1858,35 @@ button.viewfinder-status:focus-visible {
   transition: opacity 0.8s var(--ease-out-quart) 1.3s;
 }
 
+.closing-legal-link {
+  position: relative;
+  color: inherit;
+  text-decoration: none;
+}
+
+/* The red trim line draws in under it, as on every other text link of the site */
+.closing-legal-link::after {
+  content: '';
+  position: absolute;
+  left: 0;
+  right: 0;
+  bottom: -3px;
+  height: 1px;
+  background: var(--color-accent);
+  transform: scaleX(0);
+  transform-origin: left;
+  transition: transform 0.45s var(--ease-out-quart);
+}
+
+.closing-legal-link:hover::after,
+.closing-legal-link:focus-visible::after {
+  transform: scaleX(1);
+}
+
+.closing-legal-link:focus-visible {
+  outline: none;
+}
+
 .closing-sr-status,
 .skills-sr-status,
 .about-sr-only {

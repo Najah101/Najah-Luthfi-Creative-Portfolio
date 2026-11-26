@@ -12,7 +12,8 @@ export default defineConfig(({ command, mode }) => {
     );
   }
   // Everything else stays on Vite's defaults. 404.html is a second page so it
-  // ships bundled into dist/, where Cloudflare serves it for any unknown path.
+  // ships bundled into dist/, where Cloudflare serves it for any unknown path;
+  // privacy.html a third (Cloudflare serves it at /privacy).
   return {
     build: {
       // One stylesheet for both pages. Split, the CSS they share (reset,
@@ -24,6 +25,7 @@ export default defineConfig(({ command, mode }) => {
         input: {
           main: resolve(import.meta.dirname, 'index.html'),
           notFound: resolve(import.meta.dirname, '404.html'),
+          privacy: resolve(import.meta.dirname, 'privacy.html'),
         },
       },
     },
