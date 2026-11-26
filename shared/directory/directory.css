@@ -75,8 +75,8 @@
   height: 100%;
 }
 
-/* The logo is a mask filled with the layer's ink, so both wipe layers are the
-   same mark */
+/* The logo is a mask filled with the cell's ink. One layer, no wipe: the mark
+   only dips with the bounce (Najah) */
 .directory-logo {
   display: block;
   width: 58%;

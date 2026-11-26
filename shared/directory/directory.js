@@ -70,7 +70,7 @@ export function initDirectory(lenis, rail) {
     <div class="directory-grid" id="directory-grid">${TILES.map(tileMarkup).join('')}</div>
     <div class="directory-bar">
       <button type="button" class="directory-cell directory-home wipe-host" aria-label="Back to the top" data-cursor="HOME">
-        ${wipe('<span class="directory-logo"></span>')}
+        ${wipe('<span class="directory-logo"></span>', { still: true })}
       </button>
       <button type="button" class="directory-cell directory-toggle wipe-host" aria-expanded="false" aria-controls="directory-grid" data-cursor="OPEN">
         ${wipe('<span class="directory-label">Directory</span>')}
