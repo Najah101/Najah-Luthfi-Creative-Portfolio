@@ -18,10 +18,10 @@ Goal (Najah, 2026-10-30): the site runs smoothly on a low-end laptop (integrated
 - A new shared module or event is a contract change: `GEMINI.md` first, flagged in the commit and `progress.md`.
 - Before blaming a change for a slower frame, restart `npm run dev` and hard-reload (2026-10-22 LEARNED).
 
-**Next session (start here)** (2026-11-24): Phase 10 code work is done, 10.7g included; only its timing run is left, when Najah says. Then Phase 8's pre-release review (Najah will start it).
+**Next session (start here)** (2026-11-26): Phase 10 is done, 10.7g timed. Next: Phase 8's pre-release review (Najah will start it).
 
 **Najah's to-dos**
-- [ ] Tell Opus when the laptop is ready for the 10.7g timing run (setup below)
+- [x] 10.7g timing run (2026-11-26)
 - [ ] Watch the logo intro on the live site (it now plays on every reload): the hold, the band opening onto the hero, and the step from the intro's black into the page
 - [x] Decide 10.8d: skipped for v1 (Najah, 2026-11-24)
 - [x] Open All Works in `npm run dev` and check it looks the same after 10.14 (Najah: fine, 2026-11-24)
@@ -34,8 +34,8 @@ Done (detail in `progress.md`; full step text in `PLAN.md` at commit `5abcb60`):
 
 Where Phase 10 landed (10.13, back to back against the pre-Phase-10 code, Intel UHD): the full look is modestly smoother (slow frames 20% → 18%; Contact and the Hero improved most), About in full is unchanged and is the heaviest section left; the lite look halves About's slow frames, so weak laptops are covered through lite. Load: Lighthouse desktop 80 → 87, hero images 2.3 → 1.25 MB, JS 303 → 183 KB, posters at load 71 → 7. The curtain still lifts at ~5 s on a slow laptop (CPU 6×, 10 Mbps) and barely moved: it waits on processing and decoding, not the download, which is what 10.7g targets.
 
-- [ ] **10.7 Hero: lighter layers, faster first frame.** Done: a) layers cropped to their content, b) a 1920 set for 1080p screens, d) AVIF sky, f) lighter title (quality 65). Dropped: c) merging sky/stars/moon, e) deferring carousel posters. Open:
-  - g) **Code done 2026-11-24; timing run waits on Najah.** Lift the curtain once the sky, main cloud and title have decoded, not all seven layers; the rest fade in as they arrive. This is the remaining lever on load: 10.14 showed cutting downloads doesn't move the curtain (5.06 → 4.96 s), decoding less before the lift should. Time it with the curtain-lift check (cold, CPU 6×, 10 Mbps, 3 runs, before vs after back to back).
+- [x] **10.7 Hero: lighter layers, faster first frame.** Done: a) layers cropped to their content, b) a 1920 set for 1080p screens, d) AVIF sky, f) lighter title (quality 65), g) below. Dropped: c) merging sky/stars/moon, e) deferring carousel posters.
+  - g) **Done 2026-11-26** (timed: the hero shows ~0.15–0.25 s sooner on a slow laptop; numbers in progress.md). Lift the curtain once the sky, main cloud and title have decoded, not all seven layers; the rest fade in as they arrive. This is the remaining lever on load: 10.14 showed cutting downloads doesn't move the curtain (5.06 → 4.96 s), decoding less before the lift should. Timed with the curtain-lift check (cold, CPU 6×, 10 Mbps, 5 runs, before vs after back to back).
 - [ ] **10.8 About: fewer layers, no per-frame video filter.** Done: a) liquid logo as alpha VP9 WebM where it plays (Safari keeps MP4 + filter), c) dust canvas at 1×. b) measured, nothing to save. Open:
   - d) Skipped for v1, moved to Later.
 
