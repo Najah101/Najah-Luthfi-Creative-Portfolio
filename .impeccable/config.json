@@ -113,6 +113,12 @@
         ],
         "createdAt": "2026-11-26T21:54:30.225Z",
         "reason": "Claude: the only visible boundaries are the hairline rules above each part, with 2rem (32px) of padding before the text; no filled or bordered boxes on the page"
+      },
+      {
+        "rule": "bounce-easing",
+        "value": "buttonbounce",
+        "createdAt": "2026-11-26T22:16:09.372Z",
+        "reason": "claude: intentional 3px hover hop from 4ecbd77 (2026-09-19), with its own reduced-motion opt-out; not an elastic overshoot"
       }
     ]
   }
