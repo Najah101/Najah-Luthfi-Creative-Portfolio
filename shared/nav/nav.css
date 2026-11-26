@@ -10,7 +10,9 @@
   width: 100vw;
   height: 120px;
   z-index: 1000;
-  background: linear-gradient(to bottom, color-mix(in srgb, var(--color-cod-gray) calc(var(--nav-bg-alpha) * 100%), transparent) 0%, transparent 100%);
+  /* The dark fade is the hero's: it goes with the links as the fly-through
+     hides them, so no later section wears it (Najah). The end has none either. */
+  background: linear-gradient(to bottom, color-mix(in srgb, var(--color-cod-gray) calc(var(--nav-bg-alpha) * (1 - var(--nav-scroll-hide)) * 100%), transparent) 0%, transparent 100%);
   mask-image: linear-gradient(to bottom, black 30%, transparent 100%);
   -webkit-mask-image: linear-gradient(to bottom, black 30%, transparent 100%);
   pointer-events: none;
