@@ -29,16 +29,14 @@
   <link rel="icon" type="image/svg+xml" href="/resources/Najah Luthfi Logo.svg" />
   <link rel="apple-touch-icon" href="/apple-touch-icon.png" />
   <!-- Decides before the first paint whether Najah's logo intro plays
-       (sections/hero/hero-intro.js): once per session, never with reduced
+       (sections/hero/hero-intro.js): on every load, never with reduced
        motion. ?intro plays it regardless, for checking it. data-intro shows
        the black cover in hero.css until the intro lifts it. -->
   <script>
     (function () {
       var forced = /[?&]intro\b/.test(location.search);
-      var seen = false;
-      try { seen = sessionStorage.getItem('intro-seen') === '1'; } catch (e) {}
       var still = matchMedia('(prefers-reduced-motion: reduce)').matches;
-      if (forced || (!seen && !still)) document.documentElement.setAttribute('data-intro', '');
+      if (forced || !still) document.documentElement.setAttribute('data-intro', '');
     })();
   </script>
   <!-- The hero's serif italic: the curtain waits for it (hero.js revealWhenDecoded) -->

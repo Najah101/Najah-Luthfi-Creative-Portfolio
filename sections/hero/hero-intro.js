@@ -2,7 +2,7 @@ import gsap from 'gsap';
 import { createFullscreenShader } from '../../shared/effects/fullscreen-shader.js';
 
 // --------------------------------------------------------------------------
-// Najah's logo intro, the first visit of each session (PLAN.md Phase 9)
+// Najah's logo intro, on every load (PLAN.md Phase 9)
 // --------------------------------------------------------------------------
 // A 2 s After Effects comp: solid until frame 41, then the logo's stroke opens
 // into a band that grows until the hero shows through the whole frame. Browsers
@@ -10,8 +10,8 @@ import { createFullscreenShader } from '../../shared/effects/fullscreen-shader.j
 // alpha as a grey picture under the colour (scripts/media.mjs encodeIntro) and
 // a fragment shader puts the two back together.
 //
-// The inline script in index.html's <head> decides whether it plays (no
-// sessionStorage mark, no reduced motion; ?intro forces it) and sets
+// The inline script in index.html's <head> decides whether it plays (every
+// load, except under reduced motion; ?intro forces it) and sets
 // html[data-intro], whose black cover (hero.css) hides everything, the nav
 // included, from the first paint. Removing the attribute lifts the cover.
 //
@@ -39,9 +39,6 @@ const STALL_TIMEOUT_MS = 2500;
 // about two frames rather than cut, so it doesn't blink off
 const EXIT_FADE = 0.08;
 
-// index.html's head script reads the same key
-const INTRO_SEEN_KEY = 'intro-seen';
-
 // The video is 1920×2176: colour in rows 0–1079, alpha (as grey) in rows
 // 1088–2167. uCover crops it like object-fit: cover. A row is sampled half a
 // texel inside its band, so linear filtering never mixes in the gap's black.
@@ -68,14 +65,6 @@ const VIDEO_ASPECT = 16 / 9;
 function coverScale() {
   const screen = window.innerWidth / window.innerHeight;
   return screen > VIDEO_ASPECT ? [1, VIDEO_ASPECT / screen] : [screen / VIDEO_ASPECT, 1];
-}
-
-function rememberSeen() {
-  try {
-    sessionStorage.setItem(INTRO_SEEN_KEY, '1');
-  } catch {
-    // Storage blocked: it plays again on the next load, which is all that's lost
-  }
 }
 
 // Stops the download (if still going) and frees the decoder
@@ -187,10 +176,7 @@ export function playIntro(heroReady, lenis) {
     function start() {
       if (started || settled) return;
       started = true;
-      video.play().then(() => {
-        rememberSeen();
-        watchStall();
-      }, abort);
+      video.play().then(watchStall, abort);
     }
 
     if (!fx.supported) {

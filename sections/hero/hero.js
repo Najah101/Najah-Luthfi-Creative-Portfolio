@@ -126,7 +126,7 @@ const LATE_LAYER_FADE = { duration: 0.9, ease: 'sine.out' };
 // Holds the hero's curtain until the title and the key layers have downloaded
 // and decoded, then lifts it in one fade from black (the film opening, not a UI
 // fade). sine.inOut keeps both ends soft so the black never "snaps" off.
-// On the first visit of a session Najah's logo intro plays over it instead
+// On every load Najah's logo intro plays over it instead
 // (hero-intro.js): it holds before its transition until the same decode, then
 // opens onto the hero, and the curtain goes the moment it does.
 // The other layers' frames are hidden until their own decode (the fly-through
