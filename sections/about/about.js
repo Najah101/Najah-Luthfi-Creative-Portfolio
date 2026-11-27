@@ -5,7 +5,7 @@ import { skills, skillAreas } from '../../shared/content/about.js';
 import { createSkillsGraph } from './skills-graph.js';
 import { createLiquidLogo } from './liquid-logo.js';
 import { initExperienceLog } from './experience-log.js';
-import { initSlateWipe } from './slate-wipe.js';
+import { initSlateWipe, wipeProgressAtRightEdge } from './slate-wipe.js';
 import { initSlatePhoto } from './slate-photo.js';
 import { createViewfinder } from './viewfinder.js';
 import { textBounds, boxBounds } from './content-bounds.js';
@@ -170,6 +170,10 @@ export function initAbout(lenis) {
       detail: {
         owner: 'about',
         marks: [
+          // The wipe's front has covered the rail's middle (it sits on the right
+          // edge, vertically centred), so the rail turns dark here, long before the
+          // wipe lands: its right end leads. The wipe scrubs over the H before aboutTop
+          { id: 'about-wipe', y: aboutTop - H + wipeProgressAtRightEdge(0.5) * H },
           { id: 'about', y: stops[1] },
           ...shots.map((shot, i) => ({ id: shot.mark, y: stops[i + 1] })),
           // The end starts halfway through the step onto it: the paper is half up

@@ -5,6 +5,17 @@ import { createFilmstock, createBackdrop } from './film-light.js';
 
 gsap.registerPlugin(ScrollTrigger, SplitText);
 
+// The front's two ends: each covers 1 - (1 - p)^k of the screen. The right end leads
+// (bigger k), so the gap between the two is the tilt.
+const LEFT_K = 1.3;
+const RIGHT_K = 3.2;
+
+// Wipe progress at which the front's right end (where the scroll rail sits) has
+// risen to `f` of the viewport height from the top: solve (1 - p)^RIGHT_K = f.
+export function wipeProgressAtRightEdge(f) {
+  return 1 - Math.pow(f, 1 / RIGHT_K);
+}
+
 // Plays the angled wipe from the contact runway onto the slate, and creates the
 // backdrop and filmstock layers whose clips it drives. Returns them, plus the wipe's
 // progress (0 before it starts, 1 once it has landed).
@@ -146,8 +157,8 @@ export function initSlateWipe({ section, app, aboutSlate, liquidLogo }) {
       return;
     }
 
-    const left = 1 - Math.pow(1 - p, 1.3);  // trails: barely ahead of the scroll
-    const right = 1 - Math.pow(1 - p, 3.2); // leads: the gap between the two is the tilt
+    const left = 1 - Math.pow(1 - p, LEFT_K);  // trails: barely ahead of the scroll
+    const right = 1 - Math.pow(1 - p, RIGHT_K); // leads: the gap between the two is the tilt
     const yL = ((1 - left) * 100).toFixed(3);
     const yR = ((1 - right) * 100).toFixed(3);
     cutSlate.style.clipPath = `polygon(0 ${yL}%, 100% ${yR}%, 100% 100%, 0 100%)`;

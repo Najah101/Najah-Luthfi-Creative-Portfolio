@@ -19,7 +19,7 @@ import gsap from 'gsap';
 // Structure and labels only; y positions arrive through `scrollMarks`.
 // A section starts at the mark with its own id and ends where the next one starts
 // (the last one at its `end` mark). `lightAt` = the mark from which the page under
-// the rail is Alabaster, until the section ends. `jump` = the mark clicking the
+// the rail is Alabaster, until the section ends or its `darkAt` mark, if it has one. `jump` = the mark clicking the
 // section lands on, when that isn't its start. `hold` = two marks between which the
 // section sits still on screen; the playhead parks there too.
 export const RAIL_MAP = [
@@ -27,7 +27,8 @@ export const RAIL_MAP = [
   { id: 'works', label: 'Works', hold: ['works', 'works-hold-end'], overlay: { id: 'works', label: 'All Works' } },
   { id: 'stills', label: 'Stills', lightAt: 'runway', hold: ['stills', 'stills-hold-end'], overlay: { id: 'stills', label: 'All Stills' } },
   // Runs through About's wipe; clicking it lands on the form fully on screen
-  { id: 'contact', label: 'Contact', lightAt: 'contact', jump: 'contact-form', hold: ['contact-form-hold', 'contact-form'] },
+  // About's wipe front covers the rail well before the wipe lands, hence darkAt
+  { id: 'contact', label: 'Contact', lightAt: 'contact', darkAt: 'about-wipe', jump: 'contact-form', hold: ['contact-form-hold', 'contact-form'] },
   {
     // The end sits on About's clip as its last tick; the rail turns light
     // halfway through the step onto it (about's `end` mark)
@@ -655,7 +656,8 @@ export function initScrollRail(lenis, { map = RAIL_MAP, settings = {} } = {}) {
     }
 
     // Surface under the rail: overlays are dark; otherwise the section decides
-    const surface = !overlayId && seg.lightAt && marks.has(seg.lightAt) && y >= marks.get(seg.lightAt) - 1 ? 'light' : 'dark';
+    const past = (id) => id && marks.has(id) && y >= marks.get(id) - 1;
+    const surface = !overlayId && past(seg.lightAt) && !past(seg.darkAt) ? 'light' : 'dark';
     if (surface !== lastRendered.surface) {
       lastRendered.surface = surface;
       root.dataset.surface = surface;
