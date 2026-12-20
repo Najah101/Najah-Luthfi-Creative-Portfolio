@@ -135,9 +135,14 @@
   padding-top: var(--space-xs);
   border-top: 1px solid color-mix(in srgb, var(--text-primary) 16%, transparent);
   pointer-events: none;
+  display: flex;
+  align-items: baseline;
+  gap: var(--space-md);
 }
 
 .carousel-caption-inner {
+  flex: 1;
+  min-width: 0;
   display: flex;
   justify-content: space-between;
   align-items: baseline;
@@ -164,6 +169,101 @@
   flex-shrink: 0;
 }
 
+/* ── Counter: 01 / 05 and the two steps ─────────────────────────
+   The end of the credit line, set off by a short hairline. It holds still
+   while the words wipe: only the current number rolls, the way its tile
+   travels (videos.js). Mono like the meta, the current number in full ink
+   and the total in the secondary grey, so it reads as a position, not a
+   second line of credits. */
+.carousel-count {
+  display: flex;
+  align-items: baseline;
+  gap: var(--space-xs);
+  padding-left: var(--space-md);
+  border-left: 1px solid color-mix(in srgb, var(--text-primary) 16%, transparent);
+  font-family: var(--font-mono);
+  font-size: var(--text-label);
+  letter-spacing: var(--tracking-label);
+  font-variant-numeric: tabular-nums;
+  white-space: nowrap;
+  flex-shrink: 0;
+}
+
+/* A single featured video has nowhere to go */
+.carousel-count[hidden] {
+  display: none;
+}
+
+/* Clipped to its own box, so the digits can roll in and out of it.
+   clip-path, not overflow: an overflow clip moves an inline-block's
+   baseline to its bottom edge and the number would drop off the line */
+.carousel-count-now {
+  display: inline-block;
+  clip-path: inset(0);
+  color: var(--text-primary);
+}
+
+.carousel-count-digits {
+  display: inline-block;
+}
+
+.carousel-count-total {
+  color: var(--text-secondary);
+}
+
+/* The caption lets the pointer through to the page; only the steps take it */
+.carousel-step {
+  pointer-events: auto;
+  align-self: center;
+  display: grid;
+  place-items: center;
+  /* A comfortable target around a small glyph: the padding is the hit area */
+  padding: var(--space-xs);
+  margin: calc(var(--space-xs) * -1) 0;
+  background: none;
+  border: 0;
+  color: var(--text-secondary);
+  cursor: pointer;
+  transition: color 0.4s var(--ease-out-quint);
+}
+
+.carousel-step-prev {
+  margin-left: var(--space-xs);
+}
+
+.carousel-step svg {
+  width: 16px;
+  height: 10px;
+  fill: none;
+  stroke: currentColor;
+  stroke-width: 1;
+  overflow: visible;
+  /* The arrow leans the way it would take you; quart-out answers at once */
+  transition: transform 0.4s var(--ease-out-quart);
+}
+
+/* Full ink, not the accent: a 1px brown-red arrow all but vanished on the
+   dark ground. The red is already on the tile it lights. */
+.carousel-step:hover,
+.carousel-step:focus-visible {
+  color: var(--text-primary);
+}
+
+.carousel-step-prev:hover svg,
+.carousel-step-prev:focus-visible svg {
+  transform: translateX(-3px);
+}
+
+.carousel-step-next:hover svg,
+.carousel-step-next:focus-visible svg {
+  transform: translateX(3px);
+}
+
+.carousel-step:focus-visible {
+  outline: 1px solid color-mix(in srgb, var(--color-accent) 40%, transparent);
+  outline-offset: 0;
+}
+
 /* Nav zones: the click targets over the two side tiles */
 .nav-zone {
   position: absolute;
@@ -171,10 +271,5 @@
   /* width and left are calculated dynamically in JS to match adjacent video frames exactly */
   height: 100%;
   z-index: 10;
-}
-
-/* A focused zone lights the tile under it instead (videos.js) */
-.nav-zone:focus-visible {
-  outline: none;
 }
 

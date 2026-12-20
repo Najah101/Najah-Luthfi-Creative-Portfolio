@@ -186,6 +186,18 @@
             <span class="carousel-caption-title"></span>
             <span class="carousel-caption-meta"></span>
           </div>
+          <!-- Which of the featured videos this is, and the way to the others: the carousel is always
+               visibly a set, not only when the pointer finds the side tiles (PLAN.md 12.2) -->
+          <div class="carousel-count">
+            <span class="carousel-count-now" aria-hidden="true"><span class="carousel-count-digits">01</span></span>
+            <span class="carousel-count-total" aria-hidden="true">/ 01</span>
+            <button type="button" class="carousel-step carousel-step-prev" aria-label="Previous video">
+              <svg viewBox="0 0 16 10" aria-hidden="true"><path d="M5 1 1 5l4 4M1 5h14" /></svg>
+            </button>
+            <button type="button" class="carousel-step carousel-step-next" aria-label="Next video">
+              <svg viewBox="0 0 16 10" aria-hidden="true"><path d="m11 1 4 4-4 4M15 5H1" /></svg>
+            </button>
+          </div>
         </div>
       </section>
     </div>
