@@ -666,7 +666,8 @@ export function initViewAll(lenis) {
 
   if (filterPills.length > 0) {
     filterPills.forEach(pill => {
-      decoratePill(pill);
+      const filter = pill.dataset.filter;
+      decoratePill(pill, { count: projects.filter((p) => p.categories.includes(filter)).length });
 
       pill.addEventListener('click', () => {
         const filter = pill.getAttribute('data-filter');

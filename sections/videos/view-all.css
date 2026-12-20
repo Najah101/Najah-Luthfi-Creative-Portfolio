@@ -222,6 +222,18 @@
   transition: clip-path 0.3s var(--ease-out-quart), color 0.25s ease, visibility 0s 0.3s;
 }
 
+/* The pills sit in one long bar (.filter-pill-bar); CLEAR ALL isn't a
+   filter, so it stands just outside the bar's right end. Taken out of the
+   flow, so the bar doesn't hold empty room for it while it's hidden. Only
+   the header's copy: the empty note has its own clone. */
+.filter-pill-bar > .filter-clear {
+  position: absolute;
+  left: calc(100% + var(--space-xs));
+  top: 50%;
+  translate: 0 -50%;
+  margin-left: 0;
+}
+
 .filter-clear.is-visible {
   clip-path: inset(0 0 0 0);
   visibility: visible;

@@ -27,10 +27,20 @@ export function syncPillsToCategories(row, items) {
 // Filter pill (filter-pill.css): wraps the label and adds the ripple that
 // fills the pill outward from wherever it was clicked. Each overlay attaches
 // its own click logic and toggles `.active`; this only decorates.
-export function decoratePill(pill) {
+// `count`, if given, is how many items the pill's category holds, shown
+// raised after the label (.pill-count) so a visitor sees what's behind a
+// filter before clicking it.
+export function decoratePill(pill, { count } = {}) {
   const text = document.createElement('span');
   text.className = 'pill-text';
   text.textContent = pill.textContent;
+  if (count != null) {
+    const sup = document.createElement('span');
+    sup.className = 'pill-count';
+    sup.textContent = String(count);
+    text.append(sup);
+    pill.setAttribute('aria-label', `${pill.textContent.trim()}, ${count}`);
+  }
   const ripple = document.createElement('span');
   ripple.className = 'pill-ripple';
   pill.replaceChildren(text, ripple);
