@@ -60,6 +60,7 @@
   <link rel="stylesheet" href="./shared/components/industrial-btn.css" />
   <link rel="stylesheet" href="./shared/components/close-x.css" />
   <link rel="stylesheet" href="./shared/components/filter-pill.css" />
+  <link rel="stylesheet" href="./shared/components/header-shade.css" />
   <link rel="stylesheet" href="./shared/components/line-wipe.css" />
   <link rel="stylesheet" href="./shared/directory/directory.css" />
 </head>
@@ -547,8 +548,9 @@
     <section id="view-all-stills" data-lenis-prevent>
       <canvas id="stills-grid-bg"></canvas>
       <div class="view-all-stills-header">
+        <div class="header-shade view-all-stills-header-shade" aria-hidden="true"></div>
         <h2 class="view-all-title">All Stills</h2>
-        <div class="filter-pills stills-filters">
+        <div class="filter-pills filter-pill-bar stills-filters">
           <button class="filter-pill active" data-filter="all" data-cursor="FILTER">All</button>
           <button class="filter-pill" data-filter="Cafe" data-cursor="FILTER">Cafe</button>
           <button class="filter-pill" data-filter="Clothing" data-cursor="FILTER">Clothing</button>
@@ -573,9 +575,7 @@
     <!-- View All Overlay -->
     <section id="view-all-works" data-lenis-prevent>
       <div class="view-all-header">
-        <div class="view-all-header-shade" aria-hidden="true">
-          <span></span><span></span><span></span>
-        </div>
+        <div class="header-shade view-all-header-shade" aria-hidden="true"></div>
         <div class="view-all-header-row">
           <h2 class="view-all-title">All Works</h2>
           <div class="sort-controls">

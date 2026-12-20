@@ -1,0 +1,23 @@
+/*
+  Header shade: a dark fade behind a View All header, so its title, controls
+  and pills stay readable over whatever pans underneath (Works' tiles,
+  Stills' photos). Markup: <div class="header-shade" aria-hidden="true">
+  as the header's first child. The header must be positioned with a
+  z-index (its own stacking context): the shade sits at z -1 inside it,
+  above the board and under the header's text. Each overlay sets `inset` to
+  reach its screen edges and how far the fade runs below the header.
+*/
+.header-shade {
+  position: absolute;
+  z-index: -1;
+  pointer-events: none;
+  /* Cod Gray holds most of its weight through the header, then lets go over
+     the fade: text needs the dark band, the board below needs it gone */
+  background: linear-gradient(
+    to bottom,
+    color-mix(in srgb, var(--color-cod-gray) 82%, transparent) 0%,
+    color-mix(in srgb, var(--color-cod-gray) 62%, transparent) 55%,
+    color-mix(in srgb, var(--color-cod-gray) 22%, transparent) 80%,
+    transparent 100%
+  );
+}

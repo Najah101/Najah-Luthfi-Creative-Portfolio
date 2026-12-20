@@ -351,7 +351,11 @@ export function initViewAllStills(lenis) {
   let activeFilters = new Set(['all']);
 
   filterPills.forEach(pill => {
-    decoratePill(pill);
+    // How many photos each pill shows; All counts every still, uncategorised ones included
+    const filter = pill.dataset.filter;
+    decoratePill(pill, {
+      count: filter === 'all' ? stills.length : stills.filter((s) => s.categories.includes(filter)).length,
+    });
     pill.addEventListener('click', (e) => {
       e.stopPropagation();
 

@@ -53,6 +53,14 @@
   pointer-events: none; /* Let you drag underneath the header text */
 }
 
+/* Header shade (shared/components/header-shade.css), as on All Works: the
+   photos pan under the header. The header already spans the screen, so the
+   shade only reaches up over the 18px inset and fades out a --space-lg
+   below the row. */
+.view-all-stills-header-shade {
+  inset: -18px 0 calc(-1 * var(--space-lg));
+}
+
 /* Size comes from .view-all-title, shared with All Works */
 .view-all-stills-header h2 {
   margin: 0;
