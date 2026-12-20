@@ -750,6 +750,19 @@ export function stripPosterUrl(project) {
     : null;
 }
 
+// A running time for display: 65 → "1m 5s", 120 → "2m", 45 → "45s". Seconds
+// alone stop reading as a length past a minute. Takes durationSec or the
+// tile's data-duration string. Used by the detail overlay and the carousel
+// caption.
+export function formatDuration(value) {
+  if (value === 'N/A') return 'N/A';
+  const total = Math.round(Number(value)) || 0;
+  const minutes = Math.floor(total / 60);
+  const seconds = total % 60;
+  if (!minutes) return `${seconds}s`;
+  return seconds ? `${minutes}m ${seconds}s` : `${minutes}m`;
+}
+
 // The data-* values a video tile carries for the detail overlay (GEMINI.md →
 // open-video-detail). Empty fields are left out so the overlay hides their rows.
 export function projectDetailData(project) {

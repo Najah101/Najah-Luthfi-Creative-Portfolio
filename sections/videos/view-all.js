@@ -31,6 +31,14 @@ function createGridTemplate(project, index) {
 
   if (project.videoUrl) {
     item.appendChild(createProjectMedia(project, { lazy: true }));
+    // The name, shown on hover and focus (view-all.css). Hidden from screen
+    // readers: the aria-label already says it. A placeholder tile already
+    // prints its title, so it gets none.
+    const name = document.createElement('span');
+    name.className = 'grid-item-title';
+    name.setAttribute('aria-hidden', 'true');
+    name.textContent = project.title;
+    item.appendChild(name);
   } else {
     const placeholder = document.createElement('span');
     placeholder.className = 'video-placeholder';

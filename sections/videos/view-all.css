@@ -370,6 +370,55 @@
   z-index: 3;
 }
 
+/* ── Name on hover ────────────────────────────────────────────────
+   The wall of posters doesn't say what anything is; the hovered (or
+   focused) tile's name rises out of its bottom edge on a short dark scrim.
+   z 3 like the hover hairline (videos.css), which paints after it and so
+   stays on top. Rises on quart out, the site's settle curve; drops faster
+   than it rises, so sweeping the pointer across the wall doesn't leave a
+   trail of half-sunk names. */
+.grid-item-title {
+  position: absolute;
+  left: 0;
+  right: 0;
+  bottom: 0;
+  z-index: 3;
+  padding: var(--space-md) var(--space-sm) var(--space-xs);
+  background: linear-gradient(
+    to top,
+    color-mix(in srgb, var(--color-cod-gray) 85%, transparent),
+    transparent
+  );
+  font-family: var(--font-mono);
+  font-size: var(--text-label);
+  text-transform: uppercase;
+  letter-spacing: var(--tracking-label);
+  color: var(--text-primary);
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  pointer-events: none;
+  translate: 0 100%;
+  transition: translate 0.25s var(--ease-out-quart);
+}
+
+.grid-item:hover .grid-item-title,
+.grid-item:focus-visible .grid-item-title {
+  translate: 0 0;
+  transition-duration: 0.45s;
+}
+
+/* Not while dragging the canvas: tiles slide under a held pointer */
+.view-all-grid.is-dragging .grid-item-title {
+  translate: 0 100%;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .grid-item-title {
+    transition: none;
+  }
+}
+
 /* The list hands the canvas the pointer back the moment it leaves, though
    its tiles may still be flying home; while it's up, the canvas takes no
    drag (LEARNED: scope pointer-events to the active state). */

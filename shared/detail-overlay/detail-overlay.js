@@ -1,6 +1,6 @@
 import gsap from 'gsap';
 import { Flip } from 'gsap/Flip';
-import { projects, projectDetailData } from '../content/projects.js';
+import { projects, projectDetailData, formatDuration } from '../content/projects.js';
 import { createProjectMedia, loadFullCut, playFullCut, returnToPreview, releaseProjectVideos, parkStrip, unparkStrip } from '../media/video-playback.js';
 import { resetCursorHover } from '../cursor/cursor.js';
 import { createViewerNav, nearestVisible } from '../components/viewer-nav.js';
@@ -71,16 +71,6 @@ export function initDetailOverlay() {
   function fillOptional(el, value) {
     el.textContent = value || '';
     (el.closest('.detail-meta-item') || el).hidden = !value;
-  }
-
-  // 65 → "1m 5s", 120 → "2m", 45 → "45s". Seconds alone stop reading as a length past a minute.
-  function formatDuration(value) {
-    if (value === 'N/A') return 'N/A';
-    const total = Math.round(Number(value)) || 0;
-    const minutes = Math.floor(total / 60);
-    const seconds = total % 60;
-    if (!minutes) return `${seconds}s`;
-    return seconds ? `${minutes}m ${seconds}s` : `${minutes}m`;
   }
 
   // 124000 → "124K". Compact reads like a social count, not an accounting figure.

@@ -13,6 +13,8 @@
   justify-content: flex-start;
   /* Same title-to-media gap as the stills header (3rem has no token yet) */
   gap: 3rem;
+  /* One carousel tile's width; the caption under the centre tile matches it */
+  --tile-width: clamp(320px, 63.25vw, 920px);
   z-index: 5;
   opacity: 0;
   pointer-events: none;
@@ -59,9 +61,7 @@
 }
 
 .video-item {
-  width: 63.25vw;
-  max-width: 920px;
-  min-width: 320px;
+  width: var(--tile-width);
   aspect-ratio: 16 / 9;
   background: var(--color-cod-gray); /* Empty until the poster loads; same as stills */
   display: flex;
@@ -120,6 +120,48 @@
   text-transform: uppercase;
   letter-spacing: var(--tracking-label);
   font-size: var(--text-label);
+}
+
+/* ── Caption under the centre tile ────────────────────────────────
+   Names the video on screen, so a visitor knows what they're looking at
+   before opening it (PLAN.md 12.1). A credit line on the tile's width: the
+   title in the display serif, role and running time in mono, on one
+   baseline over a hairline that stays put while the words wipe out and in
+   with each slide (videos.js). Pulled up from the section's 3rem gap to
+   sit close under the frame it names. */
+.carousel-caption {
+  width: var(--tile-width);
+  margin-top: calc(var(--space-sm) - 3rem);
+  padding-top: var(--space-xs);
+  border-top: 1px solid color-mix(in srgb, var(--text-primary) 16%, transparent);
+  pointer-events: none;
+}
+
+.carousel-caption-inner {
+  display: flex;
+  justify-content: space-between;
+  align-items: baseline;
+  gap: var(--space-md);
+}
+
+.carousel-caption-title {
+  font-family: var(--font-display);
+  font-size: var(--text-subheading);
+  color: var(--text-primary);
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  min-width: 0;
+}
+
+.carousel-caption-meta {
+  font-family: var(--font-mono);
+  font-size: var(--text-label);
+  text-transform: uppercase;
+  letter-spacing: var(--tracking-label);
+  color: var(--text-secondary);
+  white-space: nowrap;
+  flex-shrink: 0;
 }
 
 /* Nav zones: the click targets over the two side tiles */

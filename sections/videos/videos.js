@@ -1,7 +1,7 @@
 import gsap from 'gsap';
 import { ScrollTrigger } from 'gsap/ScrollTrigger';
 
-import { projects, projectDetailData } from '../../shared/content/projects.js';
+import { projects, projectDetailData, formatDuration } from '../../shared/content/projects.js';
 import { createProjectMedia, observeProjectVideos, bindHoverPreview, stopPreview, holdVideoLoading, resumeVideoLoading } from '../../shared/media/video-playback.js';
 import { perfTier } from '../../shared/perf/perf-tier.js';
 
@@ -150,6 +150,39 @@ export function initVideos(lenis) {
     rebuildArrival(); // places the tiles at the new step
   });
 
+  // ── Caption: the centre tile's name, role and running time ──────
+  const caption = section.querySelector('.carousel-caption');
+  const captionInner = caption?.querySelector('.carousel-caption-inner');
+  const captionTitle = caption?.querySelector('.carousel-caption-title');
+  const captionMeta = caption?.querySelector('.carousel-caption-meta');
+  function fillCaption(tile) {
+    if (!caption) return;
+    const { title, role, duration } = tile.dataset;
+    captionTitle.textContent = title;
+    captionMeta.textContent = [role, formatDuration(duration)].filter(Boolean).join(' · ');
+  }
+  fillCaption(tileAt(center));
+
+  // The words leave the way the tiles go and the next name arrives from
+  // where its tile comes in, on clip-path wipes, while the hairline under
+  // them holds. Out on power3.in over the slide's slow start, so the old
+  // name is gone before the blur peaks; the swap lands at the slide's
+  // midpoint; in on expo.out, settling with the tile (the slide is 1s).
+  const CLIP_SHOWN = 'inset(0% 0% 0% 0%)';
+  const CLIP_LEFT = 'inset(0% 100% 0% 0%)'; // collapsed onto the left edge
+  const CLIP_RIGHT = 'inset(0% 0% 0% 100%)'; // collapsed onto the right edge
+  let captionSwap = null;
+  function slideCaption(direction, nextTile) {
+    if (!caption) return;
+    captionSwap?.kill();
+    const exit = direction === 'next' ? CLIP_LEFT : CLIP_RIGHT;
+    const enter = direction === 'next' ? CLIP_RIGHT : CLIP_LEFT;
+    captionSwap = gsap.timeline()
+      .to(captionInner, { clipPath: exit, duration: 0.35, ease: 'power3.in' })
+      .call(() => fillCaption(nextTile), null, 0.45)
+      .fromTo(captionInner, { clipPath: enter }, { clipPath: CLIP_SHOWN, duration: 0.6, ease: 'expo.out', immediateRender: false }, 0.45);
+  }
+
   let isAnimating = false;
   let renderedBlur = 0;
   // Each stdDeviation write re-filters the track, so write only when the
@@ -193,13 +226,18 @@ export function initVideos(lenis) {
 
     // Reduced motion: no travel and no blur, a quick dip to the next cut
     // (land() puts every tile in its new slot while the track is dark)
+    // (the caption dips with it and changes in the dark)
+    const nextTile = tiles[wrapSlot(center + nextShift)];
     if (reduceMotion.matches) {
+      const dipping = caption ? [track, captionInner] : track;
       gsap.timeline()
-        .to(track, { opacity: 0, duration: 0.18, ease: 'power1.in' })
+        .to(dipping, { opacity: 0, duration: 0.18, ease: 'power1.in' })
         .call(land)
-        .to(track, { opacity: 1, duration: 0.26, ease: 'power1.out' });
+        .call(() => fillCaption(nextTile))
+        .to(dipping, { opacity: 1, duration: 0.26, ease: 'power1.out' });
       return;
     }
+    slideCaption(direction, nextTile);
 
     // Lite: the same slide, sharp. Re-blurring a screen-wide layer every frame
     // is what integrated graphics stutter on, and a stuttering blur reads as
@@ -346,7 +384,9 @@ export function initVideos(lenis) {
       { xPercent: 0, opacity: 1, duration: 0.18, ease: 'power2.out' }, 0.82);
 
     // The title card follows the shot: a dissolve once the camera has stopped
-    if (header) tl.fromTo(header, { opacity: 0 }, { opacity: 1, duration: 0.1, ease: 'sine.inOut' }, 0.9);
+    // and the caption with it: it names the frame the camera landed on
+    const titles = [header, caption].filter(Boolean);
+    if (titles.length) tl.fromTo(titles, { opacity: 0 }, { opacity: 1, duration: 0.1, ease: 'sine.inOut' }, 0.9);
     return tl;
   }
 
