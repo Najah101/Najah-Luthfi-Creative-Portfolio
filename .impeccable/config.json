@@ -119,6 +119,15 @@
         "value": "buttonbounce",
         "createdAt": "2026-11-26T22:16:09.372Z",
         "reason": "claude: intentional 3px hover hop from 4ecbd77 (2026-09-19), with its own reduced-motion opt-out; not an elastic overshoot"
+      },
+      {
+        "rule": "clipped-overflow-container",
+        "value": "*",
+        "files": [
+          "index.html"
+        ],
+        "createdAt": "2026-12-20T11:56:45.689Z",
+        "reason": "claude: full-screen overlays (#view-all-works etc.) clip on purpose; their absolutely-placed layers (header shade, vignette) are meant to stay inside"
       }
     ]
   }

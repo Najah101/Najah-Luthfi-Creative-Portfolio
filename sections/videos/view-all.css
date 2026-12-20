@@ -36,6 +36,62 @@
   z-index: 10;
 }
 
+/* ── Header shade ─────────────────────────────────────────────────
+   Tiles pan under the header, and a bright poster washed out the title, the
+   sort labels and the pills. The shade darkens and blurs what passes under
+   the header, strongest at the top edge and gone a --space-lg below the
+   pills, so tiles soften as they slide under instead of meeting a hard line.
+   Inside the header (z 10, its own stacking context) at z -1: above the
+   canvas and the list, under the header's text. It reaches out over the
+   section's padding (18px top, 2vw sides) to the screen's edges. */
+.view-all-header-shade {
+  position: absolute;
+  inset: -18px -2vw calc(-1 * var(--space-lg));
+  z-index: -1;
+  pointer-events: none;
+  /* Cod Gray holds most of its weight through the header, then lets go over
+     the fade: text needs the dark band, the tiles below need it gone */
+  background: linear-gradient(
+    to bottom,
+    color-mix(in srgb, var(--color-cod-gray) 82%, transparent) 0%,
+    color-mix(in srgb, var(--color-cod-gray) 62%, transparent) 55%,
+    color-mix(in srgb, var(--color-cod-gray) 22%, transparent) 80%,
+    transparent 100%
+  );
+}
+
+/* Progressive blur: three stacked backdrop blurs, each masked to a shorter
+   band from the top. A layer's backdrop includes the layers painted before
+   it, so the blurs compound toward the top edge (≈ 4 → 9 → 18px) instead of
+   one uniform blur fading in opacity, which reads as a smeared stripe.
+   No tokens: --glass-blur is the nav's frosted glass (with saturate, which
+   would compound too); these strengths belong to this effect alone. */
+.view-all-header-shade span {
+  position: absolute;
+  inset: 0;
+}
+
+.view-all-header-shade span:nth-child(1) {
+  backdrop-filter: blur(4px);
+  mask-image: linear-gradient(to bottom, black 60%, transparent 100%);
+}
+
+.view-all-header-shade span:nth-child(2) {
+  backdrop-filter: blur(8px);
+  mask-image: linear-gradient(to bottom, black 35%, transparent 75%);
+}
+
+.view-all-header-shade span:nth-child(3) {
+  backdrop-filter: blur(16px);
+  mask-image: linear-gradient(to bottom, black 15%, transparent 50%);
+}
+
+/* Lite tier: blurring moving video every frame is the expensive part; the
+   dark fade alone keeps the header readable */
+:root[data-perf="lite"] .view-all-header-shade span {
+  display: none;
+}
+
 .view-all-header-row {
   display: flex;
   justify-content: space-between;
