@@ -13,13 +13,9 @@ const REST_MS = 3000; // stillness before it shows: long enough not to nag mid-r
 const MOVED_PX = 0.5; // Lenis also reports sub-pixel settling, which isn't scrolling
 const AT_STOP = 4;    // px: resting this close to a stop counts as being on it
 
-// Where a click goes next, in page order (scroll mark ids). The form's stop is the start
-// of its hold: from its end, a click at the start would travel without moving anything.
-const STOPS = ['works', 'stills', 'contact-form-hold', 'about-slate', 'about-scene-1', 'about-scene-2',
-  'about-scene-3', 'about-experience', 'about-skills', 'end-stop'];
-// How much of the screen Contact's pale runway has crossed, from the right, before the
-// cue shows on it: well past the middle, so SCROLL never sits across the edge
-const RUNWAY_IN = 2 / 3;
+// Where a click goes next, in page order (scroll mark ids)
+const STOPS = ['works', 'stills', 'about-slate', 'about-scene-1', 'about-scene-2', 'about-scene-3',
+  'about-experience', 'about-skills', 'end-stop'];
 const FIELDS = 'input, textarea';
 
 // `hero` = what initHero() returns: `revealed` resolves once the page can be seen, so
@@ -42,13 +38,12 @@ export function initScrollCue(lenis, { rail, directory, hero }) {
   };
   const blob = initCueBlob(cue, { onSelect: goOn, obstacle: () => directory?.box() });
 
-  // 'dark' or 'light' ground under the cue, or null where it stays away: Stills, until
-  // Contact has taken over the screen, and the end, with nothing below
+  // 'dark' or 'light' ground under the cue, or null where it stays away: Stills and its
+  // sideways pan, where the next thing comes from the right, and the end, with nothing below
   function groundAt(y) {
     if (!marks.has('stills') || !marks.has('end')) return y < 1 ? 'dark' : null;
     if (y < marks.get('stills') - window.innerHeight / 2) return 'dark';
-    const runway = marks.get('runway');
-    if (y < runway + (marks.get('contact') - runway) * RUNWAY_IN) return null;
+    if (y < marks.get('contact-form-hold') - AT_STOP) return null;
     if (y < marks.get('about-wipe')) return 'light';
     return y < marks.get('end') ? 'dark' : null;
   }
