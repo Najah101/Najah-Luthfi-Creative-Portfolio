@@ -9,7 +9,12 @@
   overflow: hidden;
   background: transparent;
   z-index: 10;
+}
 
+/* On #contact as well as the stack: the mobile layout moves the form out of it, and
+   without its inks the fields lose their underlines and the grid its lines */
+#stills-contact-stack,
+#contact {
   /* Faint inks, set against the window light's shade (about #C4C6C4), the darkest
      paper they sit on. Semi-transparent ink tracks the paper, so these are tuned
      for the shade, and pass with more to spare in the lit panes.
@@ -857,9 +862,8 @@
    The runway still pans sideways ("talk to me." is the last thing it shows),
    and the form follows it in the page's own flow (contact.js moves #contact
    out of the track), on the same grained Alabaster, so the page simply turns
-   downward onto the sentence. The sentence comes first, as the runway's
-   answer; the four link tiles sit under it, 2×2, for the visitor who would
-   rather just email or DM. */
+   downward onto the sentence. First step, the sentence, Send, then the four
+   links as a directory listing for the visitor who would rather just email. */
 :root[data-layout="mobile"] #stills-contact-stack,
 :root[data-layout="mobile"] .horizontal-track,
 :root[data-layout="mobile"] .typographic-runway,
@@ -867,7 +871,56 @@
   height: 100svh;
 }
 
+/* The runway's lines, set for a tall frame: each breaks over two lines (the <br>s
+   in index.html, desktop hides them) so it's read whole, at a size that still fills
+   the screen, instead of as a strip half of which is always out of frame */
+.runway-break {
+  display: none;
+}
+
+@media (orientation: portrait) {
+  :root[data-layout="mobile"] .runway-break {
+    display: inline;
+  }
+
+  :root[data-layout="mobile"] .runway-beat .runway-text {
+    font-size: clamp(2.9rem, 14.5vw, 7rem);
+    line-height: 1.04;
+  }
+
+  :root[data-layout="mobile"] .runway-beat.beat-1,
+  :root[data-layout="mobile"] .runway-beat.beat-3 {
+    top: 16svh;
+  }
+
+  :root[data-layout="mobile"] .runway-beat.beat-2,
+  :root[data-layout="mobile"] .runway-beat.beat-4 {
+    bottom: 16svh;
+  }
+}
+
+/* Holds the form still for a while once it's all on screen, before About's wipe
+   comes for it: scrolled straight through, the wipe started on the very pixel the
+   form landed. The extra height is that hold; contact.js sets --contact-top, which
+   lets a form taller than the screen scroll to its end first. */
+:root[data-layout="mobile"] .contact-hold {
+  position: relative;
+  z-index: 10; /* as the stack it follows */
+  background-color: var(--color-alabaster-grey);
+  background-image: var(--grain-tile, none);
+  background-size: 128px 128px;
+}
+
+/* A block, not padding: sticky only travels within its parent's content box */
+:root[data-layout="mobile"] .contact-hold::after {
+  content: '';
+  display: block;
+  height: 60svh;
+}
+
 :root[data-layout="mobile"] #contact.runway-panel {
+  position: sticky;
+  top: var(--contact-top, 0px);
   width: 100%;
   height: auto;
   min-height: 100svh;
@@ -881,68 +934,168 @@
 
 :root[data-layout="mobile"] .contact-inner {
   flex-direction: column;
+  max-width: 40rem;
   max-height: none;
   padding: 0;
-  gap: var(--space-lg);
+  gap: 3.5rem; /* takes the note's three lines, see .contact-note */
 }
 
-/* The sentence first: it answers the runway's "talk to me." */
+:root[data-layout="mobile"] .contact-left,
+:root[data-layout="mobile"] .contact-right {
+  flex: none;
+  width: 100%;
+}
+
 :root[data-layout="mobile"] .contact-right {
   order: -1;
+  padding-right: 0;
   --footer-gap: var(--space-md);
-  /* The button's row, then up to four lines of note under it */
-  --footer-reserve: calc(var(--footer-gap) + var(--touch-target) + var(--space-sm) + 4 * var(--text-label) * 1.7);
+  /* The button's row. The note under it opens into the gap above the links */
+  --footer-reserve: calc(var(--footer-gap) + 3.5rem);
 }
 
 :root[data-layout="mobile"] .contact-right::before {
   display: none;
 }
 
+/* In the flow here, above the sentence it introduces */
+:root[data-layout="mobile"] .contact-prompt {
+  position: static;
+  margin-bottom: var(--space-sm-md);
+}
+
+:root[data-layout="mobile"] .contact-prompt-text {
+  font-size: var(--text-body);
+  color: var(--ink-label);
+}
+
 :root[data-layout="mobile"] .mad-libs-sentence {
-  font-size: clamp(1.6rem, 7.4vw, 2.25rem);
+  font-size: clamp(1.6rem, 8cqi, 3rem);
   line-height: 1.4;
 }
 
-/* The button under the sentence's start, the note under the button: side by
-   side, a phone's width left the note a word a line */
+/* Its own line on a phone, so it gets the whole of it, like the other two */
+@media (orientation: portrait) {
+  :root[data-layout="mobile"] .inline-input.input-name {
+    width: 100%;
+  }
+}
+
 :root[data-layout="mobile"] .contact-footer {
   left: 0;
-  right: auto;
+  right: 0;
+}
+
+/* Full width: the one thing to press, under either thumb */
+:root[data-layout="mobile"] .contact-footer industrial-btn {
+  display: block;
+}
+
+:root[data-layout="mobile"] #contact .industrial-btn {
+  width: 100%;
+  min-height: 3.5rem;
+  justify-content: center;
 }
 
 :root[data-layout="mobile"] .contact-note {
   max-width: 100%;
-  margin-top: calc(var(--footer-gap) + var(--touch-target) + var(--space-sm));
-}
-
-:root[data-layout="mobile"] #contact .industrial-btn {
-  min-height: var(--touch-target);
+  margin-top: calc(var(--footer-gap) + 3.5rem + var(--space-xs));
+  line-height: 1.5;
+  letter-spacing: var(--tracking-label);
 }
 
 :root[data-layout="mobile"] .success-title {
-  font-size: clamp(2.5rem, 12vw, 3.5rem);
+  font-size: clamp(3rem, 16vw, 5rem);
 }
 
-/* The drafting grid stays within its own box: the desktop's lines run off
-   the frame, but here the sentence sits right above it */
-:root[data-layout="mobile"] .grid-vertical-line {
-  top: 0;
-  bottom: 0;
+/* The links: one to a row, name on the left and the address itself on the right.
+   Desktop's tiles swap one for the other on hover, which a phone hasn't got, and
+   showed four bare words with nothing to say what a tap would do. */
+:root[data-layout="mobile"] .contact-left {
+  mix-blend-mode: normal;
 }
 
-:root[data-layout="mobile"] .grid-horizontal-line {
-  left: calc(-1 * var(--mobile-gutter));
-  right: calc(-1 * var(--mobile-gutter));
+:root[data-layout="mobile"] .contact-info-grid {
+  display: block;
+}
+
+:root[data-layout="mobile"] :is(.grid-vertical-line, .grid-inner-horizontal-line, .grid-horizontal-line.bottom) {
+  display: none;
+}
+
+:root[data-layout="mobile"] .grid-horizontal-line.top {
+  right: 0;
 }
 
 :root[data-layout="mobile"] .contact-info-item {
-  padding: var(--space-md) var(--space-sm);
+  padding: 0;
+  height: 3.25rem;
+  border-bottom: 1px solid var(--ink-rule);
   /* No window light reaches the form here, so no shadow to cast */
   text-shadow: none;
 }
 
-:root[data-layout="mobile"] .contact-left {
-  mix-blend-mode: normal;
+:root[data-layout="mobile"] .contact-info-item .link-tile-marker {
+  display: none;
+}
+
+:root[data-layout="mobile"] .contact-info-item .scale-wrap {
+  justify-content: space-between;
+  transform: none;
+}
+
+:root[data-layout="mobile"] .contact-info-item .text-layer {
+  position: static;
+  width: auto;
+  clip-path: none;
+}
+
+:root[data-layout="mobile"] .contact-info-item .link-tile-text {
+  font-size: clamp(0.75rem, 3.4vw, 0.9rem);
+}
+
+:root[data-layout="mobile"] .contact-info-item:hover {
+  background-color: transparent;
+}
+
+:root[data-layout="mobile"] .contact-info-item:active {
+  background-color: color-mix(in srgb, var(--color-cod-gray) 6%, transparent);
+}
+
+/* Landscape: beside each other again, the links in the narrower column */
+@media (orientation: landscape) {
+  :root[data-layout="mobile"] .contact-inner {
+    flex-direction: row;
+    max-width: none;
+    gap: var(--space-lg);
+  }
+
+  :root[data-layout="mobile"] .contact-right {
+    order: 0;
+    flex: 3;
+    width: auto;
+    min-width: 0;
+  }
+
+  :root[data-layout="mobile"] .contact-left {
+    flex: 2;
+    width: auto;
+    min-width: 0;
+  }
+
+  :root[data-layout="mobile"] .mad-libs-sentence {
+    font-size: clamp(1.35rem, 6.6cqi, 2.75rem);
+  }
+
+  /* The longest address still clears its label in the narrower column */
+  :root[data-layout="mobile"] .contact-info-item .link-tile-text {
+    font-size: var(--text-label);
+  }
+
+  /* So short a frame leaves the red curve no way round the tags */
+  :root[data-layout="mobile"] .runway-meta-tag {
+    display: none;
+  }
 }
 
 /* Mobile: the paper buttons' ink follows the press, not a hover that sticks
