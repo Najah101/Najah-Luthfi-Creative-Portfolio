@@ -14,6 +14,13 @@ import { isMobileLayout } from '../../shared/layout/layout-mode.js';
 // than 28px out, past the screen's edge (with REC clipped)
 const FRAME_PAD = isMobileLayout() ? 10 : 28;
 
+// Mobile scrolls freely, so the page rests anywhere, not only on a stop: there the
+// frame rides the page with its shot, and crosses to the next one within this share
+// of a screen, as the gap between the two passes the middle. Moving evenly from stop
+// to stop, as the desktop's does, left it (and REC) lying across the text mid-way.
+const FREE = isMobileLayout();
+const FREE_CROSSING = 0.3;
+
 // Width and height are layout, so only write when the frame has really moved:
 // on a settled stop the lerps converge and the ticker stops touching the DOM.
 const FRAME_EPS = 0.05; // px, under anything visible
@@ -137,7 +144,7 @@ export function createViewfinder({ app, section, backdrop, reduceMotion, getScro
 
   const shownFrame = { x: NaN, y: NaN, w: NaN, h: NaN };
   function applyFrame() {
-    const next = { x: frameState.x + driftX, y: frameState.y + driftY, w: frameState.w, h: frameState.h };
+    const next = { x: frameState.x + driftX, y: frameState.y + driftY - (FREE ? getScrollY() : 0), w: frameState.w, h: frameState.h };
     if (Object.keys(next).every(k => Math.abs(next[k] - shownFrame[k]) < FRAME_EPS)) return;
     Object.assign(shownFrame, next);
     gsap.set(vf, { x: next.x, y: next.y, width: next.w, height: next.h });
@@ -155,7 +162,7 @@ export function createViewfinder({ app, section, backdrop, reduceMotion, getScro
 
     // A frameless shot holds the previous shot's frame
     const targets = [];
-    rects.forEach((rect, i) => targets.push(rect ? frameAround(rect, stops[i + 1]) : targets[i - 1]));
+    rects.forEach((rect, i) => targets.push(rect ? frameAround(rect, FREE ? 0 : stops[i + 1]) : targets[i - 1]));
 
     // Durations are the scroll distances between stops, so timeline progress maps
     // linearly onto scroll and each move completes exactly as its stop lands.
@@ -163,8 +170,22 @@ export function createViewfinder({ app, section, backdrop, reduceMotion, getScro
     Object.assign(frameState, targets[0]);
     frameTl = gsap.timeline({ paused: true });
     frameTl.to(frameState, { duration: stops[1] - stops[0] }); // hold on the slate while the wipe plays
-    for (let i = 1; i < shots.length; i++) {
-      frameTl.to(frameState, { ...targets[i], duration: Math.max(1, stops[i + 1] - stops[i]), ease: shots[i].ease });
+    if (FREE) {
+      // Page-space rects on the same scroll clock (1 timeline second = 1px)
+      const total = stops[stops.length - 1] - stops[0];
+      let from = 0;
+      for (let i = 1; i < shots.length; i++) {
+        if (targets[i] === targets[i - 1]) continue; // frameless: stays with the last one
+        const gapMiddle = (targets[i - 1].y + targets[i - 1].h + targets[i].y) / 2;
+        const at = Math.max(from, gapMiddle - H * (0.5 + FREE_CROSSING / 2) - stops[0]);
+        frameTl.to(frameState, { ...targets[i], duration: H * FREE_CROSSING, ease: 'sine.inOut' }, at);
+        from = at + H * FREE_CROSSING;
+      }
+      frameTl.to({}, { duration: Math.max(1, total - frameTl.duration()) });
+    } else {
+      for (let i = 1; i < shots.length; i++) {
+        frameTl.to(frameState, { ...targets[i], duration: Math.max(1, stops[i + 1] - stops[i]), ease: shots[i].ease });
+      }
     }
     frameTl.progress(frameProgress);
 
