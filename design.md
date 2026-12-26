@@ -57,7 +57,7 @@ New states are proposed in the existing style and approved before they are built
 - **Empty filter note:** `createEmptyNote(root, { text, action, onAction })` from `shared/components/empty-note.js`. When a filter leaves no tiles, the grid stays empty and one mono line rises in at the centre (NO TAKES MATCH / NO FRAMES MATCH) with its way back under it (Works: a copy of the header's CLEAR ALL (n); Stills: SHOW ALL). Never fall back to showing everything.
 - **Media offline:** `showMediaOffline(frame)` from `shared/components/media-offline.js`. A file that fails to load (a video's full cut, a still in the row, View All or the viewer) darkens its frame and shows MEDIA OFFLINE (Premiere's words for a missing clip) centred in red mono, scaled to the frame, flickering in like a lost feed. A video keeps its poster dimmed under it (Cod Gray 85%, controls off); a still is solid Cod Gray. A failed still still opens the viewer, which tries the large file. Red on near-black is under AA contrast, accepted by Najah.
 - **404:** `/404.html`, served by Cloudflare for any unknown path. The MEDIA OFFLINE state as the whole screen: 404 PAGE NOT FOUND in red at the centre, CREATIVE PORTFOLIO under it linking home (red trim line on hover). No WebGL, smooth scroll or custom cursor.
-- **Inline inputs:** fixed `ch`-width text inputs inside a sentence. The sentence layout never reflows while typing.
+- **Inline inputs:** fixed `ch`-width text inputs inside a sentence. The sentence layout never reflows while typing; a long project or email entry shrinks to fit its line (to 60%), then fades at the cut edge.
 
 ## Interaction and motion
 

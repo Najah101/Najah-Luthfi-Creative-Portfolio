@@ -461,7 +461,19 @@
    too wide to share a line, each wraps onto its own, which also puts "You can
    reach me at" on the fourth. The 0.35em leaves room for the full stop after. */
 .inline-input:is(.input-project, .input-email) {
-  width: calc(100% - 0.35em);
+  /* --fit (1 down to 0.6, set by contact.js) shrinks a long entry to fit the line.
+     Every em below is of the shrunk size, so dividing by --fit gives the full-size
+     length back: the box keeps its width and height and nothing around it moves.
+     Smaller letters would also sit higher in the box, which would drop the box and
+     its underline below the sentence's baseline. The padding pushes them back down:
+     0.7 is Libre Baskerville's ascent minus descent (0.97 - 0.27). 1.35 is the
+     sentence's line-height. */
+  --fit: 1;
+  --baseline-drop: calc(0.7 * (1 - var(--fit)) / var(--fit));
+  font-size: calc(1em * var(--fit));
+  width: calc(100% - 0.35em / var(--fit));
+  padding-top: calc(1em * var(--baseline-drop));
+  line-height: calc(1.35 / var(--fit) - var(--baseline-drop));
 }
 
 .inline-input::placeholder {

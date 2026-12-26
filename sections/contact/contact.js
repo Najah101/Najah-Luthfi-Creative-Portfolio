@@ -480,6 +480,10 @@ const settle = (anim) => {
 const FORMSPREE_ID = import.meta.env.VITE_FORMSPREE_ID;
 const FORMSPREE_ENDPOINT = `https://formspree.io/f/${FORMSPREE_ID}`;
 const EMAIL_PATTERN = /^[^\s@]+@[^\s@]+\.[^\s@]+$/;
+// Project and email shrink to fit a long entry, down to this share of the
+// sentence's size; smaller stops reading as part of the sentence
+const SHRINK_KEYS = ['project', 'email'];
+const MIN_FIT = 0.6;
 // Long enough to read the REC state; a fast response would otherwise flash it for a frame
 const MIN_SENDING_MS = 700;
 // A stalled connection never rejects on its own, which would leave the button
@@ -542,9 +546,23 @@ function initContactForm(form, successState) {
   let isSwapping = false; // a form ↔ confirmation swap is mid-flight
   let noteMode = null; // null | 'validation' | 'error'
 
+  // ── Shrink to fit ─────────────────────────────────────────────────────────
+  // The text is measured on a canvas, not in the input: trying sizes on the input
+  // itself would disturb its scroll position and caret mid-typing. No resize
+  // handling: box and text both scale with the column, so the ratio holds.
+  const ruler = document.createElement('canvas').getContext('2d');
+  const CARET_ROOM_PX = 4;
+  const updateFit = (input) => {
+    const { fontStyle, fontWeight, fontFamily } = getComputedStyle(input);
+    ruler.font = `${fontStyle} ${fontWeight} ${getComputedStyle(sentence).fontSize} ${fontFamily}`;
+    const needed = ruler.measureText(input.value).width + CARET_ROOM_PX;
+    input.style.setProperty('--fit', gsap.utils.clamp(MIN_FIT, 1, input.clientWidth / needed).toFixed(3));
+  };
+
   // ── Overflow fade ─────────────────────────────────────────────────────────
   // The boxes are fixed so the sentence never reflows while typing. An entry
-  // longer than its box fades out on the cut side, so it reads as "there's more".
+  // longer than its box (past the smallest fit, where it shrinks) fades out on the
+  // cut side, so it reads as "there's more".
   const updateClip = (input) => {
     const overflow = input.scrollWidth - input.clientWidth;
     input.classList.toggle('is-clipped-start', overflow > 1 && input.scrollLeft > 1);
@@ -553,6 +571,10 @@ function initContactForm(form, successState) {
   fieldKeys.forEach((key) => {
     const input = fields[key];
     const update = () => updateClip(input);
+    // Registered before the fade's listeners, so the fade measures the fitted text
+    if (SHRINK_KEYS.includes(key)) {
+      ['input', 'change'].forEach((type) => input.addEventListener(type, () => updateFit(input)));
+    }
     // change covers autofill; keyup and pointerup cover caret moves that scroll the box
     ['input', 'change', 'focus', 'scroll', 'keyup', 'pointerup', 'select'].forEach((type) => {
       input.addEventListener(type, update);
@@ -746,7 +768,8 @@ function initContactForm(form, successState) {
         setSending(false);
         resetLabel();
         form.reset();
-        // reset() fires no input event, so clear the fades by hand
+        // reset() fires no input event, so clear the fit and the fades by hand
+        SHRINK_KEYS.forEach((key) => updateFit(fields[key]));
         fieldKeys.forEach((key) => updateClip(fields[key]));
 
         // the confirmation shows the address back so a typo is caught while Send Another is one click away
