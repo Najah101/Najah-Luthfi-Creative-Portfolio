@@ -133,6 +133,14 @@
    the letters; 0.3em takes back about half the gap to the title (Najah). */
 .hero-subtitle {
   top: calc(50% + var(--hero-image-height, 0px) / 2 - 0.3em);
+  /* This line crosses the brightest cloud, so it gets more dark than the tag above:
+     a shadow that hugs the letters, then a soft one that joins them up. Kept under
+     half an em so it reads as shade on the cloud, not a glow (Najah). */
+  text-shadow:
+    0 1px 2px color-mix(in srgb, var(--color-cod-gray) 85%, transparent),
+    0 0 0.4em color-mix(in srgb, var(--color-cod-gray) 70%, transparent);
+  --haze-core: 55%;
+  --haze-mid: 32%;
 }
 
 /* What the site is, like the line before a film's title card */
