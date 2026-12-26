@@ -139,7 +139,7 @@ export function initContact(lenis) {
   }
 
   // Each note takes its place from the beats around it: under the first line's start,
-  // midway between the two upper lines, and ending where "talk to me." ends
+  // midway between the two upper lines, and midway between "frame." and the contact grid
   function layoutRunwayNotes() {
     if (beats.length < 4) return;
     const right = (beat) => beat.offsetLeft + beat.offsetWidth;
@@ -149,7 +149,11 @@ export function initContact(lenis) {
     };
     placeNote('stage', () => beats[0].offsetLeft);
     placeNote('size', (width) => (right(beats[0]) + beats[2].offsetLeft - width) / 2);
-    placeNote('feeling', (width) => right(beats[3]) - width);
+    // Both boxes ride the panned track, so the pan cancels out
+    const gridLeft = contactGrid
+      ? contactGrid.getBoundingClientRect().left - runway.getBoundingClientRect().left
+      : runway.offsetWidth;
+    placeNote('feeling', (width) => (right(beats[2]) + gridLeft - width) / 2);
   }
 
   function layoutRunwayBeats() {
