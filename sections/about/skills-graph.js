@@ -54,6 +54,8 @@ export function createSkillsGraph(stage, { skills, areas, reduceMotion }) {
       : prev ? `${prev.name} unpinned.` : '';
   }
   const inspBody = stage.querySelector('.skills-insp-body');
+  const ethosLines = stage.querySelectorAll('.skills-ethos .skills-mask-inner');
+  if (!reduceMotion) gsap.set(ethosLines, { yPercent: 110 });
 
   // ── Model: hubs + skills; spokes (hub→skill) + cross-links (skill↔skill) ──
   const nodes = [];
@@ -552,6 +554,8 @@ export function createSkillsGraph(stage, { skills, areas, reduceMotion }) {
       last = Math.max(last, at);
       tl.call(spawnSkill, [m, j, arr.length], at);
     }));
+    // The line at the column's foot rises once the hubs are up, and stays
+    tl.to(ethosLines, { yPercent: 0, duration: 0.9, ease: 'power3.out', stagger: 0.12 }, 0.9);
     // Cross-links wait until every bud is out, then stitch the areas together
     linkEdges.forEach((e, i) => tl.call(drawEdge, [e, 1.0, 'power2.inOut'], last + 0.35 + i * 0.04));
   }

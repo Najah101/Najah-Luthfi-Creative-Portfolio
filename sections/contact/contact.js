@@ -28,7 +28,6 @@ export function initContact(lenis) {
   // --------------------------------------------------------------------------
   const runway = document.querySelector('.typographic-runway');
   const beats = document.querySelectorAll('.runway-beat');
-  const notes = document.querySelectorAll('.runway-note');
   const curvePath = document.querySelector('.runway-curve-path');
   let curveTotalLength = 0;
   let curveEndX = 0;
@@ -138,24 +137,6 @@ export function initContact(lenis) {
     curvePath.style.strokeDashoffset = `${offset.toFixed(1)}px`;
   }
 
-  // Each note takes its place from the beats around it: under the first line's start,
-  // midway between the two upper lines, and midway between "frame." and the contact grid
-  function layoutRunwayNotes() {
-    if (beats.length < 4) return;
-    const right = (beat) => beat.offsetLeft + beat.offsetWidth;
-    const placeNote = (name, leftFor) => {
-      const note = runway.querySelector(`.note-${name}`);
-      if (note) note.style.left = `${Math.round(leftFor(note.offsetWidth))}px`;
-    };
-    placeNote('stage', () => beats[0].offsetLeft);
-    placeNote('size', (width) => (right(beats[0]) + beats[2].offsetLeft - width) / 2);
-    // Both boxes ride the panned track, so the pan cancels out
-    const gridLeft = contactGrid
-      ? contactGrid.getBoundingClientRect().left - runway.getBoundingClientRect().left
-      : runway.offsetWidth;
-    placeNote('feeling', (width) => (right(beats[2]) + gridLeft - width) / 2);
-  }
-
   function layoutRunwayBeats() {
     if (!runway || beats.length === 0) return;
 
@@ -179,8 +160,6 @@ export function initContact(lenis) {
     const totalWidth = Math.ceil(currentX + cushion);
     runway.style.width = `${totalWidth}px`;
 
-    layoutRunwayNotes();
-
     // Recalculate accent curve trajectory to match new positions
     calculateRunwayCurve();
   }
@@ -196,8 +175,7 @@ export function initContact(lenis) {
   // 2. Scroll-Triggered Text Mask (Reveal Once) & Scroll-Interactive Underline
   // --------------------------------------------------------------------------
   const allRevealItems = [
-    ...beats,
-    ...notes,
+    ...document.querySelectorAll('.runway-beat'),
     document.querySelector('#contact')
   ].filter(Boolean);
 
@@ -211,10 +189,10 @@ export function initContact(lenis) {
       duration: 0.75,
       stagger: 0.08,
       ease: 'power3.out',
-      // A revealed beat or note stays revealed, so its masks open up and stop clipping
+      // A revealed beat stays revealed, so its masks open up and stop clipping
       // the word's shadow. The form's masks stay shut: its success swap uses them.
       onComplete: () => {
-        if (item !== contact) {
+        if (item.classList.contains('runway-beat')) {
           item.querySelectorAll('.mask-box').forEach((mask) => mask.classList.add('is-open'));
         }
       }
@@ -331,7 +309,6 @@ export function initContact(lenis) {
     runway,
     contact,
     words: beats,
-    notes,
     tiles: contact.querySelectorAll('.contact-info-item')
   });
   windowLight.layout();
@@ -558,8 +535,11 @@ function initContactForm(form, successState) {
   const srStatus = form.querySelector('.contact-sr-status');
   // <industrial-btn> renders its inner <button> on upgrade, so look it up lazily
   const getButton = () => form.querySelector('#contact-submit-btn button');
-  const sentenceMask = form.querySelector('.mask-box');
   const sentence = form.querySelector('.mad-libs-sentence');
+  const sentenceMask = sentence.closest('.mask-box');
+  // "First step" above the sentence: it leaves and returns with it, since a prompt to
+  // write makes no sense over "Got it."
+  const promptLines = form.querySelectorAll('.contact-prompt .mask-box > *');
   const sendFooter = form.querySelector(':scope > .contact-footer');
   const successTitle = successState.querySelector('.success-title');
   const successSubtitle = successState.querySelector('.success-subtitle');
@@ -785,7 +765,7 @@ function initContactForm(form, successState) {
 
     settle(gsap.timeline({ onComplete: () => { isSwapping = false; } })
       // The sentence sinks into its mask: an exit, so it accelerates away (power3.in)
-      .to(sentence, { y: '125%', duration: 0.45, ease: 'power3.in' })
+      .to([sentence, ...promptLines], { y: '125%', duration: 0.45, ease: 'power3.in' })
       .to(sendFooter, { clipPath: CLIP_AFTER, duration: 0.35, ease: 'power2.in' }, 0)
       .add(() => {
         setSending(false);
@@ -819,7 +799,7 @@ function initContactForm(form, successState) {
       .to([successSubtitle, againFooter], { clipPath: CLIP_AFTER, duration: 0.3, ease: 'power2.in' }, 0)
       .add(() => showConfirmation(false))
       // Quicker and snappier than the scroll reveal: the visitor asked for it, so answer fast
-      .to(sentence, { y: '0%', duration: 0.7, ease: 'power4.out' })
+      .to([sentence, ...promptLines], { y: '0%', duration: 0.7, ease: 'power4.out' })
       .fromTo(sendFooter, { clipPath: CLIP_BEFORE }, { clipPath: CLIP_SHOWN, duration: 0.5, ease: 'power3.out' }, '-=0.45')
       .add(() => fields.name.focus({ preventScroll: true })));
   };

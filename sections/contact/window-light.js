@@ -23,14 +23,14 @@ const DRIFT = 0.06;
 const GRAIN = 0.08; // paper grain; About's 0.035 vanishes on Alabaster
 // Shadow length in px at the light's centre line; softness and strength are in
 // contact.css (--word-shadow-*, --tile-shadow-*).
-const SHADOW_LENGTH = { word: 9, note: 3, tile: 3 };
+const SHADOW_LENGTH = { word: 9, tile: 3 };
 
 // The light layer overshoots the frame on both sides so it can drift without
 // showing an edge: 30vw a side, plus what the slant swings its corners by.
 const OVERSHOOT = 0.3;
 const rad = (deg) => deg * Math.PI / 180;
 
-export function createWindowLight({ stack, track, runway, contact, words, notes, tiles }) {
+export function createWindowLight({ stack, track, runway, contact, words, tiles }) {
   const drift = window.matchMedia('(prefers-reduced-motion: reduce)').matches ? 0 : DRIFT;
 
   // Clipped to the runway and the form, so the light never falls on the stills
@@ -47,7 +47,6 @@ export function createWindowLight({ stack, track, runway, contact, words, notes,
 
   const casters = [
     ...[...words].map((el) => ({ el, length: SHADOW_LENGTH.word })),
-    ...[...notes].map((el) => ({ el, length: SHADOW_LENGTH.note })),
     ...[...tiles].map((el) => ({ el, length: SHADOW_LENGTH.tile })),
   ];
   let lightSource = { x: 0, y: 0 }; // x before the slant's share (see update)
