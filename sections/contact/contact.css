@@ -286,7 +286,10 @@
   align-items: stretch;
   /* Stretch to equalize column heights */
   justify-content: space-between;
-  gap: 6vw;
+  /* The form's inset from the drafting line on each side of it: this gap on the
+     left, .contact-right's padding on the right */
+  --form-inset: 3vw;
+  gap: var(--form-inset);
 }
 
 /* 40/60: the form is the conversion point, so it gets the wider column. */
@@ -301,6 +304,7 @@
 
 .contact-right {
   flex: 3;
+  padding-right: var(--form-inset);
   display: flex;
   flex-direction: column;
   justify-content: center;
