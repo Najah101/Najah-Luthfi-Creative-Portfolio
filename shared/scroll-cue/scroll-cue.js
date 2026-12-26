@@ -45,10 +45,11 @@ export function initScrollCue(lenis, { rail, directory, hero }) {
   };
   const blob = initCueBlob(cue, { onSelect: goOn, obstacle: () => directory?.box() });
 
-  // 'dark' or 'light' ground under the cue, or null where it stays away: Contact's
+  // The ground under the cue: 'clouds' (the hero), 'dark' or 'light', or null where it stays away: Contact's
   // runway, on the way to the form, and the end, with nothing below
   function groundAt(y) {
-    if (!marks.has('stills') || !marks.has('end')) return y < 1 ? 'dark' : null;
+    if (!marks.has('stills') || !marks.has('end')) return y < 1 ? 'clouds' : null;
+    if (y < marks.get('sky-clear')) return 'clouds';
     const runway = marks.get('runway');
     if (y < marks.get('stills') - window.innerHeight * STILLS_LIGHT) return 'dark';
     if (y < runway + (marks.get('contact') - runway) * STILLS_OUT) return 'light';
