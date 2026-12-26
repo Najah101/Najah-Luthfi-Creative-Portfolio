@@ -63,15 +63,17 @@
 }
 
 /* The title's width sets the scale of the whole hero: hero.js publishes
-   width / max-width as --hero-scale, and the lines, buttons and chevron follow it.
+   width / 800px as --hero-scale, never above 1, and the lines, buttons and chevron
+   follow it: they shrink with a small title but keep their size past 800px, where
+   only the title grows (Najah: the buttons are right as they are).
    Capped by height too, since the role line hangs from the centre and the
    buttons from the bottom, and on short windows (a 1366×768 laptop leaves ~657px)
-   they met. At full size the title (342px tall) plus everything above and below
+   they met. At 800px the title (342px tall) plus everything above and below
    it that has to clear needs ~678px, so 800px of title per 678px of window:
-   118vh. No change at 1080p. */
+   118vh. Above that the rest stays put, so the clearance only grows. */
 .hero-image-title {
   width: min(70vw, 118vh);
-  max-width: 800px;
+  max-width: 1100px;
   height: auto;
   pointer-events: none;
   display: block;

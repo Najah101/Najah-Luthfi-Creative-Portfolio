@@ -252,12 +252,13 @@ export function initHero(containerId, lenis) {
 
   // The lines above and below the title are placed from its height, and the
   // whole hero scales with its width: CSS sizes the title, so the scale is read
-  // back from it rather than computed twice (hero.css)
+  // back from it rather than computed twice (hero.css). At this title width the
+  // lines and buttons are full size; a wider title grows alone.
+  const FULL_SCALE_TITLE_WIDTH = 800;
   function syncTitleSize() {
     if (!heroImage) return;
-    const maxWidth = parseFloat(getComputedStyle(heroImage).maxWidth);
     container.style.setProperty('--hero-image-height', `${heroImage.offsetHeight}px`);
-    if (maxWidth) container.style.setProperty('--hero-scale', heroImage.offsetWidth / maxWidth);
+    container.style.setProperty('--hero-scale', Math.min(1, heroImage.offsetWidth / FULL_SCALE_TITLE_WIDTH));
   }
   window.addEventListener('resize', syncTitleSize, { passive: true });
   if (heroImage) {
