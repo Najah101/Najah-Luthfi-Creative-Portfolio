@@ -42,7 +42,9 @@ Najah (2026-12-12): "I feel like the website is not that user friendly." Opus wa
 
 Decided for after v1 (or parked until Najah picks them up). Not blocking launch.
 
-- [ ] **Spare line to place** (Najah, 2026-12-26; the other three are on the contact runway): [ THE DETAILS ] I'll spend an hour on a cut you'll never notice. You'd notice if I hadn't.
+- [ ] **Two spare lines to place** (Najah, 2026-12-26; not on the contact runway: tried there and rejected). Opus's idea: a second row in the fit band
+  - [ ANY SIZE ] One reel or a full campaign, it gets the same care.
+  - [ ANY STAGE ] Come with a full brief or half an idea. We'll work out the rest together.
 - [ ] **Hero tab order** (FLAG in progress.md): the first Tab shows the ring on the chevron, not the nav or glass buttons. Parked by Najah 2026-11-21: the audience is unlikely to navigate by keyboard. Start with a focusin console log
 - [ ] **Site-wide pause control** for self-running motion (WCAG 2.2.2). Covers the WebGL background, the hero chevron, About's light drift and flicker, the stills row's auto-scroll, and future autoplaying videos. Starts paused under reduced motion and remembers the choice. Needs a `motionPauseChange` event in the GEMINI.md contract, `data-motion="paused"` on `<html>` and a small shared module. Open: where the control lives (scroll rail, nav or a corner chip) and its wording (PLAY / HOLD or MOTION ON / OFF). About already has its own (the viewfinder's REC, 2026-10-16); a site-wide control should drive that one rather than add a second
 - [ ] **Contact contrast** in the window light's shade (deferred by Najah)
