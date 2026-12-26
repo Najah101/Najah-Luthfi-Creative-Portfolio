@@ -83,6 +83,8 @@
 }
 
 /* Same mono label and colour as Works' hint; the edge darkening keeps it legible over the light grid (Najah) */
+/* .stills-drag-hint is the Selected Stills row's hint: one style for both (Najah) */
+.stills-drag-hint,
 .view-all-stills-drag-hint {
   position: absolute;
   left: 2vw;

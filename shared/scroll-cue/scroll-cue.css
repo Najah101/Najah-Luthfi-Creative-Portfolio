@@ -12,46 +12,30 @@
   pointer-events: none;
 }
 
-/* No stacking context here (so no opacity either): the haze (text-haze.css) sits at -1 in
-   .scroll-cue's own, which puts it under the blob while the word stays over it */
-.scroll-cue-word {
-  position: relative;
-}
-
-.scroll-cue-word::before {
-  /* Darker than the title lines' haze: this part of the cloud is nearly white */
-  inset: -1.25rem -3rem;
-  --haze-core: 60%;
-  --haze-mid: 32%;
-  opacity: 0;
-  transition: opacity 0.3s var(--ease-in-out-cubic);
-}
-
 .scroll-cue-mask {
   position: relative;
-  z-index: 1;
+  z-index: 1; /* the word stays over the blob */
   display: block;
   overflow: hidden;
 }
 
-/* The word's type, on the clouds and in the blob */
+/* The word's type, on the clouds and in the blob: the drag hints' plain mono label,
+   no shadow or haze (Najah) */
 .scroll-cue-text,
 .scroll-cue-blob-text {
   font-family: var(--font-mono);
-  font-size: var(--text-small);
-  font-weight: 700;
-  letter-spacing: var(--tracking-label-wide);
+  font-size: var(--text-label);
+  letter-spacing: var(--tracking-label);
   text-transform: uppercase;
 }
 
 .scroll-cue-text {
   display: block;
   /* Tracking adds a space after the last letter too; this puts the word's ink on centre */
-  margin-right: calc(var(--tracking-label-wide) * -1);
-  padding-right: var(--tracking-label-wide);
-  color: var(--color-alabaster-grey);
+  margin-right: calc(var(--tracking-label) * -1);
+  padding-right: var(--tracking-label);
+  color: var(--text-secondary);
   line-height: 1.4;
-  text-shadow: 0 1px 2px color-mix(in srgb, var(--color-cod-gray) 85%, transparent);
   transform: translateY(105%);
   transition: transform 0.3s var(--ease-in-out-cubic);
 }
@@ -76,23 +60,17 @@
 
 /* The same word, riding in the blob: it comes up with it from behind the line */
 .scroll-cue-blob-text {
-  font-size: var(--text-label); /* a step down, for air either side */
   fill: var(--color-alabaster-grey);
   text-anchor: middle;
   /* Half the tracking after the last letter, so the ink is on centre */
-  transform: translate(calc(var(--tracking-label-wide) / 2), 1.5rem);
+  transform: translate(calc(var(--tracking-label) / 2), 1.5rem);
   opacity: 0;
   transition: transform 0.2s var(--ease-in-out-cubic), opacity 0.15s var(--ease-in-out-cubic);
 }
 
-/* The Alabaster runway (Contact): dark ink, and no haze to stain it */
+/* The Alabaster runway (Contact): dark ink */
 .scroll-cue[data-ground="light"] .scroll-cue-text {
   color: var(--text-on-light);
-  text-shadow: none;
-}
-
-.scroll-cue[data-ground="light"] .scroll-cue-word::before {
-  display: none;
 }
 
 /* Drawn from under the word outwards */
@@ -111,11 +89,6 @@
   transition: transform 1.4s var(--ease-out-expo);
 }
 
-.scroll-cue.is-on .scroll-cue-word::before {
-  opacity: 1;
-  transition: opacity 0.5s var(--ease-out-quart) 0.15s;
-}
-
 .scroll-cue.is-on .scroll-cue-text {
   transform: none;
   transition: transform 0.8s var(--ease-out-quint) 0.15s;
@@ -123,18 +96,13 @@
 
 /* The line has the cursor: the word leaves the centre, and comes up in the semicircle
    once that has risen (.is-carrying) */
-.scroll-cue.is-melted .scroll-cue-word::before {
-  opacity: 0;
-  transition: opacity 0.3s var(--ease-in-out-cubic);
-}
-
 .scroll-cue.is-melted .scroll-cue-text {
   transform: translateY(105%);
   transition: transform 0.2s var(--ease-in-out-cubic);
 }
 
 .scroll-cue.is-carrying .scroll-cue-blob-text {
-  transform: translate(calc(var(--tracking-label-wide) / 2), 0);
+  transform: translate(calc(var(--tracking-label) / 2), 0);
   opacity: 1;
   transition: transform 0.45s var(--ease-out-quint), opacity 0.2s var(--ease-out-quart);
 }
@@ -164,6 +132,6 @@
   }
 
   .scroll-cue .scroll-cue-blob-text {
-    transform: translate(calc(var(--tracking-label-wide) / 2), 0);
+    transform: translate(calc(var(--tracking-label) / 2), 0);
   }
 }
