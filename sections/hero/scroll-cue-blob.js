@@ -1,28 +1,36 @@
 import gsap from 'gsap';
-import { setCursorMerged } from '../../shared/cursor/cursor.js';
+import { cursorCentre, pullCursor, setCursorMelt } from '../../shared/cursor/cursor.js';
 
-// The cursor melting into the scroll cue's red line: near the line, a disc swells
-// out of it under the pointer and slides along it, joined by a curved shoulder on
-// each side. It only travels sideways; the pointer's distance sets how far it is out.
+// The cursor melting into the scroll cue's red line. Near the line its arrow turns
+// into a red drop and is pulled down while a semicircle swells up to meet it; a neck
+// joins the two until the drop is inside. The semicircle then slides along the line
+// with the mouse, carrying SCROLL, and a click on it goes to Works. Moving away
+// plays it backwards: the drop pulls out, the neck snaps, the arrow returns.
 
-const REACH = 68;      // px above the bottom edge where it starts to swell: just under the hero's buttons
-const FULL_AT = 36;    // px above the bottom edge where it is fully out
-const RADIUS = 24;
-const OUT = 30;        // disc centre above the line when fully out
-const SUNK = -RADIUS;  // disc centre when it is wholly inside the line
-const SHOULDER = 28;   // radius of the curve joining disc and line, at rest
-const TAIL = 0.035;    // px of extra trailing shoulder per px/s of travel
-const TAIL_MAX = 44;
+const CATCH_AT = 56;   // px above the bottom edge where the line catches the cursor
+const RELEASE_AT = 68; // and where it lets go: just under the hero's buttons
+const RADIUS = 52;     // the semicircle; SCROLL fits inside with air either side
+const OUT = 0;         // circle centre relative to the line's top edge: on it = a semicircle
+const SUNK = -RADIUS;  // wholly inside the line
+const SHOULDER = 10;   // radius of the curve joining semicircle and line, at rest
+const TAIL = 0.025;    // px of extra trailing shoulder per px/s of travel
+const TAIL_MAX = 34;
 const FOLLOW = 0.2;    // share of the gap to the pointer closed per 60fps frame
+const DROP_RADIUS = 40; // the cursor's disc (cursor.css)
+const DROP_FORMS = 0.35; // s the arrow takes to become that disc (its CSS morph)
+const NECK_SNAPS_AT = RADIUS + DROP_RADIUS + 34; // px between the two centres
+const CLING = 0.28;    // s the semicircle stays up as the drop leaves, so the neck stretches
 // Rise and sink: underdamped, so it wobbles once like a drop. Reduced motion gets
 // the critical damping (2 * sqrt(STIFFNESS)), which never overshoots.
 const STIFFNESS = 240;
 const DAMPING = 17;
 const MAX_STEP = 1 / 60; // s: a longer spring step can overshoot itself on a slow frame
 
+const n = (v) => v.toFixed(2);
+
 // Outline around x = 0, with the line's top edge at y = 0 and up negative. A shoulder
-// is a circle resting on the line and touching the disc, so its centre is one radius
-// up and (RADIUS + shoulder) from the disc's centre; Pythagoras gives where it stands.
+// is a circle resting on the line and touching the big one, so its centre is one
+// radius up and (RADIUS + shoulder) away; Pythagoras gives where it stands.
 function outline(out, left, right) {
   const side = (r) => {
     const reach = RADIUS + r;
@@ -31,55 +39,83 @@ function outline(out, left, right) {
   };
   const l = side(left);
   const r = side(right);
-  // Past half out, the arc over the top is the longer way round the disc
+  // Joined below its centre, the arc over the top is the longer way round
   const longWay = l.touchY + r.touchY < 2 * out ? 1 : 0;
-  const n = (v) => v.toFixed(2);
   // The 1px skirt overlaps the line, so no seam shows between them
   return `M${n(-l.foot)} 1V0A${n(l.r)} ${n(l.r)} 0 0 0 ${n(-l.touchX)} ${n(-l.touchY)}`
     + `A${RADIUS} ${RADIUS} 0 ${longWay} 1 ${n(r.touchX)} ${n(-r.touchY)}`
     + `A${n(r.r)} ${n(r.r)} 0 0 0 ${n(r.foot)} 0V1Z`;
 }
 
+// The neck between two discs (the usual metaball connector): it leaves each one
+// halfway between where they cross and where a straight band would touch, along that
+// disc's tangent, so it pinches as they part. Empty when one is inside the other.
+function neck(a, ra, b, rb) {
+  const d = Math.hypot(b.x - a.x, b.y - a.y);
+  if (d <= Math.abs(ra - rb) || d > NECK_SNAPS_AT) return '';
+  const SPREAD = 0.5;
+  const PULL = 2.4; // handle length, relative to the radii
+  const overlap = d < ra + rb;
+  const crossA = overlap ? Math.acos((ra * ra + d * d - rb * rb) / (2 * ra * d)) : 0;
+  const crossB = overlap ? Math.acos((rb * rb + d * d - ra * ra) / (2 * rb * d)) : 0;
+  const axis = Math.atan2(b.y - a.y, b.x - a.x);
+  const band = Math.acos((ra - rb) / d);
+  const offA = crossA + (band - crossA) * SPREAD;
+  const offB = Math.PI - crossB - (Math.PI - crossB - band) * SPREAD;
+  const at = (c, r, angle) => ({ x: c.x + r * Math.cos(angle), y: c.y + r * Math.sin(angle) });
+  const a1 = at(a, ra, axis + offA);
+  const a2 = at(a, ra, axis - offA);
+  const b1 = at(b, rb, axis + offB);
+  const b2 = at(b, rb, axis - offB);
+  const handle = Math.min(SPREAD * PULL, Math.hypot(a1.x - b1.x, a1.y - b1.y) / (ra + rb)) * Math.min(1, 2 * d / (ra + rb));
+  const p = (v) => `${n(v.x)} ${n(v.y)}`;
+  const quarter = Math.PI / 2;
+  return `M${p(a1)}C${p(at(a1, ra * handle, axis + offA - quarter))} ${p(at(b1, rb * handle, axis + offB + quarter))} ${p(b1)}`
+    + `L${p(b2)}C${p(at(b2, rb * handle, axis - offB - quarter))} ${p(at(a2, ra * handle, axis - offA + quarter))} ${p(a2)}Z`;
+}
+
 // Returns { setLineOut(isOut) }: the blob needs the line on screen to grow from.
-export function initCueBlob(cue) {
+export function initCueBlob(cue, onSelect) {
   const svg = cue.querySelector('.scroll-cue-blob');
-  const path = svg.querySelector('path');
+  const body = svg.querySelector('.scroll-cue-blob-body');
+  const neckPath = svg.querySelector('.scroll-cue-blob-neck');
+  const lineHeight = cue.querySelector('.scroll-cue-line').offsetHeight;
   const motion = window.matchMedia('(prefers-reduced-motion: reduce)');
 
   let pointer = null; // { x, y } of a mouse inside the window
   let lineOut = false;
   let running = false;
+  let held = false;     // the line has the cursor
+  let molten = false;   // the cursor is a drop, on its way in or out
+  let absorbed = false; // the drop is inside the semicircle, and hidden
+  let formed = 0;       // 0 arrow to 1 disc
+  let cling = 0;        // s left of CLING
   let x = 0;
   let out = SUNK;
   let speed = 0; // of `out`, px/s
   let tail = 0;  // smoothed extra shoulder: + trails left (moving right)
 
-  // The disc stays whole at either end of the line
+  // It stays whole at either end of the line
   const goalX = () => gsap.utils.clamp(RADIUS, window.innerWidth - RADIUS, pointer.x);
-
-  // 0 beyond REACH, 1 from FULL_AT down
-  const nearness = () => {
-    if (!lineOut || !pointer) return 0;
-    return gsap.utils.clamp(0, 1, (REACH - (window.innerHeight - pointer.y)) / (REACH - FULL_AT));
-  };
 
   function draw() {
     const frames = gsap.ticker.deltaRatio(); // 60fps frames since the last draw
     const seconds = frames / 60;
     const reduced = motion.matches;
-    const near = nearness();
-    const target = SUNK + (OUT - SUNK) * near;
+    const lineY = window.innerHeight - lineHeight;
+    cling = molten && lineOut ? Math.max(0, cling - seconds) : 0;
+    const target = held || cling > 0 ? OUT : SUNK;
 
-    // Sunk, it has no place yet: it comes up wherever the pointer is
-    if (near) {
-      const goal = goalX();
+    let pull = 0;
+    if (held) {
       const from = x;
-      x = out <= SUNK || reduced ? goal : x + (goal - x) * (1 - Math.pow(1 - FOLLOW, frames));
-      const pull = out <= SUNK || reduced ? 0 : gsap.utils.clamp(-TAIL_MAX, TAIL_MAX, (x - from) / seconds * TAIL);
-      tail += (pull - tail) * (1 - Math.pow(0.8, frames));
-    } else {
-      tail *= Math.pow(0.8, frames);
+      // Sunk, it has no place yet: it comes up wherever the pointer is
+      const jump = out <= SUNK || reduced;
+      x = jump ? goalX() : x + (goalX() - x) * (1 - Math.pow(1 - FOLLOW, frames));
+      if (!jump) pull = gsap.utils.clamp(-TAIL_MAX, TAIL_MAX, (x - from) / seconds * TAIL);
+      pullCursor({ x, y: lineY });
     }
+    tail += (pull - tail) * (1 - Math.pow(0.8, frames));
 
     const damping = reduced ? 2 * Math.sqrt(STIFFNESS) : DAMPING;
     const steps = Math.min(6, Math.ceil(seconds / MAX_STEP));
@@ -90,12 +126,31 @@ export function initCueBlob(cue) {
     }
     if (out < SUNK) { out = SUNK; speed = 0; }
 
+    // The drop, in the svg's coordinates
+    const centre = cursorCentre();
+    const drop = { x: centre.x - x, y: centre.y - lineY };
+    const apart = Math.hypot(drop.x, drop.y + out);
+    if (molten) formed = Math.min(1, formed + seconds / DROP_FORMS);
+    // Same red on the same red, so hiding it once it's wholly inside can't be seen
+    if (held && !absorbed && formed === 1 && apart < RADIUS - DROP_RADIUS && out > OUT - 2) {
+      absorbed = true;
+      setCursorMelt('absorbed');
+    }
+    if (!held && molten && (apart > NECK_SNAPS_AT || out < SUNK + 0.5)) {
+      molten = false;
+      formed = 0;
+      setCursorMelt(null);
+    }
+
     const settled = Math.abs(target - out) < 0.05 && Math.abs(speed) < 0.5 && Math.abs(tail) < 0.05
-      && (!near || Math.abs(goalX() - x) < 0.1);
+      && (held ? absorbed && Math.abs(goalX() - x) < 0.1 : !molten && target === SUNK);
     if (settled) { out = target; speed = 0; tail = 0; }
 
-    path.setAttribute('d', out > SUNK ? outline(out, SHOULDER + Math.max(0, tail), SHOULDER + Math.max(0, -tail)) : '');
-    svg.style.transform = `translate3d(${x.toFixed(2)}px, 0, 0)`;
+    const isUp = out > SUNK;
+    body.setAttribute('d', isUp ? outline(out, SHOULDER + Math.max(0, tail), SHOULDER + Math.max(0, -tail)) : '');
+    neckPath.setAttribute('d', isUp && molten && !absorbed && formed > 0.1
+      ? neck({ x: 0, y: -out }, RADIUS, drop, DROP_RADIUS * formed * 0.95) : '');
+    svg.style.transform = `translate3d(${n(x)}px, 0, 0)`;
     if (settled) {
       running = false;
       gsap.ticker.remove(draw);
@@ -103,10 +158,21 @@ export function initCueBlob(cue) {
   }
 
   // The loop runs only while something has to move
-  function wake() {
-    const near = nearness();
-    setCursorMerged(near > 0);
-    if (running || (!near && out <= SUNK)) return;
+  function update() {
+    const reach = held ? RELEASE_AT : CATCH_AT;
+    const isNear = lineOut && !!pointer && window.innerHeight - pointer.y < reach;
+    if (isNear !== held) {
+      held = isNear;
+      absorbed = false;
+      molten = true; // on the way out too, until the neck snaps
+      setCursorMelt('drop');
+      if (!held) {
+        pullCursor(null);
+        cling = CLING;
+      }
+      cue.classList.toggle('is-melted', held);
+    }
+    if (running || (!held && !molten && out <= SUNK)) return;
     running = true;
     gsap.ticker.add(draw);
   }
@@ -114,17 +180,18 @@ export function initCueBlob(cue) {
   window.addEventListener('pointermove', (e) => {
     if (e.pointerType !== 'mouse') return;
     pointer = { x: e.clientX, y: e.clientY };
-    wake();
+    update();
   }, { passive: true });
   document.documentElement.addEventListener('pointerleave', () => {
     pointer = null;
-    wake();
+    update();
   });
+  body.addEventListener('click', onSelect);
 
   return {
     setLineOut(isOut) {
       lineOut = isOut;
-      wake();
+      update();
     }
   };
 }

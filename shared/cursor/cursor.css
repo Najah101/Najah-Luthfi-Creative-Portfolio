@@ -47,7 +47,8 @@
   mix-blend-mode: normal;
 }
 
-#custom-cursor.is-hovering-btn .cursor-path {
+#custom-cursor.is-hovering-btn .cursor-path,
+#custom-cursor.is-molten .cursor-path {
   d: path("M 43,0 C 66.75,0 86,19.25 86,43 C 86,66.75 66.75,86 43,86 C 19.25,86 0,66.75 0,43 C 0,19.25 19.25,0 43,0 Z");
   fill: var(--color-brown-red);
   stroke: transparent;
@@ -104,12 +105,14 @@
   opacity: 1;
 }
 
-/* Something on the page stands in for the cursor (setCursorMerged): the arrow
-   reddens and shrinks into it. A hover label outranks this. */
-#custom-cursor.is-merged:not(.is-hovering-btn) .cursor-path {
-  fill: var(--color-brown-red);
-  transform: scale(0);
-  transform-origin: center;
+/* Melting into something on the page (setCursorMelt): the hover disc without its
+   label. No opacity fade, so it can hide and return while inside the same red. */
+#custom-cursor.is-molten {
+  transition: none;
+}
+
+#custom-cursor.is-absorbed {
+  opacity: 0;
 }
 
 /* Light Background Cursor Adaptation */
@@ -117,6 +120,7 @@
   fill: var(--color-cod-gray);
 }
 
-#custom-cursor.is-on-light-bg.is-hovering-btn .cursor-path {
+#custom-cursor.is-on-light-bg.is-hovering-btn .cursor-path,
+#custom-cursor.is-on-light-bg.is-molten .cursor-path {
   fill: var(--color-brown-red);
 }

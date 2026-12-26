@@ -1,5 +1,10 @@
 import gsap from 'gsap';
 
+// Set by pullCursor(): where the disc's centre is drawn to instead of the pointer
+let pull = null;
+const centre = { x: 0, y: 0 };
+const HALF = 43; // half the cursor's box (cursor.css)
+
 export function initCursor() {
   const cursor = document.getElementById('custom-cursor');
   if (!cursor) return;
@@ -40,17 +45,19 @@ export function initCursor() {
     const dt = gsap.ticker.deltaRatio();
     
     // We use a base lerp of 0.06 to balance the floaty "lag" without being too slow.
-    const lerpFactor = 1 - Math.pow(1 - 0.06, dt);
+    const lerpFactor = 1 - Math.pow(1 - (pull ? 0.2 : 0.06), dt); // pulled in, it falls rather than floats
     
     // Lerp position for smooth trailing effect
-    const dx = mouseX - cursorX;
-    const dy = mouseY - cursorY;
+    const goalX = pull ? pull.x : mouseX;
+    const goalY = pull ? pull.y : mouseY;
+    const dx = goalX - cursorX;
+    const dy = goalY - cursorY;
     cursorX += dx * lerpFactor;
     cursorY += dy * lerpFactor;
     // Snap the tail of the lerp so a resting cursor stops writing transforms
-    if (Math.abs(mouseX - cursorX) < 0.1 && Math.abs(mouseY - cursorY) < 0.1) {
-      cursorX = mouseX;
-      cursorY = mouseY;
+    if (Math.abs(goalX - cursorX) < 0.1 && Math.abs(goalY - cursorY) < 0.1) {
+      cursorX = goalX;
+      cursorY = goalY;
     }
 
     // Calculate rotation angle
@@ -62,7 +69,8 @@ export function initCursor() {
       angle += angleDiff * (1 - Math.pow(1 - 0.2, dt));
     }
 
-    const isHovering = cursor.classList.contains('is-hovering-btn');
+    // A disc, for a label or a melt: centred on its point, upright
+    const isHovering = cursor.classList.contains('is-hovering-btn') || cursor.classList.contains('is-molten');
     const targetAngleMult = isHovering ? 0 : 1;
     
     const targetOffsetX = isHovering ? -43 : -33;
@@ -72,6 +80,9 @@ export function initCursor() {
     currentOffsetY += (targetOffsetY - currentOffsetY) * lerpFactor;
     if (Math.abs(targetOffsetX - currentOffsetX) < 0.01) currentOffsetX = targetOffsetX;
     if (Math.abs(targetOffsetY - currentOffsetY) < 0.01) currentOffsetY = targetOffsetY;
+
+    centre.x = cursorX + currentOffsetX + HALF;
+    centre.y = cursorY + currentOffsetY + HALF;
 
     const rotate = `rotate(${angle * targetAngleMult}deg)`;
     if (visual && rotate !== lastRotate) {
@@ -132,10 +143,24 @@ export function initCursor() {
   });
 }
 
-// Shrinks the arrow away while something on the page stands in for the cursor (the
-// hero's scroll cue blob). The system pointer stays.
-export function setCursorMerged(isMerged) {
-  document.getElementById('custom-cursor')?.classList.toggle('is-merged', isMerged);
+// Lets something on the page take the cursor in (the hero's scroll cue blob). The
+// system pointer stays. `point` = { x, y } in viewport px, null lets go.
+export function pullCursor(point) {
+  pull = point;
+}
+
+// 'drop' = the arrow becomes a red disc, 'absorbed' = hidden, inside whatever took
+// it in, null = the arrow again
+export function setCursorMelt(state) {
+  const cursor = document.getElementById('custom-cursor');
+  if (!cursor) return;
+  cursor.classList.toggle('is-molten', !!state);
+  cursor.classList.toggle('is-absorbed', state === 'absorbed');
+}
+
+// Centre of the drawn cursor, in viewport px
+export function cursorCentre() {
+  return centre;
 }
 
 // Drops any hover label. Overlays call this as they close: their controls

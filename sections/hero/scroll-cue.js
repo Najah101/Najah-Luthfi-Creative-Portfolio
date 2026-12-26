@@ -10,12 +10,13 @@ const REST_MS = 2000; // stillness before it shows: long enough not to nag mid-r
 const MOVED_PX = 0.5; // Lenis also reports sub-pixel settling, which isn't scrolling
 
 // `revealed` resolves once the hero can be seen, so the wait starts from there and
-// the line never draws behind the intro.
-export function initScrollCue(cue, lenis, revealed) {
-  const blob = initCueBlob(cue);
+// the line never draws behind the intro. `onSelect` runs when the blob is clicked.
+export function initScrollCue(cue, lenis, revealed, onSelect) {
+  const blob = initCueBlob(cue, onSelect);
   let isRevealed = false;
   let restTimer = null;
   let lastY = lenis.scroll;
+  let skyClear = Infinity; // scroll px where the hero starts to dissolve
   const layersOpen = new Set(); // View Alls and viewers, by id
 
   function show(isOn) {
@@ -26,7 +27,8 @@ export function initScrollCue(cue, lenis, revealed) {
   function waitForRest() {
     clearTimeout(restTimer);
     show(false);
-    if (!isRevealed || layersOpen.size) return;
+    // Past the sky the cue is as invisible as the hero, and mustn't take the cursor
+    if (!isRevealed || layersOpen.size || lenis.scroll >= skyClear) return;
     restTimer = setTimeout(() => show(true), REST_MS);
   }
 
@@ -34,6 +36,10 @@ export function initScrollCue(cue, lenis, revealed) {
     if (Math.abs(lenis.scroll - lastY) < MOVED_PX) return;
     lastY = lenis.scroll;
     waitForRest();
+  });
+
+  window.addEventListener('scrollMarks', ({ detail: { owner, marks } }) => {
+    if (owner === 'hero') skyClear = marks.find((mark) => mark.id === 'sky-clear').y;
   });
 
   // The rail opens both View Alls from here; the page under them can't scroll
