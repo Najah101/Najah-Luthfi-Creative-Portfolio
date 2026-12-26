@@ -43,6 +43,9 @@ Phones and tablets (`data-layout="mobile"`, `shared/layout/layout-mode.js`) get 
 - **Thumb zone.** The Directory bar is the phone's navigation; viewers put their arrows and counter along the bottom, close X top right. Hit areas are at least `--touch-target`.
 - **Small viewport.** Full-screen scenes are sized in `svh`, so nothing sits under the browser's toolbars; fixed controls clear the notch and home bar (`env(safe-area-inset-*)`).
 - **Stacked, then side by side.** Portrait stacks what desktop sets side by side (video over its details, photo over words, graph over inspector); landscape goes back to side by side.
+- **Nothing hides behind a hover.** Contact's links show the address beside the name, one to a row; a skill's name and links show in the inspector, not over the graph.
+- **Type is recomposed, not shrunk.** The runway's lines break over two lines so each is read whole at display size; About's headline is larger than its story.
+- **The viewfinder rides its shot.** On a free scroll it moves with the text it frames and crosses to the next in the gap, so REC never rests on words.
 - **Forms stay in the page's flow**, never inside a pinned or transformed track: the on-screen keyboard scrolls the page.
 
 ## Typography
