@@ -68,7 +68,7 @@
   transition: transform 0.2s var(--ease-in-out-cubic), opacity 0.15s var(--ease-in-out-cubic);
 }
 
-/* The Alabaster runway (Contact): dark ink */
+/* Stills' grey and Contact's Alabaster: dark ink */
 .scroll-cue[data-ground="light"] .scroll-cue-text {
   color: var(--text-on-light);
 }

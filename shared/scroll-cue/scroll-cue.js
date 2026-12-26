@@ -20,6 +20,9 @@ const STOPS = ['works', 'stills', 'contact-form-hold', 'about-slate', 'about-sce
 // How much of the screen Contact may have crossed, from the right, before the cue leaves
 // Stills: short of the middle, so SCROLL never sits across the edge
 const STILLS_OUT = 1 / 3;
+// Stills' background turns from dark to light as the section comes up; this many screens
+// before its stop the change is half done (interactive-bg.js), and the word turns dark
+const STILLS_LIGHT = 0.6;
 const FIELDS = 'input, textarea';
 
 // `hero` = what initHero() returns: `revealed` resolves once the page can be seen, so
@@ -47,7 +50,8 @@ export function initScrollCue(lenis, { rail, directory, hero }) {
   function groundAt(y) {
     if (!marks.has('stills') || !marks.has('end')) return y < 1 ? 'dark' : null;
     const runway = marks.get('runway');
-    if (y < runway + (marks.get('contact') - runway) * STILLS_OUT) return 'dark';
+    if (y < marks.get('stills') - window.innerHeight * STILLS_LIGHT) return 'dark';
+    if (y < runway + (marks.get('contact') - runway) * STILLS_OUT) return 'light';
     if (y < marks.get('contact-form-hold') - AT_STOP) return null;
     if (y < marks.get('about-wipe')) return 'light';
     return y < marks.get('end') ? 'dark' : null;

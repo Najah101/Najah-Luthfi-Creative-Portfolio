@@ -83,7 +83,8 @@
 }
 
 /* Same mono label and colour as Works' hint; the edge darkening keeps it legible over the light grid (Najah) */
-/* .stills-drag-hint is the Selected Stills row's hint: one style for both (Najah) */
+/* .stills-drag-hint is the Selected Stills row's hint: one style for both,
+   but dark on the row's grey (Najah) */
 .stills-drag-hint,
 .view-all-stills-drag-hint {
   position: absolute;
@@ -97,6 +98,10 @@
   letter-spacing: var(--tracking-label);
   color: var(--text-secondary);
   pointer-events: none;
+}
+
+.stills-drag-hint {
+  color: var(--text-on-light);
 }
 
 /* Moodboard Container */
