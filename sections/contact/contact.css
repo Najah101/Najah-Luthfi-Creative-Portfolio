@@ -394,6 +394,13 @@
   right: 0;
 }
 
+/* The left line's mirror, on the form's right edge. Sits in .contact-left for the
+   same ink and layer as the other lines, but positions against .contact-inner, so
+   its offset is that box's side padding. */
+.grid-vertical-line.frame-right {
+  right: 5vw;
+}
+
 /* The Box Cell (full hit area). Structure, markers, type and the copy swap are
    the shared link tile (shared/components/link-tile.css); this sets size and ink. */
 .contact-info-item {
