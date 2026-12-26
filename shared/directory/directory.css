@@ -111,7 +111,8 @@
 
 .directory-label,
 .directory-tile-name {
-  font-size: calc(var(--text-small) * var(--s));
+  /* Not scaled by --s: 0.8 of the small size fell under the 12px reading floor */
+  font-size: var(--text-label);
   line-height: 1.15;
 }
 
@@ -168,7 +169,7 @@
 /* Two lines tall: at this size "All Stills" breaks onto a second line */
 .directory-tile .wipe-stage {
   height: 2.3em;
-  font-size: calc(var(--text-small) * var(--s));
+  font-size: var(--text-label); /* the names\' size, so the height stays two lines */
 }
 
 .directory-tile .text-layer {

@@ -63,7 +63,8 @@
   color: var(--text-primary);
   font-family: var(--font-mono);
   font-weight: 600;
-  font-size: 8.4px;
+  /* 11px: at the full label size "VIEW ALL" crowds the disc (Najah, 2026-12-26) */
+  font-size: calc(var(--text-label) - 1px);
   text-transform: uppercase;
   letter-spacing: 0.1em;
   opacity: 0;

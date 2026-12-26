@@ -361,7 +361,7 @@ button.viewfinder-status {
 .viewfinder-rec-text {
   color: var(--color-brown-red);
   font-weight: 700;
-  font-size: 0.7rem;
+  font-size: var(--text-label);
   transition: color 0.2s var(--ease-out-quart);
 }
 
@@ -1848,9 +1848,7 @@ button.viewfinder-status:focus-visible {
   display: flex;
   gap: var(--space-md);
   font-family: var(--font-mono);
-  /* Three quarters of the label size, 9px (Najah, 2026-10-16: up from half, which
-     was too small to read): a fine print line, not a label */
-  font-size: calc(var(--text-label) * 0.75);
+  font-size: var(--text-label);
   letter-spacing: var(--tracking-label-wide);
   text-transform: uppercase;
   color: var(--color-alabaster-grey);

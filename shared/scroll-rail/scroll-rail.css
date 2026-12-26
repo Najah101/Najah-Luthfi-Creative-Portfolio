@@ -233,8 +233,7 @@
   letter-spacing: var(--tracking-label-wide);
 }
 .rail-label.is-sub .rail-label-text {
-  /* Below the smallest token (--text-label 0.75rem); missing token flagged in progress.md */
-  font-size: 0.65rem;
+  font-size: var(--text-label);
   letter-spacing: var(--tracking-label);
 }
 
