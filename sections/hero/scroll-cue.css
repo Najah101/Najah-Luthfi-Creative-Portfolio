@@ -1,7 +1,7 @@
 /* Scroll cue (scroll-cue.js): a red line along the bottom edge with SCROLL over its
    centre, shown while the page rests. It lives in #hero, so it goes with the clouds. */
 .scroll-cue {
-  --cue-line: 6px;
+  --cue-line: 4px;
   position: absolute;
   inset: auto 0 0;
   z-index: 105; /* over the buttons' block (100), under the curtain (110) */
@@ -76,6 +76,7 @@
 
 /* The same word, riding in the blob: it comes up with it from behind the line */
 .scroll-cue-blob-text {
+  font-size: var(--text-label); /* a step down, for air either side */
   fill: var(--color-alabaster-grey);
   text-anchor: middle;
   /* Half the tracking after the last letter, so the ink is on centre */
@@ -110,7 +111,8 @@
   transition: transform 0.8s var(--ease-out-quint) 0.15s;
 }
 
-/* The cursor has melted in: the word leaves the centre and comes up in the blob */
+/* The line has the cursor: the word leaves the centre, and comes up in the semicircle
+   once that has risen (.is-carrying) */
 .scroll-cue.is-melted .scroll-cue-word::before {
   opacity: 0;
   transition: opacity 0.3s var(--ease-in-out-cubic);
@@ -121,10 +123,10 @@
   transition: transform 0.2s var(--ease-in-out-cubic);
 }
 
-.scroll-cue.is-melted .scroll-cue-blob-text {
+.scroll-cue.is-carrying .scroll-cue-blob-text {
   transform: translate(calc(var(--tracking-label-wide) / 2), 0);
   opacity: 1;
-  transition: transform 0.45s var(--ease-out-quint) 0.15s, opacity 0.2s var(--ease-out-quart) 0.15s;
+  transition: transform 0.45s var(--ease-out-quint), opacity 0.2s var(--ease-out-quart);
 }
 
 /* Reduced motion: both fade in place */

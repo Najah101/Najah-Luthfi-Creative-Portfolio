@@ -5,6 +5,22 @@ let pull = null;
 const centre = { x: 0, y: 0 };
 const HALF = 43; // half the cursor's box (cursor.css)
 
+// The melt: the resting arrow and the drop it becomes, as the same thirteen points
+// (top, right, bottom, left, with their handles) so one can turn into the other
+export const DROP_RADIUS = 14; // about the arrow's own mass, so it changes shape rather than grows
+const ARROW = [43, 35.5, 43, 35.5, 51.6, 50.5, 51.6, 50.5, 51.6, 50.5, 43, 50.5, 43, 50.5,
+  43, 50.5, 34.4, 50.5, 34.4, 50.5, 34.4, 50.5, 43, 35.5, 43, 35.5];
+const K = 0.5523; // handle length of a quarter circle
+const DROP = [0, -1, K, -1, 1, -K, 1, 0, 1, K, K, 1, 0, 1, -K, 1, -1, K, -1, 0, -1, -K, -K, -1, 0, -1]
+  .map((v) => HALF + v * DROP_RADIUS);
+const ARROW_PATH = pathThrough(ARROW);
+const INKED_AT = 0.4; // share of the melt by which the arrow is all red
+
+function pathThrough(points) {
+  const [x, y, ...curves] = points.map((v) => v.toFixed(2));
+  return `M${x} ${y}C${curves.join(' ')}Z`;
+}
+
 export function initCursor() {
   const cursor = document.getElementById('custom-cursor');
   if (!cursor) return;
@@ -37,6 +53,7 @@ export function initCursor() {
   let currentOffsetX = -33;
   let currentOffsetY = -28;
   const visual = cursor.querySelector('.cursor-visual');
+  let pulled = 0; // 0 floating behind the mouse to 1 falling into what pulls it
   let lastRotate = '';
   let lastTranslate = '';
 
@@ -45,7 +62,10 @@ export function initCursor() {
     const dt = gsap.ticker.deltaRatio();
     
     // We use a base lerp of 0.06 to balance the floaty "lag" without being too slow.
-    const lerpFactor = 1 - Math.pow(1 - (pull ? 0.2 : 0.06), dt); // pulled in, it falls rather than floats
+    // Pulled in, it falls instead; eased between the two so the catch has no jolt.
+    pulled += ((pull ? 1 : 0) - pulled) * (1 - Math.pow(0.85, dt));
+    if (!pull && pulled < 0.001) pulled = 0;
+    const lerpFactor = 1 - Math.pow(1 - (0.06 + 0.16 * pulled), dt);
     
     // Lerp position for smooth trailing effect
     const goalX = pull ? pull.x : mouseX;
@@ -69,12 +89,15 @@ export function initCursor() {
       angle += angleDiff * (1 - Math.pow(1 - 0.2, dt));
     }
 
-    // A disc, for a label or a melt: centred on its point, upright
-    const isHovering = cursor.classList.contains('is-hovering-btn') || cursor.classList.contains('is-molten');
-    const targetAngleMult = isHovering ? 0 : 1;
-    
-    const targetOffsetX = isHovering ? -43 : -33;
-    const targetOffsetY = isHovering ? -43 : -28;
+    // A disc, for a label or a melt, is centred on its point. A label also stands
+    // upright; a melt keeps the arrow's heading, or it would flip as it starts.
+    const isMolten = cursor.classList.contains('is-molten');
+    const isHovering = cursor.classList.contains('is-hovering-btn');
+    const targetAngleMult = isHovering && !isMolten ? 0 : 1;
+
+    const isDisc = isHovering || isMolten;
+    const targetOffsetX = isDisc ? -HALF : -33;
+    const targetOffsetY = isDisc ? -HALF : -28;
 
     currentOffsetX += (targetOffsetX - currentOffsetX) * lerpFactor;
     currentOffsetY += (targetOffsetY - currentOffsetY) * lerpFactor;
@@ -149,13 +172,29 @@ export function pullCursor(point) {
   pull = point;
 }
 
-// 'drop' = the arrow becomes a red disc, 'absorbed' = hidden, inside whatever took
-// it in, null = the arrow again
-export function setCursorMelt(state) {
+// `amount` runs from 0, the arrow, to 1, a red drop: the red soaks in from the tip
+// first, then the shape rounds. `isAbsorbed` hides it, inside whatever took it in.
+export function setCursorMelt(amount, isAbsorbed = false) {
   const cursor = document.getElementById('custom-cursor');
   if (!cursor) return;
-  cursor.classList.toggle('is-molten', !!state);
-  cursor.classList.toggle('is-absorbed', state === 'absorbed');
+  cursor.classList.toggle('is-molten', amount > 0);
+  cursor.classList.toggle('is-absorbed', isAbsorbed);
+  const ink = Math.min(1, amount / INKED_AT);
+  cursor.querySelectorAll('#cursor-ink stop').forEach((stop) => stop.setAttribute('offset', ink));
+  const round = cursorRoundness(amount);
+  cursor.querySelector('.cursor-path').setAttribute('d', round > 0
+    ? pathThrough(ARROW.map((v, i) => v + (DROP[i] - v) * round)) : ARROW_PATH);
+}
+
+// How far into the drop's shape a melt of `amount` is, 0 to 1
+export function cursorRoundness(amount) {
+  const t = gsap.utils.clamp(0, 1, (amount - 0.2) / 0.8);
+  return t * t * (3 - 2 * t);
+}
+
+// Whether a hover label wants the cursor
+export function cursorHasLabel() {
+  return !!document.getElementById('custom-cursor')?.classList.contains('is-hovering-btn');
 }
 
 // Centre of the drawn cursor, in viewport px

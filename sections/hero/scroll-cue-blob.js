@@ -1,24 +1,30 @@
 import gsap from 'gsap';
-import { cursorCentre, pullCursor, setCursorMelt } from '../../shared/cursor/cursor.js';
+import {
+  cursorCentre, cursorHasLabel, cursorRoundness, DROP_RADIUS, pullCursor, setCursorMelt
+} from '../../shared/cursor/cursor.js';
 
 // The cursor melting into the scroll cue's red line. Near the line its arrow turns
 // into a red drop and is pulled down while a semicircle swells up to meet it; a neck
 // joins the two until the drop is inside. The semicircle then slides along the line
 // with the mouse, carrying SCROLL, and a click on it goes to Works. Moving away
 // plays it backwards: the drop pulls out, the neck snaps, the arrow returns.
+// One clock, `melt`, drives the arrow's colour and shape and the semicircle's rise,
+// so they always meet in step.
 
 const CATCH_AT = 56;   // px above the bottom edge where the line catches the cursor
 const RELEASE_AT = 68; // and where it lets go: just under the hero's buttons
-const RADIUS = 52;     // the semicircle; SCROLL fits inside with air either side
+const RADIUS = 42;     // the semicircle; SCROLL fits inside with air either side
 const OUT = 0;         // circle centre relative to the line's top edge: on it = a semicircle
 const SUNK = -RADIUS;  // wholly inside the line
-const SHOULDER = 10;   // radius of the curve joining semicircle and line, at rest
+const SHOULDER = 8;    // radius of the curve joining semicircle and line, at rest
 const TAIL = 0.025;    // px of extra trailing shoulder per px/s of travel
-const TAIL_MAX = 34;
+const TAIL_MAX = 28;
 const FOLLOW = 0.2;    // share of the gap to the pointer closed per 60fps frame
-const DROP_RADIUS = 40; // the cursor's disc (cursor.css)
-const DROP_FORMS = 0.35; // s the arrow takes to become that disc (its CSS morph)
-const NECK_SNAPS_AT = RADIUS + DROP_RADIUS + 34; // px between the two centres
+const MELT = 0.36;     // s from arrow to drop
+const UNMELT = 0.26;   // s back, once the neck has snapped
+const ARROW_RADIUS = 7; // the arrow's size, for the neck while it is still rounding
+const NECK_REACH = 34; // px between the two edges at which the neck thins to nothing
+const GULP = 90;       // px/s the semicircle swells by as it swallows the drop
 const CLING = 0.28;    // s the semicircle stays up as the drop leaves, so the neck stretches
 // Rise and sink: underdamped, so it wobbles once like a drop. Reduced motion gets
 // the critical damping (2 * sqrt(STIFFNESS)), which never overshoots.
@@ -49,30 +55,36 @@ function outline(out, left, right) {
 
 // The neck between two discs (the usual metaball connector): it leaves each one
 // halfway between where they cross and where a straight band would touch, along that
-// disc's tangent, so it pinches as they part. Empty when one is inside the other.
-function neck(a, ra, b, rb) {
+// disc's tangent, so it pinches as they part. It thins with distance too, so it comes
+// and goes as a thread. `strength` 0 to 1 scales it. Empty when one is inside the other.
+function neck(a, ra, b, rb, strength) {
   const d = Math.hypot(b.x - a.x, b.y - a.y);
-  if (d <= Math.abs(ra - rb) || d > NECK_SNAPS_AT) return '';
-  const SPREAD = 0.5;
+  const spread = 0.5 * strength * gsap.utils.clamp(0, 1, 1 - (d - ra - rb) / NECK_REACH);
+  if (d <= Math.abs(ra - rb) || spread <= 0) return '';
   const PULL = 2.4; // handle length, relative to the radii
   const overlap = d < ra + rb;
   const crossA = overlap ? Math.acos((ra * ra + d * d - rb * rb) / (2 * ra * d)) : 0;
   const crossB = overlap ? Math.acos((rb * rb + d * d - ra * ra) / (2 * rb * d)) : 0;
   const axis = Math.atan2(b.y - a.y, b.x - a.x);
   const band = Math.acos((ra - rb) / d);
-  const offA = crossA + (band - crossA) * SPREAD;
-  const offB = Math.PI - crossB - (Math.PI - crossB - band) * SPREAD;
+  const offA = crossA + (band - crossA) * spread;
+  const offB = Math.PI - crossB - (Math.PI - crossB - band) * spread;
   const at = (c, r, angle) => ({ x: c.x + r * Math.cos(angle), y: c.y + r * Math.sin(angle) });
   const a1 = at(a, ra, axis + offA);
   const a2 = at(a, ra, axis - offA);
   const b1 = at(b, rb, axis + offB);
   const b2 = at(b, rb, axis - offB);
-  const handle = Math.min(SPREAD * PULL, Math.hypot(a1.x - b1.x, a1.y - b1.y) / (ra + rb)) * Math.min(1, 2 * d / (ra + rb));
+  const handle = Math.min(spread * PULL, Math.hypot(a1.x - b1.x, a1.y - b1.y) / (ra + rb)) * Math.min(1, 2 * d / (ra + rb));
   const p = (v) => `${n(v.x)} ${n(v.y)}`;
   const quarter = Math.PI / 2;
   return `M${p(a1)}C${p(at(a1, ra * handle, axis + offA - quarter))} ${p(at(b1, rb * handle, axis + offB + quarter))} ${p(b1)}`
     + `L${p(b2)}C${p(at(b2, rb * handle, axis - offB - quarter))} ${p(at(a2, ra * handle, axis - offA + quarter))} ${p(a2)}Z`;
 }
+
+const smooth = (from, to, v) => {
+  const t = gsap.utils.clamp(0, 1, (v - from) / (to - from));
+  return t * t * (3 - 2 * t);
+};
 
 // Returns { setLineOut(isOut) }: the blob needs the line on screen to grow from.
 export function initCueBlob(cue, onSelect) {
@@ -86,9 +98,9 @@ export function initCueBlob(cue, onSelect) {
   let lineOut = false;
   let running = false;
   let held = false;     // the line has the cursor
-  let molten = false;   // the cursor is a drop, on its way in or out
+  let molten = false;   // the cursor belongs to the line, on its way in or out
   let absorbed = false; // the drop is inside the semicircle, and hidden
-  let formed = 0;       // 0 arrow to 1 disc
+  let melt = 0;         // 0 arrow to 1 drop
   let cling = 0;        // s left of CLING
   let x = 0;
   let out = SUNK;
@@ -104,7 +116,11 @@ export function initCueBlob(cue, onSelect) {
     const reduced = motion.matches;
     const lineY = window.innerHeight - lineHeight;
     cling = molten && lineOut ? Math.max(0, cling - seconds) : 0;
-    const target = held || cling > 0 ? OUT : SUNK;
+    melt = gsap.utils.clamp(0, 1, melt + (molten ? seconds / MELT : -seconds / UNMELT));
+    if (!molten && cursorHasLabel()) melt = 0; // CSS takes the drop on to the label's disc
+    // It waits for the red to reach the arrow, then swells as the arrow falls
+    const goal = SUNK + (OUT - SUNK) * smooth(0.15, 0.9, melt);
+    const target = held || cling > 0 ? goal : SUNK;
 
     let pull = 0;
     if (held) {
@@ -130,26 +146,25 @@ export function initCueBlob(cue, onSelect) {
     const centre = cursorCentre();
     const drop = { x: centre.x - x, y: centre.y - lineY };
     const apart = Math.hypot(drop.x, drop.y + out);
-    if (molten) formed = Math.min(1, formed + seconds / DROP_FORMS);
+    const dropRadius = gsap.utils.interpolate(ARROW_RADIUS, DROP_RADIUS, cursorRoundness(melt));
     // Same red on the same red, so hiding it once it's wholly inside can't be seen
-    if (held && !absorbed && formed === 1 && apart < RADIUS - DROP_RADIUS && out > OUT - 2) {
+    if (held && !absorbed && melt === 1 && apart < RADIUS - DROP_RADIUS && out > OUT - 2) {
       absorbed = true;
-      setCursorMelt('absorbed');
+      if (!reduced) speed += GULP;
     }
-    if (!held && molten && (apart > NECK_SNAPS_AT || out < SUNK + 0.5)) {
-      molten = false;
-      formed = 0;
-      setCursorMelt(null);
-    }
+    if (!held && molten && (apart > RADIUS + dropRadius + NECK_REACH || out < SUNK + 0.5)) molten = false;
+    setCursorMelt(melt, absorbed);
+    // The word comes up once there is a semicircle to hold it
+    cue.classList.toggle('is-carrying', held && out > SUNK * 0.4);
 
     const settled = Math.abs(target - out) < 0.05 && Math.abs(speed) < 0.5 && Math.abs(tail) < 0.05
-      && (held ? absorbed && Math.abs(goalX() - x) < 0.1 : !molten && target === SUNK);
+      && (held ? absorbed && Math.abs(goalX() - x) < 0.1 : melt === 0 && target === SUNK);
     if (settled) { out = target; speed = 0; tail = 0; }
 
     const isUp = out > SUNK;
     body.setAttribute('d', isUp ? outline(out, SHOULDER + Math.max(0, tail), SHOULDER + Math.max(0, -tail)) : '');
-    neckPath.setAttribute('d', isUp && molten && !absorbed && formed > 0.1
-      ? neck({ x: 0, y: -out }, RADIUS, drop, DROP_RADIUS * formed * 0.95) : '');
+    neckPath.setAttribute('d', isUp && molten && !absorbed
+      ? neck({ x: 0, y: -out }, RADIUS, drop, dropRadius, smooth(0.35, 0.6, melt)) : '');
     svg.style.transform = `translate3d(${n(x)}px, 0, 0)`;
     if (settled) {
       running = false;
@@ -165,14 +180,13 @@ export function initCueBlob(cue, onSelect) {
       held = isNear;
       absorbed = false;
       molten = true; // on the way out too, until the neck snaps
-      setCursorMelt('drop');
       if (!held) {
         pullCursor(null);
-        cling = CLING;
+        cling = CLING * melt; // a graze has barely raised it
       }
       cue.classList.toggle('is-melted', held);
     }
-    if (running || (!held && !molten && out <= SUNK)) return;
+    if (running || (!held && !molten && melt === 0 && out <= SUNK)) return;
     running = true;
     gsap.ticker.add(draw);
   }

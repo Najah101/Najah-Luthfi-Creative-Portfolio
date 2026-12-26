@@ -47,8 +47,7 @@
   mix-blend-mode: normal;
 }
 
-#custom-cursor.is-hovering-btn .cursor-path,
-#custom-cursor.is-molten .cursor-path {
+#custom-cursor.is-hovering-btn:not(.is-molten) .cursor-path {
   d: path("M 43,0 C 66.75,0 86,19.25 86,43 C 86,66.75 66.75,86 43,86 C 19.25,86 0,66.75 0,43 C 0,19.25 19.25,0 43,0 Z");
   fill: var(--color-brown-red);
   stroke: transparent;
@@ -105,10 +104,30 @@
   opacity: 1;
 }
 
-/* Melting into something on the page (setCursorMelt): the hover disc without its
-   label. No opacity fade, so it can hide and return while inside the same red. */
-#custom-cursor.is-molten {
+/* Melting into something on the page (setCursorMelt): cursor.js draws every frame, so
+   nothing here transitions. The red has a hard edge that sweeps the arrow from its tip;
+   a fade would pass through pink. No opacity fade either, so it can hide and return
+   while inside the same red. A label waits until the melt is over. */
+#custom-cursor.is-molten,
+#custom-cursor.is-molten .cursor-path {
   transition: none;
+}
+
+#custom-cursor.is-molten .cursor-path {
+  fill: url(#cursor-ink);
+}
+
+.cursor-ink-red {
+  stop-color: var(--color-brown-red);
+}
+
+.cursor-ink-dry {
+  stop-color: var(--text-primary);
+}
+
+#custom-cursor.is-molten .cursor-text,
+#custom-cursor.is-molten .cursor-icon {
+  opacity: 0;
 }
 
 #custom-cursor.is-absorbed {
@@ -120,7 +139,10 @@
   fill: var(--color-cod-gray);
 }
 
-#custom-cursor.is-on-light-bg.is-hovering-btn .cursor-path,
-#custom-cursor.is-on-light-bg.is-molten .cursor-path {
+#custom-cursor.is-on-light-bg.is-hovering-btn .cursor-path {
   fill: var(--color-brown-red);
+}
+
+#custom-cursor.is-on-light-bg .cursor-ink-dry {
+  stop-color: var(--color-cod-gray);
 }

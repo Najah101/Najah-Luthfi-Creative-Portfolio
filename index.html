@@ -71,7 +71,13 @@
   <div id="custom-cursor">
     <div class="cursor-visual">
       <svg viewBox="0 0 86 86" class="cursor-bg">
-        <!-- The 'd' attribute will be transitioned via CSS -->
+        <!-- Red soaking in from the arrow's tip as it melts (cursor.js moves the edge).
+             It runs past the shape, so at full no undyed pixel is left on the far side -->
+        <linearGradient id="cursor-ink" x1="0" y1="0" x2="0" y2="1.1">
+          <stop class="cursor-ink-red" offset="0" />
+          <stop class="cursor-ink-dry" offset="0" />
+        </linearGradient>
+        <!-- 'd' is transitioned by CSS for labels, and drawn by cursor.js for a melt -->
         <path class="cursor-path"
           d="M 43,35.5 C 43,35.5 51.6,50.5 51.6,50.5 C 51.6,50.5 43,50.5 43,50.5 C 43,50.5 34.4,50.5 34.4,50.5 C 34.4,50.5 43,35.5 43,35.5 Z" />
       </svg>
@@ -161,7 +167,7 @@
           <svg class="scroll-cue-blob">
             <path class="scroll-cue-blob-neck" />
             <path class="scroll-cue-blob-body" />
-            <text class="scroll-cue-blob-text" y="-15">Scroll</text>
+            <text class="scroll-cue-blob-text" y="-11">Scroll</text>
           </svg>
           <span class="scroll-cue-line"></span>
         </div>
