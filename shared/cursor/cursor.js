@@ -132,6 +132,12 @@ export function initCursor() {
   });
 }
 
+// Shrinks the arrow away while something on the page stands in for the cursor (the
+// hero's scroll cue blob). The system pointer stays.
+export function setCursorMerged(isMerged) {
+  document.getElementById('custom-cursor')?.classList.toggle('is-merged', isMerged);
+}
+
 // Drops any hover label. Overlays call this as they close: their controls
 // slide or fade away under a still pointer, and no mouseout fires for that.
 export function resetCursorHover() {

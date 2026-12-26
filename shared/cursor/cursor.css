@@ -104,6 +104,14 @@
   opacity: 1;
 }
 
+/* Something on the page stands in for the cursor (setCursorMerged): the arrow
+   reddens and shrinks into it. A hover label outranks this. */
+#custom-cursor.is-merged:not(.is-hovering-btn) .cursor-path {
+  fill: var(--color-brown-red);
+  transform: scale(0);
+  transform-origin: center;
+}
+
 /* Light Background Cursor Adaptation */
 #custom-cursor.is-on-light-bg .cursor-path {
   fill: var(--color-cod-gray);
