@@ -28,6 +28,7 @@ export function initContact(lenis) {
   // --------------------------------------------------------------------------
   const runway = document.querySelector('.typographic-runway');
   const beats = document.querySelectorAll('.runway-beat');
+  const notes = document.querySelectorAll('.runway-note');
   const curvePath = document.querySelector('.runway-curve-path');
   let curveTotalLength = 0;
   let curveEndX = 0;
@@ -137,6 +138,20 @@ export function initContact(lenis) {
     curvePath.style.strokeDashoffset = `${offset.toFixed(1)}px`;
   }
 
+  // Each note takes its place from the beats around it: under the first line's start,
+  // midway between the two upper lines, and ending where "talk to me." ends
+  function layoutRunwayNotes() {
+    if (beats.length < 4) return;
+    const right = (beat) => beat.offsetLeft + beat.offsetWidth;
+    const placeNote = (name, leftFor) => {
+      const note = runway.querySelector(`.note-${name}`);
+      if (note) note.style.left = `${Math.round(leftFor(note.offsetWidth))}px`;
+    };
+    placeNote('stage', () => beats[0].offsetLeft);
+    placeNote('size', (width) => (right(beats[0]) + beats[2].offsetLeft - width) / 2);
+    placeNote('feeling', (width) => right(beats[3]) - width);
+  }
+
   function layoutRunwayBeats() {
     if (!runway || beats.length === 0) return;
 
@@ -160,6 +175,8 @@ export function initContact(lenis) {
     const totalWidth = Math.ceil(currentX + cushion);
     runway.style.width = `${totalWidth}px`;
 
+    layoutRunwayNotes();
+
     // Recalculate accent curve trajectory to match new positions
     calculateRunwayCurve();
   }
@@ -175,7 +192,8 @@ export function initContact(lenis) {
   // 2. Scroll-Triggered Text Mask (Reveal Once) & Scroll-Interactive Underline
   // --------------------------------------------------------------------------
   const allRevealItems = [
-    ...document.querySelectorAll('.runway-beat'),
+    ...beats,
+    ...notes,
     document.querySelector('#contact')
   ].filter(Boolean);
 
@@ -189,10 +207,10 @@ export function initContact(lenis) {
       duration: 0.75,
       stagger: 0.08,
       ease: 'power3.out',
-      // A revealed beat stays revealed, so its masks open up and stop clipping
+      // A revealed beat or note stays revealed, so its masks open up and stop clipping
       // the word's shadow. The form's masks stay shut: its success swap uses them.
       onComplete: () => {
-        if (item.classList.contains('runway-beat')) {
+        if (item !== contact) {
           item.querySelectorAll('.mask-box').forEach((mask) => mask.classList.add('is-open'));
         }
       }
@@ -309,6 +327,7 @@ export function initContact(lenis) {
     runway,
     contact,
     words: beats,
+    notes,
     tiles: contact.querySelectorAll('.contact-info-item')
   });
   windowLight.layout();

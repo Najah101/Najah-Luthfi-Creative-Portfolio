@@ -254,6 +254,33 @@
   /* The accent, deepened: it's small text */
 }
 
+/* Notes: short lines on how Najah works, in the open space across from a beat.
+   Small against the display words, in the fit band's statement size. They keep clear of
+   the red wave, which swings between 32vh and 68vh: one sits under its trough, two over
+   its crests. contact.js sets their left, from the beats' measured positions. */
+.runway-note {
+  position: absolute;
+  top: calc(18vh - 2.45rem); /* labels level with [ 01 // INQUIRY ] */
+  display: flex;
+  flex-direction: column;
+  gap: 0.85rem;
+  white-space: nowrap;
+  z-index: 6;
+}
+
+.runway-note.note-stage {
+  top: 73vh;
+}
+
+.runway-note-text {
+  margin: 0;
+  font-family: var(--font-display);
+  font-size: calc(var(--text-display-md) * 0.4);
+  line-height: 1.3;
+  letter-spacing: -0.03em;
+  color: var(--color-cod-gray);
+}
+
 /* --------------------------------------------------------------------------
    Panel 3: Contact Section (Mad Libs Form Destination)
    -------------------------------------------------------------------------- */
@@ -779,17 +806,20 @@
   --shadow-alpha: 1;
 }
 
+.runway-note,
 .contact-info-item {
   --shadow-soft: 1.5px;
   --shadow-alpha: 1;
 }
 
 .runway-beat,
+.runway-note,
 .contact-left {
   mix-blend-mode: darken;
 }
 
 .runway-beat,
+.runway-note,
 .contact-info-item {
   --shadow-x: 0px;
   --shadow-y: 0px;
