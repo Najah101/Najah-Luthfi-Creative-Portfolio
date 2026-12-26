@@ -20,9 +20,9 @@
 
 .scroll-cue-word::before {
   /* Darker than the title lines' haze: this part of the cloud is nearly white */
-  inset: -2rem -5rem;
-  --haze-core: 85%;
-  --haze-mid: 55%;
+  inset: -1.25rem -3rem;
+  --haze-core: 60%;
+  --haze-mid: 32%;
   opacity: 0;
   transition: opacity 0.3s var(--ease-in-out-cubic);
 }
