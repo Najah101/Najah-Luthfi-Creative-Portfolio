@@ -44,8 +44,8 @@
   <link rel="stylesheet" href="./shared/styles/fonts.css" />
   <link rel="stylesheet" href="./shared/styles/global.css" />
   <link rel="stylesheet" href="./shared/nav/nav.css" />
+  <link rel="stylesheet" href="./shared/components/text-haze.css" />
   <link rel="stylesheet" href="./sections/hero/hero.css" />
-  <link rel="stylesheet" href="./sections/hero/scroll-cue.css" />
   <link rel="stylesheet" href="./sections/videos/videos.css" />
   <link rel="stylesheet" href="./sections/videos/view-all.css" />
   <link rel="stylesheet" href="./shared/detail-overlay/detail-overlay.css" />
@@ -64,6 +64,7 @@
   <link rel="stylesheet" href="./shared/components/header-shade.css" />
   <link rel="stylesheet" href="./shared/components/line-wipe.css" />
   <link rel="stylesheet" href="./shared/directory/directory.css" />
+  <link rel="stylesheet" href="./shared/scroll-cue/scroll-cue.css" />
 </head>
 
 <body>
@@ -139,12 +140,23 @@
 
     <!-- Floating directory: bar + tile grid, built by shared/directory/directory.js -->
     <nav id="directory" class="directory" aria-label="Directory"></nav>
+    <!-- "There's more below", on every section but Stills (shared/scroll-cue/) -->
+    <div id="scroll-cue" class="scroll-cue" aria-hidden="true">
+      <span class="scroll-cue-word text-haze"><span class="scroll-cue-mask"><span class="scroll-cue-text">Scroll</span></span></span>
+      <!-- The cursor's stand-in near the line; the keyboard has the page's own links and keys -->
+      <svg class="scroll-cue-blob">
+        <path class="scroll-cue-blob-neck" />
+        <path class="scroll-cue-blob-body" />
+        <text class="scroll-cue-blob-text" y="-11">Scroll</text>
+      </svg>
+      <span class="scroll-cue-line"></span>
+    </div>
 
     <!-- Hero and Videos Stack -->
     <div id="hero-video-stack">
       <!-- Hero Section -->
       <section id="hero">
-        <p class="hero-title-line hero-portfolio-tag">Creative Portfolio</p>
+        <p class="hero-title-line text-haze hero-portfolio-tag">Creative Portfolio</p>
         <!-- The name is lettering in an image; its alt text is the page's heading -->
         <h1 class="hero-text-hit-area">
           <!-- 1100px max, less on short windows (hero.css):1600 covers 2x screens, 2400 the sharpest (npm run media:hero) -->
@@ -153,23 +165,12 @@
             sizes="min(70vw, 118vh, 1100px)" width="3000" height="1282" fetchpriority="high" alt="Najah Luthfi"
             class="hero-image-title" />
         </h1>
-        <p class="hero-title-line hero-subtitle">Filmmaker · Photographer · Editor</p>
+        <p class="hero-title-line text-haze hero-subtitle">Filmmaker · Photographer · Editor</p>
         <div class="hero-bottom-text">
           <div class="hero-buttons">
             <industrial-btn href="#contact" data-cursor="HELLO">Get in touch</industrial-btn>
             <industrial-btn href="#videos" data-cursor="VIEW">Explore Works</industrial-btn>
           </div>
-        </div>
-        <!-- Shows while the page rests (scroll-cue.js); a hint for the eye only -->
-        <div class="scroll-cue" aria-hidden="true">
-          <span class="scroll-cue-word"><span class="scroll-cue-mask"><span class="scroll-cue-text">Scroll</span></span></span>
-          <!-- The cursor's stand-in near the line; Explore Works is the keyboard's way there -->
-          <svg class="scroll-cue-blob">
-            <path class="scroll-cue-blob-neck" />
-            <path class="scroll-cue-blob-body" />
-            <text class="scroll-cue-blob-text" y="-11">Scroll</text>
-          </svg>
-          <span class="scroll-cue-line"></span>
         </div>
         <div class="hero-curtain" aria-hidden="true"></div>
         <!-- Najah's logo intro (hero-intro.js), drawn by a canvas, never shown

@@ -1,18 +1,20 @@
 import gsap from 'gsap';
 import {
   cursorCentre, cursorHasLabel, cursorRoundness, DROP_RADIUS, pullCursor, setCursorMelt
-} from '../../shared/cursor/cursor.js';
+} from '../cursor/cursor.js';
 
 // The cursor melting into the scroll cue's red line. Near the line its arrow turns
 // into a red drop and is pulled down while a semicircle swells up to meet it; a neck
 // joins the two until the drop is inside. The semicircle then slides along the line
-// with the mouse, carrying SCROLL, and a click on it goes to Works. Moving away
+// with the mouse, carrying SCROLL, and a click on it goes on. Moving away
 // plays it backwards: the drop pulls out, the neck snaps, the arrow returns.
 // One clock, `melt`, drives the arrow's colour and shape and the semicircle's rise,
 // so they always meet in step.
 
 const CATCH_AT = 56;   // px above the bottom edge where the line catches the cursor
 const RELEASE_AT = 68; // and where it lets go: just under the hero's buttons
+const DUCK_GAP = 4;    // px kept between the semicircle and the directory bar it slides under
+const DUCK_MAX = 12;   // px it may sink to do so, or SCROLL would no longer fit
 const RADIUS = 42;     // the semicircle; SCROLL fits inside with air either side
 const OUT = 0;         // circle centre relative to the line's top edge: on it = a semicircle
 const SUNK = -RADIUS;  // wholly inside the line
@@ -86,8 +88,9 @@ const smooth = (from, to, v) => {
   return t * t * (3 - 2 * t);
 };
 
+// `obstacle()` = the rect of the bar standing over the line, or null.
 // Returns { setLineOut(isOut) }: the blob needs the line on screen to grow from.
-export function initCueBlob(cue, onSelect) {
+export function initCueBlob(cue, { onSelect, obstacle }) {
   const svg = cue.querySelector('.scroll-cue-blob');
   const body = svg.querySelector('.scroll-cue-blob-body');
   const neckPath = svg.querySelector('.scroll-cue-blob-neck');
@@ -110,6 +113,23 @@ export function initCueBlob(cue, onSelect) {
   // It stays whole at either end of the line
   const goalX = () => gsap.utils.clamp(RADIUS, window.innerWidth - RADIUS, pointer.x);
 
+  // Highest the semicircle may stand here: it ducks to pass under the bar
+  function peak(lineY) {
+    const bar = obstacle();
+    if (!bar) return OUT;
+    const under = gsap.utils.clamp(OUT - DUCK_MAX, OUT, lineY - bar.bottom - DUCK_GAP - RADIUS);
+    return under + (OUT - under) * smooth(15, 50, Math.max(bar.left - x, x - bar.right));
+  }
+
+  // Px above the bottom edge within which the line has the cursor. Under the bar that
+  // stops short of it, so the bar's own buttons keep theirs.
+  function reach() {
+    const open = held ? RELEASE_AT : CATCH_AT;
+    const bar = window.innerHeight - pointer.y < RELEASE_AT && obstacle();
+    if (!bar || pointer.x < bar.left - 8 || pointer.x > bar.right + 8) return open;
+    return Math.min(open, window.innerHeight - bar.bottom - (held ? 2 : 6));
+  }
+
   function draw() {
     const frames = gsap.ticker.deltaRatio(); // 60fps frames since the last draw
     const seconds = frames / 60;
@@ -119,7 +139,8 @@ export function initCueBlob(cue, onSelect) {
     melt = gsap.utils.clamp(0, 1, melt + (molten ? seconds / MELT : -seconds / UNMELT));
     if (!molten && cursorHasLabel()) melt = 0; // CSS takes the drop on to the label's disc
     // It waits for the red to reach the arrow, then swells as the arrow falls
-    const goal = SUNK + (OUT - SUNK) * smooth(0.15, 0.9, melt);
+    const top = peak(lineY);
+    const goal = SUNK + (top - SUNK) * smooth(0.15, 0.9, melt);
     const target = held || cling > 0 ? goal : SUNK;
 
     let pull = 0;
@@ -148,7 +169,7 @@ export function initCueBlob(cue, onSelect) {
     const apart = Math.hypot(drop.x, drop.y + out);
     const dropRadius = gsap.utils.interpolate(ARROW_RADIUS, DROP_RADIUS, cursorRoundness(melt));
     // Same red on the same red, so hiding it once it's wholly inside can't be seen
-    if (held && !absorbed && melt === 1 && apart < RADIUS - DROP_RADIUS && out > OUT - 2) {
+    if (held && !absorbed && melt === 1 && apart < RADIUS - DROP_RADIUS && out > top - 2) {
       absorbed = true;
       if (!reduced) speed += GULP;
     }
@@ -174,8 +195,7 @@ export function initCueBlob(cue, onSelect) {
 
   // The loop runs only while something has to move
   function update() {
-    const reach = held ? RELEASE_AT : CATCH_AT;
-    const isNear = lineOut && !!pointer && window.innerHeight - pointer.y < reach;
+    const isNear = lineOut && !!pointer && window.innerHeight - pointer.y < reach();
     if (isNear !== held) {
       held = isNear;
       absorbed = false;

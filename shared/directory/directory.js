@@ -14,11 +14,17 @@ import { contactLinks } from '../content/contact-links.js';
 //   in:   scrollMarks { owner: 'hero', marks: [works] }  (the show point)
 //         scrollMarks { owner: 'about', marks: [end] }   (the hide point: the end has the top nav)
 //   uses: rail.goToSection(id), rail.openViewAll(id)
+//   returns { setRaised, isInUse, box } for the scroll cue, which it makes room for
 // ============================================================================
 
 // Share of the fly-through scrolled before the bar arrives. By 0.8 the cloud
 // layers have scaled off screen and the hero is most of the way through its fade.
 const SHOW_AT = 0.8;
+
+// px the bar lifts while the scroll cue's line and word are under it. Enough for
+// the word and the blob to pass below; much more would reach the Works caption (1440×810)
+// and the Experience table (1280×650).
+const RAISE = 28;
 
 const GLYPHS = {
   instagram: '<rect x="3.5" y="3.5" width="17" height="17" rx="4.5"/><circle cx="12" cy="12" r="3.9"/><circle cx="17.1" cy="6.9" r="0.4"/>',
@@ -235,4 +241,20 @@ export function initDirectory(lenis, rail) {
     // The tile leaves from under a still pointer, so no mouseout clears the label
     resetCursorHover();
   });
+
+  return {
+    // Up with the line as it draws, on the bar's own arrival curve; down as quickly
+    // as the line leaves (scroll-cue.css)
+    setRaised(isUp) {
+      gsap.to(root, {
+        y: isUp ? -RAISE : 0,
+        duration: reduceMotion ? 0 : isUp ? 0.8 : 0.3,
+        ease: isUp ? 'expo.out' : 'power2.inOut',
+        overwrite: 'auto'
+      });
+    },
+    isInUse: () => open || (visible && root.matches(':hover')),
+    // The bar's rect, or null while it's away
+    box: () => (visible ? root.getBoundingClientRect() : null)
+  };
 }

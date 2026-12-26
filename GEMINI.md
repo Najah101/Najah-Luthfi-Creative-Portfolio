@@ -54,6 +54,7 @@ Single source of truth. Update this section before changing any shape in code.
 - `data-cursor="LABEL"` on any element sets the custom cursor label.
 - Performance tier (`/shared/perf/perf-tier.js`, imported first in `main.js`): `perfTier()` → `'full'|'lite'`, also set as `data-perf="full|lite"` on `<html>` before any section inits, so CSS can read it too. Decided at load from device signals; a runtime watchdog (`initPerfTier(lenis)`) may downgrade `full` → `lite` once per visit, never back, and then dispatches `perfTierChange` → `detail: { tier: 'lite' }` and updates `data-perf`. A module that has a lite variant reads `perfTier()` at init and listens for `perfTierChange` to downgrade live. `?perf=lite|full` forces a tier (remembered in localStorage; `?perf=auto` clears it) and turns the watchdog off.
 - The directory (`/shared/directory/`) navigates only through the scroll rail: `initScrollRail()` returns `goToSection(id)` (a `RAIL_MAP` id) and `openViewAll('works'|'stills')`, and `main.js` hands that object to `initDirectory(lenis, rail)`.
+- The scroll cue (`/shared/scroll-cue/`) gets its neighbours from `main.js`: `initScrollCue(lenis, { rail, directory, hero })`. It uses `rail.goToMark(id)` (a `scrollMarks` id), `initDirectory()`'s `{ setRaised(isUp), isInUse(), box() }` (lift the bar while the line is out, never while someone is using it) and `initHero()`'s `{ revealed: Promise, goToWorks(event) }`. It listens to `scrollMarks`, `viewAllStateChange` and `detailStateChange`.
 - Every section exports `initX(lenis)` (the hero takes its root id first: `initHero('hero', lenis)`); `main.js` is the only caller.
 
 **Contact form → Formspree:**
@@ -67,7 +68,7 @@ Single source of truth. Update this section before changing any shape in code.
 
 - **Never break the live site.** Verify every change with `npm run build` and a dev run. Structural moves update every import path in the same commit.
 - `/sections/<name>/` owns its JS and CSS. A section never edits or imports another section's files.
-- `/shared/` is a stable contract (styles and tokens, nav, cursor, components, effects, content, media, detail overlay, directory, scroll rail). Changing it affects every section: do it deliberately and flag it in the commit and `progress.md`.
+- `/shared/` is a stable contract (styles and tokens, nav, cursor, components, effects, content, media, detail overlay, directory, scroll rail, scroll cue). Changing it affects every section: do it deliberately and flag it in the commit and `progress.md`.
 - Sections coordinate only through the interface above, never by reaching into another section's DOM or state.
 - `main.js` bootstraps only: create Lenis, sync it to `gsap.ticker`, call each init. Not a catch-all.
 - Global CSS = reset, tokens, type base. Everything else is scoped to its section.

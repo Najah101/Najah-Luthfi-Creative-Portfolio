@@ -1,0 +1,16 @@
+/* One feathered dark haze behind small marks that cross bright art (the hero's serif
+   lines, the scroll cue's word). An ellipse fading from its centre has no edge to read
+   as a box. The host needs a stacking context of its own (z -1 stays inside it) and
+   sets the ::before's inset; --haze-core / --haze-mid are its strength and
+   --haze-mid-at where the long fade to nothing begins. */
+.text-haze::before {
+  content: '';
+  position: absolute;
+  z-index: -1;
+  background: radial-gradient(
+    closest-side,
+    color-mix(in srgb, var(--color-cod-gray) var(--haze-core, 32%), transparent),
+    color-mix(in srgb, var(--color-cod-gray) var(--haze-mid, 14%), transparent) var(--haze-mid-at, 55%),
+    transparent
+  );
+}

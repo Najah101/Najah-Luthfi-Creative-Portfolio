@@ -107,26 +107,8 @@
   will-change: transform, opacity;
 }
 
-/* The haze rides with its line (it parts with the line in the fly-through).
-   z-index -1 stays inside the line's own stacking context: under the letters,
-   over the clouds. An ellipse fading from its centre has no edge to read as a
-   box, and its short vertical reach keeps it off the name image. */
-/* One feathered dark haze for the hero's small marks (these lines, the scroll cue's word);
-   each sets its own reach, --haze-core / --haze-mid its strength and --haze-mid-at
-   where the long fade to nothing begins. */
-.hero-title-line::before,
-.scroll-cue-word::before {
-  content: '';
-  position: absolute;
-  z-index: -1;
-  background: radial-gradient(
-    closest-side,
-    color-mix(in srgb, var(--color-cod-gray) var(--haze-core, 32%), transparent),
-    color-mix(in srgb, var(--color-cod-gray) var(--haze-mid, 14%), transparent) var(--haze-mid-at, 55%),
-    transparent
-  );
-}
-
+/* The haze (shared/components/text-haze.css) rides with its line: it parts with the
+   line in the fly-through. Its short vertical reach keeps it off the name image. */
 .hero-title-line::before {
   inset: -0.9em -2.5em;
 }

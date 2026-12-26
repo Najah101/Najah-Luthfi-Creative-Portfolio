@@ -23,6 +23,7 @@ import { initDetailOverlay } from './shared/detail-overlay/detail-overlay.js'
 import { initCursor } from './shared/cursor/cursor.js'
 import { initScrollRail } from './shared/scroll-rail/scroll-rail.js'
 import { initDirectory } from './shared/directory/directory.js'
+import { initScrollCue } from './shared/scroll-cue/scroll-cue.js'
 import './shared/components/industrial-btn.js'
 
 // Initialize Lenis for smooth scrolling
@@ -44,10 +45,11 @@ initPerfTier(lenis); // the slow-scroll watchdog
 // Initialize Sections
 initCursor();
 const rail = initScrollRail(lenis); // before the sections: About emits its scroll marks during init
-initDirectory(lenis, rail); // navigates through the rail
+const directory = initDirectory(lenis, rail); // navigates through the rail
 initNav(lenis)
 initDetailOverlay();
-initHero('hero', lenis);
+const hero = initHero('hero', lenis);
+initScrollCue(lenis, { rail, directory, hero }); // before Contact and About, to hear their marks
 initVideos(lenis);
 initViewAll(lenis);
 initFitBand(lenis);

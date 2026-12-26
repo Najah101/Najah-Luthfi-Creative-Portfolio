@@ -3,7 +3,6 @@ import { ScrollTrigger } from 'gsap/ScrollTrigger';
 // Each encode is cropped to its painted box; this says where the box sat in its frame
 import { perfTier } from '../../shared/perf/perf-tier.js';
 import { playIntro } from './hero-intro.js';
-import { initScrollCue } from './scroll-cue.js';
 import LAYER_BOXES from '../../resources/Hero BG/Layers/layers.json';
 
 // Three WebP encodes per layer from scripts/hero-layers.mjs (npm run media:hero),
@@ -373,7 +372,7 @@ export function initHero(containerId, lenis) {
     if (!reduceMotion) return startParallax();
   });
 
-  // Handle click-to-scroll for the scroll cue's blob, Explore Works button, and Nav Works link
+  // Handle click-to-scroll for the Explore Works button, the Nav Works link and the scroll cue
   const exploreWorksBtn = document.querySelector('industrial-btn[href="#videos"]');
   const navWorksBtn = document.querySelector('.nav-links a[href="#videos"]');
 
@@ -385,9 +384,6 @@ export function initHero(containerId, lenis) {
       lenis.scrollTo(flightEnd(tl), reduceMotion ? { immediate: true } : { duration: 3 });
     }
   };
-
-  const scrollCue = container.querySelector('.scroll-cue');
-  if (scrollCue) initScrollCue(scrollCue, lenis, revealed, scrollToVideos);
 
   // Works shares the hero's pinned stack and sits under it, invisible, until the
   // fly-through ends. Tabbing out of the hero would otherwise walk focus through
@@ -420,4 +416,7 @@ export function initHero(containerId, lenis) {
       }
     }));
   });
+
+  // For the scroll cue (main.js hands it over)
+  return { revealed, goToWorks: scrollToVideos };
 }

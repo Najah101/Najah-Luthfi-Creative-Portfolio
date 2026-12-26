@@ -683,6 +683,7 @@ export function initScrollRail(lenis, { map = RAIL_MAP, settings = {} } = {}) {
   const segIndex = (id) => segs.findIndex(seg => seg.id === id);
 
   return {
+    goToMark: jumpToMark, // a scrollMarks id, for stops finer than a section
     goToSection(id) { const i = segIndex(id); if (i >= 0) jumpToSection(i); },
     openViewAll(id) { const i = segs.findIndex(seg => seg.overlay?.id === id); if (i >= 0) openOverlay(i); },
     settings: s,
