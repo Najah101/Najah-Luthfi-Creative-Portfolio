@@ -20,20 +20,21 @@
 }
 
 /* The word's type, on the clouds and in the blob: the drag hints' plain mono label
-   set wider, no shadow or haze (Najah) */
+   in bold, no shadow or haze (Najah) */
 .scroll-cue-text,
 .scroll-cue-blob-text {
   font-family: var(--font-mono);
   font-size: var(--text-label);
-  letter-spacing: var(--tracking-label-wide);
+  font-weight: 700;
+  letter-spacing: var(--tracking-label);
   text-transform: uppercase;
 }
 
 .scroll-cue-text {
   display: block;
   /* Tracking adds a space after the last letter too; this puts the word's ink on centre */
-  margin-right: calc(var(--tracking-label-wide) * -1);
-  padding-right: var(--tracking-label-wide);
+  margin-right: calc(var(--tracking-label) * -1);
+  padding-right: var(--tracking-label);
   color: var(--text-secondary);
   line-height: 1.4;
   transform: translateY(105%);
@@ -63,7 +64,7 @@
   fill: var(--color-alabaster-grey);
   text-anchor: middle;
   /* Half the tracking after the last letter, so the ink is on centre */
-  transform: translate(calc(var(--tracking-label-wide) / 2), 1.5rem);
+  transform: translate(calc(var(--tracking-label) / 2), 1.5rem);
   opacity: 0;
   transition: transform 0.2s var(--ease-in-out-cubic), opacity 0.15s var(--ease-in-out-cubic);
 }
@@ -107,7 +108,7 @@
 }
 
 .scroll-cue.is-carrying .scroll-cue-blob-text {
-  transform: translate(calc(var(--tracking-label-wide) / 2), 0);
+  transform: translate(calc(var(--tracking-label) / 2), 0);
   opacity: 1;
   transition: transform 0.45s var(--ease-out-quint), opacity 0.2s var(--ease-out-quart);
 }
@@ -137,6 +138,6 @@
   }
 
   .scroll-cue .scroll-cue-blob-text {
-    transform: translate(calc(var(--tracking-label-wide) / 2), 0);
+    transform: translate(calc(var(--tracking-label) / 2), 0);
   }
 }
