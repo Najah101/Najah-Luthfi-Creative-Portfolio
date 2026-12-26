@@ -3,7 +3,21 @@
   position: relative;
   z-index: 8; /* above #videos (5), below the stills/contact stack (10); background stays transparent for the WebGL layer */
   width: 100%;
-  padding: 5vh 0;
+  /* The band sits midway between the carousel's caption and the "Selected Stills" title
+     (Najah 2026-12-26). Works centres its carousel on the screen, so the empty space under
+     its caption grows with the screen; the space below the band is sized to match it.
+     Measured from text to rule: caption baseline above, the title's capitals below.
+     These mirror videos.css (--tile-width, the grid rows, the caption) and stills.css (the
+     header): if those change, change them here. */
+  --works-tile-height: calc(clamp(320px, 63.25vw, 920px) * 9 / 16);
+  /* Centred on the screen, or on a short one held right under the Works title */
+  --works-carousel-bottom: max(50vh + var(--works-tile-height) / 2, 9.825rem + var(--works-tile-height));
+  --works-space-below: calc(100vh - var(--works-carousel-bottom) - 3.25rem); /* 3.25rem: carousel to caption baseline */
+  --stills-title-inset: calc(var(--space-section-top) + 0.95rem);
+  /* At least 1rem of its own, so the top rule stays off screen while Works holds */
+  --band-gap: max(var(--works-space-below) + var(--space-sm), 6rem);
+  padding-top: calc(var(--band-gap) - var(--works-space-below));
+  padding-bottom: calc(var(--band-gap) - var(--stills-title-inset));
 }
 
 .fit-band-grid {
