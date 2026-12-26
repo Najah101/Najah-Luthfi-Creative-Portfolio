@@ -198,6 +198,9 @@ export function initStepper({ section, lenis, getStops, blurFe, reduceMotion, on
   ScrollTrigger.addEventListener('scrollEnd', () => {
     const stops = getStops();
     if (stepping || overlayOpen() || !stops.length) return;
+    // A slow frame early in a jump (rail, directory, scroll cue) also counts as a
+    // scrollEnd; the page isn't parked while Lenis is still carrying it
+    if (lenis?.isScrolling === 'smooth') return;
     const y = scrollY();
     if (y <= stops[0] + STOP_EPS || y >= lastStop() - STOP_EPS) return;
     const i = nearestStop(y);
