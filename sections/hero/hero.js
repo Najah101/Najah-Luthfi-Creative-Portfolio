@@ -3,6 +3,7 @@ import { ScrollTrigger } from 'gsap/ScrollTrigger';
 // Each encode is cropped to its painted box; this says where the box sat in its frame
 import { perfTier } from '../../shared/perf/perf-tier.js';
 import { isMobileLayout } from '../../shared/layout/layout-mode.js';
+import { playIntro } from './hero-intro.js';
 import LAYER_BOXES from '../../resources/Hero BG/Layers/layers.json';
 
 // Three WebP encodes per layer from scripts/hero-layers.mjs (npm run media:hero),
@@ -50,7 +51,10 @@ function layerUrl(slug, width, format = 'webp') {
 // No decoding="async" on the <img>: with it Chrome drew tiles before the decode
 // landed, and on 2x screens (the 3840 set) parts of the main cloud were missing
 // for seconds after the curtain lifted.
-function createLayerArt(slug, width) {
+// The layers the reveal waits for (KEY_LAYERS) are fetched at high priority: all
+// seven sit in the viewport, so the browser would otherwise share the line
+// between them evenly.
+function createLayerArt(slug, width, key) {
   const { frame: [frameW, frameH], box: [x, y, w, h] } = LAYER_BOXES[slug][width];
   const frame = document.createElement('div');
   frame.className = 'hero-layer-frame';
@@ -79,6 +83,7 @@ function createLayerArt(slug, width) {
   } else {
     frame.appendChild(img);
   }
+  if (key) img.fetchPriority = 'high';
   img.src = layerUrl(slug, width);
   return { frame, img };
 }
@@ -109,20 +114,50 @@ const EASE = { leave: 'power2.out', push: 'power2.in', dissolve: 'sine.inOut' };
 // The fly-through runs over FLIGHT_SCREENS of scroll, in timeline seconds 0–1.
 // Then the pin holds Works still for HOLD_SCREENS more: without it Works sat
 // framed at a single scroll pixel, and scrolling by hand always ran past it.
-// A phone's screen is short, so four of them is a lot of thumb travel through
-// clouds: three keeps the push readable without the swipe feeling endless.
-const FLIGHT_SCREENS = isMobileLayout() ? 3 : 4;
+const FLIGHT_SCREENS = 2.5;
 const HOLD_SCREENS = 0.5;
 const FLIGHT_DURATION = 1;
 
-// Holds the hero's curtain until the title and every layer have downloaded and
-// decoded, then lifts it in one fade from black (the film opening, not a UI
-// fade). sine.inOut keeps both ends soft so the black never "snaps" off.
-function revealWhenDecoded(container, layerImages) {
-  const curtain = container.querySelector('.hero-curtain');
-  if (!curtain) return;
+// The layers that fill the frame: the reveal waits for these and the title. The
+// sky is the whole backdrop and the main cloud the tower behind the title; the
+// other five are scattered details over them. Waiting for all seven held the
+// curtain on the slowest of them (PLAN 10.7g); those now fade in as they arrive.
+const KEY_LAYERS = new Set(['sky', 'main-cloud']);
 
-  const decodes = layerImages.map(img => img.decode());
+// A detail layer that decodes after the reveal fades in rather than popping:
+// sine.out, so it is already mostly there when the eye catches it and settles
+// softly. Slower than a UI fade, as befits scenery.
+const LATE_LAYER_FADE = { duration: 0.9, ease: 'sine.out' };
+
+// Holds the hero's curtain until the title and the key layers have downloaded
+// and decoded, then lifts it in one fade from black (the film opening, not a UI
+// fade). sine.inOut keeps both ends soft so the black never "snaps" off.
+// On every load Najah's logo intro plays over it instead
+// (hero-intro.js): it holds before its transition until the same decode, then
+// opens onto the hero, and the curtain goes the moment it does.
+// The other layers' frames are hidden until their own decode (the fly-through
+// tweens each layer's outer element, never its frame, so this can't fight it).
+// Resolves once the hero can be seen: the curtain is gone.
+function revealWhenDecoded(container, layers, intro, markReady) {
+  const curtain = container.querySelector('.hero-curtain');
+  let revealed = false;
+
+  layers.filter(layer => !layer.key).forEach(({ frame, img }) => {
+    gsap.set(frame, { opacity: 0 });
+    // A layer that fails to load stays hidden: the scene reads without it
+    img.decode().then(() => {
+      if (revealed) gsap.to(frame, { opacity: 1, ...LATE_LAYER_FADE });
+      else gsap.set(frame, { opacity: 1 });
+    }, () => {});
+  });
+
+  if (!curtain) {
+    revealed = true;
+    markReady();
+    return Promise.resolve();
+  }
+
+  const decodes = layers.filter(layer => layer.key).map(({ img }) => img.decode());
   const title = container.querySelector('.hero-image-title');
   if (title) decodes.push(title.decode());
 
@@ -139,13 +174,19 @@ function revealWhenDecoded(container, layerImages) {
   const decoded = Promise.allSettled(decodes);
   const timeout = new Promise(resolve => setTimeout(resolve, REVEAL_TIMEOUT_MS));
 
-  Promise.race([decoded, timeout]).then(() => {
-    gsap.to(curtain, {
-      opacity: 0,
-      duration: 1.4,
-      ease: 'sine.inOut',
-      onComplete: () => curtain.remove()
-    });
+  const ready = Promise.race([decoded, timeout]);
+  // Set as the curtain starts to go, so a layer decoding mid-lift fades in
+  ready.then(() => {
+    revealed = true;
+    markReady();
+  });
+
+  return intro.then(async (introRevealsIt) => {
+    if (!introRevealsIt) {
+      await ready;
+      await gsap.to(curtain, { opacity: 0, duration: 1.4, ease: 'sine.inOut' });
+    }
+    curtain.remove();
   });
 }
 
@@ -165,6 +206,11 @@ export function initHero(containerId, lenis) {
   const container = document.getElementById(containerId);
   if (!container) return;
 
+  // Before the layers exist: the intro locks scroll and hides the page while it plays
+  let markReady;
+  const heroReady = new Promise((resolve) => { markReady = resolve; });
+  const intro = playIntro(heroReady, lenis);
+
   const width = layerWidth();
   const layerData = [
     { slug: 'sky', z: 0, speed: 0.01 },
@@ -182,13 +228,14 @@ export function initHero(containerId, lenis) {
     const el = document.createElement('div');
     el.classList.add('hero-layer');
     el.style.zIndex = layer.z;
-    const { frame, img } = createLayerArt(layer.slug, width);
+    const key = KEY_LAYERS.has(layer.slug);
+    const { frame, img } = createLayerArt(layer.slug, width, key);
     el.appendChild(frame);
     container.appendChild(el);
-    layers.push({ el, img, speed: layer.speed });
+    layers.push({ el, frame, img, key, speed: layer.speed });
   });
 
-  revealWhenDecoded(container, layers.map(layer => layer.img));
+  const revealed = revealWhenDecoded(container, layers, intro, markReady);
 
   let mouseX = 0;
   let mouseY = 0;
@@ -205,12 +252,13 @@ export function initHero(containerId, lenis) {
 
   // The lines above and below the title are placed from its height, and the
   // whole hero scales with its width: CSS sizes the title, so the scale is read
-  // back from it rather than computed twice (hero.css)
+  // back from it rather than computed twice (hero.css). At this title width the
+  // lines and buttons are full size; a wider title grows alone.
+  const FULL_SCALE_TITLE_WIDTH = 800;
   function syncTitleSize() {
     if (!heroImage) return;
-    const maxWidth = parseFloat(getComputedStyle(heroImage).maxWidth);
     container.style.setProperty('--hero-image-height', `${heroImage.offsetHeight}px`);
-    if (maxWidth) container.style.setProperty('--hero-scale', heroImage.offsetWidth / maxWidth);
+    container.style.setProperty('--hero-scale', Math.min(1, heroImage.offsetWidth / FULL_SCALE_TITLE_WIDTH));
   }
   window.addEventListener('resize', syncTitleSize, { passive: true });
   if (heroImage) {
@@ -267,7 +315,7 @@ export function initHero(containerId, lenis) {
         scrub: 1,
         start: "top top",
         // Reduced motion keeps the pin (Works still starts where it ends) but drops
-        // to one screen: four screens of scroll with nothing moving is dead space.
+        // to one screen: more scroll than that with nothing moving is dead space.
         end: `+=${((reduced ? 1 : FLIGHT_SCREENS) + HOLD_SCREENS) * 100}%`
       }
     });
@@ -280,7 +328,7 @@ export function initHero(containerId, lenis) {
       // the buttons' frosted glass would cut out in one frame. Its children fade instead;
       // opacity on the glass element itself fades the blur with it.
       { el: document.querySelector('.hero-bottom-text'), start: 0, duration: 0.25, ease: EASE.leave, y: 150, opacity: null },
-      { el: document.querySelectorAll('.hero-bottom-text .industrial-btn, .hero-bottom-text .scroll-indicator'), start: 0, duration: 0.25, ease: EASE.leave, hide: true },
+      { el: document.querySelectorAll('.hero-bottom-text .industrial-btn'), start: 0, duration: 0.25, ease: EASE.leave, hide: true },
       // The tags part from the title as the camera pushes in: one down, one up
       { el: document.querySelector('.hero-subtitle'), start: 0, duration: 0.25, ease: EASE.leave, y: 150 },
       { el: document.querySelector('.hero-portfolio-tag'), start: 0, duration: 0.25, ease: EASE.leave, y: -150 },
@@ -303,7 +351,7 @@ export function initHero(containerId, lenis) {
         };
         // Every item fades out unless it names a target; null leaves opacity alone
         if (item.opacity !== null) vars.opacity = item.opacity !== undefined ? item.opacity : 0;
-        // Faded is not gone: the buttons and chevron opt back into pointer events, so
+        // Faded is not gone: the buttons opt back into pointer events, so
         // at opacity 0 they still took clicks over the carousel and kept their Tab
         // stops. autoAlpha adds visibility: hidden at 0 and lifts it on the way back.
         if (item.hide) { vars.autoAlpha = vars.opacity; delete vars.opacity; }
@@ -330,8 +378,7 @@ export function initHero(containerId, lenis) {
     if (!reduceMotion) return startParallax();
   });
 
-  // Handle click-to-scroll for the indicator, Explore Works button, and Nav Works link
-  const scrollIndicator = document.querySelector('.scroll-indicator');
+  // Handle click-to-scroll for the Explore Works button, the Nav Works link and the scroll cue
   const exploreWorksBtn = document.querySelector('industrial-btn[href="#videos"]');
   const navWorksBtn = document.querySelector('.nav-links a[href="#videos"]');
 
@@ -344,12 +391,10 @@ export function initHero(containerId, lenis) {
     }
   };
 
-  if (scrollIndicator) scrollIndicator.addEventListener('click', scrollToVideos);
-
   // Works shares the hero's pinned stack and sits under it, invisible, until the
   // fly-through ends. Tabbing out of the hero would otherwise walk focus through
   // tiles nobody can see and then jump to Stills, so keyboard focus landing there
-  // early plays the fly-through like the chevron does. Keyboard only
+  // early plays the fly-through like Explore Works does. Keyboard only
   // (:focus-visible): the pointer can't reach Works before it's on screen anyway.
   const stack = document.getElementById('hero-video-stack');
   if (stack) stack.addEventListener('focusin', (e) => {
@@ -377,4 +422,7 @@ export function initHero(containerId, lenis) {
       }
     }));
   });
+
+  // For the scroll cue (main.js hands it over)
+  return { revealed, goToWorks: scrollToVideos };
 }

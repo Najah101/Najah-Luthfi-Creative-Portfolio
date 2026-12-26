@@ -2,7 +2,7 @@ import gsap from 'gsap';
 import { stills, stillUrl } from '../../shared/content/stills.js';
 import { openStill } from './still-viewer.js';
 import { resetCursorHover } from '../../shared/cursor/cursor.js';
-import { decoratePill } from '../../shared/components/filter-pill.js';
+import { decoratePill, syncPillsToCategories } from '../../shared/components/filter-pill.js';
 import { createEmptyNote } from '../../shared/components/empty-note.js';
 import { watchFailedStills } from '../../shared/components/media-offline.js';
 import { createDialogFocus } from '../../shared/components/dialog-focus.js';
@@ -131,7 +131,7 @@ function createGridBackground(canvas) {
                       
         float crosshair = max(hLine, vLine);
         
-        // Interpolate crosshair color from base to hover (Tomato Jam)
+        // Interpolate crosshair color from base to hover (Brown Red)
         vec3 currentCrosshairColor = mix(crosshairBaseColor, crosshairHoverColor, influence);
         
         // Blend crosshair over the grid
@@ -186,6 +186,10 @@ export function initViewAllStills(lenis) {
   const canvas = document.getElementById('stills-grid-bg');
   let gridBg = null;
   let isActive = false;
+  // Closing: the wipe is still playing (isActive stays true so the board keeps
+  // drawing under it), but the page already scrolls, a second close is
+  // ignored and opening again reverses the wipe from where it is
+  let isClosing = false;
 
   window.addEventListener('resize', () => gridBg?.resize());
   window.addEventListener('mousemove', (e) => {
@@ -345,11 +349,16 @@ export function initViewAllStills(lenis) {
   }
 
   // Filter Logic
+  syncPillsToCategories(overlay.querySelector('.filter-pills'), stills);
   const filterPills = overlay.querySelectorAll('.filter-pill');
   let activeFilters = new Set(['all']);
 
   filterPills.forEach(pill => {
-    decoratePill(pill);
+    // How many photos each pill shows; All counts every still, uncategorised ones included
+    const filter = pill.dataset.filter;
+    decoratePill(pill, {
+      count: filter === 'all' ? stills.length : stills.filter((s) => s.categories.includes(filter)).length,
+    });
     pill.addEventListener('click', (e) => {
       e.stopPropagation();
 
@@ -475,7 +484,7 @@ export function initViewAllStills(lenis) {
     if (e.detail.id === 'still') stillOpen = e.detail.isOpen;
   });
   window.addEventListener('keydown', (e) => {
-    if (e.key !== 'Escape' || e.repeat || e.defaultPrevented || !isActive || stillOpen) return;
+    if (e.key !== 'Escape' || e.repeat || e.defaultPrevented || !isActive || isClosing || stillOpen) return;
     e.preventDefault();
     window.closeViewAllStills();
   });
@@ -488,7 +497,11 @@ export function initViewAllStills(lenis) {
 
   function openViewAllStills(e) {
     if (e) e.preventDefault();
-    if (isActive) return;
+    if (isActive && !isClosing) return;
+    // Opened again mid-close: the wipe turns round from where it is, as All
+    // Works does, instead of snapping back to the bottom and starting over
+    const reopening = isClosing;
+    isClosing = false;
 
     if (!gridBg) gridBg = createGridBackground(canvas);
     gridBg.resize();
@@ -506,6 +519,8 @@ export function initViewAllStills(lenis) {
     // Only the visible tiles get the entrance; the rest are simply in place
     const shown = items.filter(isOnScreen);
     const frames = framesOf(shown);
+    // The close's tweens stop here, so its finish never runs
+    if (reopening) gsap.killTweensOf([overlay, ...items.map(i => i.frame)]);
 
     // Reduced motion: the board fades in whole, tiles already in place
     if (reduceMotion.matches) {
@@ -514,16 +529,18 @@ export function initViewAllStills(lenis) {
       return;
     }
 
-    gsap.set(overlay, {
-      opacity: 1,
-      y: "100%",
-      clipPath: "inset(100% 0% 0% 0%)"
-    });
+    if (!reopening) {
+      gsap.set(overlay, {
+        opacity: 1,
+        y: "100%",
+        clipPath: "inset(100% 0% 0% 0%)"
+      });
 
-    gsap.set(frames, {
-      clipPath: "inset(100% 0% 0% 0%)",
-      y: 80
-    });
+      gsap.set(frames, {
+        clipPath: "inset(100% 0% 0% 0%)",
+        y: 80
+      });
+    }
 
     gsap.to(overlay, {
       y: "0%",
@@ -546,9 +563,12 @@ export function initViewAllStills(lenis) {
   window.addEventListener('open-view-all', (e) => { if (e.detail.id === 'stills') openViewAllStills(); });
 
   window.closeViewAllStills = function() {
-    if (!isActive) return;
+    if (!isActive || isClosing) return;
+    isClosing = true;
     board.endDrag();
     dialog.close();
+    // The page scrolls again now, not after the 1.5 s wipe
+    if (lenis) lenis.start();
     // The overlay wipes away under a still pointer, so no mouseout clears the label
     resetCursorHover();
 
@@ -558,11 +578,11 @@ export function initViewAllStills(lenis) {
     gsap.killTweensOf(overlay);
 
     const finish = () => {
+      isClosing = false;
       overlay.classList.remove('active');
       isActive = false;
       gsap.set(overlay, { clearProps: "y,clipPath,opacity" });
       gsap.set(allFrames, { clearProps: "y,clipPath" });
-      if (lenis) lenis.start();
     };
 
     // Reduced motion: the board fades out whole

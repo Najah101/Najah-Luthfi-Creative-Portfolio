@@ -4,12 +4,13 @@ Values live in `design-tokens.css`. This file only describes how to use them. Th
 
 ## UI source
 
-The source is the **built site itself**. There is no external design file. Supporting references: `/wireframes/`, and `/reference images/` (local only, gitignored).
+The source is the **built site itself**. There is no external design file. Supporting references: `/reference images/` (local only, gitignored).
 
 Screens and states it covers:
 - **Nav:** full-width bar with a downward-fading frosted gradient. It scrolls away with the hero fly-through, fades out while a View All is open (their headers sit at the top edge), and comes back dark on Alabaster at the end.
 - **Scroll rail:** replaces the native scrollbar. At rest it shows only the current section's clip; hovering it expands the full timeline with section labels, About's stops as ticks, and ALL WORKS / ALL STILLS on a second track. It turns light over the end.
 - **Directory:** a floating Brown Red bar at the bottom centre (logo | Directory) once the hero is left behind, gone again at the end. It unfolds a tile grid upward that jumps to any section or View All, or out to Instagram and LinkedIn.
+- **Scroll cue:** when the visitor stops, a red line draws along the bottom edge with SCROLL at its centre, and the directory lifts to make room. On every section, but not on Contact's runway on the way to the form, nor at the end. Near the line the red soaks into the cursor from its tip, it rounds into a small drop and melts into the line, which swells into a semicircle that carries SCROLL along the line with the mouse, ducking under the directory; a click goes to the next stop.
 - **Hero:** pinned deep-parallax fly-through of cloud layers and mouse parallax.
 - **Videos:** 5-item looping 3D carousel with magnetic arrows.
 - **Videos View All:** full-screen infinite drag-to-pan mosaic with category filters.
@@ -66,7 +67,7 @@ Phones and tablets (`data-layout="mobile"`, `shared/layout/layout-mode.js`) get 
 - **Empty filter note:** `createEmptyNote(root, { text, action, onAction })` from `shared/components/empty-note.js`. When a filter leaves no tiles, the grid stays empty and one mono line rises in at the centre (NO TAKES MATCH / NO FRAMES MATCH) with its way back under it (Works: a copy of the header's CLEAR ALL (n); Stills: SHOW ALL). Never fall back to showing everything.
 - **Media offline:** `showMediaOffline(frame)` from `shared/components/media-offline.js`. A file that fails to load (a video's full cut, a still in the row, View All or the viewer) darkens its frame and shows MEDIA OFFLINE (Premiere's words for a missing clip) centred in red mono, scaled to the frame, flickering in like a lost feed. A video keeps its poster dimmed under it (Cod Gray 85%, controls off); a still is solid Cod Gray. A failed still still opens the viewer, which tries the large file. Red on near-black is under AA contrast, accepted by Najah.
 - **404:** `/404.html`, served by Cloudflare for any unknown path. The MEDIA OFFLINE state as the whole screen: 404 PAGE NOT FOUND in red at the centre, CREATIVE PORTFOLIO under it linking home (red trim line on hover). No WebGL, smooth scroll or custom cursor.
-- **Inline inputs:** fixed `ch`-width text inputs inside a sentence. The sentence layout never reflows while typing.
+- **Inline inputs:** fixed `ch`-width text inputs inside a sentence. The sentence layout never reflows while typing; a long project or email entry shrinks to fit its line (to 60%), then fades at the cut edge.
 
 ## Interaction and motion
 

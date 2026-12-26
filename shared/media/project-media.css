@@ -37,6 +37,70 @@ div.project-media.video-placeholder {
   user-select: none;
 }
 
+/* A vertical project's three-frame strip (video-playback.js), stacked under
+   the poster like the other layers. The poster is its middle frame, kept for
+   the detail view, so it hides while the strip is in the media; parked, the
+   strip has left, and the poster shows for the flight. */
+.project-media > .project-strip {
+  grid-area: 1 / 1;
+  min-height: 0;
+}
+
+.project-strip img {
+  display: block;
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+  user-select: none;
+}
+
+.project-media:has(> .project-strip) > .project-media-poster {
+  visibility: hidden;
+}
+
+/* The hover preview plays in the strip's middle third, over the frame it
+   stands for, instead of zooming the vertical video to the tile's 16:9: the
+   side frames hold still around it. A third (0.59) is a touch wider than
+   9:16 (0.5625), so cover trims ~5% top and bottom, as the strip's own
+   panels do. Only while the strip is in the media: parked for the detail
+   view, the rule lets go and the video is contained whole as before. */
+.project-media:has(> .project-strip) > video {
+  justify-self: center;
+  /* The middle panel's width in the 1280 px strip (poster-frames.mjs) */
+  width: calc(100% * 426 / 1280);
+}
+
+/* While it plays, the stills step back so only the moving shot holds the
+   tile (Najah: the side frames distracted). Same curves as the video's own
+   fade, mirrored: out as quickly as the video cuts in, back with its slower
+   dissolve, so the two never leave the tile empty or doubled. */
+.project-media > .project-strip {
+  transition: opacity 0.42s var(--ease-out-quart);
+}
+
+.project-media.is-playing > .project-strip {
+  opacity: 0;
+  transition: opacity 0.22s var(--ease-out-quart);
+}
+
+/* Parked in the tile while the middle frame is away: the side frames stay
+   where they were, the middle third is the tile's empty ground */
+.project-strip.is-parked {
+  position: absolute;
+  inset: 0;
+}
+
+.project-strip.is-parked::after {
+  content: '';
+  position: absolute;
+  top: 0;
+  bottom: 0;
+  /* The strip's middle panel: 427 of its 1280 px start it (poster-frames.mjs) */
+  left: calc(100% * 427 / 1280);
+  width: calc(100% * 426 / 1280);
+  background: var(--color-cod-gray);
+}
+
 /* The video stays clear until a frame is actually moving ('playing'), so a
    slow buffer shows the poster, never black. Leaving: a slower ease-in
    dissolve back to the still, like a cross-dissolve out of a shot. */

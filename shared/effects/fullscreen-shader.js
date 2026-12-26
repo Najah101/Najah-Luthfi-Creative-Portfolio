@@ -18,8 +18,12 @@
 //
 // The fragment source gets `varying vec2 vUv` (0..1, origin bottom left) and
 // declares its own uniforms. Uniform values are numbers (float) or arrays of
-// 2–4 numbers (vec2–vec4). A lost context draws nothing (the CSS background
-// under the canvas shows) until the browser restores it, then rebuilds.
+// 2–4 numbers (vec2–vec4). `textures` maps sampler2D names to an image source
+// (the hero intro passes its <video>); each render() uploads the source's
+// current picture, top row at vUv.y = 1, colour as is (straight, not
+// premultiplied). A source with no picture yet is skipped. A lost context draws
+// nothing (the CSS background under the canvas shows) until the browser
+// restores it, then rebuilds.
 
 const VERTEX = `
 attribute vec2 position;
@@ -38,7 +42,7 @@ const QUAD = new Float32Array([-1, 1, -1, -1, 1, 1, -1, -1, 1, -1, 1, 1]);
 
 const UNIFORM_SETTERS = ['uniform1f', 'uniform2fv', 'uniform3fv', 'uniform4fv'];
 
-export function createFullscreenShader(canvas, { fragment, uniforms = {}, maxPixelRatio = 2 }) {
+export function createFullscreenShader(canvas, { fragment, uniforms = {}, textures = {}, maxPixelRatio = 2 }) {
   const gl = canvas.getContext('webgl', {
     alpha: true,
     premultipliedAlpha: true,
@@ -50,6 +54,7 @@ export function createFullscreenShader(canvas, { fragment, uniforms = {}, maxPix
   const values = { ...uniforms };
   let program = null;
   let locations = {};
+  let samplers = [];
   let lost = !gl;
 
   function compile(type, source) {
@@ -80,7 +85,33 @@ export function createFullscreenShader(canvas, { fragment, uniforms = {}, maxPix
 
     locations = {};
     for (const name of Object.keys(values)) locations[name] = gl.getUniformLocation(program, name);
+
+    // One texture unit per sampler. Clamped, linear and no mipmaps: WebGL 1
+    // allows nothing else on a texture whose sides aren't powers of two.
+    samplers = Object.entries(textures).map(([name, source], unit) => {
+      const texture = gl.createTexture();
+      gl.activeTexture(gl.TEXTURE0 + unit);
+      gl.bindTexture(gl.TEXTURE_2D, texture);
+      gl.texParameteri(gl.TEXTURE_2D, gl.TEXTURE_WRAP_S, gl.CLAMP_TO_EDGE);
+      gl.texParameteri(gl.TEXTURE_2D, gl.TEXTURE_WRAP_T, gl.CLAMP_TO_EDGE);
+      gl.texParameteri(gl.TEXTURE_2D, gl.TEXTURE_MIN_FILTER, gl.LINEAR);
+      gl.texParameteri(gl.TEXTURE_2D, gl.TEXTURE_MAG_FILTER, gl.LINEAR);
+      gl.uniform1i(gl.getUniformLocation(program, name), unit);
+      return { source, texture, unit };
+    });
     gl.viewport(0, 0, canvas.width, canvas.height);
+  }
+
+  // A video before its first frame (readyState < HAVE_CURRENT_DATA) has nothing
+  // to upload, and texImage2D would throw or upload black
+  function uploadTextures() {
+    gl.pixelStorei(gl.UNPACK_FLIP_Y_WEBGL, true); // vUv's origin is bottom left
+    for (const { source, texture, unit } of samplers) {
+      if (source.readyState !== undefined && source.readyState < 2) continue;
+      gl.activeTexture(gl.TEXTURE0 + unit);
+      gl.bindTexture(gl.TEXTURE_2D, texture);
+      gl.texImage2D(gl.TEXTURE_2D, 0, gl.RGBA, gl.RGBA, gl.UNSIGNED_BYTE, source);
+    }
   }
 
   function upload(name) {
@@ -120,6 +151,7 @@ export function createFullscreenShader(canvas, { fragment, uniforms = {}, maxPix
     if (lost) return;
     if (!program) build();
     for (const name in values) upload(name);
+    uploadTextures();
     gl.drawArrays(gl.TRIANGLES, 0, 6);
   }
 
@@ -134,6 +166,9 @@ export function createFullscreenShader(canvas, { fragment, uniforms = {}, maxPix
     },
     render,
     resize,
+    // No WebGL (blocked, or no GPU): render() draws nothing, so a caller with
+    // no other way to show its picture checks this first
+    supported: Boolean(gl),
     destroy() {
       if (!lost) gl.getExtension('WEBGL_lose_context')?.loseContext();
       lost = true;

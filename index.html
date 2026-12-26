@@ -8,12 +8,46 @@
   <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover" />
   <meta name="theme-color" content="#141414" />
   <title>Najah Luthfi — Creative Portfolio</title>
+  <meta name="description" content="Najah Luthfi is a filmmaker, editor and photographer based in Coventry, UK. Watch the films and stills, then get in touch about your project." />
+  <!-- www and any query string point here, so search engines count one page -->
+  <link rel="canonical" href="https://najahluthfi.com/" />
+  <!-- The browser bar on phones: --color-cod-gray, the hero's night sky (a meta tag can't read a CSS token) -->
+  <meta name="theme-color" content="#141414" />
+  <!-- Link previews (iMessage, WhatsApp, LinkedIn, X…). The image is the hero
+       at 1200×630, captured from the site; it needs a full URL. -->
+  <meta property="og:type" content="website" />
+  <meta property="og:url" content="https://najahluthfi.com/" />
+  <meta property="og:site_name" content="Najah Luthfi" />
+  <meta property="og:title" content="Najah Luthfi — Creative Portfolio" />
+  <meta property="og:description" content="Filmmaker, editor and photographer based in Coventry, UK." />
+  <meta property="og:image" content="https://najahluthfi.com/og-image.jpg" />
+  <meta property="og:image:width" content="1200" />
+  <meta property="og:image:height" content="630" />
+  <meta property="og:image:alt" content="NAJAH LUTHFI in yellow serif letters over grey clouds and a night sky." />
+  <meta name="twitter:card" content="summary_large_image" />
+  <!-- The .ico is for browsers without SVG icons (and anything that asks for
+       /favicon.ico on its own), the touch icon for iOS home screens; both
+       from `npm run media:icons`. SVG-capable browsers take the SVG. -->
+  <link rel="icon" href="/favicon.ico" sizes="32x32" />
   <link rel="icon" type="image/svg+xml" href="/resources/Najah Luthfi Logo.svg" />
+  <link rel="apple-touch-icon" href="/apple-touch-icon.png" />
+  <!-- Decides before the first paint whether Najah's logo intro plays
+       (sections/hero/hero-intro.js): on every load, never with reduced
+       motion. ?intro plays it regardless, for checking it. data-intro shows
+       the black cover in hero.css until the intro lifts it. -->
+  <script>
+    (function () {
+      var forced = /[?&]intro\b/.test(location.search);
+      var still = matchMedia('(prefers-reduced-motion: reduce)').matches;
+      if (forced || !still) document.documentElement.setAttribute('data-intro', '');
+    })();
+  </script>
   <!-- The hero's serif italic: the curtain waits for it (hero.js revealWhenDecoded) -->
   <link rel="preload" href="/fonts/libre-baskerville-italic-400-latin.woff2" as="font" type="font/woff2" crossorigin>
   <link rel="stylesheet" href="./shared/styles/fonts.css" />
   <link rel="stylesheet" href="./shared/styles/global.css" />
   <link rel="stylesheet" href="./shared/nav/nav.css" />
+  <link rel="stylesheet" href="./shared/components/text-haze.css" />
   <link rel="stylesheet" href="./sections/hero/hero.css" />
   <link rel="stylesheet" href="./sections/videos/videos.css" />
   <link rel="stylesheet" href="./sections/videos/view-all.css" />
@@ -30,8 +64,10 @@
   <link rel="stylesheet" href="./shared/components/industrial-btn.css" />
   <link rel="stylesheet" href="./shared/components/close-x.css" />
   <link rel="stylesheet" href="./shared/components/filter-pill.css" />
+  <link rel="stylesheet" href="./shared/components/header-shade.css" />
   <link rel="stylesheet" href="./shared/components/line-wipe.css" />
   <link rel="stylesheet" href="./shared/directory/directory.css" />
+  <link rel="stylesheet" href="./shared/scroll-cue/scroll-cue.css" />
 </head>
 
 <body>
@@ -39,7 +75,13 @@
   <div id="custom-cursor">
     <div class="cursor-visual">
       <svg viewBox="0 0 86 86" class="cursor-bg">
-        <!-- The 'd' attribute will be transitioned via CSS -->
+        <!-- Red soaking in from the arrow's tip as it melts (cursor.js moves the edge).
+             It runs past the shape, so at full no undyed pixel is left on the far side -->
+        <linearGradient id="cursor-ink" x1="0" y1="0" x2="0" y2="1.1">
+          <stop class="cursor-ink-red" offset="0" />
+          <stop class="cursor-ink-dry" offset="0" />
+        </linearGradient>
+        <!-- 'd' is transitioned by CSS for labels, and drawn by cursor.js for a melt -->
         <path class="cursor-path"
           d="M 43,35.5 C 43,35.5 51.6,50.5 51.6,50.5 C 51.6,50.5 43,50.5 43,50.5 C 43,50.5 34.4,50.5 34.4,50.5 C 34.4,50.5 43,35.5 43,35.5 Z" />
       </svg>
@@ -101,33 +143,43 @@
 
     <!-- Floating directory: bar + tile grid, built by shared/directory/directory.js -->
     <nav id="directory" class="directory" aria-label="Directory"></nav>
+    <!-- "There's more below", on every section but Stills (shared/scroll-cue/) -->
+    <div id="scroll-cue" class="scroll-cue" aria-hidden="true">
+      <span class="scroll-cue-mask"><span class="scroll-cue-text">Scroll</span></span>
+      <!-- The cursor's stand-in near the line; the keyboard has the page's own links and keys -->
+      <svg class="scroll-cue-blob">
+        <path class="scroll-cue-blob-neck" />
+        <path class="scroll-cue-blob-body" />
+        <text class="scroll-cue-blob-text" y="-11">Scroll</text>
+      </svg>
+      <span class="scroll-cue-line"></span>
+    </div>
 
     <!-- Hero and Videos Stack -->
     <div id="hero-video-stack">
       <!-- Hero Section -->
       <section id="hero">
-        <p class="hero-title-line hero-portfolio-tag">Creative Portfolio</p>
+        <p class="hero-title-line text-haze hero-portfolio-tag">Creative Portfolio</p>
         <!-- The name is lettering in an image; its alt text is the page's heading -->
         <h1 class="hero-text-hit-area">
-          <!-- 800px max, less on short windows (hero.css):1600 covers 2x screens, 2400 the sharpest (npm run media:hero) -->
+          <!-- 1100px max, less on short windows (hero.css):1600 covers 2x screens, 2400 the sharpest (npm run media:hero) -->
           <img src="./resources/hero-title/title-1600.webp"
             srcset="./resources/hero-title/title-1600.webp 1600w, ./resources/hero-title/title-2400.webp 2400w"
-            sizes="min(70vw, 118vh, 800px)" width="3000" height="1282" fetchpriority="high" alt="Najah Luthfi"
+            sizes="min(70vw, 118vh, 1100px)" width="3000" height="1282" fetchpriority="high" alt="Najah Luthfi"
             class="hero-image-title" />
         </h1>
-        <p class="hero-title-line hero-subtitle">Filmmaker · Photographer · Editor</p>
+        <p class="hero-title-line text-haze hero-subtitle">Filmmaker · Photographer · Editor</p>
         <div class="hero-bottom-text">
           <div class="hero-buttons">
             <industrial-btn href="#contact" data-cursor="HELLO">Get in touch</industrial-btn>
             <industrial-btn href="#videos" data-cursor="VIEW">Explore Works</industrial-btn>
           </div>
-          <button type="button" class="scroll-indicator" aria-label="Scroll to works" data-cursor="SCROLL|CLICK">
-            <svg viewBox="0 0 24 24" aria-hidden="true">
-              <path d="M4 9l8 8 8-8" />
-            </svg>
-          </button>
         </div>
         <div class="hero-curtain" aria-hidden="true"></div>
+        <!-- Najah's logo intro (hero-intro.js), drawn by a canvas, never shown
+             itself. In the markup so it loads and decodes while the page parses;
+             hero-intro.js drops it when the intro isn't playing. -->
+        <video class="hero-intro-source" src="/resources/intro/intro-stacked-alpha.mp4" muted playsinline preload="auto" aria-hidden="true"></video>
       </section>
 
       <!-- Videos Section -->
@@ -144,6 +196,25 @@
           <!-- Hover zones for magnetic arrows -->
           <div class="nav-zone nav-left" data-cursor-icon="left"></div>
           <div class="nav-zone nav-right" data-cursor-icon="right"></div>
+        </div>
+        <!-- The centre video's name, filled and changed with each slide by videos.js -->
+        <div class="carousel-caption" aria-live="polite">
+          <div class="carousel-caption-inner">
+            <span class="carousel-caption-title"></span>
+            <span class="carousel-caption-meta"></span>
+          </div>
+          <!-- Which of the featured videos this is, and the way to the others: the carousel is always
+               visibly a set, not only when the pointer finds the side tiles (PLAN.md 12.2) -->
+          <div class="carousel-count">
+            <span class="carousel-count-now" aria-hidden="true"><span class="carousel-count-digits">01</span></span>
+            <span class="carousel-count-total" aria-hidden="true">/ 01</span>
+            <button type="button" class="carousel-step carousel-step-prev" aria-label="Previous video">
+              <svg viewBox="0 0 16 10" aria-hidden="true"><path d="M5 1 1 5l4 4M1 5h14" /></svg>
+            </button>
+            <button type="button" class="carousel-step carousel-step-next" aria-label="Next video">
+              <svg viewBox="0 0 16 10" aria-hidden="true"><path d="m11 1 4 4-4 4M15 5H1" /></svg>
+            </button>
+          </div>
         </div>
       </section>
     </div>
@@ -187,16 +258,15 @@
         <span class="fit-band-line top"></span>
         <span class="fit-band-divider"></span>
         <div class="fit-band-cell left">
-          <span class="fit-band-label">[ Not a fit ]</span>
+          <span class="fit-band-label">[ Start to finish ]</span>
           <div class="fit-band-mask">
-            <p class="fit-band-text">If the goal is rushed turnaround, or template work, I'm probably not the right fit.
-            </p>
+            <p class="fit-band-text">I plan it, shoot it and edit it, so you only deal with one person.</p>
           </div>
         </div>
         <div class="fit-band-cell right">
           <span class="fit-band-label">[ Any style ]</span>
           <div class="fit-band-mask">
-            <p class="fit-band-text">Whatever style you're after, I'll make it, or learn it, then make it.</p>
+            <p class="fit-band-text">Bring me any style. If I haven't shot it before, I'll learn it for yours.</p>
           </div>
         </div>
         <span class="fit-band-line bottom"></span>
@@ -212,6 +282,7 @@
             <h2>Selected Stills</h2>
             <industrial-btn id="view-all-stills-btn" href="#" data-cursor="VIEW ALL">View All</industrial-btn>
           </div>
+          <p class="stills-drag-hint">Click and drag</p>
         </section>
 
         <!-- Panel 2: The Typographic Runway -->
@@ -282,6 +353,8 @@
 
                 <!-- Tiles rendered from shared/content/contact-links.js by contact.js -->
               </div>
+              <!-- Mirrors the grid's left line on the form's right edge -->
+              <div class="grid-vertical-line frame-right"></div>
             </div>
 
             <div class="contact-right">
@@ -289,6 +362,13 @@
                 <!-- Honeypot: hidden from people, filled by bots; Formspree drops any submission that sets it -->
                 <input type="text" name="_gotcha" class="contact-honeypot" tabindex="-1" autocomplete="off"
                   aria-hidden="true" />
+                <!-- Where to begin, for anyone stuck on what to write; hangs above the sentence -->
+                <div class="contact-prompt">
+                  <div class="mask-box"><span class="contact-prompt-label">[ First step ]</span></div>
+                  <div class="mask-box">
+                    <p class="contact-prompt-text">Tell me what you want people to feel.<br />We'll build the shots from there.</p>
+                  </div>
+                </div>
                 <div class="mask-box">
                   <p class="mad-libs-sentence">
                     Hello Najah, I am <input type="text" name="name" class="inline-input input-name"
@@ -472,6 +552,12 @@
             <div class="skills-insp-head"><span class="skills-insp-area">INSPECT // —</span><span
                 class="skills-insp-state"></span></div>
             <div class="skills-insp-body"></div>
+            <div class="skills-ethos">
+              <div class="skills-mask"><span class="skills-mask-inner skills-ethos-label">[ The details ]</span></div>
+              <div class="skills-mask">
+                <p class="skills-mask-inner skills-ethos-text">I'll spend an hour on a cut you'll never notice. You'd notice if I hadn't.</p>
+              </div>
+            </div>
           </aside>
         </div>
       </div>
@@ -489,8 +575,12 @@
           <div class="closing-signature">
             <p class="closing-name"><span class="closing-name-text">Najah Luthfi</span></p>
             <div class="closing-legal">
-              <span>&copy; 2026 Najah Luthfi</span>
+              <span>&copy; <span class="closing-year">2026</span> Najah Luthfi</span>
               <span>All rights reserved</span>
+              <!-- .html so it also opens in npm run dev; Cloudflare redirects it to /privacy.
+                   A plain click slides it up as a sheet (sections/about/privacy-sheet.js);
+                   the new tab is the fallback (no JS, a modified click, a failed fetch) -->
+              <a class="closing-legal-link" href="/privacy.html" target="_blank" rel="noopener">Privacy</a>
             </div>
           </div>
           <p class="closing-sr-status" role="status" aria-live="polite"></p>
@@ -502,8 +592,9 @@
     <section id="view-all-stills" data-lenis-prevent>
       <canvas id="stills-grid-bg"></canvas>
       <div class="view-all-stills-header">
+        <div class="header-shade view-all-stills-header-shade" aria-hidden="true"></div>
         <h2 class="view-all-title">All Stills</h2>
-        <div class="filter-pills stills-filters">
+        <div class="filter-pills filter-pill-bar stills-filters">
           <button class="filter-pill active" data-filter="all" data-cursor="FILTER">All</button>
           <button class="filter-pill" data-filter="Cafe" data-cursor="FILTER">Cafe</button>
           <button class="filter-pill" data-filter="Clothing" data-cursor="FILTER">Clothing</button>
@@ -528,6 +619,7 @@
     <!-- View All Overlay -->
     <section id="view-all-works" data-lenis-prevent>
       <div class="view-all-header">
+        <div class="header-shade view-all-header-shade" aria-hidden="true"></div>
         <div class="view-all-header-row">
           <h2 class="view-all-title">All Works</h2>
           <div class="sort-controls">
@@ -568,7 +660,7 @@
             </button>
           </div>
         </div>
-        <div class="filter-pills">
+        <div class="filter-pills filter-pill-bar">
           <button class="filter-pill" data-filter="University" data-cursor="FILTER">University</button>
           <button class="filter-pill" data-filter="Commercial" data-cursor="FILTER">Commercial</button>
           <button class="filter-pill" data-filter="Cafe" data-cursor="FILTER">Cafe</button>

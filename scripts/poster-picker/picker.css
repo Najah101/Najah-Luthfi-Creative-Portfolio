@@ -1,0 +1,379 @@
+/* Poster picker: a local working tool, dressed in the site's palette and type so
+   the frames are judged against the colours they'll sit on. */
+
+*, *::before, *::after { box-sizing: border-box; }
+
+html, body {
+  margin: 0;
+  height: 100%;
+  background: var(--bg-primary);
+  color: var(--text-primary);
+  font-family: var(--font-body);
+  font-size: var(--text-body);
+}
+
+body {
+  display: grid;
+  grid-template-columns: 17rem 1fr;
+  overflow: hidden;
+}
+
+button { font: inherit; color: inherit; }
+
+.label {
+  margin: 0;
+  font-family: var(--font-mono);
+  font-size: var(--text-label);
+  letter-spacing: var(--tracking-label);
+  text-transform: uppercase;
+  color: var(--text-secondary);
+}
+
+kbd {
+  font-family: var(--font-mono);
+  font-size: 0.7rem;
+  padding: 0 0.3em;
+  border: 1px solid color-mix(in srgb, var(--text-secondary) 40%, transparent);
+  border-radius: var(--radius-xs);
+}
+
+/* ---- Reel: the list of videos ---- */
+
+.reel {
+  display: flex;
+  flex-direction: column;
+  min-height: 0;
+  border-right: 1px solid color-mix(in srgb, var(--text-secondary) 18%, transparent);
+}
+
+.reel-head {
+  padding: var(--space-sm-md) var(--space-sm);
+  display: grid;
+  gap: var(--space-xs);
+}
+
+.reel-count {
+  margin: 0;
+  font-family: var(--font-display);
+  font-size: var(--text-subheading);
+}
+
+.reel-filter { display: flex; gap: var(--space-xs); }
+
+.reel-filter button {
+  background: none;
+  border: 0;
+  padding: 0 0 2px;
+  cursor: pointer;
+  font-family: var(--font-mono);
+  font-size: var(--text-label);
+  letter-spacing: var(--tracking-label);
+  text-transform: uppercase;
+  color: var(--text-secondary);
+  border-bottom: 1px solid transparent;
+}
+
+.reel-filter button[aria-pressed="true"] {
+  color: var(--text-primary);
+  border-bottom-color: var(--color-accent);
+}
+
+.reel-list {
+  list-style: none;
+  margin: 0;
+  padding: 0 0 var(--space-md);
+  overflow-y: auto;
+}
+
+.reel-item {
+  display: grid;
+  grid-template-columns: 1.1rem 1fr auto;
+  align-items: center;
+  gap: var(--space-xs);
+  width: 100%;
+  padding: 0.45rem var(--space-sm);
+  background: none;
+  border: 0;
+  text-align: left;
+  cursor: pointer;
+  color: var(--text-secondary);
+}
+
+.reel-item:hover { color: var(--text-primary); }
+
+.reel-item[aria-current="true"] {
+  color: var(--text-primary);
+  background: color-mix(in srgb, var(--color-accent) 22%, transparent);
+}
+
+/* The aspect as a tiny frame: wide box or tall box */
+.reel-aspect {
+  justify-self: center;
+  border: 1px solid currentColor;
+  border-radius: 1px;
+  width: 1rem;
+  height: 0.56rem;
+}
+
+.reel-aspect.is-vertical { width: 0.56rem; height: 1rem; }
+
+.reel-title {
+  font-size: var(--text-small);
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+
+/* Picked: a gold tick mark; edited but unsaved: a red dot */
+.reel-state {
+  font-family: var(--font-mono);
+  font-size: var(--text-label);
+  color: var(--color-highlight);
+}
+
+.reel-state.is-dirty { color: var(--color-accent); }
+
+/* ---- Bench: player, slots, previews ---- */
+
+.bench {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) minmax(22rem, 34rem);
+  grid-template-rows: auto minmax(0, 1fr);
+  gap: var(--space-sm-md) var(--space-md);
+  padding: var(--space-sm-md) var(--space-md);
+  min-height: 0;
+  overflow: hidden;
+}
+
+.bench[hidden] { display: none; }
+
+.bench-head {
+  grid-column: 1 / -1;
+  display: flex;
+  align-items: baseline;
+  gap: var(--space-sm);
+}
+
+.bench-title {
+  margin: 0;
+  font-family: var(--font-display);
+  font-weight: 400;
+  font-size: var(--text-heading);
+  letter-spacing: var(--tracking-heading);
+}
+
+.viewer {
+  display: grid;
+  grid-template-rows: minmax(0, 1fr) auto auto;
+  gap: var(--space-xs);
+  min-height: 0;
+}
+
+.player {
+  position: relative;
+  min-height: 0;
+  background: var(--color-black);
+  display: grid;
+  place-items: center;
+}
+
+.player video {
+  max-width: 100%;
+  max-height: 100%;
+  width: 100%;
+  height: 100%;
+  object-fit: contain;
+  display: block;
+}
+
+.transport {
+  display: flex;
+  align-items: center;
+  gap: var(--space-xs);
+}
+
+.timecode {
+  margin: 0 0 0 auto;
+  font-family: var(--font-mono);
+  font-size: var(--text-small);
+  font-variant-numeric: tabular-nums;
+  color: var(--text-secondary);
+}
+
+.key-btn {
+  background: none;
+  border: 1px solid color-mix(in srgb, var(--text-secondary) 35%, transparent);
+  border-radius: var(--radius-xs);
+  padding: 0.35rem 0.7rem;
+  cursor: pointer;
+  font-family: var(--font-mono);
+  font-size: var(--text-label);
+  letter-spacing: var(--tracking-label);
+  text-transform: uppercase;
+  transition: border-color 0.18s var(--ease-out-quart), color 0.18s var(--ease-out-quart);
+}
+
+.key-btn:hover { border-color: var(--text-primary); }
+
+.key-btn.is-primary {
+  background: var(--color-accent);
+  border-color: var(--color-accent);
+  color: var(--text-primary);
+}
+
+.key-btn.is-primary:hover { border-color: var(--text-primary); }
+
+.key-btn:disabled { opacity: 0.4; cursor: wait; }
+
+.scrub { position: relative; }
+
+.scrub input {
+  width: 100%;
+  margin: 0;
+  accent-color: var(--color-accent);
+  cursor: pointer;
+}
+
+/* Where each slot's frame sits on the timeline, numbered */
+.scrub-marks {
+  position: relative;
+  height: 1rem;
+  pointer-events: none;
+}
+
+.scrub-mark {
+  position: absolute;
+  top: 0;
+  transform: translateX(-50%);
+  font-family: var(--font-mono);
+  font-size: 0.65rem;
+  color: var(--color-highlight);
+}
+
+.scrub-mark::before {
+  content: '';
+  display: block;
+  width: 1px;
+  height: 0.35rem;
+  margin: 0 auto 1px;
+  background: currentColor;
+}
+
+.slots-panel {
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-sm-md);
+  min-height: 0;
+  overflow-y: auto;
+}
+
+.slots {
+  display: grid;
+  grid-auto-flow: column;
+  grid-auto-columns: 1fr;
+  gap: var(--space-xs);
+}
+
+.slot {
+  display: grid;
+  gap: 0.35rem;
+  margin: 0;
+}
+
+.slot-frame {
+  position: relative;
+  padding: 0;
+  border: 0;
+  background: var(--color-black);
+  cursor: pointer;
+  overflow: hidden;
+  border-radius: var(--radius-xs);
+}
+
+.slot-frame img {
+  display: block;
+  width: 100%;
+  height: 100%;
+  object-fit: contain;
+}
+
+.slot-frame.is-vertical { aspect-ratio: 9 / 16; }
+.slot-frame.is-horizontal { aspect-ratio: 16 / 9; }
+
+/* Fetching the exact frame from the master */
+.slot-frame.is-loading img { opacity: 0.35; }
+
+.slot-frame::after {
+  content: '';
+  position: absolute;
+  inset: 0;
+  border-radius: inherit;
+  box-shadow: inset 0 0 0 1px transparent;
+  transition: box-shadow 0.18s var(--ease-out-quart);
+}
+
+.slot-frame:hover::after { box-shadow: inset 0 0 0 1px var(--color-accent); }
+
+.slot-head {
+  display: flex;
+  justify-content: space-between;
+  align-items: baseline;
+}
+
+.slot-time {
+  font-family: var(--font-mono);
+  font-size: var(--text-label);
+  color: var(--text-secondary);
+}
+
+.slot-use { width: 100%; }
+
+.previews {
+  display: grid;
+  grid-template-columns: 1.6fr 1fr;
+  gap: var(--space-xs);
+  align-items: start;
+}
+
+.preview { margin: 0; display: grid; gap: 0.35rem; }
+.preview[hidden] { display: none; }
+
+/* Horizontal: no detail preview (it's the tile's frame), so the tile takes the row */
+.previews:has(> .preview[hidden]) { grid-template-columns: 1fr; }
+
+/* The tile exactly as built: three thirds, no gap, each frame cropped to fill */
+.preview-tile,
+.preview-detail {
+  aspect-ratio: 16 / 9;
+  background: var(--color-black);
+  display: flex;
+  overflow: hidden;
+  border-radius: var(--radius-xs);
+}
+
+.preview-tile img {
+  flex: 1 1 0;
+  min-width: 0;
+  height: 100%;
+  object-fit: cover;
+}
+
+.preview-detail img {
+  width: 100%;
+  height: 100%;
+  object-fit: contain;
+}
+
+.actions {
+  display: flex;
+  align-items: center;
+  gap: var(--space-xs);
+  flex-wrap: wrap;
+}
+
+.actions .key-btn kbd { border-color: color-mix(in srgb, var(--text-primary) 50%, transparent); }
+
+.status { margin-left: auto; }
+.status.is-error { color: var(--color-highlight); }
+
+.keys { line-height: 2; text-transform: none; letter-spacing: 0; }

@@ -1,8 +1,12 @@
 // Video projects: single source for the videos carousel and the View All grid.
 // Shape is defined in GEMINI.md → API / data contract → Project.
-// Placeholder entries until PLAN.md Phase 7 (real content); null = not supplied yet.
+// null or '' = not supplied yet (the sections show placeholders).
 // To add a video: npm run media:encode -- <id> "works/<master>.mp4", paste the
 // printed values into its entry, fill in the words, then npm run media:upload -- <id>.
+
+// Frames Najah picked in the poster picker (npm run posters), by id. Read only to
+// know which 9:16 projects have a three-frame strip; the posters are built from it.
+import posterPicks from './poster-picks.json' with { type: 'json' };
 
 export const projects = [
   {
@@ -544,7 +548,7 @@ export const projects = [
     durationSec: 171,
     categories: ['Property', 'Cinematic'],
     aspect: '16:9',
-    featured: false,
+    featured: true,
     videoUrl: 'videos/clarendon-square-premium-tour.mp4',
     previewUrl: 'videos/clarendon-square-premium-tour-preview.mp4',
     posterUrl: '/posters/clarendon-square-premium-tour.webp',
@@ -572,7 +576,7 @@ export const projects = [
     year: 2024,
     role: 'Videographer, Editor',
     tools: ['Premiere Pro', 'After Effects'],
-    description: 'Bread being made in a bakery, from start to packing. Edited with transitions, cuts matched to the music and motion graphics.',
+    description: 'Bread being made at the French Oven cafe, from start to packing. Edited with transitions, cuts matched to the music and motion graphics.',
     instagramUrl: null,
     instagramViews: null,
     durationSec: 52,
@@ -617,7 +621,147 @@ export const projects = [
     previewUrl: 'videos/su-study-tips-preview.mp4',
     posterUrl: '/posters/su-study-tips.webp',
   },
+  {
+    id: 'menu-scroll',
+    title: 'Menu Scroll',
+    year: 2026,
+    role: 'Videographer, Editor',
+    tools: ['After Effects', 'DaVinci Resolve'],
+    description: 'A short reel for the French Oven cafe. Someone interacts with the menu in real life, and the food pops up on it.',
+    instagramUrl: null,
+    instagramViews: null,
+    durationSec: 7,
+    categories: ['Cafe', 'Shortform'],
+    aspect: '9:16',
+    featured: false,
+    videoUrl: 'videos/menu-scroll.mp4',
+    previewUrl: 'videos/menu-scroll-preview.mp4',
+    posterUrl: '/posters/menu-scroll.webp',
+  },
+  {
+    id: 'pixel-stretch',
+    title: 'Pixel Stretch',
+    year: 2026,
+    role: 'Videographer, Editor',
+    tools: ['DaVinci Resolve'],
+    description: 'An edit of an Instagram trend, shot at the French Oven cafe, that stretches the pixels of the subject in the image.',
+    instagramUrl: null,
+    instagramViews: null,
+    durationSec: 12,
+    categories: ['Cafe', 'Shortform'],
+    aspect: '9:16',
+    featured: false,
+    videoUrl: 'videos/pixel-stretch.mp4',
+    previewUrl: 'videos/pixel-stretch-preview.mp4',
+    posterUrl: '/posters/pixel-stretch.webp',
+  },
+  {
+    id: 'time-freeze',
+    title: 'Time Freeze',
+    year: 2026,
+    role: 'Videographer, Editor',
+    tools: ['After Effects', 'DaVinci Resolve'],
+    description: 'An edit of an Instagram trend, shot at the French Oven cafe. The main character is frozen in time while everything around them moves.',
+    instagramUrl: null,
+    instagramViews: null,
+    durationSec: 10,
+    categories: ['Cafe', 'Shortform'],
+    aspect: '16:9',
+    featured: false,
+    videoUrl: 'videos/time-freeze.mp4',
+    previewUrl: 'videos/time-freeze-preview.mp4',
+    posterUrl: '/posters/time-freeze.webp',
+  },
+  {
+    id: 'food-transition-1',
+    title: 'Food Transition',
+    year: 2026,
+    role: 'Videographer, Editor',
+    tools: ['DaVinci Resolve'],
+    description: 'An edit of a food video trend, shot at the French Oven cafe.',
+    instagramUrl: 'https://www.instagram.com/reel/DZxH5xhJFIB/',
+    instagramViews: 39000,
+    durationSec: 8,
+    categories: ['Cafe', 'Shortform'],
+    aspect: '9:16',
+    featured: false,
+    videoUrl: 'videos/food-transition-1.mp4',
+    previewUrl: 'videos/food-transition-1-preview.mp4',
+    posterUrl: '/posters/food-transition-1.webp',
+  },
+  {
+    id: 'food-transition-2',
+    title: 'Food Transition',
+    year: 2026,
+    role: 'Videographer, Editor',
+    tools: ['DaVinci Resolve'],
+    description: 'An edit of a food video trend, shot at the French Oven cafe.',
+    instagramUrl: null,
+    instagramViews: 45000,
+    durationSec: 8,
+    categories: ['Cafe', 'Shortform'],
+    aspect: '9:16',
+    featured: false,
+    videoUrl: 'videos/food-transition-2.mp4',
+    previewUrl: 'videos/food-transition-2-preview.mp4',
+    posterUrl: '/posters/food-transition-2.webp',
+  },
+  {
+    id: 'what-brought-you-here',
+    title: 'What Brought You Here',
+    year: 2026,
+    role: 'Videographer, Editor',
+    tools: ['DaVinci Resolve'],
+    description: 'A reel for the French Oven cafe. It opens with the question "What brought you here?", then shows close-ups of all the food in the cafe.',
+    instagramUrl: null,
+    instagramViews: null,
+    durationSec: 11,
+    categories: ['Cafe', 'Shortform'],
+    aspect: '9:16',
+    featured: false,
+    videoUrl: 'videos/what-brought-you-here.mp4',
+    previewUrl: 'videos/what-brought-you-here-preview.mp4',
+    posterUrl: '/posters/what-brought-you-here.webp',
+  },
+  {
+    id: 'what-to-order',
+    title: 'What to Order',
+    year: 2026,
+    role: 'Videographer, Editor',
+    tools: ['DaVinci Resolve'],
+    description: 'A reel for the French Oven cafe. It opens with the question "What to order?", then shows items from the cafe.',
+    instagramUrl: null,
+    instagramViews: null,
+    durationSec: 5,
+    categories: ['Cafe', 'Shortform'],
+    aspect: '16:9',
+    featured: false,
+    videoUrl: 'videos/what-to-order.mp4',
+    previewUrl: 'videos/what-to-order-preview.mp4',
+    posterUrl: '/posters/what-to-order.webp',
+  },
 ];
+
+// A 9:16 project's tile poster: its three picked frames side by side, filling the
+// 16:9 tile (GEMINI.md → Project). null = no picks yet; the tile crops posterUrl.
+export function stripPosterUrl(project) {
+  return project.aspect === '9:16' && posterPicks[project.id]?.length === 3
+    ? `/posters/${project.id}-strip.webp`
+    : null;
+}
+
+// A running time for display: 65 → "1m 5s", 120 → "2m", 45 → "45s". Seconds
+// alone stop reading as a length past a minute. Takes durationSec or the
+// tile's data-duration string. Used by the detail overlay and the carousel
+// caption.
+export function formatDuration(value) {
+  if (value === 'N/A') return 'N/A';
+  const total = Math.round(Number(value)) || 0;
+  const minutes = Math.floor(total / 60);
+  const seconds = total % 60;
+  if (!minutes) return `${seconds}s`;
+  return seconds ? `${minutes}m ${seconds}s` : `${minutes}m`;
+}
 
 // The data-* values a video tile carries for the detail overlay (GEMINI.md →
 // open-video-detail). Empty fields are left out so the overlay hides their rows.

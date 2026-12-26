@@ -1,0 +1,39 @@
+# Response headers for the live site (Cloudflare Workers static assets).
+# Parsed by Cloudflare, never served itself. Without a rule, every file goes
+# out as `public, max-age=0, must-revalidate`, so a repeat visit re-checks each
+# one. Keep each Cache-Control to one rule: two matching rules join into a
+# conflicting value.
+
+# Every response. HSTS: once a browser has seen the site over HTTPS, it never
+# tries plain http for a year (no includeSubDomains: the media subdomain is
+# R2's business). nosniff: a file is only ever run as the type it is served
+# as. The referrer: other sites (Instagram, Formspree) see the domain, not
+# the path.
+/*
+  Strict-Transport-Security: max-age=31536000
+  X-Content-Type-Options: nosniff
+  Referrer-Policy: strict-origin-when-cross-origin
+
+# Vite fingerprints everything here (JS, CSS, hero layers, the logo): a
+# changed file is a new URL, so the old one can be kept for good.
+/assets/*
+  Cache-Control: public, max-age=31536000, immutable
+
+# Fonts are not fingerprinted, but a font file never changes in place: a new
+# cut gets a new file name. Rename, never overwrite.
+/fonts/*
+  Cache-Control: public, max-age=31536000, immutable
+
+# Posters, experience photos, skill icons and the portrait keep their names when replaced, so a
+# day's cache, then served stale for up to a week while Cloudflare re-checks.
+/posters/*
+  Cache-Control: public, max-age=86400, stale-while-revalidate=604800
+
+/experience/*
+  Cache-Control: public, max-age=86400, stale-while-revalidate=604800
+
+/skills/*
+  Cache-Control: public, max-age=86400, stale-while-revalidate=604800
+
+/about/*
+  Cache-Control: public, max-age=86400, stale-while-revalidate=604800

@@ -23,6 +23,8 @@ dist-ssr
 *.sln
 *.sw?
 *.mp4
+# The hero intro ships with the site (same origin, so WebGL can read its frames): npm run media:intro
+!/resources/intro/intro-stacked-alpha.mp4
 # After Effects / ProRes masters (the site serves H.264 encodes from R2)
 *.mov
 
@@ -40,6 +42,9 @@ dist-ssr
 # Najah's backup of the original hero layers (also in git history)
 /resources/Hero BG/Layers/OG/
 .wrangler/
+
+# Files retired from the repo (unused assets, old reports); kept locally in case they're wanted back
+/trash/
 
 # Perf traces and summaries from npm run perf:trace (large; numbers go into progress.md)
 /perf/

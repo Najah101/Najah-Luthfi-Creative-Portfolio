@@ -1,0 +1,75 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Poster Picker</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500&family=Libre+Baskerville:ital@0;1&family=Space+Mono&display=swap" rel="stylesheet">
+  <link rel="stylesheet" href="/design-tokens.css">
+  <link rel="stylesheet" href="/picker.css">
+</head>
+<body>
+  <aside class="reel">
+    <header class="reel-head">
+      <p class="label">Poster picker</p>
+      <p class="reel-count"><span id="done-count">0</span> / <span id="total-count">0</span> picked</p>
+      <div class="reel-filter" role="group" aria-label="Show">
+        <button type="button" data-filter="todo" aria-pressed="true">To pick</button>
+        <button type="button" data-filter="all" aria-pressed="false">All</button>
+      </div>
+    </header>
+    <ol class="reel-list" id="reel-list"></ol>
+  </aside>
+
+  <main class="bench" id="bench" hidden>
+    <header class="bench-head">
+      <h1 class="bench-title" id="title"></h1>
+      <p class="label" id="meta"></p>
+    </header>
+
+    <section class="viewer">
+      <div class="player" id="player-frame">
+        <video id="player" preload="auto" playsinline muted></video>
+      </div>
+      <div class="transport">
+        <button type="button" id="play" class="key-btn">Play</button>
+        <button type="button" id="step-back" class="key-btn" aria-label="Previous frame">&larr; Frame</button>
+        <button type="button" id="step-fwd" class="key-btn" aria-label="Next frame">Frame &rarr;</button>
+        <p class="timecode" id="timecode">00:00.00</p>
+      </div>
+      <div class="scrub">
+        <input type="range" id="scrub" min="0" max="1" step="any" value="0" aria-label="Position">
+        <div class="scrub-marks" id="scrub-marks" aria-hidden="true"></div>
+      </div>
+    </section>
+
+    <section class="slots-panel">
+      <div class="slots" id="slots"></div>
+      <div class="previews">
+        <figure class="preview">
+          <div class="preview-tile" id="preview-tile"></div>
+          <figcaption class="label">Tile</figcaption>
+        </figure>
+        <figure class="preview" id="preview-detail-fig">
+          <div class="preview-detail" id="preview-detail"></div>
+          <figcaption class="label">Detail view</figcaption>
+        </figure>
+      </div>
+      <div class="actions">
+        <button type="button" id="suggest" class="key-btn">Suggest again</button>
+        <button type="button" id="save" class="key-btn is-primary">Save &amp; next <kbd>Enter</kbd></button>
+        <p class="status label" id="status" role="status"></p>
+      </div>
+      <p class="keys label">
+        <kbd>Space</kbd> play &middot; <kbd>&larr;</kbd><kbd>&rarr;</kbd> frame &middot;
+        <kbd>Shift</kbd>+<kbd>&larr;</kbd><kbd>&rarr;</kbd> 1 s &middot;
+        <kbd>1</kbd><kbd>2</kbd><kbd>3</kbd> use this frame &middot; <kbd>&uarr;</kbd><kbd>&darr;</kbd> other video
+      </p>
+    </section>
+  </main>
+
+  <script type="module" src="/picker.js"></script>
+</body>
+</html>

@@ -3,11 +3,14 @@
   width: 100vw;
   min-height: 100vh;
   background-color: transparent;
-  display: flex;
-  flex-direction: column;
-  /* The title sits --space-section-top from the top, as on videos and About (Najah) */
-  justify-content: flex-start;
-  padding: var(--space-section-top) 0 10vh;
+  /* The title sits --space-section-top from the top, as on videos and About (Najah).
+     The photos sit at the centre of the screen (Najah 2026-12-26), with the same rows
+     as the videos: equal shares above and below, the upper never shorter than the title. */
+  display: grid;
+  grid-template-columns: 100%;
+  grid-template-rows: minmax(max-content, 1fr) auto 1fr;
+  align-items: start;
+  padding: var(--space-section-top) 0;
   overflow: hidden;
 }
 
@@ -127,7 +130,8 @@
 :root[data-layout="mobile"] .stills-section {
   min-height: 100svh;
   height: 100svh;
-  justify-content: center;
+  grid-template-rows: auto auto;
+  align-content: center;
   padding: var(--space-section-top) 0 var(--mobile-dock-clearance);
 }
 
@@ -149,4 +153,9 @@
 
 :root[data-layout="mobile"] .still-item {
   height: min(56svh, 98vw);
+}
+
+/* It would sit under the Directory bar, and a cut-off row of photos already says swipe */
+:root[data-layout="mobile"] .stills-drag-hint {
+  display: none;
 }

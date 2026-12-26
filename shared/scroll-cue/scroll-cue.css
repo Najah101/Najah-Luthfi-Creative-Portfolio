@@ -1,0 +1,148 @@
+/* Scroll cue (scroll-cue.js): a red line along the bottom edge with SCROLL over its
+   centre, shown while the page rests. */
+.scroll-cue {
+  --cue-line: 4px;
+  position: fixed;
+  inset: auto 0 0;
+  z-index: 890; /* over every section, under the View Alls (900) and the directory (1000) */
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: var(--space-xs);
+  pointer-events: none;
+}
+
+.scroll-cue-mask {
+  position: relative;
+  z-index: 1; /* the word stays over the blob */
+  display: block;
+  overflow: hidden;
+}
+
+/* The word's type, on the clouds and in the blob: the drag hints' plain mono label
+   in bold, no shadow or haze (Najah) */
+.scroll-cue-text,
+.scroll-cue-blob-text {
+  font-family: var(--font-mono);
+  font-size: var(--text-label);
+  font-weight: 700;
+  letter-spacing: var(--tracking-label);
+  text-transform: uppercase;
+}
+
+.scroll-cue-text {
+  display: block;
+  /* Tracking adds a space after the last letter too; this puts the word's ink on centre */
+  margin-right: calc(var(--tracking-label) * -1);
+  padding-right: var(--tracking-label);
+  color: var(--text-secondary);
+  line-height: 1.4;
+  transform: translateY(105%);
+  transition: transform 0.3s var(--ease-in-out-cubic);
+}
+
+/* The cursor's stand-in (scroll-cue-blob.js draws it around x = 0, on the line's top edge) */
+.scroll-cue-blob {
+  position: absolute;
+  left: 0;
+  bottom: var(--cue-line);
+  width: 1px;
+  height: 1px;
+  /* y = 0 is the box's top, so the box hangs below the line's edge */
+  margin-bottom: -1px;
+  overflow: visible;
+  fill: var(--color-accent);
+}
+
+.scroll-cue-blob-body {
+  pointer-events: auto;
+  cursor: pointer;
+}
+
+/* The same word, riding in the blob: it comes up with it from behind the line */
+.scroll-cue-blob-text {
+  fill: var(--color-alabaster-grey);
+  text-anchor: middle;
+  /* Half the tracking after the last letter, so the ink is on centre */
+  transform: translate(calc(var(--tracking-label) / 2), 1.5rem);
+  opacity: 0;
+  transition: transform 0.2s var(--ease-in-out-cubic), opacity 0.15s var(--ease-in-out-cubic);
+}
+
+/* The hero's near-white clouds (Najah) */
+.scroll-cue[data-ground="clouds"] .scroll-cue-text {
+  color: var(--color-accent);
+}
+
+/* Stills' grey and Contact's Alabaster: dark ink */
+.scroll-cue[data-ground="light"] .scroll-cue-text {
+  color: var(--text-on-light);
+}
+
+/* Drawn from under the word outwards */
+.scroll-cue-line {
+  width: 100%;
+  height: var(--cue-line);
+  background: var(--color-accent);
+  transform: scaleX(0);
+  transition: transform 0.45s var(--ease-in-out-cubic);
+}
+
+/* Arriving: the line travels the whole width, so it takes its time; the word
+   follows once the line is under it. Leaving (above) is quick: they've understood. */
+.scroll-cue.is-on .scroll-cue-line {
+  transform: none;
+  transition: transform 1.4s var(--ease-out-expo);
+}
+
+.scroll-cue.is-on .scroll-cue-text {
+  transform: none;
+  transition: transform 0.8s var(--ease-out-quint) 0.15s;
+}
+
+/* The line has the cursor: the word leaves the centre, and comes up in the semicircle
+   once that has risen (.is-carrying) */
+.scroll-cue.is-melted .scroll-cue-text {
+  transform: translateY(105%);
+  transition: transform 0.2s var(--ease-in-out-cubic);
+}
+
+.scroll-cue.is-carrying .scroll-cue-blob-text {
+  transform: translate(calc(var(--tracking-label) / 2), 0);
+  opacity: 1;
+  transition: transform 0.45s var(--ease-out-quint), opacity 0.2s var(--ease-out-quart);
+}
+
+/* Reduced motion: both fade in place */
+@media (prefers-reduced-motion: reduce) {
+  .scroll-cue .scroll-cue-text,
+  .scroll-cue .scroll-cue-line {
+    transform: none;
+    transition: none;
+  }
+
+  .scroll-cue .scroll-cue-text,
+  .scroll-cue .scroll-cue-line {
+    opacity: 0;
+    transition: opacity 0.3s var(--ease-in-out-cubic);
+  }
+
+  .scroll-cue.is-on .scroll-cue-text,
+  .scroll-cue.is-on .scroll-cue-line {
+    opacity: 1;
+  }
+
+  .scroll-cue.is-melted .scroll-cue-text {
+    transform: none;
+    opacity: 0;
+  }
+
+  .scroll-cue .scroll-cue-blob-text {
+    transform: translate(calc(var(--tracking-label) / 2), 0);
+  }
+}
+
+/* Mobile layout: the line keeps the screen's edge; the word clears the home bar */
+:root[data-layout="mobile"] .scroll-cue-mask {
+  margin-bottom: env(safe-area-inset-bottom, 0px);
+}

@@ -1,6 +1,7 @@
 import gsap from 'gsap';
 import { resetCursorHover } from '../cursor/cursor.js';
 import { isMobileLayout } from '../layout/layout-mode.js';
+import { contactLinks } from '../content/contact-links.js';
 
 // ============================================================================
 // Directory: a floating logo | Directory bar at the bottom centre. It arrives
@@ -14,11 +15,17 @@ import { isMobileLayout } from '../layout/layout-mode.js';
 //   in:   scrollMarks { owner: 'hero', marks: [works] }  (the show point)
 //         scrollMarks { owner: 'about', marks: [end] }   (the hide point: the end has the top nav)
 //   uses: rail.goToSection(id), rail.openViewAll(id)
+//   returns { setRaised, isInUse, box } for the scroll cue, which it makes room for
 // ============================================================================
 
 // Share of the fly-through scrolled before the bar arrives. By 0.8 the cloud
 // layers have scaled off screen and the hero is most of the way through its fade.
 const SHOW_AT = 0.8;
+
+// px the bar lifts while the scroll cue's line and word are under it. Enough for
+// the word and the blob to pass below; much more would reach the Works caption (1440×810)
+// and the Experience table (1280×650).
+const RAISE = 32;
 
 const GLYPHS = {
   instagram: '<rect x="3.5" y="3.5" width="17" height="17" rx="4.5"/><circle cx="12" cy="12" r="3.9"/><circle cx="17.1" cy="6.9" r="0.4"/>',
@@ -26,6 +33,10 @@ const GLYPHS = {
 };
 
 // Array order is reading order: two wide tiles, then two rows of three
+// Social addresses come from contact-links.js, written once for Contact,
+// About's sign-off and here
+const linkHref = (id) => contactLinks.find(link => link.id === id)?.href;
+
 const TILES = [
   { label: 'Works', go: 'works', wide: true },
   { label: 'Stills', go: 'stills', wide: true },
@@ -33,8 +44,8 @@ const TILES = [
   { label: 'All Stills', viewAll: 'stills' },
   { label: 'Contact', go: 'contact' },
   { label: 'About', go: 'about' },
-  { label: 'Instagram', href: 'https://www.instagram.com/najaahluthfi/', glyph: 'instagram' },
-  { label: 'LinkedIn', href: 'https://www.linkedin.com/in/najahluthfi', glyph: 'linkedin' }
+  { label: 'Instagram', href: linkHref('instagram'), glyph: 'instagram' },
+  { label: 'LinkedIn', href: linkHref('linkedin'), glyph: 'linkedin' }
 ];
 
 const ARROW = '<svg class="directory-tile-arrow" viewBox="0 0 12 12" aria-hidden="true"><path d="M1.5 10.5l9-9M3.5 1.5h7v7"/></svg>';
@@ -66,7 +77,7 @@ export function initDirectory(lenis, rail) {
     <div class="directory-grid" id="directory-grid">${TILES.map(tileMarkup).join('')}</div>
     <div class="directory-bar">
       <button type="button" class="directory-cell directory-home wipe-host" aria-label="Back to the top" data-cursor="HOME">
-        ${wipe('<span class="directory-logo"></span>')}
+        ${wipe('<span class="directory-logo"></span>', { still: true })}
       </button>
       <button type="button" class="directory-cell directory-toggle wipe-host" aria-expanded="false" aria-controls="directory-grid" data-cursor="OPEN">
         ${wipe('<span class="directory-label">Directory</span>')}
@@ -211,16 +222,24 @@ export function initDirectory(lenis, rail) {
 
   toggle.addEventListener('click', () => (open ? closeGrid() : openGrid()));
 
-  // The grid closes like any other open layer: Escape, or a press anywhere
-  // outside it (on a phone the grid covers the middle of the screen, and
-  // reaching back down to the toggle is the long way round)
-  window.addEventListener('keydown', (e) => {
-    if (e.key !== 'Escape' || !open || e.defaultPrevented) return;
-    e.preventDefault();
+  // Escape and a click outside close it, as every other overlay closes. A
+  // viewer or View All opened over the grid (Enter on a page tile) keeps
+  // Escape for itself, so one press closes only the top layer.
+  const overlaysOpen = new Set();
+  const trackOverlay = (e) => {
+    if (e.detail.isOpen) overlaysOpen.add(e.detail.id);
+    else overlaysOpen.delete(e.detail.id);
+  };
+  window.addEventListener('viewAllStateChange', trackOverlay);
+  window.addEventListener('detailStateChange', trackOverlay);
+  document.addEventListener('keydown', (e) => {
+    if (e.key !== 'Escape' || !open || overlaysOpen.size) return;
+    const hadFocus = root.contains(document.activeElement);
     closeGrid();
-    toggle.focus();
+    // The grid goes inert; focus inside it would drop to the body
+    if (hadFocus) toggle.focus();
   });
-  document.addEventListener('pointerdown', (e) => {
+  document.addEventListener('click', (e) => {
     if (open && !root.contains(e.target)) closeGrid();
   });
 
@@ -238,4 +257,20 @@ export function initDirectory(lenis, rail) {
     // The tile leaves from under a still pointer, so no mouseout clears the label
     resetCursorHover();
   });
+
+  return {
+    // Up with the line as it draws, on the bar's own arrival curve; down as quickly
+    // as the line leaves (scroll-cue.css)
+    setRaised(isUp) {
+      gsap.to(root, {
+        y: isUp ? -RAISE : 0,
+        duration: reduceMotion ? 0 : isUp ? 0.8 : 0.3,
+        ease: isUp ? 'expo.out' : 'power2.inOut',
+        overwrite: 'auto'
+      });
+    },
+    isInUse: () => open || (visible && root.matches(':hover')),
+    // The bar's rect, or null while it's away
+    box: () => (visible ? root.getBoundingClientRect() : null)
+  };
 }

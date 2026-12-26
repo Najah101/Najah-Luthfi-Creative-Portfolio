@@ -1,7 +1,7 @@
 import gsap from 'gsap';
 import { Flip } from 'gsap/Flip';
-import { projects, projectDetailData } from '../content/projects.js';
-import { createProjectMedia, loadFullCut, playFullCut, returnToPreview, releaseProjectVideos } from '../media/video-playback.js';
+import { projects, projectDetailData, formatDuration } from '../content/projects.js';
+import { createProjectMedia, loadFullCut, playFullCut, returnToPreview, releaseProjectVideos, parkStrip, unparkStrip } from '../media/video-playback.js';
 import { resetCursorHover } from '../cursor/cursor.js';
 import { createViewerNav, nearestVisible } from '../components/viewer-nav.js';
 import { createDialogFocus } from '../components/dialog-focus.js';
@@ -71,21 +71,15 @@ export function initDetailOverlay() {
   let idx = 0;
   let hasLanded = false;
   let slideTween = null;
+  // The opening flight, so a close that starts mid-flight can stop it: left
+  // running, its onComplete would start the full cut (sound, controls) during
+  // the flight back, or throw once the close has cleared `current`
+  let openTween = null;
 
   // Optional fields: an empty value hides its row.
   function fillOptional(el, value) {
     el.textContent = value || '';
     (el.closest('.detail-meta-item') || el).hidden = !value;
-  }
-
-  // 65 → "1m 5s", 120 → "2m", 45 → "45s". Seconds alone stop reading as a length past a minute.
-  function formatDuration(value) {
-    if (value === 'N/A') return 'N/A';
-    const total = Math.round(Number(value)) || 0;
-    const minutes = Math.floor(total / 60);
-    const seconds = total % 60;
-    if (!minutes) return `${seconds}s`;
-    return seconds ? `${minutes}m ${seconds}s` : `${minutes}m`;
   }
 
   // 124000 → "124K". Compact reads like a social count, not an accounting figure.
@@ -175,6 +169,9 @@ export function initDetailOverlay() {
     if (video && mobile) playFullCut(video);
 
     markPortrait(media, item.dataset.aspect);
+    // A vertical tile's three frames: only the middle one (the poster) flies,
+    // the side ones stay in the tile until it comes home (retire)
+    current.strip = parkStrip(media, item);
     setFrame(item.dataset.aspect);
     // Desktop: the frame takes 65% of the row beside the info column. Mobile
     // stacks them, and the column's flex basis would be a height there.
@@ -184,19 +181,23 @@ export function initDetailOverlay() {
     detailVideoContainer.appendChild(media);
     detailOverlay.classList.add('is-active');
     dialog.open();
+    // The tile's media moves here under a still pointer, so no mouseout
+    // clears its VIEW label: clear it now, as on close
+    resetCursorHover();
     window.dispatchEvent(new CustomEvent('detailStateChange', { detail: { isOpen: true, id: 'video' } }));
 
     hasLanded = false;
     // Reduced motion: no flight; the video is placed at once and fades up
     // as the backdrop does
     const calm = reduceMotion.matches;
-    Flip.from(state, {
+    openTween = Flip.from(state, {
       duration: calm ? 0 : 0.9,
       ease: 'power4.inOut',
       absolute: true,
       scale: true,
       zIndex: 1001,
       onComplete: () => {
+        openTween = null;
         // Closed before it landed: the close owns the media now (and may
         // already have cleared `current`), so no sound and no controls
         if (!current || !detailOverlay.classList.contains('is-active')) return;
@@ -223,6 +224,7 @@ export function initDetailOverlay() {
       gsap.set(page.media, { clearProps: 'all' });
       page.media.classList.remove('is-portrait');
       activeGridItem.appendChild(page.media);
+      unparkStrip(page.strip, page.media);
       if (page.video) returnToPreview(page.video);
       return;
     }
@@ -266,7 +268,7 @@ export function initDetailOverlay() {
 
     let media;
     if (project.videoUrl) {
-      media = createProjectMedia(project);
+      media = createProjectMedia(project, { strip: false });
     } else {
       media = document.createElement('span');
       media.className = 'video-placeholder';
@@ -330,6 +332,8 @@ export function initDetailOverlay() {
 
     // Land any slide, so close starts from one still frame
     if (slideTween) slideTween.progress(1);
+    // Closed mid-flight: the flight back starts from wherever it is now
+    if (openTween) { openTween.kill(); openTween = null; }
     hasLanded = false;
 
     const page = current;
@@ -373,6 +377,8 @@ export function initDetailOverlay() {
     // it until the copy is gone, so the tile never shows twice
     const tileMedia = page.fresh ? target.querySelector('.video-placeholder') : null;
     if (tileMedia) tileMedia.style.visibility = 'hidden';
+    // ...but a vertical tile's side frames stay, so the copy lands in its middle
+    const landingStrip = tileMedia ? parkStrip(tileMedia, target) : null;
 
     // Flip.fit rather than reparent-then-Flip.from: reparenting first would
     // let the small target's overflow crop the media mid-flight.
@@ -385,6 +391,7 @@ export function initDetailOverlay() {
       onComplete: () => {
         retire(page);
         if (tileMedia) tileMedia.style.visibility = '';
+        unparkStrip(landingStrip, tileMedia);
         finishClose();
       }
     });

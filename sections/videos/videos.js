@@ -1,12 +1,11 @@
 import gsap from 'gsap';
 import { ScrollTrigger } from 'gsap/ScrollTrigger';
 
-import { projects, projectDetailData } from '../../shared/content/projects.js';
+import { projects, projectDetailData, formatDuration } from '../../shared/content/projects.js';
 import { createProjectMedia, observeProjectVideos, bindHoverPreview, playPreview, stopPreview, holdVideoLoading, resumeVideoLoading } from '../../shared/media/video-playback.js';
 import { perfTier } from '../../shared/perf/perf-tier.js';
 import { isMobileLayout } from '../../shared/layout/layout-mode.js';
 import { onSwipe } from '../../shared/components/swipe.js';
-import { rollCount } from '../../shared/components/viewer-nav.js';
 
 gsap.registerPlugin(ScrollTrigger);
 
@@ -52,11 +51,6 @@ export function initVideos(lenis) {
   const ordered = slots.map((_, i) => slots[(i - center + slots.length) % slots.length]);
   const tiles = ordered.map(createCarouselItem);
   track.replaceChildren(...tiles);
-
-  // Mobile: no hover to say what a tile is before it's opened, so the centred
-  // project's title and credits sit under the carousel, the title rolling in
-  // the direction of each swipe like the viewers' counter
-  const caption = isMobileLayout() ? createCaption(wrapper) : null;
 
   // Tiles never leave the DOM or change order: moving one rebuilt its video
   // layer and repainted the track on every landing. The flex row is only the
@@ -158,8 +152,79 @@ export function initVideos(lenis) {
     rebuildArrival(); // places the tiles at the new step
   });
 
+  // ── Caption: the centre tile's name, role and running time ──────
+  const caption = section.querySelector('.carousel-caption');
+  const captionInner = caption?.querySelector('.carousel-caption-inner');
+  const captionTitle = caption?.querySelector('.carousel-caption-title');
+  const captionMeta = caption?.querySelector('.carousel-caption-meta');
+  function fillCaption(tile) {
+    if (!caption) return;
+    const { title, role, duration } = tile.dataset;
+    captionTitle.textContent = title;
+    captionMeta.textContent = [role, formatDuration(duration)].filter(Boolean).join(' · ');
+  }
+  fillCaption(tileAt(center));
+
+  // ── Counter: which featured video is centred, of how many ───────
+  // Counts featured projects, not tiles: with repeats (4 featured = 8
+  // tiles) the fifth tile is 01 again.
+  const count2 = (n) => String(n).padStart(2, '0');
+  const counter = section.querySelector('.carousel-count');
+  const counterDigits = counter?.querySelector('.carousel-count-digits');
+  const numberOf = (tile) => featured.findIndex(p => p.id === tile.dataset.projectId) + 1;
+  if (counter) {
+    counter.hidden = featured.length < 2;
+    counter.querySelector('.carousel-count-total').textContent = `/ ${count2(featured.length)}`;
+    counterDigits.textContent = count2(numberOf(tileAt(center)));
+  }
+
+  // The number rolls the way the reel turns: up and out for next, the new
+  // one rising from below (down for prev), timed with the caption's wipe so
+  // the name and its number change together
+  let counterRoll = null;
+  function rollCounter(direction, nextTile) {
+    if (!counter) return;
+    counterRoll?.kill();
+    const away = direction === 'next' ? -110 : 110;
+    counterRoll = gsap.timeline()
+      .to(counterDigits, { yPercent: away, duration: 0.35, ease: 'power3.in' })
+      .call(() => { counterDigits.textContent = count2(numberOf(nextTile)); }, null, 0.45)
+      .fromTo(counterDigits, { yPercent: -away }, { yPercent: 0, duration: 0.6, ease: 'expo.out', immediateRender: false }, 0.45);
+  }
+
+  // The words leave the way the tiles go and the next name arrives from
+  // where its tile comes in, on clip-path wipes, while the hairline under
+  // them holds. Out on power3.in over the slide's slow start, so the old
+  // name is gone before the blur peaks; the swap lands at the slide's
+  // midpoint; in on expo.out, settling with the tile (the slide is 1s).
+  const CLIP_SHOWN = 'inset(0% 0% 0% 0%)';
+  const CLIP_LEFT = 'inset(0% 100% 0% 0%)'; // collapsed onto the left edge
+  const CLIP_RIGHT = 'inset(0% 0% 0% 100%)'; // collapsed onto the right edge
+  let captionSwap = null;
+  function slideCaption(direction, nextTile) {
+    if (!caption) return;
+    captionSwap?.kill();
+    const exit = direction === 'next' ? CLIP_LEFT : CLIP_RIGHT;
+    const enter = direction === 'next' ? CLIP_RIGHT : CLIP_LEFT;
+    captionSwap = gsap.timeline()
+      .to(captionInner, { clipPath: exit, duration: 0.35, ease: 'power3.in' })
+      .call(() => fillCaption(nextTile), null, 0.45)
+      .fromTo(captionInner, { clipPath: enter }, { clipPath: CLIP_SHOWN, duration: 0.6, ease: 'expo.out', immediateRender: false }, 0.45);
+  }
+
   let isAnimating = false;
-  let onLanded = null; // (delta) => after each slide lands; the mobile block below sets it
+  let onLanded = null; // called after each slide lands; the mobile block below sets it
+  // The arrival nudge (below the arrival): pending or playing, and whether
+  // it's already been seen or made pointless by a slide
+  let nudge = null;
+  let nudged = false;
+  let hasSlid = false;
+  function cancelNudge() {
+    if (!nudge) return;
+    nudge.kill();
+    nudge = null;
+    gsap.set(track, { x: 0 });
+  }
   let renderedBlur = 0;
   // Each stdDeviation write re-filters the track, so write only when the
   // value moves by a visible step (0.5px)
@@ -173,6 +238,8 @@ export function initVideos(lenis) {
   function slide(direction) {
     if (isAnimating) return;
     isAnimating = true;
+    hasSlid = true;
+    cancelNudge();
     syncZoneHover();
 
     const delta = direction === 'next' ? 1 : -1;
@@ -198,18 +265,27 @@ export function initVideos(lenis) {
       isAnimating = false;
       syncZoneHover();
       syncFocusable();
-      onLanded?.(delta);
+      onLanded?.();
     };
 
     // Reduced motion: no travel and no blur, a quick dip to the next cut
     // (land() puts every tile in its new slot while the track is dark)
+    // (the caption dips with it and changes in the dark)
+    const nextTile = tiles[wrapSlot(center + nextShift)];
     if (reduceMotion.matches) {
+      const dipping = caption ? [track, captionInner] : track;
       gsap.timeline()
-        .to(track, { opacity: 0, duration: 0.18, ease: 'power1.in' })
+        .to(dipping, { opacity: 0, duration: 0.18, ease: 'power1.in' })
         .call(land)
-        .to(track, { opacity: 1, duration: 0.26, ease: 'power1.out' });
+        .call(() => {
+          fillCaption(nextTile);
+          if (counterDigits) counterDigits.textContent = count2(numberOf(nextTile));
+        })
+        .to(dipping, { opacity: 1, duration: 0.26, ease: 'power1.out' });
       return;
     }
+    slideCaption(direction, nextTile);
+    rollCounter(direction, nextTile);
 
     // Lite: the same slide, sharp. Re-blurring a screen-wide layer every frame
     // is what integrated graphics stutter on, and a stuttering blur reads as
@@ -260,21 +336,25 @@ export function initVideos(lenis) {
     const lit = !isAnimating && hoveredOffset ? tileAt(center + hoveredOffset) : null;
     for (const item of tiles) item.classList.toggle('is-hovered', item === lit);
   }
-  [[leftZone, -1, 'Previous video'], [rightZone, 1, 'Next video']].forEach(([zone, offset, label]) => {
-    zone.addEventListener('pointerenter', () => { hoveredOffset = offset; syncZoneHover(); });
-    zone.addEventListener('pointerleave', () => { hoveredOffset = 0; syncZoneHover(); });
-    // Keyboard: the zone is a button, and focusing it lights its tile the
-    // way hovering does, so the focus ring is the same red hairline.
-    Object.assign(zone, { tabIndex: 0 });
-    zone.setAttribute('role', 'button');
-    zone.setAttribute('aria-label', label);
-    zone.addEventListener('focus', () => { hoveredOffset = offset; syncZoneHover(); });
-    zone.addEventListener('blur', () => { hoveredOffset = 0; syncZoneHover(); });
-    zone.addEventListener('keydown', (e) => {
-      if (e.key !== 'Enter' && e.key !== ' ') return;
-      e.preventDefault();
-      zone.click();
-    });
+  const light = (offset) => () => { hoveredOffset = offset; syncZoneHover(); };
+  [[leftZone, -1], [rightZone, 1]].forEach(([zone, offset]) => {
+    zone.addEventListener('pointerenter', light(offset));
+    zone.addEventListener('pointerleave', light(0));
+    // Pointer only: the counter's steps are the same two moves as real
+    // buttons, so keyboard and screen readers get them there, once
+    zone.setAttribute('aria-hidden', 'true');
+  });
+
+  // The counter's steps light the tile they'd bring in, hovered or focused,
+  // so the small arrow under the frame points at something on screen
+  [['.carousel-step-prev', -1, 'prev'], ['.carousel-step-next', 1, 'next']].forEach(([selector, offset, direction]) => {
+    const button = section.querySelector(selector);
+    if (!button) return;
+    button.addEventListener('click', () => slide(direction));
+    button.addEventListener('pointerenter', light(offset));
+    button.addEventListener('pointerleave', light(0));
+    button.addEventListener('focus', light(offset));
+    button.addEventListener('blur', light(0));
   });
 
   function openCentre(item) {
@@ -356,9 +436,9 @@ export function initVideos(lenis) {
       { xPercent: 0, opacity: 1, duration: 0.18, ease: 'power2.out' }, 0.82);
 
     // The title card follows the shot: a dissolve once the camera has stopped
-    // (with the mobile caption, the same card's second half)
-    const titleCard = [header, caption?.el].filter(Boolean);
-    if (titleCard.length) tl.fromTo(titleCard, { opacity: 0 }, { opacity: 1, duration: 0.1, ease: 'sine.inOut' }, 0.9);
+    // and the caption with it: it names the frame the camera landed on
+    const titles = [header, caption].filter(Boolean);
+    if (titles.length) tl.fromTo(titles, { opacity: 0 }, { opacity: 1, duration: 0.1, ease: 'sine.inOut' }, 0.9);
     return tl;
   }
 
@@ -381,7 +461,34 @@ export function initVideos(lenis) {
     flight = e.detail.progress;
     if (tileAt(center) !== arrivalCentre) rebuildArrival();
     else arrival.progress(flight);
+    maybeNudge();
   });
+
+  // ── Nudge: once per visit, the reel shows it turns ─────────────
+  // A beat after the camera lands, the whole row leans a little toward the
+  // next video and settles back, so the side tiles read as more to come, not
+  // as framing. Never once the visitor has slid it themselves, never under
+  // reduced motion. On the track, which only `left` touches; the tiles' own
+  // transforms (slots, arrival) compose under it untouched.
+  const NUDGE = 0.06; // of one slot: ~50px at 1440, felt but not a slide
+  function maybeNudge() {
+    if (nudged || hasSlid || reduceMotion.matches || featured.length < 2) return;
+    // Scrolled back up into the flight before it fired: wait for the next landing
+    if (flight < 0.999) { cancelNudge(); return; }
+    if (nudge) return;
+    nudge = gsap.delayedCall(0.6, () => {
+      // Scrolled on past Works before the beat was up: try again next landing
+      const rect = section.getBoundingClientRect();
+      if (rect.top > window.innerHeight * 0.25 || rect.bottom < window.innerHeight * 0.75) { nudge = null; return; }
+      nudged = true;
+      // A slow lean (sine.inOut, like a hand testing the weight), then a
+      // release that overshoots nothing: expo.out puts it home quickly and
+      // lets it settle, the same landing curve as the slide itself
+      nudge = gsap.timeline({ onComplete: () => { nudge = null; } })
+        .to(track, { x: () => -step * NUDGE, duration: 0.55, ease: 'sine.inOut' })
+        .to(track, { x: 0, duration: 0.9, ease: 'expo.out' });
+    });
+  }
   reduceMotion.addEventListener('change', rebuildArrival);
 
   // 2. Keyboard Navigation
@@ -397,8 +504,12 @@ export function initVideos(lenis) {
     if (e.defaultPrevented || openViewAlls.size) return;
     if (e.target.tagName === 'INPUT' || e.target.tagName === 'TEXTAREA') return;
 
+    // Works sits under the hero in its pinned stack, so its rect counts as on
+    // screen through the whole fly-through: the keys wait for the arrival to
+    // land (the side tiles settle at progress 1), or they slid a carousel the
+    // hero still covered
     const rect = section.getBoundingClientRect();
-    const isVisible = rect.top < window.innerHeight && rect.bottom > 0;
+    const isVisible = flight >= 0.999 && rect.top < window.innerHeight && rect.bottom > 0;
     
     if (isVisible) {
       if (e.key === 'ArrowRight') slide('next');
@@ -441,31 +552,5 @@ export function initVideos(lenis) {
     else setTimeout(syncCentrePlayback, 1000);
   });
 
-  caption.fill(tileAt(center).dataset, 0);
-  onLanded = (delta) => {
-    caption.fill(tileAt(center).dataset, delta);
-    syncCentrePlayback();
-  };
-}
-
-// The mobile caption under the carousel: the centred project's title (rolled
-// in its mask by the shared counter roll) over its year and role
-function createCaption(wrapper) {
-  const el = document.createElement('div');
-  el.className = 'video-caption';
-  el.setAttribute('aria-hidden', 'true'); // the tile itself is labelled "Open <title>"
-  el.innerHTML = `
-    <span class="video-caption-mask"><span class="video-caption-title"></span></span>
-    <span class="video-caption-meta"></span>
-    <span class="video-caption-hint">Swipe · Tap to watch</span>`;
-  wrapper.after(el);
-  const mask = el.querySelector('.video-caption-mask');
-  const meta = el.querySelector('.video-caption-meta');
-  return {
-    el,
-    fill(data, dir) {
-      rollCount(mask, data.title || '', dir);
-      meta.textContent = [data.year, data.role].filter(Boolean).join(' · ');
-    },
-  };
+  onLanded = syncCentrePlayback;
 }

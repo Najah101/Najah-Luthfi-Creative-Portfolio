@@ -6,8 +6,10 @@
   justify-content: center;
   background-color: rgba(255, 255, 255, 0.04);
   /* Lighter frosted glass tint */
+  /* Unprefixed only: the build adds -webkit- itself. Written by hand next to
+     this, the minifier kept the prefixed copy and dropped this one, and
+     Firefox, which reads only this one, lost the glass. */
   backdrop-filter: var(--glass-blur);
-  -webkit-backdrop-filter: var(--glass-blur);
   color: var(--color-alabaster-grey);
   padding: 14px 36px;
   border-radius: var(--radius-xs);
@@ -36,13 +38,15 @@
 /* The Ripple Element */
 .industrial-btn .btn-ripple {
   position: absolute;
-  width: 0;
-  height: 0;
+  /* Sized at its full spread (three button-widths, round) and grown by scale,
+     so the fill runs on the compositor instead of re-laying out every frame */
+  width: 300%;
+  aspect-ratio: 1;
   border-radius: var(--radius-round);
   background: var(--color-cod-gray);
   /* Solid Cod Gray ripple to cover background */
-  transform: translate(-50%, -50%);
-  transition: width 0.9s var(--ease-out-quart), padding-bottom 0.9s var(--ease-out-quart);
+  transform: translate(-50%, -50%) scale(0);
+  transition: transform 0.9s var(--ease-out-quart);
   z-index: 0;
   pointer-events: none;
 }
@@ -93,9 +97,7 @@
 }
 
 .industrial-btn:hover .btn-ripple {
-  width: 300%;
-  padding-bottom: 300%;
-  /* Keeps aspect ratio 1:1 */
+  transform: translate(-50%, -50%) scale(1);
 }
 
 .btn-content {
@@ -131,8 +133,7 @@
 }
 
 :root[data-layout="mobile"] .industrial-btn:hover .btn-ripple {
-  width: 0;
-  padding-bottom: 0;
+  transform: translate(-50%, -50%) scale(0);
 }
 
 :root[data-layout="mobile"] .industrial-btn:hover .animated-arrow .arrow-head-1,
@@ -145,8 +146,7 @@
 }
 
 :root[data-layout="mobile"] .industrial-btn:active .btn-ripple {
-  width: 300%;
-  padding-bottom: 300%;
+  transform: translate(-50%, -50%) scale(1);
 }
 
 :root[data-layout="mobile"] .industrial-btn:active .animated-arrow .arrow-head-1,

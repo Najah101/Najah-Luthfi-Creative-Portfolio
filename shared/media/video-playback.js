@@ -14,6 +14,7 @@
 // the loop can crossfade in (`.is-playing`, see the CSS beside each section).
 import { showMediaOffline, clearMediaOffline } from '../components/media-offline.js';
 import { mediaUrl } from './media-url.js';
+import { stripPosterUrl } from '../content/projects.js';
 
 // Long enough to cover the View All pan coasting a tile out and back, short
 // enough that a closed overlay's videos are gone before the next section loads.
@@ -25,13 +26,37 @@ const unloadTimers = new WeakMap();
 // Tiles are cloned for the View All grid, so everything is set as attributes
 // (LEARNED: cloneNode copies attributes, not properties). Listeners would be
 // lost too, which is why every handler below is delegated.
-export function createProjectMedia(project) {
+// `strip: false` for the detail view's own copies, which show the single frame.
+// `lazy: true` for All Works, whose templates are made at load but shown only
+// when it opens: the browser fetches a lazy image only near the viewport, and a
+// detached template's never, so the hero isn't sharing the connection with ~70
+// posters (PLAN 10.14). The attribute is cloned with the tile, so the grid's
+// clones stay lazy too.
+export function createProjectMedia(project, { strip = true, lazy = false } = {}) {
   const media = document.createElement('div');
   media.className = 'video-placeholder project-media';
+
+  // A vertical project's three-frame strip sits under the poster, which hides
+  // while it's there (project-media.css). The detail view parks it in the tile
+  // when it flies the media out, so only the middle frame leaves (parkStrip).
+  const stripUrl = strip ? stripPosterUrl(project) : null;
+  if (stripUrl) {
+    const wrap = document.createElement('div');
+    wrap.className = 'project-strip';
+    const img = document.createElement('img');
+    if (lazy) img.setAttribute('loading', 'lazy');
+    img.setAttribute('src', stripUrl);
+    img.setAttribute('alt', '');
+    img.setAttribute('decoding', 'async');
+    img.setAttribute('draggable', 'false');
+    wrap.appendChild(img);
+    media.appendChild(wrap);
+  }
 
   if (project.posterUrl) {
     const poster = document.createElement('img');
     poster.className = 'project-media-poster';
+    if (lazy) poster.setAttribute('loading', 'lazy');
     poster.setAttribute('src', project.posterUrl);
     poster.setAttribute('alt', '');
     poster.setAttribute('decoding', 'async');
@@ -54,6 +79,25 @@ export function createProjectMedia(project) {
   if (fullSrc) video.dataset.fullSrc = fullSrc;
   media.appendChild(video);
   return media;
+}
+
+// While a vertical tile's media is in the detail view (or a copy is landing on
+// it), its strip waits in the tile with the middle third emptied: the frame
+// that flew out was the middle one. The tile must be a positioned box (every
+// video tile is). Returns the strip, or null when the media has none.
+export function parkStrip(media, tile) {
+  const strip = media.querySelector(':scope > .project-strip');
+  if (!strip) return null;
+  strip.classList.add('is-parked');
+  tile.prepend(strip);
+  return strip;
+}
+
+// Back under the poster, so it hides the poster again
+export function unparkStrip(strip, media) {
+  if (!strip) return;
+  strip.classList.remove('is-parked');
+  media.prepend(strip);
 }
 
 const isFull = (video) => video.dataset.playback === 'full';

@@ -164,7 +164,7 @@ Najah already saw the content in step 4, so keep this short:
 - commit hash, file sizes, loop start
 - anything that changed since the confirmed draft (duration/aspect from the encode)
 - videos waiting to publish: `npm run -s media:upload -- --pending --dry-run`
-- custom poster later: `npm run media:poster -- <id> "<image>"` (JPG/PNG/TIFF), or `<seconds>` for another frame
+- poster frames: `npm run posters` opens the poster picker (one frame for 16:9; three for 9:16, which also makes the tile's three-frame strip). Until then a 9:16 tile crops the single poster. Or `npm run media:poster -- <id> "<image>"` (JPG/PNG/TIFF) for an image of Najah's own
 
 Then wait for the next video.
 

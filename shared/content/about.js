@@ -2,7 +2,8 @@
 // Shape is defined in GEMINI.md → API / data contract → Experience, Skill.
 // Experience is Najah's real history (2026-10-13), in Najah's chosen order; null = not supplied.
 // `works` are a first guess from the project descriptions and `photo`s are stand-in stills (2026-10-15): Najah to confirm/replace.
-// A photo is a still's encoded file on R2 (see stills.js), so it goes through mediaUrl().
+// A photo is a still's encoded file on R2 (see stills.js), so it goes through mediaUrl(),
+// or a crop of a project's poster from npm run media:experience (public/experience/).
 import { mediaUrl } from '../media/media-url.js';
 
 export const experience = [
@@ -26,7 +27,7 @@ export const experience = [
     link: 'https://www.instagram.com/covunistudents/',
     description: 'Shooting and editing for the union: event photography, model shoots, commercial content for the Leaf café, study tips, and videos on what the SU does.',
     works: ['su-leaf', 'su-study-tips'],
-    photo: mediaUrl('stills/cafe-generated-image-4-md.webp')
+    photo: '/experience/coventry-su.webp'
   },
   {
     id: 'creative-house',
@@ -37,7 +38,7 @@ export const experience = [
     link: null,
     description: 'Editing footage the team shot into social cuts, walkthrough tours and cinematic pieces: close to 30 videos in five months.',
     works: ['clarendon-square-premium-tour', 'garrett-drive-walkaround'],
-    photo: mediaUrl('stills/travel-img-9531-md.webp')
+    photo: '/experience/creative-house.webp'
   },
   {
     id: 'french-oven',
@@ -70,7 +71,7 @@ export const experience = [
     link: 'https://www.instagram.com/nss__mes/',
     description: 'Ran media for a volunteering community: the social accounts, posters, and coverage of its events and community work, plus finding ways to get that work in front of more people.',
     works: ['nss-photo'],
-    photo: mediaUrl('stills/travel-img-9533-md.webp')
+    photo: '/experience/nss-mes.webp'
   },
   {
     id: 'mes-school-accounts',
@@ -81,7 +82,7 @@ export const experience = [
     link: 'https://www.instagram.com/tm.vatta/',
     description: "Making and posting content for my school's account and for class and friend-group pages, three accounts in all.",
     works: ['girls-relay', 'nokte-nokte'],
-    photo: mediaUrl('stills/clothing-iq-poster-3-md.webp')
+    photo: '/experience/mes-school-accounts.webp'
   }
 ];
 
@@ -92,7 +93,7 @@ export const skillAreas = [
   { id: 'ai', name: 'AI', icon: '/skills/ai.svg',
     description: 'Tools I direct to research, design and build faster.' },
   { id: 'craft', name: 'Craft', icon: '/skills/craft.svg',
-    description: 'The disciplines the tools serve: what I actually make.' }
+    description: 'The disciplines the tools serve.' }
 ];
 
 // icon: a single-colour SVG in /public/skills/ (used as a CSS mask); null falls back to abbr.

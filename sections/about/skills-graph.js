@@ -32,7 +32,7 @@ const SVGNS = 'http://www.w3.org/2000/svg';
 // of the hand that's holding it (a phone has no hover, no Tab)
 const EMPTY = isMobileLayout()
   ? { title: 'Tap a node', body: 'Three areas, one practice. Lines show which skills feed each other. Tap a node to pin it, drag one to rearrange.' }
-  : { title: 'Hover a node', body: 'Three areas, one practice. Lines show which skills feed each other. Click a node (or Tab to it and press Enter) to pin it, drag to rearrange.' };
+  : { title: 'Hover a node', body: 'Three areas, one practice. Lines show which skills feed each other. Click a node to pin it, drag to rearrange.' };
 const pad2 = (n) => String(n).padStart(2, '0');
 const f1 = (v) => v.toFixed(1);
 
@@ -60,6 +60,8 @@ export function createSkillsGraph(stage, { skills, areas, reduceMotion }) {
       : prev ? `${prev.name} unpinned.` : '';
   }
   const inspBody = stage.querySelector('.skills-insp-body');
+  const ethosLines = stage.querySelectorAll('.skills-ethos .skills-mask-inner');
+  if (!reduceMotion) gsap.set(ethosLines, { yPercent: 110 });
 
   // ── Model: hubs + skills; spokes (hub→skill) + cross-links (skill↔skill) ──
   const nodes = [];
@@ -344,7 +346,7 @@ export function createSkillsGraph(stage, { skills, areas, reduceMotion }) {
     const n = id && byId[id];
     inspArea.textContent = !n ? 'INSPECT // —' : `${n.kind === 'hub' ? 'AREA' : 'INSPECT'} // ${areaById[n.group].name.toUpperCase()}`;
     const locked = !!id && id === lockedId;
-    inspState.textContent = locked ? 'Locked · Esc' : id ? 'Preview' : '';
+    inspState.textContent = locked ? (isMobileLayout() ? 'Pinned' : 'Locked · Esc') : id ? 'Preview' : '';
     inspState.classList.toggle('is-locked', locked);
     if (id === shownId) return;
     shownId = id;
@@ -558,6 +560,8 @@ export function createSkillsGraph(stage, { skills, areas, reduceMotion }) {
       last = Math.max(last, at);
       tl.call(spawnSkill, [m, j, arr.length], at);
     }));
+    // The line at the column's foot rises once the hubs are up, and stays
+    tl.to(ethosLines, { yPercent: 0, duration: 0.9, ease: 'power3.out', stagger: 0.12 }, 0.9);
     // Cross-links wait until every bud is out, then stitch the areas together
     linkEdges.forEach((e, i) => tl.call(drawEdge, [e, 1.0, 'power2.inOut'], last + 0.35 + i * 0.04));
   }

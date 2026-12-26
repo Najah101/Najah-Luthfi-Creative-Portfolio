@@ -361,7 +361,7 @@ button.viewfinder-status {
 .viewfinder-rec-text {
   color: var(--color-brown-red);
   font-weight: 700;
-  font-size: 0.7rem;
+  font-size: var(--text-label);
   transition: color 0.2s var(--ease-out-quart);
 }
 
@@ -420,9 +420,8 @@ button.viewfinder-status:hover .viewfinder-rec-text {
 /* --------------------------------------------------------------------------
    Part 1: Slate (Logo + Intro)
    -------------------------------------------------------------------------- */
-/* Photo left, text right, standing on one shared bottom line: the photo's caption
-   and the spec values sit on the same baseline, so the two columns read as a pair
-   without either being stretched to the other's height. The text column keeps a
+/* Photo left, text right, hanging from one shared top line: the headline's capitals
+   start level with the photo's top edge (Najah 2026-12-26). The text column keeps a
    reading measure; the photo takes the rest, its left edge on the header's gutter.
    The grid is the space between the header rule and the part's bottom padding (which
    also holds the directory bar), and a size container so both columns can work out
@@ -441,18 +440,20 @@ button.viewfinder-status:hover .viewfinder-rec-text {
   grid-template-rows: minmax(0, 1fr); /* the row is the space left, so the cell's height resolves */
   justify-content: center;
   column-gap: var(--space-lg);
-  align-items: end;
+  align-items: start;
 }
 
 /* The photo fits 4:3 beside the text column and above its caption, by whichever side
    runs out first, so it is never cropped or stretched; height keeps at least
    --space-md clear of the rule and of the bottom padding. Whatever height is left is
-   split evenly above and below, so the pair is truly centred (Najah 2026-10-15).
+   split evenly above and below the photo, so it is truly centred (Najah 2026-10-15).
+   Never less than --space-lg above, so the viewfinder's REC over the text clears the
+   header rule on short screens, as in Experience.
    cq units here are the grid's, since neither child queries its own size. */
 .slate-grid > * {
   --photo-w: min(100cqw - var(--text-col) - var(--space-lg),
     (100cqh - var(--caption-space) - 2 * var(--space-md)) * 4 / 3);
-  margin-bottom: calc((100cqh - var(--caption-space) - var(--photo-w) * 3 / 4) / 2);
+  margin-top: max(var(--space-lg), (100cqh - var(--caption-space) - var(--photo-w) * 3 / 4) / 2);
 }
 
 /* Photo over caption; the caption starts at the photo's left edge. The tuning var
@@ -591,6 +592,9 @@ button.viewfinder-status:hover .viewfinder-rec-text {
   line-height: 1.08;
   letter-spacing: var(--tracking-display);
   color: var(--color-alabaster-grey);
+  /* Takes off the line box's air above the capitals (measured), so the letters, not
+     the box, meet the photo's top edge */
+  margin-top: -0.13em;
   margin-bottom: var(--space-md);
 }
 
@@ -784,18 +788,29 @@ button.viewfinder-status:hover .viewfinder-rec-text {
 
 /* The viewfinder hugs the table 28px out (FRAME_PAD in viewfinder.js) with REC
    26px above that, so the table keeps --space-lg clear of the header rule, as
-   the skills stage does. The table sits right under it (Najah); spare height
-   on tall screens goes below. */
+   the skills stage does. The table sits at the centre of the screen (Najah
+   2026-12-26): the rows above and below it are equal shares inside equal padding.
+   The lower one keeps the part's usual --space-lg of bottom clearance. On a short
+   screen the table's own row gives way first, and the table shrinks into it. */
+.about-edl {
+  display: grid;
+  grid-template-columns: 100%;
+  grid-template-rows:
+    minmax(max-content, 1fr)
+    minmax(0, auto)
+    minmax(calc(var(--space-lg) - var(--space-section-top)), 1fr);
+  padding-bottom: var(--space-section-top);
+}
+
 .about-edl .about-part-header {
+  align-self: start;
   margin-bottom: var(--space-lg);
 }
 
 .edl-table-wrap {
-  margin: 0 0 auto;
   position: relative;
   width: 100%;
   /* Shrinks (never grows) to fit the part, and passes the squeeze to the rows */
-  flex: 0 1 auto;
   min-height: 0;
   display: flex;
   flex-direction: column;
@@ -1554,8 +1569,38 @@ button.viewfinder-status:focus-visible {
 /* Inspector: an NLE clip-metadata panel, pinned to the top of the stage (just under
    the part header) so longer entries grow downward and the head rule never moves */
 .skills-inspector {
-  align-self: start;
   min-width: 0;
+  display: flex;
+  flex-direction: column;
+}
+
+/* How Najah works, at the foot of the column: it stays put while the inspector
+   above it changes with the graph */
+.skills-ethos {
+  margin-top: auto;
+  padding-top: var(--space-md);
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-xs);
+}
+
+.skills-ethos-label {
+  font-family: var(--font-mono);
+  font-size: var(--text-label);
+  letter-spacing: var(--tracking-label);
+  text-transform: uppercase;
+  color: var(--text-secondary);
+}
+
+.skills-ethos-text {
+  margin: 0;
+  padding-bottom: 0.2em; /* descenders inside the mask */
+  font-family: var(--font-display);
+  font-size: var(--text-body-lg);
+  line-height: 1.4;
+  letter-spacing: -0.02em;
+  text-wrap: balance;
+  color: var(--text-primary);
 }
 
 .skills-insp-head {
@@ -1848,14 +1893,41 @@ button.viewfinder-status:focus-visible {
   display: flex;
   gap: var(--space-md);
   font-family: var(--font-mono);
-  /* Three quarters of the label size, 9px (Najah, 2026-10-16: up from half, which
-     was too small to read): a fine print line, not a label */
-  font-size: calc(var(--text-label) * 0.75);
+  font-size: var(--text-label);
   letter-spacing: var(--tracking-label-wide);
   text-transform: uppercase;
   color: var(--color-alabaster-grey);
   opacity: 0;
   transition: opacity 0.8s var(--ease-out-quart) 1.3s;
+}
+
+.closing-legal-link {
+  position: relative;
+  color: inherit;
+  text-decoration: none;
+}
+
+/* The red trim line draws in under it, as on every other text link of the site */
+.closing-legal-link::after {
+  content: '';
+  position: absolute;
+  left: 0;
+  right: 0;
+  bottom: -3px;
+  height: 1px;
+  background: var(--color-accent);
+  transform: scaleX(0);
+  transform-origin: left;
+  transition: transform 0.45s var(--ease-out-quart);
+}
+
+.closing-legal-link:hover::after,
+.closing-legal-link:focus-visible::after {
+  transform: scaleX(1);
+}
+
+.closing-legal-link:focus-visible {
+  outline: none;
 }
 
 .closing-sr-status,

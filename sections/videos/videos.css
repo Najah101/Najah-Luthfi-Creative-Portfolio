@@ -5,14 +5,20 @@
   overflow: hidden;
   /* No side padding: the header sets its own inset, and the carousel bleeds edge to edge.
      The title sits --space-section-top from the top, as on stills and About (Najah) */
-  padding: var(--space-section-top) 0 var(--space-lg);
+  padding: var(--space-section-top) 0;
   background: transparent;
-  display: flex;
-  flex-direction: column;
-  align-items: center;
-  justify-content: flex-start;
+  /* The carousel sits at the centre of the screen (Najah 2026-12-26): the rows above
+     and below it are equal shares inside equal padding. The title's row never gets
+     shorter than the title, so on a short screen the carousel stops under it. */
+  display: grid;
+  grid-template-columns: 100%;
+  grid-template-rows: minmax(max-content, 1fr) auto minmax(max-content, 1fr);
+  align-items: start;
+  justify-items: center;
   /* Same title-to-media gap as the stills header (3rem has no token yet) */
   gap: 3rem;
+  /* One carousel tile's width; the caption under the centre tile matches it */
+  --tile-width: clamp(320px, 63.25vw, 920px);
   z-index: 5;
   opacity: 0;
   pointer-events: none;
@@ -59,9 +65,7 @@
 }
 
 .video-item {
-  width: 63.25vw;
-  max-width: 920px;
-  min-width: 320px;
+  width: var(--tile-width);
   aspect-ratio: 16 / 9;
   background: var(--color-cod-gray); /* Empty until the poster loads; same as stills */
   display: flex;
@@ -122,6 +126,148 @@
   font-size: var(--text-label);
 }
 
+/* ── Caption under the centre tile ────────────────────────────────
+   Names the video on screen, so a visitor knows what they're looking at
+   before opening it (PLAN.md 12.1). A credit line on the tile's width: the
+   title in the display serif, role and running time in mono, on one
+   baseline over a hairline that stays put while the words wipe out and in
+   with each slide (videos.js). Pulled up from the section's 3rem gap to
+   sit close under the frame it names. */
+.carousel-caption {
+  width: var(--tile-width);
+  margin-top: calc(var(--space-sm) - 3rem);
+  padding-top: var(--space-xs);
+  border-top: 1px solid color-mix(in srgb, var(--text-primary) 16%, transparent);
+  pointer-events: none;
+  display: flex;
+  align-items: baseline;
+  gap: var(--space-md);
+}
+
+.carousel-caption-inner {
+  flex: 1;
+  min-width: 0;
+  display: flex;
+  justify-content: space-between;
+  align-items: baseline;
+  gap: var(--space-md);
+}
+
+.carousel-caption-title {
+  font-family: var(--font-display);
+  font-size: var(--text-subheading);
+  color: var(--text-primary);
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  min-width: 0;
+}
+
+.carousel-caption-meta {
+  font-family: var(--font-mono);
+  font-size: var(--text-label);
+  text-transform: uppercase;
+  letter-spacing: var(--tracking-label);
+  color: var(--text-secondary);
+  white-space: nowrap;
+  flex-shrink: 0;
+}
+
+/* ── Counter: 01 / 05 and the two steps ─────────────────────────
+   The end of the credit line, set off by a short hairline. It holds still
+   while the words wipe: only the current number rolls, the way its tile
+   travels (videos.js). Mono like the meta, the current number in full ink
+   and the total in the secondary grey, so it reads as a position, not a
+   second line of credits. */
+.carousel-count {
+  display: flex;
+  align-items: baseline;
+  gap: var(--space-xs);
+  padding-left: var(--space-md);
+  border-left: 1px solid color-mix(in srgb, var(--text-primary) 16%, transparent);
+  font-family: var(--font-mono);
+  font-size: var(--text-label);
+  letter-spacing: var(--tracking-label);
+  font-variant-numeric: tabular-nums;
+  white-space: nowrap;
+  flex-shrink: 0;
+}
+
+/* A single featured video has nowhere to go */
+.carousel-count[hidden] {
+  display: none;
+}
+
+/* Clipped to its own box, so the digits can roll in and out of it.
+   clip-path, not overflow: an overflow clip moves an inline-block's
+   baseline to its bottom edge and the number would drop off the line */
+.carousel-count-now {
+  display: inline-block;
+  clip-path: inset(0);
+  color: var(--text-primary);
+}
+
+.carousel-count-digits {
+  display: inline-block;
+}
+
+.carousel-count-total {
+  color: var(--text-secondary);
+}
+
+/* The caption lets the pointer through to the page; only the steps take it */
+.carousel-step {
+  pointer-events: auto;
+  align-self: center;
+  display: grid;
+  place-items: center;
+  /* A comfortable target around a small glyph: the padding is the hit area */
+  padding: var(--space-xs);
+  margin: calc(var(--space-xs) * -1) 0;
+  background: none;
+  border: 0;
+  color: var(--text-secondary);
+  cursor: pointer;
+  transition: color 0.4s var(--ease-out-quint);
+}
+
+.carousel-step-prev {
+  margin-left: var(--space-xs);
+}
+
+.carousel-step svg {
+  width: 16px;
+  height: 10px;
+  fill: none;
+  stroke: currentColor;
+  stroke-width: 1;
+  overflow: visible;
+  /* The arrow leans the way it would take you; quart-out answers at once */
+  transition: transform 0.4s var(--ease-out-quart);
+}
+
+/* Full ink, not the accent: a 1px brown-red arrow all but vanished on the
+   dark ground. The red is already on the tile it lights. */
+.carousel-step:hover,
+.carousel-step:focus-visible {
+  color: var(--text-primary);
+}
+
+.carousel-step-prev:hover svg,
+.carousel-step-prev:focus-visible svg {
+  transform: translateX(-3px);
+}
+
+.carousel-step-next:hover svg,
+.carousel-step-next:focus-visible svg {
+  transform: translateX(3px);
+}
+
+.carousel-step:focus-visible {
+  outline: 1px solid color-mix(in srgb, var(--color-accent) 40%, transparent);
+  outline-offset: 0;
+}
+
 /* Nav zones: the click targets over the two side tiles */
 .nav-zone {
   position: absolute;
@@ -145,7 +291,9 @@
 :root[data-layout="mobile"] #videos {
   height: 100svh;
   padding: var(--space-section-top) 0 var(--mobile-dock-clearance);
-  justify-content: center;
+  --tile-width: 84vw;
+  grid-template-rows: auto auto auto;
+  align-content: center;
   gap: var(--space-md);
 }
 
@@ -164,17 +312,63 @@
   gap: var(--space-sm);
 }
 
-:root[data-layout="mobile"] .video-item {
-  width: 84vw;
-  min-width: 0;
-  max-width: none;
+/* The credits on the gutters, not the tile, and stacked: beside the count, a phone's
+   width cut the role off mid-word. Title, role, then the count and the two steps. */
+:root[data-layout="mobile"] .carousel-caption {
+  width: calc(100% - 2 * var(--mobile-gutter));
+  margin-top: calc(-1 * var(--space-sm));
+  padding-top: var(--space-sm);
+  flex-direction: column;
+  align-items: stretch;
+  gap: var(--space-sm);
+}
+
+:root[data-layout="mobile"] .carousel-caption-inner {
+  flex-direction: column;
+  gap: var(--space-xs);
+}
+
+:root[data-layout="mobile"] .carousel-caption-title {
+  max-width: 100%;
+}
+
+/* Two lines kept whether or not they're used, so the reel never moves on a swipe */
+:root[data-layout="mobile"] .carousel-caption-meta {
+  min-height: 3em;
+  line-height: 1.5;
+  white-space: normal;
+}
+
+:root[data-layout="mobile"] .carousel-caption-title {
+  font-size: clamp(1.1rem, 4.9vw, 1.5rem);
+}
+
+:root[data-layout="mobile"] .carousel-count {
+  align-items: center;
+  padding-left: 0;
+  border-left: 0;
+}
+
+:root[data-layout="mobile"] .carousel-step {
+  width: var(--touch-target);
+  height: var(--touch-target);
+  margin: 0;
+}
+
+:root[data-layout="mobile"] .carousel-step-prev {
+  margin-left: auto;
+}
+
+/* The arrow itself on the gutter, its hit area past it */
+:root[data-layout="mobile"] .carousel-step-next {
+  margin-right: -14px;
 }
 
 /* Landscape: the screen is short, so the tile is capped by the height and
-   everything around it tightens (the gesture hint goes: the peeking tiles say
-   swipe on their own), so the header and the caption still fit around it */
+   everything around it tightens, so the header and the caption still fit around it */
 @media (orientation: landscape) {
   :root[data-layout="mobile"] #videos {
+    --tile-width: min(84vw, (100svh - 15rem) * 16 / 9);
     padding-top: var(--space-sm-md);
     gap: var(--space-sm);
   }
@@ -183,59 +377,16 @@
     font-size: var(--text-subheading);
   }
 
-  :root[data-layout="mobile"] .video-item {
-    width: min(84vw, (100svh - 14rem) * 16 / 9);
+  :root[data-layout="mobile"] .carousel-caption {
+    flex-direction: row;
+    align-items: center;
   }
 
-  :root[data-layout="mobile"] .video-caption-hint {
-    display: none;
+  :root[data-layout="mobile"] .carousel-caption-inner {
+    flex-direction: row;
   }
-}
 
-/* The caption under the carousel (videos.js createCaption): title in the
-   display serif, credits and the gesture hint in mono, set on the header's
-   inset like a lower third */
-.video-caption {
-  width: 100%;
-  padding: 0 var(--mobile-gutter);
-  display: flex;
-  flex-direction: column;
-  gap: var(--space-xs);
-}
-
-.video-caption-mask {
-  display: inline-grid;
-  overflow: hidden;
-  /* Baskerville descenders (LEARNED) */
-  padding-bottom: 0.2em;
-  margin-bottom: -0.2em;
-}
-
-.video-caption-mask > * {
-  grid-area: 1 / 1;
-}
-
-.video-caption-title {
-  font-family: var(--font-display);
-  font-size: var(--text-subheading);
-  line-height: 1.15;
-  color: var(--text-primary);
-}
-
-.video-caption-meta,
-.video-caption-hint {
-  font-family: var(--font-mono);
-  font-size: var(--text-label);
-  letter-spacing: var(--tracking-label);
-  text-transform: uppercase;
-  color: var(--text-secondary);
-}
-
-.video-caption-meta:empty {
-  display: none;
-}
-
-.video-caption-hint {
-  margin-top: var(--space-xs);
-  color: color-mix(in srgb, var(--text-secondary) 60%, transparent);
+  :root[data-layout="mobile"] .carousel-caption-meta {
+    min-height: 0;
+  }
 }

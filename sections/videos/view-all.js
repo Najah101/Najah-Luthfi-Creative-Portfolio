@@ -4,7 +4,7 @@ import Lenis from 'lenis';
 import { projects, projectDetailData } from '../../shared/content/projects.js';
 import { createProjectMedia, observeProjectVideos, releaseProjectVideos, bindHoverPreview } from '../../shared/media/video-playback.js';
 import { resetCursorHover } from '../../shared/cursor/cursor.js';
-import { decoratePill } from '../../shared/components/filter-pill.js';
+import { decoratePill, syncPillsToCategories } from '../../shared/components/filter-pill.js';
 import { createEmptyNote } from '../../shared/components/empty-note.js';
 import { createDialogFocus } from '../../shared/components/dialog-focus.js';
 import { createWrappingCanvas } from '../../shared/components/wrapping-canvas.js';
@@ -35,7 +35,15 @@ function createGridTemplate(project, index) {
   item.setAttribute('tabindex', '-1');
 
   if (project.videoUrl) {
-    item.appendChild(createProjectMedia(project));
+    item.appendChild(createProjectMedia(project, { lazy: true }));
+    // The name, shown on hover and focus (view-all.css). Hidden from screen
+    // readers: the aria-label already says it. A placeholder tile already
+    // prints its title, so it gets none.
+    const name = document.createElement('span');
+    name.className = 'grid-item-title';
+    name.setAttribute('aria-hidden', 'true');
+    name.textContent = project.title;
+    item.appendChild(name);
   } else {
     const placeholder = document.createElement('span');
     placeholder.className = 'video-placeholder';
@@ -350,6 +358,8 @@ export function initViewAll(lenis) {
       if (window.closeDetailOverlay) window.closeDetailOverlay();
       return;
     }
+    // Already closing (X clicked twice): restarting the slide made it stutter
+    if (!isOpen) return;
 
     isPanActive = false;
     board.endDrag();
@@ -596,6 +606,7 @@ export function initViewAll(lenis) {
 
   // ── 1. Category Filtering ────────────────────────────────────────
   // Scoped to this overlay: Stills View All has its own .filter-pill set
+  syncPillsToCategories(viewAllSection.querySelector('.filter-pills'), projects);
   const filterPills = viewAllSection.querySelectorAll('.filter-pill');
   const clearBtn = viewAllSection.querySelector('.filter-clear');
   const clearCountSpan = clearBtn ? clearBtn.querySelector('.clear-count') : null;
@@ -673,7 +684,8 @@ export function initViewAll(lenis) {
 
   if (filterPills.length > 0) {
     filterPills.forEach(pill => {
-      decoratePill(pill);
+      const filter = pill.dataset.filter;
+      decoratePill(pill, { count: projects.filter((p) => p.categories.includes(filter)).length });
 
       pill.addEventListener('click', () => {
         const filter = pill.getAttribute('data-filter');

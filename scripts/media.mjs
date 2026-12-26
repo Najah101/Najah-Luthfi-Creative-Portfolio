@@ -3,9 +3,14 @@
 //   npm run media:encode -- <id> "<source.mp4>" [--from <sec>] [--length <sec>] [--poster "<image>"]
 //   npm run media:poster -- <id> "<image>"      your own poster, no re-encode
 //   npm run media:poster -- <id> <sec>          a different frame from the master
+//   npm run posters                             pick frames by eye instead (scripts/poster-picker/);
+//                                               a 9:16 project picked there also gets its 3-frame strip
+//   npm run media:posters -- [<id> ...]         rebuild picked posters from shared/content/poster-picks.json
+//                                               (no ids = every pick), e.g. after a layout change
 //   npm run media:720 -- [<id> ...]             only the 720p cut, from the remembered master
 //                                               (no ids = every project in media/sources.json without one)
 //   npm run media:logo                          About's liquid logo with alpha (see encodeLiquidLogo)
+//   npm run media:intro                         the hero intro, alpha stacked under colour (see encodeIntro)
 //   npm run media:upload -- [<id> ...]          those projects' videos (no ids = all of media/videos and media/stills)
 //   npm run media:upload -- --pending [--dry-run]   only new or re-encoded files, videos and stills (the publish step)
 //
@@ -21,6 +26,8 @@
 import { spawnSync } from 'node:child_process';
 import { existsSync, mkdirSync, readdirSync, readFileSync, statSync, writeFileSync } from 'node:fs';
 import path from 'node:path';
+import { projects } from '../shared/content/projects.js';
+import { buildPosters, readPicks } from './poster-frames.mjs';
 
 const VIDEO_DIR = 'media/videos';
 const STILLS_DIR = 'media/stills';
@@ -140,6 +147,42 @@ function encodeLiquidLogo() {
     console.log(`  ${megabytes(video)}, poster ${megabytes(poster)}`);
   }
   console.log('\nThen: npm run media:upload -- --pending (and commit the posters)\n');
+}
+
+// The hero's opening intro (sections/hero/hero-intro.js), rendered by Najah as
+// ProRes 4444 with straight alpha. Browsers have no see-through video that works
+// everywhere (VP9 alpha is Chrome/Firefox only, HEVC alpha is Safari only and can
+// only be encoded on a Mac), so the alpha goes into the picture: colour in the top
+// 1080 rows, alpha as grey from row 1088, and the page's shader puts them back
+// together. The 8-row gap puts the alpha on H.264's 16-row macroblock grid
+// (1080 isn't on it), so neither half's compression bleeds into the other; the
+// height is padded to 2176 for the same reason.
+// Committed with the site, not on R2 (Najah, 2026-11-24): WebGL can only read a
+// cross-origin video's pixels with CORS headers, which the media domain doesn't send.
+// CRF 22: 656 KB; colour PSNR 40.4 dB against the master vs 41.1 at CRF 18 (2.5 MB),
+// both held back by 4:2:0 chroma, and side-by-side crops can't be told apart.
+const INTRO_MASTER = 'works/intro/NL Intro.mov';
+const INTRO_FILE = 'resources/intro/intro-stacked-alpha.mp4';
+const INTRO_STACK = [
+  '[0:v]split[colour][alpha]',
+  '[colour]format=gbrp,format=rgb24,pad=1920:2176:0:0:black[colourpad]',
+  '[alpha]alphaextract,format=gray,format=rgb24[mask]',
+  '[colourpad][mask]overlay=0:1088,scale=out_color_matrix=bt709:out_range=tv,format=yuv420p[v]',
+].join(';');
+
+function encodeIntro() {
+  if (!existsSync(INTRO_MASTER)) fail(`Master not found: ${INTRO_MASTER}`);
+  mkdirSync(path.dirname(INTRO_FILE), { recursive: true });
+  console.log(`\n→ ${INTRO_FILE}`);
+  run('ffmpeg', [
+    '-y', '-hide_banner', '-loglevel', 'warning', '-i', INTRO_MASTER,
+    '-filter_complex', INTRO_STACK, '-map', '[v]', '-an',
+    '-c:v', 'libx264', '-preset', 'slow', '-crf', '22', '-profile:v', 'high', '-tune', 'film',
+    '-movflags', '+faststart',
+    '-colorspace', 'bt709', '-color_primaries', 'bt709', '-color_trc', 'bt709', '-color_range', 'tv',
+    INTRO_FILE,
+  ]);
+  console.log(`  ${megabytes(INTRO_FILE)}\n\nThen commit it: it ships with the site.\n`);
 }
 
 function readStringFlag(args, name) {
@@ -278,6 +321,22 @@ function poster(args) {
     fail(`"${choice}" is neither an image file nor a number of seconds.`);
   }
   console.log(`\nPoster written: ${file} (${megabytes(file)}). Commit it; posterUrl stays '/posters/${id}.webp'.\n`);
+  if (readPicks()[id]) console.log(`Note: ${id} has picked frames (npm run posters); media:posters would put the picked poster back.\n`);
+}
+
+// Rebuild posters from the saved picks: same frames, current layout (poster-frames.mjs)
+async function rebuildPickedPosters(ids) {
+  const picks = readPicks();
+  const aspects = Object.fromEntries(projects.map((p) => [p.id, p.aspect]));
+  const todo = ids.length ? ids : Object.keys(picks);
+  if (!todo.length) return console.log('\nNo picks yet. Choose frames with: npm run posters\n');
+  for (const [i, id] of todo.entries()) {
+    if (!picks[id]) fail(`No picked frames for "${id}" in shared/content/poster-picks.json`);
+    if (!aspects[id]) fail(`"${id}" is not a project in shared/content/projects.js`);
+    const written = await buildPosters(id, picks[id], aspects[id]);
+    console.log(`[${i + 1}/${todo.length}] ${written.map((f) => `${f} (${megabytes(f)})`).join(', ')}`);
+  }
+  console.log('\nCommit public/posters.\n');
 }
 
 function readUploaded() {
@@ -340,7 +399,9 @@ function upload(args) {
 const [command, ...args] = process.argv.slice(2);
 if (command === 'encode') encode(args);
 else if (command === 'poster') poster(args);
+else if (command === 'posters') await rebuildPickedPosters(args);
 else if (command === '720') encodeSlowCuts(args);
 else if (command === 'logo') encodeLiquidLogo();
+else if (command === 'intro') encodeIntro();
 else if (command === 'upload') upload(args);
-else fail('Usage: node scripts/media.mjs encode|720|poster|logo|upload ...');
+else fail('Usage: node scripts/media.mjs encode|720|poster|posters|logo|intro|upload ...');

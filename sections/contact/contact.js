@@ -21,7 +21,17 @@ export function initContact(lenis) {
   // scrolls the page to show it, which moves the pin and pans the form away
   // mid-word. Moved before anything measures the track.
   const mobile = isMobileLayout();
-  if (mobile) stack.after(contact);
+  // The hold around it keeps it still on screen before About wipes over it (contact.css).
+  const hold = mobile ? document.createElement('div') : null;
+  if (mobile) {
+    hold.className = 'contact-hold';
+    stack.after(hold);
+    hold.append(contact);
+    // Stuck by its bottom edge when it's taller than the screen, so all of it gets seen
+    const fitHold = () => contact.style.setProperty('--contact-top', `${Math.min(0, window.innerHeight - contact.offsetHeight)}px`);
+    new ResizeObserver(fitHold).observe(contact);
+    ScrollTrigger.addEventListener('refreshInit', fitHold);
+  }
 
   // Built first: the runway curve and the window light measure the tiles
   const contactGrid = contact.querySelector('.contact-info-grid');
@@ -32,7 +42,6 @@ export function initContact(lenis) {
     });
   }
 
-  // --------------------------------------------------------------------------
   // --------------------------------------------------------------------------
   // 1. Dynamic 90% Text Overlap Runway Layout & Dynamic Accent Curve
   // --------------------------------------------------------------------------
@@ -345,10 +354,11 @@ export function initContact(lenis) {
       const overlap = gsap.utils.clamp(0, window.innerWidth, panX - lead);
       gsap.set(stills, { x: overlap * stillsLag });
       windowLight.update();
-      // Reveals, underlines and the wave's trim follow the track where it is
-      // drawn, after the scrub's smoothing: run from the scroll event, they
-      // checked before an instant jump (reduced motion, a nav link) had
-      // arrived and left the form blank until the next scroll (PLAN.md 11.1)
+      // Reveals, underlines and the curve trim read where the words are on
+      // screen, so they follow the track as drawn, not scroll events: the
+      // scrub moves the track for 0.8 s after the last one, and an instant
+      // jump (reduced motion's nav) gets a single scroll event before the
+      // track has arrived, which left the form with no sentence
       onScrollUpdate();
     }
   }, HOLD_DURATION);
@@ -394,7 +404,7 @@ export function initContact(lenis) {
 
   // Where the form is whole on screen: the pin's end, or on a phone the form's
   // own top in the page's flow
-  const formY = () => (mobile ? contact.getBoundingClientRect().top + window.scrollY : tl.scrollTrigger.end);
+  const formY = () => (mobile ? hold.getBoundingClientRect().top + window.scrollY : tl.scrollTrigger.end);
 
   document.querySelectorAll('a[href="#contact"], industrial-btn[href="#contact"]').forEach(link => {
     link.addEventListener('click', (e) => {
@@ -406,7 +416,7 @@ export function initContact(lenis) {
   // Mobile: the form rises out of its masks as it comes up into view (on the
   // runway the pan does that, checkTextReveals above)
   if (mobile) {
-    ScrollTrigger.create({ trigger: contact, start: 'top 70%', once: true, onEnter: () => revealItem(contact) });
+    ScrollTrigger.create({ trigger: hold, start: 'top 70%', once: true, onEnter: () => revealItem(contact) });
   }
 
   document.querySelectorAll('a[href="#stills"]').forEach(link => {
@@ -513,6 +523,10 @@ const settle = (anim) => {
 const FORMSPREE_ID = import.meta.env.VITE_FORMSPREE_ID;
 const FORMSPREE_ENDPOINT = `https://formspree.io/f/${FORMSPREE_ID}`;
 const EMAIL_PATTERN = /^[^\s@]+@[^\s@]+\.[^\s@]+$/;
+// Project and email shrink to fit a long entry, down to this share of the
+// sentence's size; smaller stops reading as part of the sentence
+const SHRINK_KEYS = ['project', 'email'];
+const MIN_FIT = 0.6;
 // Long enough to read the REC state; a fast response would otherwise flash it for a frame
 const MIN_SENDING_MS = 700;
 // A stalled connection never rejects on its own, which would leave the button
@@ -564,8 +578,11 @@ function initContactForm(form, successState) {
   const srStatus = form.querySelector('.contact-sr-status');
   // <industrial-btn> renders its inner <button> on upgrade, so look it up lazily
   const getButton = () => form.querySelector('#contact-submit-btn button');
-  const sentenceMask = form.querySelector('.mask-box');
   const sentence = form.querySelector('.mad-libs-sentence');
+  const sentenceMask = sentence.closest('.mask-box');
+  // "First step" above the sentence: it leaves and returns with it, since a prompt to
+  // write makes no sense over "Got it."
+  const promptLines = form.querySelectorAll('.contact-prompt .mask-box > *');
   const sendFooter = form.querySelector(':scope > .contact-footer');
   const successTitle = successState.querySelector('.success-title');
   const successSubtitle = successState.querySelector('.success-subtitle');
@@ -575,9 +592,23 @@ function initContactForm(form, successState) {
   let isSwapping = false; // a form ↔ confirmation swap is mid-flight
   let noteMode = null; // null | 'validation' | 'error'
 
+  // ── Shrink to fit ─────────────────────────────────────────────────────────
+  // The text is measured on a canvas, not in the input: trying sizes on the input
+  // itself would disturb its scroll position and caret mid-typing. No resize
+  // handling: box and text both scale with the column, so the ratio holds.
+  const ruler = document.createElement('canvas').getContext('2d');
+  const CARET_ROOM_PX = 4;
+  const updateFit = (input) => {
+    const { fontStyle, fontWeight, fontFamily } = getComputedStyle(input);
+    ruler.font = `${fontStyle} ${fontWeight} ${getComputedStyle(sentence).fontSize} ${fontFamily}`;
+    const needed = ruler.measureText(input.value).width + CARET_ROOM_PX;
+    input.style.setProperty('--fit', gsap.utils.clamp(MIN_FIT, 1, input.clientWidth / needed).toFixed(3));
+  };
+
   // ── Overflow fade ─────────────────────────────────────────────────────────
   // The boxes are fixed so the sentence never reflows while typing. An entry
-  // longer than its box fades out on the cut side, so it reads as "there's more".
+  // longer than its box (past the smallest fit, where it shrinks) fades out on the
+  // cut side, so it reads as "there's more".
   const updateClip = (input) => {
     const overflow = input.scrollWidth - input.clientWidth;
     input.classList.toggle('is-clipped-start', overflow > 1 && input.scrollLeft > 1);
@@ -586,6 +617,10 @@ function initContactForm(form, successState) {
   fieldKeys.forEach((key) => {
     const input = fields[key];
     const update = () => updateClip(input);
+    // Registered before the fade's listeners, so the fade measures the fitted text
+    if (SHRINK_KEYS.includes(key)) {
+      ['input', 'change'].forEach((type) => input.addEventListener(type, () => updateFit(input)));
+    }
     // change covers autofill; keyup and pointerup cover caret moves that scroll the box
     ['input', 'change', 'focus', 'scroll', 'keyup', 'pointerup', 'select'].forEach((type) => {
       input.addEventListener(type, update);
@@ -773,13 +808,14 @@ function initContactForm(form, successState) {
 
     settle(gsap.timeline({ onComplete: () => { isSwapping = false; } })
       // The sentence sinks into its mask: an exit, so it accelerates away (power3.in)
-      .to(sentence, { y: '125%', duration: 0.45, ease: 'power3.in' })
+      .to([sentence, ...promptLines], { y: '125%', duration: 0.45, ease: 'power3.in' })
       .to(sendFooter, { clipPath: CLIP_AFTER, duration: 0.35, ease: 'power2.in' }, 0)
       .add(() => {
         setSending(false);
         resetLabel();
         form.reset();
-        // reset() fires no input event, so clear the fades by hand
+        // reset() fires no input event, so clear the fit and the fades by hand
+        SHRINK_KEYS.forEach((key) => updateFit(fields[key]));
         fieldKeys.forEach((key) => updateClip(fields[key]));
 
         // the confirmation shows the address back so a typo is caught while Send Another is one click away
@@ -806,7 +842,7 @@ function initContactForm(form, successState) {
       .to([successSubtitle, againFooter], { clipPath: CLIP_AFTER, duration: 0.3, ease: 'power2.in' }, 0)
       .add(() => showConfirmation(false))
       // Quicker and snappier than the scroll reveal: the visitor asked for it, so answer fast
-      .to(sentence, { y: '0%', duration: 0.7, ease: 'power4.out' })
+      .to([sentence, ...promptLines], { y: '0%', duration: 0.7, ease: 'power4.out' })
       .fromTo(sendFooter, { clipPath: CLIP_BEFORE }, { clipPath: CLIP_SHOWN, duration: 0.5, ease: 'power3.out' }, '-=0.45')
       .add(() => fields.name.focus({ preventScroll: true })));
   };

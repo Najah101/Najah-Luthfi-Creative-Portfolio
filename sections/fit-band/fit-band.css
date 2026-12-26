@@ -3,7 +3,21 @@
   position: relative;
   z-index: 8; /* above #videos (5), below the stills/contact stack (10); background stays transparent for the WebGL layer */
   width: 100%;
-  padding: 5vh 0;
+  /* The band sits midway between the carousel's caption and the "Selected Stills" title
+     (Najah 2026-12-26). Works centres its carousel on the screen, so the empty space under
+     its caption grows with the screen; the space below the band is sized to match it.
+     Measured from text to rule: caption baseline above, the title's capitals below.
+     These mirror videos.css (--tile-width, the grid rows, the caption) and stills.css (the
+     header): if those change, change them here. */
+  --works-tile-height: calc(clamp(320px, 63.25vw, 920px) * 9 / 16);
+  /* Centred on the screen, or on a short one held right under the Works title */
+  --works-carousel-bottom: max(50vh + var(--works-tile-height) / 2, 9.825rem + var(--works-tile-height));
+  --works-space-below: calc(100vh - var(--works-carousel-bottom) - 3.25rem); /* 3.25rem: carousel to caption baseline */
+  --stills-title-inset: calc(var(--space-section-top) + 0.95rem);
+  /* At least 1rem of its own, so the top rule stays off screen while Works holds */
+  --band-gap: max(var(--works-space-below) + var(--space-sm), 6rem);
+  padding-top: calc(var(--band-gap) - var(--works-space-below));
+  padding-bottom: calc(var(--band-gap) - var(--stills-title-inset));
 }
 
 .fit-band-grid {
@@ -67,6 +81,7 @@
   font-size: calc(var(--text-display-md) * 0.4);
   line-height: 1.3;
   max-width: 35em;
+  text-wrap: balance; /* no single word left alone on the second line */
 }
 
 /* Masked reveal: the clip box needs bottom padding or descenders get cut */
@@ -82,4 +97,34 @@
 
 @media (prefers-reduced-motion: reduce) {
   .fit-band-mask > * { transform: none; }
+}
+
+/* ── Mobile layout (shared/layout/layout-mode.js) ─────────────────────────
+   Works and Stills each centre their own screen here, so the band only needs
+   air of its own; in portrait its two halves stack, split by a rule. */
+:root[data-layout="mobile"] .fit-band {
+  padding: var(--space-lg) 0;
+}
+
+:root[data-layout="mobile"] .fit-band-cell {
+  gap: var(--space-sm);
+  padding: var(--space-md) var(--mobile-gutter);
+}
+
+@media (orientation: portrait) {
+  :root[data-layout="mobile"] .fit-band-grid {
+    grid-template-columns: 1fr;
+  }
+
+  :root[data-layout="mobile"] .fit-band-divider {
+    display: none;
+  }
+
+  :root[data-layout="mobile"] .fit-band-cell.right {
+    border-top: 1px solid color-mix(in srgb, var(--color-dust-grey) 28%, transparent);
+  }
+
+  :root[data-layout="mobile"] .fit-band-text {
+    font-size: clamp(1.35rem, 6vw, 2rem);
+  }
 }

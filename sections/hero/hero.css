@@ -63,15 +63,17 @@
 }
 
 /* The title's width sets the scale of the whole hero: hero.js publishes
-   width / max-width as --hero-scale, and the lines, buttons and chevron follow it.
+   width / 800px as --hero-scale, never above 1, and the lines and buttons
+   follow it: they shrink with a small title but keep their size past 800px, where
+   only the title grows (Najah: the buttons are right as they are).
    Capped by height too, since the role line hangs from the centre and the
    buttons from the bottom, and on short windows (a 1366×768 laptop leaves ~657px)
-   they met. At full size the title (342px tall) plus everything above and below
+   they met. At 800px the title (342px tall) plus everything above and below
    it that has to clear needs ~678px, so 800px of title per 678px of window:
-   118vh. No change at 1080p. */
+   118vh. Above that the rest stays put, so the clearance only grows. */
 .hero-image-title {
   width: min(70vw, 118vh);
-  max-width: 800px;
+  max-width: 1100px;
   height: auto;
   pointer-events: none;
   display: block;
@@ -105,26 +107,8 @@
   will-change: transform, opacity;
 }
 
-/* The haze rides with its line (it parts with the line in the fly-through).
-   z-index -1 stays inside the line's own stacking context: under the letters,
-   over the clouds. An ellipse fading from its centre has no edge to read as a
-   box, and its short vertical reach keeps it off the name image. */
-/* One feathered dark haze for the hero's small marks (these lines, the chevron);
-   each sets its own reach, --haze-core / --haze-mid its strength and --haze-mid-at
-   where the long fade to nothing begins. */
-.hero-title-line::before,
-.scroll-indicator::before {
-  content: '';
-  position: absolute;
-  z-index: -1;
-  background: radial-gradient(
-    closest-side,
-    color-mix(in srgb, var(--color-cod-gray) var(--haze-core, 32%), transparent),
-    color-mix(in srgb, var(--color-cod-gray) var(--haze-mid, 14%), transparent) var(--haze-mid-at, 55%),
-    transparent
-  );
-}
-
+/* The haze (shared/components/text-haze.css) rides with its line: it parts with the
+   line in the fly-through. Its short vertical reach keeps it off the name image. */
 .hero-title-line::before {
   inset: -0.9em -2.5em;
 }
@@ -133,6 +117,14 @@
    the letters; 0.3em takes back about half the gap to the title (Najah). */
 .hero-subtitle {
   top: calc(50% + var(--hero-image-height, 0px) / 2 - 0.3em);
+  /* This line crosses the brightest cloud, so it gets more dark than the tag above:
+     a shadow that hugs the letters, then a soft one that joins them up. Kept under
+     half an em so it reads as shade on the cloud, not a glow (Najah). */
+  text-shadow:
+    0 1px 2px color-mix(in srgb, var(--color-cod-gray) 85%, transparent),
+    0 0 0.4em color-mix(in srgb, var(--color-cod-gray) 70%, transparent);
+  --haze-core: 55%;
+  --haze-mid: 32%;
 }
 
 /* What the site is, like the line before a film's title card */
@@ -142,7 +134,8 @@
 
 .hero-bottom-text {
   position: absolute;
-  bottom: var(--space-sm);
+  /* The 1.5rem leaves the scroll cue its room under the buttons */
+  bottom: calc(var(--space-sm) + 1.5rem);
   left: 50%;
   transform: translateX(-50%);
   text-align: center;
@@ -151,7 +144,7 @@
   font-family: var(--font-display);
   pointer-events: none;
   /* zoom, not scale(): the shared buttons are sized in px, and zoom shrinks their
-     padding, rivets, arrow and the gaps around them as one layout, with the
+     padding, rivets and the gaps around them as one layout, with the
      margins to the bottom edge following */
   zoom: var(--hero-scale, 1);
   /* transform only: will-change filter/opacity makes this a backdrop root, so the
@@ -165,70 +158,44 @@
 .hero-curtain {
   position: absolute;
   inset: 0;
-  background: var(--bg-primary);
+  /* Black like the intro's cover, so every visit opens from the same black
+     (Najah: the cod grey read as grey on a reload) */
+  background: var(--color-black);
   z-index: 110;
   pointer-events: none;
 }
 
-/* A real button, so Tab reaches it and Enter or Space glides to Works like a click.
-   A button shrinks to its content even as flex, so auto margins centre it. */
-.scroll-indicator {
-  position: relative;
-  margin: 0 auto;
-  background: none;
-  border: 0;
-  padding: 0.25rem;
-  color: var(--color-alabaster-grey);
-  cursor: pointer;
-  pointer-events: auto;
-  display: flex;
-  flex-direction: column;
-  align-items: center;
-  animation: bounce 2s infinite ease-in-out;
+/* Najah's logo intro, on every load (hero-intro.js). index.html's
+   head script sets html[data-intro] before the first paint, so this black
+   cover hides the whole page, nav included, until the intro's transition
+   starts. It sits on <html> because nothing else exists that early; it is
+   the hero's, and only this attribute shows it. Above the nav and directory
+   (1000), under the cursor (9999); the canvas sits one above it. It takes
+   clicks, so nothing under it is clicked blind. Pure black: the intro
+   opens on #000, and cod grey stepped visibly darker as the video began. */
+html[data-intro]::after {
+  content: '';
+  position: fixed;
+  inset: 0;
+  background: var(--color-black);
+  z-index: 2000;
 }
 
-/* Bare on the cloud it all but vanished (Najah): the title lines' haze at 1.3x,
-   since a 1.5px stroke has far less ink than a line of type. On a mark this
-   small the haze is a disc, and at the lines' reach its edge showed as a circle,
-   so it spreads wider and starts fading early (Najah). The bounce's transform
-   makes the button a stacking context, so -1 stays under the stroke and over
-   the clouds. */
-.scroll-indicator::before {
-  inset: -2.25rem;
-  --haze-core: 42%;
-  --haze-mid: 18%;
-  --haze-mid-at: 30%;
+.hero-intro {
+  position: fixed;
+  inset: 0;
+  z-index: 2001;
+  pointer-events: none;
 }
 
-/* Keyboard focus: the glass buttons' Alabaster hairline (industrial-btn.css) */
-.scroll-indicator:focus-visible {
-  outline: 1px solid var(--color-alabaster-grey);
-  outline-offset: 0.35rem;
-}
-
-@media (prefers-reduced-motion: reduce) {
-  .scroll-indicator { animation: none; }
-}
-
-.scroll-indicator svg {
-  width: 16px;
-  height: 16px;
-  fill: none;
-  stroke: currentColor;
-  stroke-width: 1.5;
-  stroke-linecap: square;
-}
-
-@keyframes bounce {
-
-  0%,
-  100% {
-    transform: translateY(0);
-  }
-
-  50% {
-    transform: translateY(8px);
-  }
+/* The intro's video, in the markup so it loads while the page parses
+   (hero-intro.js); the canvas draws it, so it is never seen itself */
+.hero-intro-source {
+  position: fixed;
+  width: 1px;
+  height: 1px;
+  opacity: 0;
+  pointer-events: none;
 }
 
 .hero-buttons {
@@ -247,7 +214,7 @@
 
 /* ── Mobile layout (shared/layout/layout-mode.js) ─────────────────────────
    Sized to the small viewport (svh): with the browser's toolbars showing, the
-   buttons and the chevron must still sit above them, and 100vh on a phone is
+   buttons must still sit above them, and 100vh on a phone is
    the height with the toolbars gone. The title takes the width of the screen;
    the lines and buttons no longer scale with it (--hero-scale would shrink a
    phone's buttons to a third and its lines to 8px), they keep phone sizes. */
@@ -265,27 +232,21 @@
 
 :root[data-layout="mobile"] .hero-bottom-text {
   zoom: 1;
-  bottom: calc(var(--space-sm) + env(safe-area-inset-bottom, 0px));
+  /* Above the scroll cue's line and word, which come up once the page rests */
+  bottom: calc(2.25rem + env(safe-area-inset-bottom, 0px));
   width: calc(100vw - 2 * var(--mobile-gutter));
 }
 
 :root[data-layout="mobile"] .hero-buttons {
   justify-content: center;
   gap: var(--space-xs);
-  margin-bottom: var(--space-sm);
+  margin-bottom: 0;
 }
 
 :root[data-layout="mobile"] .hero-buttons .industrial-btn {
   min-height: var(--touch-target);
   padding: 12px 18px;
   font-size: var(--text-label);
-}
-
-/* The chevron's hit area grows to a thumb's; the glyph stays small */
-:root[data-layout="mobile"] .scroll-indicator {
-  width: var(--touch-target);
-  height: var(--touch-target);
-  justify-content: center;
 }
 
 /* The desktop pulls the role line 0.3em up into the title's empty line box;

@@ -95,6 +95,39 @@
         ],
         "createdAt": "2026-10-13T15:24:09.454Z",
         "reason": "Claude: dev-only workbench panel of short mono labels, same uppercase label style as the existing about-slate workbench; not site copy"
+      },
+      {
+        "rule": "all-caps-body",
+        "value": "*",
+        "files": [
+          "privacy.html"
+        ],
+        "createdAt": "2026-11-26T21:54:30.105Z",
+        "reason": "Claude: the only uppercase runs are the short mono part labels and the one-line sign-off, which mirror the site's © fine print; body copy is sentence case"
+      },
+      {
+        "rule": "cramped-padding",
+        "value": "*",
+        "files": [
+          "privacy.html"
+        ],
+        "createdAt": "2026-11-26T21:54:30.225Z",
+        "reason": "Claude: the only visible boundaries are the hairline rules above each part, with 2rem (32px) of padding before the text; no filled or bordered boxes on the page"
+      },
+      {
+        "rule": "bounce-easing",
+        "value": "buttonbounce",
+        "createdAt": "2026-11-26T22:16:09.372Z",
+        "reason": "claude: intentional 3px hover hop from 4ecbd77 (2026-09-19), with its own reduced-motion opt-out; not an elastic overshoot"
+      },
+      {
+        "rule": "clipped-overflow-container",
+        "value": "*",
+        "files": [
+          "index.html"
+        ],
+        "createdAt": "2026-12-20T11:56:45.689Z",
+        "reason": "claude: full-screen overlays (#view-all-works etc.) clip on purpose; their absolutely-placed layers (header shade, vignette) are meant to stay inside"
       }
     ]
   }

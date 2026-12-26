@@ -90,7 +90,6 @@
 
 .runway-curve-path {
   stroke: var(--color-accent);
-  /* Tomato Jam */
   stroke-width: 2.5px;
   stroke-linecap: round;
   stroke-linejoin: round;
@@ -192,7 +191,6 @@
   width: 100%;
   height: 3.5px;
   background-color: var(--color-accent);
-  /* Tomato Jam */
   border-radius: var(--radius-xs);
   transform-origin: left center;
   transform: scaleX(0);
@@ -235,7 +233,6 @@
 /* Red ALL-CAPS "SHOOT" (25% bigger) */
 .highlight-big {
   color: var(--color-accent);
-  /* Tomato Jam */
   text-transform: uppercase;
   display: inline-block;
   font-weight: 700;
@@ -254,7 +251,7 @@
 
 .runway-beat.beat-4 .runway-meta-tag {
   color: var(--accent-deep);
-  /* Tomato Jam accent on tag, deepened: it's small text */
+  /* The accent, deepened: it's small text */
 }
 
 /* --------------------------------------------------------------------------
@@ -289,7 +286,10 @@
   align-items: stretch;
   /* Stretch to equalize column heights */
   justify-content: space-between;
-  gap: 6vw;
+  /* The form's inset from the drafting line on each side of it: this gap on the
+     left, .contact-right's padding on the right */
+  --form-inset: 3vw;
+  gap: var(--form-inset);
 }
 
 /* 40/60: the form is the conversion point, so it gets the wider column. */
@@ -304,12 +304,15 @@
 
 .contact-right {
   flex: 3;
+  padding-right: var(--form-inset);
   display: flex;
   flex-direction: column;
   justify-content: center;
   /* Vertically center the form within the stretched height */
   position: relative;
   z-index: 2;
+  /* The sentence sizes off this column (cqi), see .mad-libs-sentence */
+  container-type: inline-size;
   /* The note and the button hang below the sentence (absolute, so showing the
      note never reflows it). This reserves their row: room for the button or a
      three-line note. */
@@ -395,6 +398,13 @@
   right: 0;
 }
 
+/* The left line's mirror, on the form's right edge. Sits in .contact-left for the
+   same ink and layer as the other lines, but positions against .contact-inner, so
+   its offset is that box's side padding. */
+.grid-vertical-line.frame-right {
+  right: 5vw;
+}
+
 /* The Box Cell (full hit area). Structure, markers, type and the copy swap are
    the shared link tile (shared/components/link-tile.css); this sets size and ink. */
 .contact-info-item {
@@ -418,10 +428,45 @@
   width: 100%;
 }
 
+/* The prompt hangs above the form (absolute, so the sentence stays centred where it
+   was), clear of the grid's top drafting line, on the sentence's left edge */
+.contact-prompt {
+  position: absolute;
+  left: 0;
+  bottom: calc(100% + var(--space-lg));
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-xs);
+}
+
+.contact-prompt-label {
+  display: block;
+  font-family: var(--font-mono);
+  font-size: var(--text-label);
+  letter-spacing: var(--tracking-label-wide);
+  text-transform: uppercase;
+  color: var(--ink-label);
+}
+
+.contact-prompt-text {
+  margin: 0;
+  font-family: var(--font-display);
+  font-size: var(--text-body-lg);
+  line-height: 1.4;
+  letter-spacing: -0.02em;
+}
+
 .mad-libs-sentence {
   font-family: var(--font-display);
-  font-size: var(--text-display-md);
-  /* Scaled down for half width */
+  /* The token scales with the viewport, but this column stops growing once
+     .contact-inner hits its 1600px max-width, so past ~1600px the sentence
+     wrapped onto 6-8 lines and spilled out of the grid's box. Sizing off the
+     column keeps the wrap identical at every width. 6.94cqi would match the
+     token's 3.5vw (the column is 50.4vw below 1600px), but that leaves line 1
+     ("Hello Najah, I am [ Name ]") under 2px spare, and a slightly wider text
+     render (browser zoom, font rendering) drops the name onto its own
+     line: 6 lines, out of the box. 6.8cqi gives that line ~2% room. */
+  font-size: min(var(--text-display-md), 6.8cqi);
   line-height: 1.35;
   color: var(--color-cod-gray);
   margin: 0;
@@ -437,7 +482,6 @@
   border-bottom: 2px solid var(--ink-hint);
   border-radius: var(--radius-none);
   color: var(--color-accent);
-  /* Tomato Jam */
   transition: border-color 0.3s ease, background-color 0.3s ease, color 0.3s ease;
   outline: none;
   cursor: text;
@@ -456,7 +500,19 @@
    too wide to share a line, each wraps onto its own, which also puts "You can
    reach me at" on the fourth. The 0.35em leaves room for the full stop after. */
 .inline-input:is(.input-project, .input-email) {
-  width: calc(100% - 0.35em);
+  /* --fit (1 down to 0.6, set by contact.js) shrinks a long entry to fit the line.
+     Every em below is of the shrunk size, so dividing by --fit gives the full-size
+     length back: the box keeps its width and height and nothing around it moves.
+     Smaller letters would also sit higher in the box, which would drop the box and
+     its underline below the sentence's baseline. The padding pushes them back down:
+     0.7 is Libre Baskerville's ascent minus descent (0.97 - 0.27). 1.35 is the
+     sentence's line-height. */
+  --fit: 1;
+  --baseline-drop: calc(0.7 * (1 - var(--fit)) / var(--fit));
+  font-size: calc(1em * var(--fit));
+  width: calc(100% - 0.35em / var(--fit));
+  padding-top: calc(1em * var(--baseline-drop));
+  line-height: calc(1.35 / var(--fit) - var(--baseline-drop));
 }
 
 .inline-input::placeholder {

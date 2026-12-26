@@ -6,8 +6,16 @@
   height: 86px;
   pointer-events: none;
   z-index: 9999;
-  transform-origin: 50% 50%; 
+  transform-origin: 50% 50%;
   mix-blend-mode: normal;
+  /* Hidden until the first mouse move (cursor.js adds .is-live); a short
+     decelerating fade, since it appears right where the pointer already is */
+  opacity: 0;
+  transition: opacity 0.3s var(--ease-out-cubic);
+}
+
+#custom-cursor.is-live {
+  opacity: 1;
 }
 
 .cursor-visual {
@@ -29,14 +37,17 @@
   fill: var(--text-primary);
   stroke: transparent;
   stroke-width: 1.5px;
-  transition: all 0.4s var(--ease-out-quart);
+  /* The triangle-to-circle morph: only these change (not `all`, which would
+     also animate anything added here later) */
+  transition: d 0.4s var(--ease-out-quart), fill 0.4s var(--ease-out-quart),
+    transform 0.4s var(--ease-out-quart);
 }
 
 #custom-cursor.is-hovering-btn {
   mix-blend-mode: normal;
 }
 
-#custom-cursor.is-hovering-btn .cursor-path {
+#custom-cursor.is-hovering-btn:not(.is-molten) .cursor-path {
   d: path("M 43,0 C 66.75,0 86,19.25 86,43 C 86,66.75 66.75,86 43,86 C 19.25,86 0,66.75 0,43 C 0,19.25 19.25,0 43,0 Z");
   fill: var(--color-brown-red);
   stroke: transparent;
@@ -52,7 +63,8 @@
   color: var(--text-primary);
   font-family: var(--font-mono);
   font-weight: 600;
-  font-size: 8.4px;
+  /* 11px: at the full label size "VIEW ALL" crowds the disc (Najah, 2026-12-26) */
+  font-size: calc(var(--text-label) - 1px);
   text-transform: uppercase;
   letter-spacing: 0.1em;
   opacity: 0;
@@ -92,6 +104,36 @@
   opacity: 1;
 }
 
+/* Melting into something on the page (setCursorMelt): cursor.js draws every frame, so
+   nothing here transitions. The red has a hard edge that sweeps the arrow from its tip;
+   a fade would pass through pink. No opacity fade either, so it can hide and return
+   while inside the same red. A label waits until the melt is over. */
+#custom-cursor.is-molten,
+#custom-cursor.is-molten .cursor-path {
+  transition: none;
+}
+
+#custom-cursor.is-molten .cursor-path {
+  fill: url(#cursor-ink);
+}
+
+.cursor-ink-red {
+  stop-color: var(--color-brown-red);
+}
+
+.cursor-ink-dry {
+  stop-color: var(--text-primary);
+}
+
+#custom-cursor.is-molten .cursor-text,
+#custom-cursor.is-molten .cursor-icon {
+  opacity: 0;
+}
+
+#custom-cursor.is-absorbed {
+  opacity: 0;
+}
+
 /* Light Background Cursor Adaptation */
 #custom-cursor.is-on-light-bg .cursor-path {
   fill: var(--color-cod-gray);
@@ -99,6 +141,10 @@
 
 #custom-cursor.is-on-light-bg.is-hovering-btn .cursor-path {
   fill: var(--color-brown-red);
+}
+
+#custom-cursor.is-on-light-bg .cursor-ink-dry {
+  stop-color: var(--color-cod-gray);
 }
 
 /* Mobile layout: no pointer to trail (main.js skips initCursor), so the
