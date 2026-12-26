@@ -3,11 +3,14 @@
   width: 100vw;
   min-height: 100vh;
   background-color: transparent;
-  display: flex;
-  flex-direction: column;
-  /* The title sits --space-section-top from the top, as on videos and About (Najah) */
-  justify-content: flex-start;
-  padding: var(--space-section-top) 0 10vh;
+  /* The title sits --space-section-top from the top, as on videos and About (Najah).
+     The photos sit at the centre of the screen (Najah 2026-12-26), with the same rows
+     as the videos: equal shares above and below, the upper never shorter than the title. */
+  display: grid;
+  grid-template-columns: 100%;
+  grid-template-rows: minmax(max-content, 1fr) auto 1fr;
+  align-items: start;
+  padding: var(--space-section-top) 0;
   overflow: hidden;
 }
 

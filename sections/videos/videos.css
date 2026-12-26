@@ -5,12 +5,16 @@
   overflow: hidden;
   /* No side padding: the header sets its own inset, and the carousel bleeds edge to edge.
      The title sits --space-section-top from the top, as on stills and About (Najah) */
-  padding: var(--space-section-top) 0 var(--space-lg);
+  padding: var(--space-section-top) 0;
   background: transparent;
-  display: flex;
-  flex-direction: column;
-  align-items: center;
-  justify-content: flex-start;
+  /* The carousel sits at the centre of the screen (Najah 2026-12-26): the rows above
+     and below it are equal shares inside equal padding. The title's row never gets
+     shorter than the title, so on a short screen the carousel stops under it. */
+  display: grid;
+  grid-template-columns: 100%;
+  grid-template-rows: minmax(max-content, 1fr) auto minmax(max-content, 1fr);
+  align-items: start;
+  justify-items: center;
   /* Same title-to-media gap as the stills header (3rem has no token yet) */
   gap: 3rem;
   /* One carousel tile's width; the caption under the centre tile matches it */

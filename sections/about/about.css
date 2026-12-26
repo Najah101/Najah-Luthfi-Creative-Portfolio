@@ -420,9 +420,8 @@ button.viewfinder-status:hover .viewfinder-rec-text {
 /* --------------------------------------------------------------------------
    Part 1: Slate (Logo + Intro)
    -------------------------------------------------------------------------- */
-/* Photo left, text right, standing on one shared bottom line: the photo's caption
-   and the spec values sit on the same baseline, so the two columns read as a pair
-   without either being stretched to the other's height. The text column keeps a
+/* Photo left, text right, hanging from one shared top line: the headline's capitals
+   start level with the photo's top edge (Najah 2026-12-26). The text column keeps a
    reading measure; the photo takes the rest, its left edge on the header's gutter.
    The grid is the space between the header rule and the part's bottom padding (which
    also holds the directory bar), and a size container so both columns can work out
@@ -441,18 +440,20 @@ button.viewfinder-status:hover .viewfinder-rec-text {
   grid-template-rows: minmax(0, 1fr); /* the row is the space left, so the cell's height resolves */
   justify-content: center;
   column-gap: var(--space-lg);
-  align-items: end;
+  align-items: start;
 }
 
 /* The photo fits 4:3 beside the text column and above its caption, by whichever side
    runs out first, so it is never cropped or stretched; height keeps at least
    --space-md clear of the rule and of the bottom padding. Whatever height is left is
-   split evenly above and below, so the pair is truly centred (Najah 2026-10-15).
+   split evenly above and below the photo, so it is truly centred (Najah 2026-10-15).
+   Never less than --space-lg above, so the viewfinder's REC over the text clears the
+   header rule on short screens, as in Experience.
    cq units here are the grid's, since neither child queries its own size. */
 .slate-grid > * {
   --photo-w: min(100cqw - var(--text-col) - var(--space-lg),
     (100cqh - var(--caption-space) - 2 * var(--space-md)) * 4 / 3);
-  margin-bottom: calc((100cqh - var(--caption-space) - var(--photo-w) * 3 / 4) / 2);
+  margin-top: max(var(--space-lg), (100cqh - var(--caption-space) - var(--photo-w) * 3 / 4) / 2);
 }
 
 /* Photo over caption; the caption starts at the photo's left edge. The tuning var
@@ -591,6 +592,9 @@ button.viewfinder-status:hover .viewfinder-rec-text {
   line-height: 1.08;
   letter-spacing: var(--tracking-display);
   color: var(--color-alabaster-grey);
+  /* Takes off the line box's air above the capitals (measured), so the letters, not
+     the box, meet the photo's top edge */
+  margin-top: -0.13em;
   margin-bottom: var(--space-md);
 }
 
@@ -784,18 +788,29 @@ button.viewfinder-status:hover .viewfinder-rec-text {
 
 /* The viewfinder hugs the table 28px out (FRAME_PAD in viewfinder.js) with REC
    26px above that, so the table keeps --space-lg clear of the header rule, as
-   the skills stage does. The table sits right under it (Najah); spare height
-   on tall screens goes below. */
+   the skills stage does. The table sits at the centre of the screen (Najah
+   2026-12-26): the rows above and below it are equal shares inside equal padding.
+   The lower one keeps the part's usual --space-lg of bottom clearance. On a short
+   screen the table's own row gives way first, and the table shrinks into it. */
+.about-edl {
+  display: grid;
+  grid-template-columns: 100%;
+  grid-template-rows:
+    minmax(max-content, 1fr)
+    minmax(0, auto)
+    minmax(calc(var(--space-lg) - var(--space-section-top)), 1fr);
+  padding-bottom: var(--space-section-top);
+}
+
 .about-edl .about-part-header {
+  align-self: start;
   margin-bottom: var(--space-lg);
 }
 
 .edl-table-wrap {
-  margin: 0 0 auto;
   position: relative;
   width: 100%;
   /* Shrinks (never grows) to fit the part, and passes the squeeze to the rows */
-  flex: 0 1 auto;
   min-height: 0;
   display: flex;
   flex-direction: column;
