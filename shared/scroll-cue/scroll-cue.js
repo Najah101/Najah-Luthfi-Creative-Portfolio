@@ -1,7 +1,7 @@
 // "There's more below": once the visitor has stopped for a moment, a red line draws
 // out along the bottom of the screen and SCROLL rises over its centre, the directory
-// lifting out of its way. The first movement sends both away, and they return at the
-// next pause. The look and the motion are in scroll-cue.css, switched by .is-on. Near
+// lifting out of its way. The first movement or click sends both away, and they return
+// at the next pause. The look and the motion are in scroll-cue.css, switched by .is-on. Near
 // the line the cursor melts into it (scroll-cue-blob.js), and a click goes on to the
 // next stop.
 //   in:   scrollMarks, viewAllStateChange, detailStateChange
@@ -35,6 +35,7 @@ export function initScrollCue(lenis, { rail, directory, hero }) {
   const layersOpen = new Set(); // View Alls and viewers, by id
   let isRevealed = false;
   let isOn = false;
+  let isRaised = false;
   let restTimer = null;
   let lastY = lenis.scroll;
 
@@ -62,20 +63,28 @@ export function initScrollCue(lenis, { rail, directory, hero }) {
     if (next === isOn) return;
     isOn = next;
     cue.classList.toggle('is-on', isOn);
-    directory?.setRaised(isOn);
     blob.setLineOut(isOn);
   }
 
-  function waitForRest() {
+  function raiseDirectory(next) {
+    if (next === isRaised) return;
+    isRaised = next;
+    directory?.setRaised(isRaised);
+  }
+
+  // `keepRaised`: someone's hand is on the directory, so it stays where it is
+  function waitForRest({ keepRaised = false } = {}) {
     clearTimeout(restTimer);
     show(false);
+    if (!keepRaised) raiseDirectory(false);
     const ground = groundAt(lenis.scroll);
     if (!isRevealed || !ground || layersOpen.size || document.activeElement?.matches(FIELDS)) return;
     restTimer = setTimeout(() => {
       // The directory mustn't move from under a hand that is using it
-      if (directory?.isInUse()) { waitForRest(); return; }
+      if (directory?.isInUse()) { waitForRest({ keepRaised: true }); return; }
       cue.dataset.ground = ground;
       show(true);
+      raiseDirectory(true);
     }, REST_MS);
   }
 
@@ -84,6 +93,11 @@ export function initScrollCue(lenis, { rail, directory, hero }) {
     lastY = lenis.scroll;
     waitForRest();
   });
+
+  // A click anywhere, as movement does. On click, not press: the directory and the blob
+  // would slide out from under the pointer before the click landed. Captured, so a
+  // handler that stops the event can't hide it.
+  window.addEventListener('click', () => waitForRest({ keepRaised: !!directory?.isInUse() }), true);
 
   window.addEventListener('scrollMarks', ({ detail }) => {
     detail.marks.forEach(({ id, y }) => marks.set(id, y));
