@@ -9,7 +9,7 @@
 
 import { initCueBlob } from './scroll-cue-blob.js';
 
-const REST_MS = 2000; // stillness before it shows: long enough not to nag mid-read
+const REST_MS = 3000; // stillness before it shows: long enough not to nag mid-read
 const MOVED_PX = 0.5; // Lenis also reports sub-pixel settling, which isn't scrolling
 const AT_STOP = 4;    // px: resting this close to a stop counts as being on it
 

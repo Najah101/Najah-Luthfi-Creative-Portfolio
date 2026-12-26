@@ -24,7 +24,7 @@ const SHOW_AT = 0.8;
 // px the bar lifts while the scroll cue's line and word are under it. Enough for
 // the word and the blob to pass below; much more would reach the Works caption (1440×810)
 // and the Experience table (1280×650).
-const RAISE = 28;
+const RAISE = 32;
 
 const GLYPHS = {
   instagram: '<rect x="3.5" y="3.5" width="17" height="17" rx="4.5"/><circle cx="12" cy="12" r="3.9"/><circle cx="17.1" cy="6.9" r="0.4"/>',
