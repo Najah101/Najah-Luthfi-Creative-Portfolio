@@ -108,7 +108,7 @@ const EASE = { leave: 'power2.out', push: 'power2.in', dissolve: 'sine.inOut' };
 // The fly-through runs over FLIGHT_SCREENS of scroll, in timeline seconds 0–1.
 // Then the pin holds Works still for HOLD_SCREENS more: without it Works sat
 // framed at a single scroll pixel, and scrolling by hand always ran past it.
-const FLIGHT_SCREENS = 4;
+const FLIGHT_SCREENS = 2.5;
 const HOLD_SCREENS = 0.5;
 const FLIGHT_DURATION = 1;
 
@@ -314,7 +314,7 @@ export function initHero(containerId, lenis) {
         scrub: 1,
         start: "top top",
         // Reduced motion keeps the pin (Works still starts where it ends) but drops
-        // to one screen: four screens of scroll with nothing moving is dead space.
+        // to one screen: more scroll than that with nothing moving is dead space.
         end: `+=${((reduced ? 1 : FLIGHT_SCREENS) + HOLD_SCREENS) * 100}%`
       }
     });

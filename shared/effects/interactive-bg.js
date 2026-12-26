@@ -108,7 +108,8 @@ export function initInteractiveBg(lenis) {
   // The dark-to-light blend is anchored to where the stills stack starts (its pin start,
   // published by contact as the `stills` scroll mark), not to a fixed scroll depth, so
   // anything inserted above Stills can't drag the blend into the wrong section.
-  // Fallback until the first mark arrives: stills right after the 400% hero pin.
+  // Fallback until the first mark arrives: a rough depth, a little past the real one
+  // so the background errs dark.
   let stillsTop = null;
   // Past About's `about` mark (the wipe has landed) About's fixed backdrop covers
   // the whole screen in opaque black for the rest of the page, so drawing here is
