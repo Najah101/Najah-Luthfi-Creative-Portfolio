@@ -1,0 +1,93 @@
+/* Scroll cue (scroll-cue.js): a red line along the bottom edge with SCROLL over its
+   centre, shown while the page rests. It lives in #hero, so it goes with the clouds. */
+.scroll-cue {
+  position: absolute;
+  inset: auto 0 0;
+  z-index: 105; /* over the buttons' block (100), under the curtain (110) */
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: var(--space-xs);
+  pointer-events: none;
+}
+
+/* Isolated so the haze (hero.css) stays under the word and over the clouds */
+.scroll-cue-word {
+  position: relative;
+  isolation: isolate;
+  opacity: 0;
+  transition: opacity 0.3s var(--ease-in-out-cubic);
+}
+
+.scroll-cue-word::before {
+  /* Darker than the title lines' haze: this part of the cloud is nearly white */
+  inset: -2rem -5rem;
+  --haze-core: 85%;
+  --haze-mid: 55%;
+}
+
+.scroll-cue-mask {
+  display: block;
+  overflow: hidden;
+}
+
+.scroll-cue-text {
+  display: block;
+  /* Tracking adds a space after the last letter too; this puts the word's ink on centre */
+  margin-right: calc(var(--tracking-label-wide) * -1);
+  padding-right: var(--tracking-label-wide);
+  color: var(--color-alabaster-grey);
+  font-family: var(--font-mono);
+  font-size: var(--text-body-lg);
+  font-weight: 700;
+  line-height: 1.4;
+  letter-spacing: var(--tracking-label-wide);
+  text-transform: uppercase;
+  text-shadow: 0 1px 2px color-mix(in srgb, var(--color-cod-gray) 85%, transparent);
+  transform: translateY(105%);
+  transition: transform 0.3s var(--ease-in-out-cubic);
+}
+
+/* Drawn from under the word outwards */
+.scroll-cue-line {
+  width: 100%;
+  height: 3px;
+  background: var(--color-accent);
+  transform: scaleX(0);
+  transition: transform 0.45s var(--ease-in-out-cubic);
+}
+
+/* Arriving: the line travels the whole width, so it takes its time; the word
+   follows once the line is under it. Leaving (above) is quick: they've understood. */
+.scroll-cue.is-on .scroll-cue-line {
+  transform: none;
+  transition: transform 1.4s var(--ease-out-expo);
+}
+
+.scroll-cue.is-on .scroll-cue-word {
+  opacity: 1;
+  transition: opacity 0.5s var(--ease-out-quart) 0.15s;
+}
+
+.scroll-cue.is-on .scroll-cue-text {
+  transform: none;
+  transition: transform 0.8s var(--ease-out-quint) 0.15s;
+}
+
+/* Reduced motion: both fade in place */
+@media (prefers-reduced-motion: reduce) {
+  .scroll-cue .scroll-cue-text,
+  .scroll-cue .scroll-cue-line {
+    transform: none;
+    transition: none;
+  }
+
+  .scroll-cue .scroll-cue-line {
+    opacity: 0;
+    transition: opacity 0.3s var(--ease-in-out-cubic);
+  }
+
+  .scroll-cue.is-on .scroll-cue-line {
+    opacity: 1;
+  }
+}

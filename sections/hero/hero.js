@@ -3,6 +3,7 @@ import { ScrollTrigger } from 'gsap/ScrollTrigger';
 // Each encode is cropped to its painted box; this says where the box sat in its frame
 import { perfTier } from '../../shared/perf/perf-tier.js';
 import { playIntro } from './hero-intro.js';
+import { initScrollCue } from './scroll-cue.js';
 import LAYER_BOXES from '../../resources/Hero BG/Layers/layers.json';
 
 // Three WebP encodes per layer from scripts/hero-layers.mjs (npm run media:hero),
@@ -131,6 +132,7 @@ const LATE_LAYER_FADE = { duration: 0.9, ease: 'sine.out' };
 // opens onto the hero, and the curtain goes the moment it does.
 // The other layers' frames are hidden until their own decode (the fly-through
 // tweens each layer's outer element, never its frame, so this can't fight it).
+// Resolves once the hero can be seen: the curtain is gone.
 function revealWhenDecoded(container, layers, intro, markReady) {
   const curtain = container.querySelector('.hero-curtain');
   let revealed = false;
@@ -147,7 +149,7 @@ function revealWhenDecoded(container, layers, intro, markReady) {
   if (!curtain) {
     revealed = true;
     markReady();
-    return;
+    return Promise.resolve();
   }
 
   const decodes = layers.filter(layer => layer.key).map(({ img }) => img.decode());
@@ -174,19 +176,12 @@ function revealWhenDecoded(container, layers, intro, markReady) {
     markReady();
   });
 
-  intro.then((revealed) => {
-    if (revealed) {
-      curtain.remove();
-      return;
+  return intro.then(async (introRevealsIt) => {
+    if (!introRevealsIt) {
+      await ready;
+      await gsap.to(curtain, { opacity: 0, duration: 1.4, ease: 'sine.inOut' });
     }
-    ready.then(() => {
-      gsap.to(curtain, {
-        opacity: 0,
-        duration: 1.4,
-        ease: 'sine.inOut',
-        onComplete: () => curtain.remove()
-      });
-    });
+    curtain.remove();
   });
 }
 
@@ -235,7 +230,9 @@ export function initHero(containerId, lenis) {
     layers.push({ el, frame, img, key, speed: layer.speed });
   });
 
-  revealWhenDecoded(container, layers, intro, markReady);
+  const revealed = revealWhenDecoded(container, layers, intro, markReady);
+  const scrollCue = container.querySelector('.scroll-cue');
+  if (scrollCue) initScrollCue(scrollCue, lenis, revealed);
 
   let mouseX = 0;
   let mouseY = 0;
@@ -328,7 +325,7 @@ export function initHero(containerId, lenis) {
       // the buttons' frosted glass would cut out in one frame. Its children fade instead;
       // opacity on the glass element itself fades the blur with it.
       { el: document.querySelector('.hero-bottom-text'), start: 0, duration: 0.25, ease: EASE.leave, y: 150, opacity: null },
-      { el: document.querySelectorAll('.hero-bottom-text .industrial-btn, .hero-bottom-text .scroll-indicator'), start: 0, duration: 0.25, ease: EASE.leave, hide: true },
+      { el: document.querySelectorAll('.hero-bottom-text .industrial-btn'), start: 0, duration: 0.25, ease: EASE.leave, hide: true },
       // The tags part from the title as the camera pushes in: one down, one up
       { el: document.querySelector('.hero-subtitle'), start: 0, duration: 0.25, ease: EASE.leave, y: 150 },
       { el: document.querySelector('.hero-portfolio-tag'), start: 0, duration: 0.25, ease: EASE.leave, y: -150 },
@@ -351,7 +348,7 @@ export function initHero(containerId, lenis) {
         };
         // Every item fades out unless it names a target; null leaves opacity alone
         if (item.opacity !== null) vars.opacity = item.opacity !== undefined ? item.opacity : 0;
-        // Faded is not gone: the buttons and chevron opt back into pointer events, so
+        // Faded is not gone: the buttons opt back into pointer events, so
         // at opacity 0 they still took clicks over the carousel and kept their Tab
         // stops. autoAlpha adds visibility: hidden at 0 and lifts it on the way back.
         if (item.hide) { vars.autoAlpha = vars.opacity; delete vars.opacity; }
@@ -378,8 +375,7 @@ export function initHero(containerId, lenis) {
     if (!reduceMotion) return startParallax();
   });
 
-  // Handle click-to-scroll for the indicator, Explore Works button, and Nav Works link
-  const scrollIndicator = document.querySelector('.scroll-indicator');
+  // Handle click-to-scroll for the Explore Works button, and Nav Works link
   const exploreWorksBtn = document.querySelector('industrial-btn[href="#videos"]');
   const navWorksBtn = document.querySelector('.nav-links a[href="#videos"]');
 
@@ -392,12 +388,10 @@ export function initHero(containerId, lenis) {
     }
   };
 
-  if (scrollIndicator) scrollIndicator.addEventListener('click', scrollToVideos);
-
   // Works shares the hero's pinned stack and sits under it, invisible, until the
   // fly-through ends. Tabbing out of the hero would otherwise walk focus through
   // tiles nobody can see and then jump to Stills, so keyboard focus landing there
-  // early plays the fly-through like the chevron does. Keyboard only
+  // early plays the fly-through like Explore Works does. Keyboard only
   // (:focus-visible): the pointer can't reach Works before it's on screen anyway.
   const stack = document.getElementById('hero-video-stack');
   if (stack) stack.addEventListener('focusin', (e) => {

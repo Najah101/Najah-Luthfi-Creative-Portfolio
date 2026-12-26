@@ -10,7 +10,7 @@ Screens and states it covers:
 - **Nav:** full-width bar with a downward-fading frosted gradient. It scrolls away with the hero fly-through, fades out while a View All is open (their headers sit at the top edge), and comes back dark on Alabaster at the end.
 - **Scroll rail:** replaces the native scrollbar. At rest it shows only the current section's clip; hovering it expands the full timeline with section labels, About's stops as ticks, and ALL WORKS / ALL STILLS on a second track. It turns light over the end.
 - **Directory:** a floating Brown Red bar at the bottom centre (logo | Directory) once the hero is left behind, gone again at the end. It unfolds a tile grid upward that jumps to any section or View All, or out to Instagram and LinkedIn.
-- **Hero:** pinned deep-parallax fly-through of cloud layers and mouse parallax.
+- **Hero:** pinned deep-parallax fly-through of cloud layers and mouse parallax. When the visitor stops, a red line draws along the bottom edge with SCROLL at its centre.
 - **Videos:** 5-item looping 3D carousel with magnetic arrows.
 - **Videos View All:** full-screen infinite drag-to-pan mosaic with category filters.
 - **Detail overlay:** full-screen Flip flight from any video, with its details.

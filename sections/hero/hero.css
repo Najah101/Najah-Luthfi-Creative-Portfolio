@@ -63,7 +63,7 @@
 }
 
 /* The title's width sets the scale of the whole hero: hero.js publishes
-   width / 800px as --hero-scale, never above 1, and the lines, buttons and chevron
+   width / 800px as --hero-scale, never above 1, and the lines and buttons
    follow it: they shrink with a small title but keep their size past 800px, where
    only the title grows (Najah: the buttons are right as they are).
    Capped by height too, since the role line hangs from the centre and the
@@ -111,11 +111,11 @@
    z-index -1 stays inside the line's own stacking context: under the letters,
    over the clouds. An ellipse fading from its centre has no edge to read as a
    box, and its short vertical reach keeps it off the name image. */
-/* One feathered dark haze for the hero's small marks (these lines, the chevron);
+/* One feathered dark haze for the hero's small marks (these lines, the scroll cue's word);
    each sets its own reach, --haze-core / --haze-mid its strength and --haze-mid-at
    where the long fade to nothing begins. */
 .hero-title-line::before,
-.scroll-indicator::before {
+.scroll-cue-word::before {
   content: '';
   position: absolute;
   z-index: -1;
@@ -152,7 +152,8 @@
 
 .hero-bottom-text {
   position: absolute;
-  bottom: var(--space-sm);
+  /* The 1.5rem leaves the scroll cue its room under the buttons */
+  bottom: calc(var(--space-sm) + 1.5rem);
   left: 50%;
   transform: translateX(-50%);
   text-align: center;
@@ -161,7 +162,7 @@
   font-family: var(--font-display);
   pointer-events: none;
   /* zoom, not scale(): the shared buttons are sized in px, and zoom shrinks their
-     padding, rivets, arrow and the gaps around them as one layout, with the
+     padding, rivets and the gaps around them as one layout, with the
      margins to the bottom edge following */
   zoom: var(--hero-scale, 1);
   /* transform only: will-change filter/opacity makes this a backdrop root, so the
@@ -213,67 +214,6 @@ html[data-intro]::after {
   height: 1px;
   opacity: 0;
   pointer-events: none;
-}
-
-/* A real button, so Tab reaches it and Enter or Space glides to Works like a click.
-   A button shrinks to its content even as flex, so auto margins centre it. */
-.scroll-indicator {
-  position: relative;
-  margin: 0 auto;
-  background: none;
-  border: 0;
-  padding: 0.25rem;
-  color: var(--color-alabaster-grey);
-  cursor: pointer;
-  pointer-events: auto;
-  display: flex;
-  flex-direction: column;
-  align-items: center;
-  animation: bounce 2s infinite ease-in-out;
-}
-
-/* Bare on the cloud it all but vanished (Najah): the title lines' haze at 1.3x,
-   since a 1.5px stroke has far less ink than a line of type. On a mark this
-   small the haze is a disc, and at the lines' reach its edge showed as a circle,
-   so it spreads wider and starts fading early (Najah). The bounce's transform
-   makes the button a stacking context, so -1 stays under the stroke and over
-   the clouds. */
-.scroll-indicator::before {
-  inset: -2.25rem;
-  --haze-core: 42%;
-  --haze-mid: 18%;
-  --haze-mid-at: 30%;
-}
-
-/* Keyboard focus: the glass buttons' Alabaster hairline (industrial-btn.css) */
-.scroll-indicator:focus-visible {
-  outline: 1px solid var(--color-alabaster-grey);
-  outline-offset: 0.35rem;
-}
-
-@media (prefers-reduced-motion: reduce) {
-  .scroll-indicator { animation: none; }
-}
-
-.scroll-indicator svg {
-  width: 16px;
-  height: 16px;
-  fill: none;
-  stroke: currentColor;
-  stroke-width: 1.5;
-  stroke-linecap: square;
-}
-
-@keyframes bounce {
-
-  0%,
-  100% {
-    transform: translateY(0);
-  }
-
-  50% {
-    transform: translateY(8px);
-  }
 }
 
 .hero-buttons {
