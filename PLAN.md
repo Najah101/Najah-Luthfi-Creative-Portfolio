@@ -8,7 +8,7 @@ Legend: **[G]** Gemini leads · **[O]** Opus leads
 
 Finished work is one line here; the detail is in `progress.md` and git history. Phases 0 (docs restructure), 1 (tokens and recolour), 2 (structural cleanup), 3 (contact form), 4 (missing states), 5 (media pipeline), 6 (About "Final Cut"), 6b (scroll rail), 7 (real content), 9 (Impeccable; its deferred items moved to Later), 10 (performance; numbers in `progress.md`, full step text in `PLAN.md` at commit `90cc3b1`) and 11 (final check findings, from the 2026-11-14 audit at commit `c947500`; its untested gaps moved to Phase 8) are done and removed, as are finished tasks no longer needed for context. About's full spec and the revision notes code comments cite are in `PLAN.md` at commit `c253c97`. Phase numbers are kept because code comments and `progress.md` refer to them.
 
-**Next session (start here)** (2026-12-27): Phase 13 (a phone UI of its own) is planned on `mobile-version`; it starts with Najah's picks in 13.0.
+**Next session (start here)** (2026-12-27): Phase 13 (a phone UI of its own) is planned on `mobile-version`; the direction is picked; open: tablets (13.0), then Najah's go to start with 13.1.
 
 Earlier (2026-12-20): Phase 12 (user friendliness) is finished; Phase 8 is next once Najah says go. Najah has finished the semester and wants the site done so Najah can start job hunting. Phase 8 and the mobile merge wait until Najah says so (Najah, 2026-12-12: "don't do any tasks in plan.md for now, or the mobile version yet").
 
@@ -33,7 +33,7 @@ Najah (2026-12-12): "I feel like the website is not that user friendly." Opus wa
 
 ## Phase 13: A phone UI of its own [O] (branch `mobile-version`)
 
-Najah (2026-12-27): "I need you to think and make a plan about changing the UI just for mobile users. The desktop layout stays the same... even now I think it's not that user friendly." **Status: plan only, waiting for Najah's picks. No code changed.**
+Najah (2026-12-27): "I need you to think and make a plan about changing the UI just for mobile users. The desktop layout stays the same... even now I think it's not that user friendly." **Status: plan only, no code changed. Najah has picked the direction (13.0); tablets are still open, and Najah hasn't said to start coding.**
 
 **The pattern:** the mobile layout so far is the desktop site refitted. It fits and works, but it still asks a thumb to do mouse things: page a small carousel, drag an endless wall, scroll down to move sideways, guess at icons. This phase keeps the story, content, type and colours, and gives phones their own way of using them.
 
@@ -60,9 +60,9 @@ Najah (2026-12-27): "I need you to think and make a plan about changing the UI j
 - No new library. Anything that needs a new content field is marked **[content]** and needs Najah's yes.
 
 ### 13.0 Najah decides first
-- [ ] **How far to go.** **A (Opus's pick)** same site and link, with its own phone UI per section (this phase). **B** polish the current one: only 13.1, 13.5 and 13.8. **C** a separate mobile site: most freedom, but everything has to be updated twice.
-- [ ] **Who gets it.** **A (Opus's pick)** phones and tablets, as now. A laptop with a touch screen keeps the desktop site, because it also has a mouse. **B** anything with a touch screen, touch laptops included: they'd lose the full desktop version.
-- [ ] **Tablets.** **A (Opus's pick)** the phone UI with more columns and wider margins. **B** their own design: roughly doubles the design work for few visitors.
+- [x] **How far to go.** Same site and link, with its own phone UI per section (Najah, 2026-12-27: "we don't have to create a whole new site").
+- [x] **Laptops with a touch screen** keep the desktop site (Najah, 2026-12-27: "phones and tablets only").
+- [ ] **Tablets.** Najah asked whether it should be phones only, since tablets are often held sideways. **A (Opus's pick)** tablets get the touch UI too, arranged for their width: held sideways, things sit side by side (video beside its details, 3 to 4 columns in All Works); held upright, the phone layout with 2 to 3 columns and wider margins. Reason: the screen is wide enough for the desktop site, but it relies on a mouse (hover names, the cursor, dragging), and a tablet has none. **B** phones only, tablets get the desktop site: less to build, but everything that needs a hover has to be fixed for touch there as well.
 
 ### First: see the work fast
 - [ ] **13.1 Back button and gestures.** Back closes whatever is open (video, still, View All, Directory, privacy sheet) instead of leaving the site; if a video was opened from All Works, back returns there first. Swiping down also closes a video or still. SHARED: one small module in `shared/layout/` that the overlays register with (GEMINI.md contract). Done when: every overlay closes with back, and back with nothing open still leaves.
