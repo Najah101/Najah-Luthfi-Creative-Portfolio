@@ -592,3 +592,4 @@ LEARNED: [2026-11-17] `git commit -m @'…'@` from Windows PowerShell 5.1 split 
 FLAG: [2026-12-26] Desktop, existing: the hero buttons can sit ~10px off centre when the font lands after hero.js bakes their translateX (seen on the live site, 1440x900). Not touched.
 LEARNED: [2026-12-26] Moving an element out of its section in the DOM drops every custom property that section defined; an undefined var() in a colour makes the line vanish with no error → define shared inks on the moved element too, and check borders after any reparenting.
 LEARNED: [2026-12-26] `position: sticky` travels only inside its parent's content box, so padding-bottom on the parent gives it no hold → add the room as a block (`::after` with a height).
+2026-12-27 | opus | PLAN Phase 13 written (Najah: a UI just for phones, desktop unchanged) after walking the mobile layout at 390×844 in headless Chrome. Plan only, no code | waiting for Najah's picks in 13.0
