@@ -9,25 +9,22 @@ import { createEmptyNote } from '../../shared/components/empty-note.js';
 import { createDialogFocus } from '../../shared/components/dialog-focus.js';
 import { createWrappingCanvas } from '../../shared/components/wrapping-canvas.js';
 import { isMobileLayout } from '../../shared/layout/layout-mode.js';
-import { createBackStep } from '../../shared/layout/back-button.js';
+import { arrangeWorks } from './arrange-works.js';
+import { initViewAllMobile } from './view-all-mobile.js';
 
 gsap.registerPlugin(Flip);
 
 const reduceMotion = window.matchMedia('(prefers-reduced-motion: reduce)');
-const mobile = isMobileLayout();
-// A tile's width as a share of the screen's (view-all.css sizes it the same).
-// A phone gets a tile big enough to tell one film from another and to tap.
-const TILE_VW = mobile ? 0.62 : 0.24;
+// A tile's width as a share of the screen's (view-all.css sizes it the same)
+const TILE_VW = 0.24;
 
 // Grid tiles are cloned from these templates on every rebuild, so media
 // flags must be attributes: cloneNode copies attributes, not properties
 // (a property-only `muted` would be lost on the clones).
-function createGridTemplate(project, index) {
+function createGridTemplate(project) {
   const item = document.createElement('div');
   item.className = 'grid-item';
   Object.assign(item.dataset, projectDetailData(project));
-  item.dataset.aspectRatio = project.aspect;
-  item.dataset.originalIndex = String(index);
   item.dataset.cursor = 'VIEW';
   // Keyboard: attributes, so the clones keep them. One tile at a time takes
   // the tab stop (see Keyboard below).
@@ -60,6 +57,8 @@ const below = (r, box) => r.top >= box.top - 1;
 const overlaps = (r, box) => r.bottom > box.top && r.top < box.bottom;
 
 export function initViewAll(lenis) {
+  if (isMobileLayout()) { initViewAllMobile(lenis); return; }
+
   const viewAllBtn = document.getElementById('view-all-btn');
   const viewAllSection = document.getElementById('view-all-works');
   const gridContainer = document.querySelector('.view-all-grid');
@@ -80,7 +79,7 @@ export function initViewAll(lenis) {
   let isLanding = false;
 
   // ── Infinite Grid Setup ──────────────────────────────────────────
-  let allTemplates = projects.map(createGridTemplate);
+  let allTemplates = projects.map((project) => createGridTemplate(project));
 
   let items = [];
 
@@ -92,17 +91,14 @@ export function initViewAll(lenis) {
   // the pointer 1:1, gliding after the hand; no momentum, so it stops where
   // the drag ends. Tiles count as on screen one tile past each edge, so a
   // pan still gliding animates the tiles it brings in.
-  // Mobile: a finger pans it, so the board stays under the finger (a quick
-  // glide, not the mouse's lazy one) and coasts on release like any native
-  // scroll; stopping dead where a flick lets go reads as a broken scroll.
   let isPanActive = false;
   const board = createWrappingCanvas(gridContainer, {
     root: viewAllSection,
     cols, rows,
     tiles: () => items,
     isLive: () => isPanActive && mode === 'canvas' && !isLanding,
-    lerp: mobile ? 0.35 : 0.12,
-    friction: mobile ? 0.94 : 0,
+    lerp: 0.12,
+    friction: 0,
     margin: 1,
     dragSurface: gridWrapper,
     ignoreDrag: (target) => !!target.closest('.view-all-header, .sort-controls'),
@@ -113,8 +109,8 @@ export function initViewAll(lenis) {
   });
 
   function resizeGrid() {
-    // Tiles are sized in vw by CSS (24vw × 13.5vw; 62vw × 34.875vw on a
-    // phone, view-all.css), so their slots follow
+    // Tiles are sized in vw by CSS (24vw × 13.5vw, view-all.css), so their
+    // slots follow
     board.setTileSize(window.innerWidth * TILE_VW, window.innerWidth * TILE_VW * 9 / 16, 4);
     // Center on init if closed
     if (!isPanActive) board.centre();
@@ -134,42 +130,10 @@ export function initViewAll(lenis) {
   let shownIds = projects.map(p => p.id);
 
   // The templates the controls let through, in display order
+  const templateById = new Map(allTemplates.map(template => [template.dataset.projectId, template]));
   function filteredTemplates() {
-    const filtered = allTemplates.filter(item => {
-      const cats = item.getAttribute('data-categories')
-        ? item.getAttribute('data-categories').split(',')
-        : [];
-      const aspect = item.getAttribute('data-aspect-ratio');
-
-      const catMatch = activeFilters.size === 0 || cats.some(c => activeFilters.has(c));
-      const aspMatch = activeAspect === 'default' || aspect === activeAspect;
-      return catMatch && aspMatch;
-    });
-
-    filtered.sort((a, b) => {
-      if (sortState.key === 'duration') {
-        const durA = parseInt(a.getAttribute('data-duration'), 10) || 0;
-        const durB = parseInt(b.getAttribute('data-duration'), 10) || 0;
-        if (durA !== durB) {
-          return sortState.dir === 'asc' ? durA - durB : durB - durA;
-        }
-      } else if (sortState.key === 'year') {
-        const yearA = parseInt(a.getAttribute('data-year'), 10);
-        const yearB = parseInt(b.getAttribute('data-year'), 10);
-        const isNaNA = Number.isNaN(yearA);
-        const isNaNB = Number.isNaN(yearB);
-
-        // Projects without a year sit at the end in both directions
-        // so real dated work always anchors the top of the grid.
-        if (isNaNA && !isNaNB) return 1;
-        if (!isNaNA && isNaNB) return -1;
-        if (!isNaNA && !isNaNB && yearA !== yearB) {
-          return sortState.dir === 'desc' ? yearB - yearA : yearA - yearB;
-        }
-      }
-      return parseInt(a.getAttribute('data-original-index'), 10) - parseInt(b.getAttribute('data-original-index'), 10);
-    });
-    return filtered;
+    return arrangeWorks(projects, { categories: activeFilters, aspect: activeAspect, sort: sortState })
+      .map(project => templateById.get(project.id));
   }
 
   // The canvas only ever shows every video, in array order
@@ -290,7 +254,6 @@ export function initViewAll(lenis) {
     label: 'All works',
     initial: () => viewAllSection.querySelector('.view-all-close'),
   });
-  const backStep = createBackStep(() => window.closeViewAll());
 
   function openViewAll(e) {
     if (e) e.preventDefault();
@@ -299,7 +262,6 @@ export function initViewAll(lenis) {
     isOpen = true;
     viewAllSection.classList.add('is-open');
     dialog.open();
-    backStep.open();
 
     document.body.style.overflow = 'hidden';
     if (lenis) lenis.stop();
@@ -368,7 +330,6 @@ export function initViewAll(lenis) {
     board.endDrag();
     isOpen = false;
     dialog.close();
-    backStep.close();
 
     // LEARNED: clear cursor state on every overlay close
     resetCursorHover();
@@ -794,15 +755,8 @@ export function initViewAll(lenis) {
   // Hover previews the state a click would set (view-all.css). Straight after
   // a click the toggle already shows it, so the preview waits for the pointer
   // to leave instead of jumping on to the state after
-  // A finger has no hover to preview with, and the :hover a tap leaves behind
-  // would show the next state at half ink as if it were set: on a phone the
-  // toggles are always "just set", so only the real state ever shows.
   [aspectToggle, yearToggle, durationToggle].forEach((toggle) => {
     if (!toggle) return;
-    if (mobile) {
-      toggle.classList.add('is-just-set');
-      return;
-    }
     toggle.addEventListener('click', () => toggle.classList.add('is-just-set'));
     toggle.addEventListener('pointerleave', () => toggle.classList.remove('is-just-set'));
   });

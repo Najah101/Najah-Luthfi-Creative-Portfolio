@@ -2,14 +2,14 @@ import gsap from 'gsap';
 import { stills, stillUrl } from '../../shared/content/stills.js';
 import { openStill } from './still-viewer.js';
 import { resetCursorHover } from '../../shared/cursor/cursor.js';
-import { decoratePill, syncPillsToCategories } from '../../shared/components/filter-pill.js';
+import { bindFilterPills } from '../../shared/components/filter-pill.js';
 import { createEmptyNote } from '../../shared/components/empty-note.js';
 import { watchFailedStills } from '../../shared/components/media-offline.js';
 import { createDialogFocus } from '../../shared/components/dialog-focus.js';
 import { createWrappingCanvas } from '../../shared/components/wrapping-canvas.js';
 import { createFullscreenShader } from '../../shared/effects/fullscreen-shader.js';
 import { isMobileLayout } from '../../shared/layout/layout-mode.js';
-import { createBackStep } from '../../shared/layout/back-button.js';
+import { initViewAllStillsMobile } from './view-all-stills-mobile.js';
 
 const reduceMotion = window.matchMedia('(prefers-reduced-motion: reduce)');
 
@@ -179,6 +179,8 @@ function createGridBackground(canvas) {
 }
 
 export function initViewAllStills(lenis) {
+  if (isMobileLayout()) { initViewAllStillsMobile(lenis); return; }
+
   const openBtn = document.getElementById('view-all-stills-btn');
   const overlay = document.getElementById('view-all-stills');
 
@@ -243,11 +245,9 @@ export function initViewAllStills(lenis) {
     tiles: () => items,
     leaving: () => oldItemsForPan,
     isLive: () => isActive,
-    // Mobile: the board stays under the finger (1:1, a quick glide); 1.5× a
-    // thumb's travel threw the photo out from under it
-    lerp: isMobileLayout() ? 0.35 : 0.1,
+    lerp: 0.1,
     friction: 0.92,
-    dragScale: isMobileLayout() ? 1 : 1.5,
+    dragScale: 1.5,
     endDragOnLeave: true,
     onFrame: (dr) => gridBg.tick(dr),
     onOpen: (item) => openFrame(item.frame),
@@ -350,52 +350,10 @@ export function initViewAllStills(lenis) {
   }
 
   // Filter Logic
-  syncPillsToCategories(overlay.querySelector('.filter-pills'), stills);
-  const filterPills = overlay.querySelectorAll('.filter-pill');
-  let activeFilters = new Set(['all']);
-
-  filterPills.forEach(pill => {
-    // How many photos each pill shows; All counts every still, uncategorised ones included
-    const filter = pill.dataset.filter;
-    decoratePill(pill, {
-      count: filter === 'all' ? stills.length : stills.filter((s) => s.categories.includes(filter)).length,
-    });
-    pill.addEventListener('click', (e) => {
-      e.stopPropagation();
-
-      const filter = pill.getAttribute('data-filter');
-
-      if (filter === 'all') {
-        if (activeFilters.has('all')) return;
-        activeFilters.clear();
-        activeFilters.add('all');
-        filterPills.forEach(p => {
-          if (p.getAttribute('data-filter') === 'all') p.classList.add('active');
-          else p.classList.remove('active');
-        });
-      } else {
-        if (activeFilters.has(filter)) {
-          activeFilters.delete(filter);
-          pill.classList.remove('active');
-          if (activeFilters.size === 0) {
-            activeFilters.add('all');
-            filterPills.forEach(p => {
-              if (p.getAttribute('data-filter') === 'all') p.classList.add('active');
-            });
-          }
-        } else {
-          activeFilters.add(filter);
-          pill.classList.add('active');
-          if (activeFilters.has('all')) {
-            activeFilters.delete('all');
-            filterPills.forEach(p => {
-              if (p.getAttribute('data-filter') === 'all') p.classList.remove('active');
-            });
-          }
-        }
-      }
-
-      const filtersArray = Array.from(activeFilters);
+  bindFilterPills(overlay.querySelector('.filter-pills'), {
+    items: stills,
+    onChange: (active) => {
+      const filtersArray = active.size ? [...active] : ['all'];
       // The focused tile is about to wipe out; focus moves to the new set
       const hadFocus = moodboard.contains(document.activeElement);
 
@@ -458,7 +416,7 @@ export function initViewAllStills(lenis) {
           delay: 0.25 // Decreased delay between out and in animations
         }
       );
-    });
+    },
   });
 
   const openFrame = (frame) => openStill(frame, { ids: currentData.map(still => still.id), scope: moodboard });
@@ -495,7 +453,6 @@ export function initViewAllStills(lenis) {
     label: 'All stills',
     initial: () => overlay.querySelector('.view-all-stills-close'),
   });
-  const backStep = createBackStep(() => window.closeViewAllStills());
 
   function openViewAllStills(e) {
     if (e) e.preventDefault();
@@ -515,7 +472,6 @@ export function initViewAllStills(lenis) {
 
     overlay.classList.add('active');
     dialog.open();
-    backStep.open();
     board.render();
     board.rove();
 
@@ -570,7 +526,6 @@ export function initViewAllStills(lenis) {
     isClosing = true;
     board.endDrag();
     dialog.close();
-    backStep.close();
     // The page scrolls again now, not after the 1.5 s wipe
     if (lenis) lenis.start();
     // The overlay wipes away under a still pointer, so no mouseout clears the label

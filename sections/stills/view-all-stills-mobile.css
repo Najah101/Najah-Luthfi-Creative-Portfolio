@@ -1,0 +1,71 @@
+/* All Stills on phones and tablets (view-all-stills-mobile.js). The page's shell is in
+   shared/components/gallery-page.css; desktop's wall is in view-all-stills.css. */
+:root[data-layout="mobile"] #view-all-stills {
+  --gallery-ink: var(--text-on-light);
+  --gallery-ink-quiet: var(--text-on-light);
+  height: 100dvh; /* the browser's toolbar may be away when it opens */
+  opacity: 1;
+  transform: translateY(100%);
+  /* The wall's drafting paper, drawn in CSS: nothing on it answers a pointer here */
+  --rule: color-mix(in srgb, var(--color-dust-grey) 70%, transparent);
+  background-image:
+    linear-gradient(to right, var(--rule) 1px, transparent 1px),
+    linear-gradient(to bottom, var(--rule) 1px, transparent 1px);
+  background-size: 40px 40px;
+}
+
+:root[data-layout="mobile"] #view-all-stills.is-open {
+  visibility: visible;
+  pointer-events: auto;
+}
+
+/* The pills in dark ink on the light page, filled dark when on */
+#view-all-stills .gallery-header .filter-pills {
+  --text-primary: var(--color-cod-gray);
+  --bg-primary: var(--color-alabaster-grey);
+}
+
+#view-all-stills .gallery-header .filter-pill {
+  --pill-fill: var(--color-alabaster-grey);
+}
+
+#view-all-stills .gallery-header .filter-pill:focus-visible {
+  outline-color: var(--color-cod-gray);
+}
+
+.stills-page-list {
+  display: grid;
+  /* Two across on a phone, three on a tablet */
+  grid-template-columns: repeat(auto-fill, minmax(max(8.5rem, 29vw), 1fr));
+  gap: var(--space-xs);
+}
+
+@media (orientation: landscape) {
+  .stills-page-list {
+    grid-template-columns: repeat(4, minmax(0, 1fr));
+  }
+}
+
+.stills-page-tile {
+  position: relative; /* holds a failed still's MEDIA OFFLINE layer */
+  display: block;
+  width: 100%;
+  aspect-ratio: 3 / 4;
+  padding: 0;
+  border: none;
+  border-radius: var(--radius-xs);
+  overflow: hidden;
+  background: var(--color-dust-grey); /* until the photo loads */
+}
+
+.stills-page-tile img {
+  display: block;
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+}
+
+.stills-page-tile:focus-visible {
+  outline: 1px solid var(--color-accent);
+  outline-offset: 3px;
+}

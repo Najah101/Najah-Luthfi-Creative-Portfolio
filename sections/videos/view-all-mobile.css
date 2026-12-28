@@ -1,0 +1,180 @@
+/* All Works on phones and tablets (view-all-mobile.js). The page's shell is in
+   shared/components/gallery-page.css; desktop's wall is in view-all.css. */
+:root[data-layout="mobile"] #view-all-works {
+  height: 100dvh; /* the browser's toolbar may be away when it opens */
+  padding: 0;
+}
+
+/* Rows of one height, each tile as wide as its share of the row (packRows()) */
+.works-list {
+  --gap: var(--space-xs);
+  display: flex;
+  flex-wrap: wrap;
+  align-items: flex-start; /* stretched, a film would fill the room under its reels' names */
+  column-gap: var(--gap);
+}
+
+/* A hair under its share, so rounding can't push a row's last tile onto the next */
+.works-list .video-item {
+  width: calc((100% - var(--gaps) * var(--gap)) * var(--share) - 0.05px);
+  /* The name hangs below the box, in this margin */
+  overflow: visible;
+  margin-bottom: calc(2.8 * var(--text-label) + var(--space-sm-md));
+}
+
+/* Reels only: a film's row is wide enough for any name on one line */
+.works-list .video-item[data-aspect="9:16"] {
+  aspect-ratio: 9 / 16;
+}
+
+.works-list .video-item[data-aspect="16:9"] {
+  margin-bottom: calc(1.4 * var(--text-label) + var(--space-sm-md));
+}
+
+.works-list .video-placeholder {
+  border-radius: inherit;
+}
+
+/* A tap leaves :hover stuck on the tile: the hairline answers the press instead */
+.works-list .video-item:hover:not(:active, :focus-visible)::after {
+  opacity: 0;
+}
+
+.work-name {
+  position: absolute;
+  top: calc(100% + var(--space-xs));
+  left: 0;
+  right: 0;
+  display: -webkit-box;
+  -webkit-box-orient: vertical;
+  -webkit-line-clamp: 2;
+  overflow: hidden;
+  font-family: var(--font-mono);
+  font-size: var(--text-label);
+  line-height: 1.4;
+  color: var(--text-secondary);
+}
+
+/* ── Sort ── */
+.works-sort {
+  position: relative;
+  min-height: var(--touch-target);
+  padding: 0 var(--space-xs);
+  background: none;
+  border: none;
+  font-family: var(--font-mono);
+  font-size: var(--text-label);
+  text-transform: uppercase;
+  letter-spacing: var(--tracking-label);
+  color: var(--text-primary);
+}
+
+/* The arrow points down at the panel, and turns up while it's out */
+.works-sort::after {
+  content: '';
+  display: inline-block;
+  width: 6px;
+  height: 6px;
+  margin-left: var(--space-xs);
+  border: solid currentColor;
+  border-width: 0 1px 1px 0;
+  transform: translateY(-3px) rotate(45deg);
+  transition: transform 0.35s var(--ease-out-quart);
+}
+
+.works-sort[aria-expanded="true"]::after {
+  transform: rotate(225deg);
+}
+
+.works-sort.is-set::before {
+  content: '';
+  position: absolute;
+  top: 50%;
+  left: -4px;
+  width: 6px;
+  height: 6px;
+  margin-top: -3px;
+  border-radius: var(--radius-round);
+  background: var(--color-accent);
+}
+
+.works-sort-panel {
+  position: absolute;
+  top: 100%;
+  left: 0;
+  right: 0;
+  display: grid;
+  gap: var(--space-xs);
+  padding: var(--space-xs) var(--mobile-gutter) var(--space-sm);
+  background: var(--color-cod-gray);
+  border-bottom: 1px solid color-mix(in srgb, var(--text-primary) 24%, transparent);
+}
+
+.works-sort-panel[hidden] {
+  display: none;
+}
+
+.works-sort-row {
+  display: grid;
+  grid-template-columns: repeat(3, max-content);
+  align-items: center;
+  column-gap: var(--space-sm-md);
+}
+
+.works-sort-label {
+  grid-column: 1 / -1;
+  color: var(--text-secondary);
+}
+
+.works-sort-label,
+.works-sort-choice {
+  font-family: var(--font-mono);
+  font-size: var(--text-label);
+  text-transform: uppercase;
+  letter-spacing: var(--tracking-label);
+}
+
+.works-sort-choice {
+  position: relative;
+  min-height: var(--touch-target);
+  padding: 0;
+  background: none;
+  border: none;
+  justify-self: start;
+  color: var(--text-secondary);
+}
+
+/* The one that's on wears the site's red trim line */
+.works-sort-choice::after {
+  content: '';
+  position: absolute;
+  inset: auto 0 10px;
+  height: 2px;
+  background: var(--color-accent);
+  transform: scaleX(0);
+  transform-origin: left;
+  transition: transform 0.45s var(--ease-out-quart);
+}
+
+.works-sort-choice[aria-pressed="true"] {
+  color: var(--text-primary);
+}
+
+.works-sort-choice[aria-pressed="true"]::after {
+  transform: scaleX(1);
+}
+
+:is(.works-sort, .works-sort-choice):focus-visible {
+  outline: 1px solid var(--color-alabaster-grey);
+  outline-offset: 2px;
+}
+
+@media (orientation: landscape) {
+  .works-sort-row {
+    display: flex;
+  }
+
+  .works-sort-label {
+    flex-basis: 4rem;
+  }
+}

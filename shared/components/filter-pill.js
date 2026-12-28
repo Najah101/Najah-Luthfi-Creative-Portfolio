@@ -62,3 +62,33 @@ export function decoratePill(pill, { count } = {}) {
   syncPressed();
   new MutationObserver(syncPressed).observe(pill, { attributes: true, attributeFilter: ['class'] });
 }
+
+// A row with an All pill (data-filter="all"): several categories can be on at once, and
+// All is on when none is. `onChange` gets the active categories (an empty Set = all).
+// Returns { reset }, which puts the row back to All without calling onChange.
+export function bindFilterPills(row, { items, onChange }) {
+  syncPillsToCategories(row, items);
+  const pills = [...row.querySelectorAll('.filter-pill')];
+  const active = new Set();
+  const show = () => pills.forEach((pill) => {
+    const { filter } = pill.dataset;
+    pill.classList.toggle('active', filter === 'all' ? !active.size : active.has(filter));
+  });
+  pills.forEach((pill) => {
+    const { filter } = pill.dataset;
+    const isAll = filter === 'all';
+    // All counts every item, uncategorised ones included
+    decoratePill(pill, {
+      count: isAll ? items.length : items.filter((item) => item.categories.includes(filter)).length,
+    });
+    pill.addEventListener('click', () => {
+      if (isAll && !active.size) return;
+      if (isAll) active.clear();
+      else if (!active.delete(filter)) active.add(filter);
+      show();
+      onChange(new Set(active));
+    });
+  });
+  show();
+  return { reset() { active.clear(); show(); } };
+}
