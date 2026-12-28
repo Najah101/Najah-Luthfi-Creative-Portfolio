@@ -3,6 +3,7 @@ import { stills, stillUrl } from '../../shared/content/stills.js';
 import { openStill } from './still-viewer.js';
 import { watchFailedStills } from '../../shared/components/media-offline.js';
 import { perfTier } from '../../shared/perf/perf-tier.js';
+import { isMobileLayout } from '../../shared/layout/layout-mode.js';
 
 const reduceMotion = window.matchMedia('(prefers-reduced-motion: reduce)');
 
@@ -50,6 +51,14 @@ export function initStills() {
 
   wrapperContainer.appendChild(rowContainer);
   stillsSection.appendChild(wrapperContainer);
+
+  // Under the photos on phones and tablets, as on Works (Najah, 2026-12-28).
+  // Moved, not copied: All Stills listens on this element.
+  if (isMobileLayout()) {
+    const viewAll = document.getElementById('view-all-stills-btn');
+    viewAll.querySelector('.btn-text').textContent = `All ${stills.length} stills`;
+    stillsSection.appendChild(viewAll);
+  }
 
   // Owned by Stills (the videos carousel drives the shared #motion-blur; writing
   // to it from here made the two fight every frame). Horizontal-only
