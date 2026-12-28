@@ -1,6 +1,7 @@
 import gsap from 'gsap';
 import { resetCursorHover } from '../cursor/cursor.js';
 import { isMobileLayout } from '../layout/layout-mode.js';
+import { createBackStep } from '../layout/back-button.js';
 import { contactLinks } from '../content/contact-links.js';
 
 // ============================================================================
@@ -172,9 +173,12 @@ export function initDirectory(lenis, rail) {
     return (i) => rows.indexOf(tops[i]) * each;
   }
 
+  const backStep = createBackStep(closeGrid);
+
   function openGrid() {
     if (open || !visible) return;
     open = true;
+    backStep.open();
     toggle.setAttribute('aria-expanded', 'true');
     toggle.dataset.cursor = 'CLOSE';
     grid.inert = false;
@@ -203,6 +207,7 @@ export function initDirectory(lenis, rail) {
   function closeGrid() {
     if (!open) return;
     open = false;
+    backStep.close();
     toggle.setAttribute('aria-expanded', 'false');
     toggle.dataset.cursor = 'OPEN';
     grid.inert = true;

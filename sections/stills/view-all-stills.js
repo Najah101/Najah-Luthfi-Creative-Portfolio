@@ -9,6 +9,7 @@ import { createDialogFocus } from '../../shared/components/dialog-focus.js';
 import { createWrappingCanvas } from '../../shared/components/wrapping-canvas.js';
 import { createFullscreenShader } from '../../shared/effects/fullscreen-shader.js';
 import { isMobileLayout } from '../../shared/layout/layout-mode.js';
+import { createBackStep } from '../../shared/layout/back-button.js';
 
 const reduceMotion = window.matchMedia('(prefers-reduced-motion: reduce)');
 
@@ -494,6 +495,7 @@ export function initViewAllStills(lenis) {
     label: 'All stills',
     initial: () => overlay.querySelector('.view-all-stills-close'),
   });
+  const backStep = createBackStep(() => window.closeViewAllStills());
 
   function openViewAllStills(e) {
     if (e) e.preventDefault();
@@ -513,6 +515,7 @@ export function initViewAllStills(lenis) {
 
     overlay.classList.add('active');
     dialog.open();
+    backStep.open();
     board.render();
     board.rove();
 
@@ -567,6 +570,7 @@ export function initViewAllStills(lenis) {
     isClosing = true;
     board.endDrag();
     dialog.close();
+    backStep.close();
     // The page scrolls again now, not after the 1.5 s wipe
     if (lenis) lenis.start();
     // The overlay wipes away under a still pointer, so no mouseout clears the label

@@ -6,7 +6,8 @@ import { resetCursorHover } from '../cursor/cursor.js';
 import { createViewerNav, nearestVisible } from '../components/viewer-nav.js';
 import { createDialogFocus } from '../components/dialog-focus.js';
 import { isMobileLayout } from '../layout/layout-mode.js';
-import { onSwipe } from '../components/swipe.js';
+import { createBackStep } from '../layout/back-button.js';
+import { onSwipe, onSwipeDown } from '../components/swipe.js';
 
 gsap.registerPlugin(Flip);
 
@@ -60,6 +61,7 @@ export function initDetailOverlay() {
     labelledBy: detailTitle,
     initial: () => detailOverlay.querySelector('.detail-close'),
   });
+  const backStep = createBackStep(closeDetail);
   // The info column's parts swap together when paging
   const infoParts = [detailTitle, detailMeta, detailDescription].filter(Boolean);
 
@@ -181,6 +183,7 @@ export function initDetailOverlay() {
     detailVideoContainer.appendChild(media);
     detailOverlay.classList.add('is-active');
     dialog.open();
+    backStep.open();
     // The tile's media moves here under a still pointer, so no mouseout
     // clears its VIEW label: clear it now, as on close
     resetCursorHover();
@@ -350,6 +353,7 @@ export function initDetailOverlay() {
 
     detailOverlay.classList.remove('is-active');
     dialog.close();
+    backStep.close();
     // The X fades out under a still pointer (LEARNED: clear cursor on close)
     resetCursorHover();
     window.dispatchEvent(new CustomEvent('detailStateChange', { detail: { isOpen: false, id: 'video' } }));
@@ -414,6 +418,12 @@ export function initDetailOverlay() {
       const r = video.getBoundingClientRect();
       return e.touches[0].clientY > r.bottom - r.height * 0.3;
     },
+  });
+
+  // A swipe down closes it, but only from the top of the details: partway
+  // through them the same gesture scrolls back up. Once landed, like paging.
+  onSwipeDown(detailOverlay, () => { if (hasLanded) closeDetail(); }, {
+    ignore: () => detailOverlay.scrollTop > 0,
   });
 
   // Escape closes only the top layer: whoever handles it marks it handled

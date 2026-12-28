@@ -1,5 +1,6 @@
 import gsap from 'gsap';
 import { createDialogFocus } from '../../shared/components/dialog-focus.js';
+import { createBackStep } from '../../shared/layout/back-button.js';
 import { resetCursorHover } from '../../shared/cursor/cursor.js';
 import '../../pages/privacy/privacy.css';
 import './privacy-sheet.css';
@@ -52,6 +53,7 @@ export function initPrivacySheet({ link, lenis, reduceMotion, onToggle }) {
   const body = sheet.querySelector('.privacy-sheet-body');
   const closeBtn = sheet.querySelector('.privacy-sheet-close');
   const dialog = createDialogFocus(sheet, { label: 'Privacy', initial: () => closeBtn });
+  const backStep = createBackStep(close);
 
   let content = null; // the fetch, once
   let isOpen = false;
@@ -86,6 +88,7 @@ export function initPrivacySheet({ link, lenis, reduceMotion, onToggle }) {
     sheet.classList.add('active');
     if (!reopening) sheet.scrollTop = 0;
     dialog.open();
+    backStep.open();
 
     if (reduceMotion.matches) {
       gsap.set(blocks(), { clearProps: 'y,clipPath' });
@@ -108,6 +111,7 @@ export function initPrivacySheet({ link, lenis, reduceMotion, onToggle }) {
     if (!isOpen || isClosing) return;
     isClosing = true;
     dialog.close();
+    backStep.close();
     lenis?.start();
     onToggle?.(false);
     // The sheet leaves under a still pointer, so no mouseout clears the label

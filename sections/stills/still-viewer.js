@@ -5,7 +5,8 @@ import { resetCursorHover } from '../../shared/cursor/cursor.js';
 import { createViewerNav, nearestVisible, rollCount, pad, ARROW_PREV, ARROW_NEXT } from '../../shared/components/viewer-nav.js';
 import { createDialogFocus } from '../../shared/components/dialog-focus.js';
 import { isMobileLayout } from '../../shared/layout/layout-mode.js';
-import { onSwipe } from '../../shared/components/swipe.js';
+import { createBackStep } from '../../shared/layout/back-button.js';
+import { onSwipe, onSwipeDown } from '../../shared/components/swipe.js';
 
 // Stills viewer: stills have no details to show, so they don't use the video
 // detail overlay. A tile shows a crop of its photo (object-fit: cover); the
@@ -173,6 +174,7 @@ function createStillViewer() {
   // Fade in and out together with the close X
   const controls = [closeBtn, ...nav.controls];
   const dialog = createDialogFocus(root, { label: 'Still', initial: () => closeBtn });
+  const backStep = createBackStep(close);
 
   // Each layer holds two stacked images: the file it opened with, and the lg
   // file that fades in over it once it has landed and decoded
@@ -636,6 +638,7 @@ function createStillViewer() {
       gsap.fromTo(controls, { opacity: 0 }, { opacity: 1, duration: 0.35, ease: 'power2.out', delay: 0.6, stagger: 0.05 });
     }
     dialog.open();
+    backStep.open();
   }
 
   async function go(dir) {
@@ -736,6 +739,7 @@ function createStillViewer() {
     resetCursorHover();
     window.dispatchEvent(new CustomEvent('detailStateChange', { detail: { isOpen: false, id: 'still' } }));
     dialog.close();
+    backStep.close();
 
     // Land any slide and drop any pending one, so close starts from a still photo
     navToken++;
@@ -814,6 +818,8 @@ function createStillViewer() {
   onSwipe(root, (dir) => go(dir), {
     ignore: (e) => cur.slides > 1 && cur.el.contains(e.target),
   });
+  // Down closes, on a scroll post too: its slides only pan sideways
+  onSwipeDown(root, () => { if (hasLanded) close(); });
   window.addEventListener('keydown', (e) => {
     if (!tileEl) return;
     // Marked handled so All Stills underneath stays open

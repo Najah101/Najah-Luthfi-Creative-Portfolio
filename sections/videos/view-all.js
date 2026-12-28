@@ -9,6 +9,7 @@ import { createEmptyNote } from '../../shared/components/empty-note.js';
 import { createDialogFocus } from '../../shared/components/dialog-focus.js';
 import { createWrappingCanvas } from '../../shared/components/wrapping-canvas.js';
 import { isMobileLayout } from '../../shared/layout/layout-mode.js';
+import { createBackStep } from '../../shared/layout/back-button.js';
 
 gsap.registerPlugin(Flip);
 
@@ -289,6 +290,7 @@ export function initViewAll(lenis) {
     label: 'All works',
     initial: () => viewAllSection.querySelector('.view-all-close'),
   });
+  const backStep = createBackStep(() => window.closeViewAll());
 
   function openViewAll(e) {
     if (e) e.preventDefault();
@@ -297,6 +299,7 @@ export function initViewAll(lenis) {
     isOpen = true;
     viewAllSection.classList.add('is-open');
     dialog.open();
+    backStep.open();
 
     document.body.style.overflow = 'hidden';
     if (lenis) lenis.stop();
@@ -365,6 +368,7 @@ export function initViewAll(lenis) {
     board.endDrag();
     isOpen = false;
     dialog.close();
+    backStep.close();
 
     // LEARNED: clear cursor state on every overlay close
     resetCursorHover();
