@@ -8,6 +8,9 @@
 {
   "name": "najah-luthfi-portfolio",
   "compatibility_date": "2026-10-01",
+  // `wrangler preview` (what Cloudflare runs for every branch but main) refuses to run
+  // without this block, even empty. It changes nothing for the live site.
+  "previews": {},
   "assets": {
     "directory": "./dist",
     // Any unknown path gets dist/404.html with a real 404 status.
