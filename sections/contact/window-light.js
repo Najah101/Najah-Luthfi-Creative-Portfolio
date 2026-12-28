@@ -42,8 +42,7 @@ export function createWindowLight({ stack, track, runway, contact, words, tiles 
   track.appendChild(clip);
   const svg = clip.firstElementChild;
 
-  stack.style.setProperty('--grain-tile', `url(${grainTileURL(GRAIN)})`);
-  stack.style.setProperty('--shade-rgb', shadeColour().join(' '));
+  layPaper(stack);
 
   const casters = [
     ...[...words].map((el) => ({ el, length: SHADOW_LENGTH.word })),
@@ -61,26 +60,16 @@ export function createWindowLight({ stack, track, runway, contact, words, tiles 
     aimFixed();
   });
 
-  // `contact` is null when the form isn't in the track (the mobile layout): the
-  // pan then ends on the runway's own right edge, and the window lands on the
-  // frame there instead of on the contact tiles.
-  const lastPanel = contact ?? runway;
-
   // Where the runway's left edge sits in the frame, from the track's pan.
   const runwayX = (trackX) => trackX + runway.offsetLeft;
   // ...and where it sits once the pin has finished (form fully on screen): the pan
-  // ends with the last panel's right edge on the frame's. Measured from the
+  // ends with the form's right edge on the frame's. Measured from the
   // panels, not track.scrollWidth, which transformed children can stretch.
-  const runwayEndX = () => runway.offsetLeft - (lastPanel.offsetLeft + lastPanel.offsetWidth - window.innerWidth);
+  const runwayEndX = () => runway.offsetLeft - (contact.offsetLeft + contact.offsetWidth - window.innerWidth);
 
   // The grid the window's middle four lites land on at the end of the pin, in
-  // frame coordinates: the four contact tiles, or with no form in the track, a
-  // window's worth of the frame's middle (the lites one gutter in from each
-  // side, the bars a fifth of the height above and below the centre line).
-  function landingGrid(W, H) {
-    if (!contact) {
-      return { left: W * 0.1, right: W * 0.9, top: H * 0.3, bottom: H * 0.7, centre: W / 2, middle: H / 2 };
-    }
+  // frame coordinates: the four contact tiles.
+  function landingGrid() {
     // The contact grid's lines, read from the four tiles relative to their panel.
     const panel = contact.getBoundingClientRect();
     const cells = [...tiles].map((el) => {
@@ -101,57 +90,12 @@ export function createWindowLight({ stack, track, runway, contact, words, tiles 
   function layout() {
     const W = window.innerWidth, H = window.innerHeight;
     clip.style.left = `${runway.offsetLeft}px`;
-    clip.style.width = `${runway.offsetWidth + (contact ? contact.offsetWidth : 0)}px`;
-    const g = landingGrid(W, H);
+    clip.style.width = `${runway.offsetWidth + contact.offsetWidth}px`;
+    const g = landingGrid();
 
-    // A French window: two casements split by a thick centre mullion, glazing bars
-    // into four lites each. The middle four lites are built from the grid, so on
-    // landing the bars sit on its top, middle and bottom lines (skewX leaves
-    // horizontals horizontal, so these match exactly), the mullion crosses its
-    // centre point, and each lite is one tile wide and tall, slanted. The top and
-    // bottom lites run off screen, so the window has no visible edge.
-    const mullion = W * 0.03, bar = W * 0.012;
     // Built back by the drift it will have gathered by the end of the pin.
     const endDrift = runwayEndX() * drift;
-    // The slant is a CSS skew of the whole layer about the grid's centre point
-    // (update), so its corners swing out by up to this much: the layer is sized
-    // to cover it at the steepest angle.
-    const slant = Math.max(g.middle, H - g.middle) * Math.tan(rad(Math.max(SKEW_START, SKEW_END)));
-    const margin = W * OVERSHOOT + slant;
-    const SW = W + margin * 2, pad = W;
-    svg.style.left = `${-margin}px`;
-    svg.style.width = `${SW}px`;
-    svg.setAttribute('viewBox', `0 0 ${SW} ${H}`);
-    const ox = margin - endDrift;
-    const rows = [
-      [-H * 0.2, g.top - bar / 2],
-      [g.top + bar / 2, g.middle - bar / 2],
-      [g.middle + bar / 2, g.bottom - bar / 2],
-      [g.bottom + bar / 2, H * 1.2],
-    ];
-    const cols = [
-      [g.left, g.centre - mullion / 2],
-      [g.centre + mullion / 2, g.right],
-    ];
-    const lites = rows.flatMap(([t, b]) => cols.map(([l, r]) => `M ${ox + l},${t} H ${ox + r} V ${b} H ${ox + l} Z`)).join(' ');
-    // Skew about the grid's centre point, so it stays put and lands on the grid.
-    // The viewBox is 1:1 with the layer's pixels, so the origin is in px.
-    gsap.set(svg, { transformOrigin: `${ox + g.centre}px ${g.middle}px` });
-
-    // The shade is one shape: a sheet far bigger than the frame with the lites cut
-    // out (even-odd), blurred as a whole. The blur region is set in user space and
-    // overshoots the sheet, or Chrome clips the blur to the shape's bounding box.
-    svg.innerHTML = `
-      <defs>
-        <filter id="window-light-soft" filterUnits="userSpaceOnUse" x="${-pad}" y="${-pad}" width="${SW + pad * 2}" height="${H + pad * 2}">
-          <feGaussianBlur stdDeviation="${EDGE_BLUR}" />
-        </filter>
-      </defs>
-      <g filter="url(#window-light-soft)">
-        <path class="window-light-shade" fill-rule="evenodd" opacity="${LIGHT_STRENGTH}"
-          d="M ${-pad},${-pad} H ${SW + pad} V ${H + pad} H ${-pad} Z ${lites}" />
-        <path class="window-light-warm" opacity="${WARMTH}" d="${lites}" />
-      </g>`;
+    drawWindow(svg, g, W, H, endDrift);
 
     // The sun sits far up and to the left along the skew, so shadows fall down-right.
     // update() moves it left by the current slant's share.
@@ -213,28 +157,128 @@ export function createWindowLight({ stack, track, runway, contact, words, tiles 
     });
   }
 
-  // Points a caster's shadow from the sun through its centre (cx, cy in the
-  // frame), with the runway's edge at x and the light slanted by skew. Far from
-  // the sun a shadow lengthens a little (up to +40%), so words sliding away
-  // stretch.
   function aimShadow(caster, cx, cy, x, skew) {
-    const W = window.innerWidth, H = window.innerHeight;
-    const sunX = lightSource.x - H * Math.tan(rad(skew)) * 1.6 + x * drift;
-    const dx = cx - sunX, dy = cy - lightSource.y;
-    const d = Math.hypot(dx, dy);
-    const len = caster.length * (1 + 0.4 * Math.min(1, Math.abs(dx) / (W * 2)));
-    // Each write repaints the caster's blurred shadow. The offset turns slowly
-    // (the sun is ~1.6 screens away), so in 0.5 px steps, which can't be seen
-    // under a 10 px blur, most frames of the pan leave it unchanged and skip it.
-    const sx = Math.round(dx / d * len * 2) / 2, sy = Math.round(dy / d * len * 2) / 2;
-    if (sx === caster.sx && sy === caster.sy) return;
-    caster.sx = sx;
-    caster.sy = sy;
-    caster.el.style.setProperty('--shadow-x', `${sx}px`);
-    caster.el.style.setProperty('--shadow-y', `${sy}px`);
+    const H = window.innerHeight;
+    castShadow(caster, cx, cy, lightSource.x - H * Math.tan(rad(skew)) * 1.6 + x * drift, lightSource.y);
   }
 
   return { layout, update };
+}
+
+// The same window for the runway that runs down the page (runway-mobile.js): the
+// light is held to the screen (its sheet sticks, runway-mobile.css) while the paper
+// scrolls up through it, and the sun climbs on the way. No tiles to land on, so the
+// window takes the middle of the frame. The shadows are aimed once, as each word
+// falls when it's centred: the mobile layout is always lite.
+export function createStillWindowLight({ papers, runway, words }) {
+  const clip = document.createElement('div');
+  clip.className = 'window-light';
+  clip.setAttribute('aria-hidden', 'true');
+  clip.innerHTML = '<div class="window-light-sheet"><svg class="window-light-svg"></svg></div>';
+  runway.append(clip);
+  const svg = clip.querySelector('svg');
+  papers.forEach(layPaper);
+  const casters = [...words].map((el) => ({ el, length: SHADOW_LENGTH.word }));
+
+  function layout() {
+    const W = window.innerWidth, H = clip.firstElementChild.offsetHeight;
+    // The lites one gutter in from each side, the bars a fifth of the height above
+    // and below the centre line
+    const g = { left: W * 0.1, right: W * 0.9, top: H * 0.3, bottom: H * 0.7, centre: W / 2, middle: H / 2 };
+    drawWindow(svg, g, W, H, 0);
+    const paper = runway.getBoundingClientRect();
+    const boxes = casters.map(({ el }) => el.getBoundingClientRect());
+    casters.forEach((caster, i) => {
+      const r = boxes[i];
+      const passed = (r.top + r.height / 2 - paper.top + H / 2) / paper.height; // of update()'s progress
+      castShadow(caster, r.left + r.width / 2, H / 2, g.centre - H * Math.tan(rad(slantAt(passed))) * 1.6, -H * 1.6);
+    });
+  }
+
+  // `progress`: 0 as the paper enters the screen, 1 as its foot does
+  function update(progress) {
+    gsap.set(svg, { skewX: slantAt(progress), skewType: 'simple' });
+  }
+
+  return { layout, update };
+}
+
+// The light's slant, from SKEW_START as the runway arrives to SKEW_END at its end
+const slantAt = (progress) => SKEW_START + (SKEW_END - SKEW_START) * gsap.utils.clamp(0, 1, progress);
+
+// The grained paper, and the shade's colour that shadows on it are painted in
+function layPaper(el) {
+  el.style.setProperty('--grain-tile', `url(${grainTileURL(GRAIN)})`);
+  el.style.setProperty('--shade-rgb', shadeColour().join(' '));
+}
+
+// Draws the window into its layer: a frame W by H with the middle four lites on the
+// grid `g`, shifted back by `shift` px.
+function drawWindow(svg, g, W, H, shift) {
+  // A French window: two casements split by a thick centre mullion, glazing bars
+  // into four lites each. The middle four lites are built from the grid, so on
+  // landing the bars sit on its top, middle and bottom lines (skewX leaves
+  // horizontals horizontal, so these match exactly), the mullion crosses its
+  // centre point, and each lite is one tile wide and tall, slanted. The top and
+  // bottom lites run off screen, so the window has no visible edge.
+  const mullion = W * 0.03, bar = W * 0.012;
+  // The slant is a CSS skew of the whole layer about the grid's centre point
+  // (update), so its corners swing out by up to this much: the layer is sized
+  // to cover it at the steepest angle.
+  const slant = Math.max(g.middle, H - g.middle) * Math.tan(rad(Math.max(SKEW_START, SKEW_END)));
+  const margin = W * OVERSHOOT + slant;
+  const SW = W + margin * 2, pad = W;
+  svg.style.left = `${-margin}px`;
+  svg.style.width = `${SW}px`;
+  svg.setAttribute('viewBox', `0 0 ${SW} ${H}`);
+  const ox = margin - shift;
+  const rows = [
+    [-H * 0.2, g.top - bar / 2],
+    [g.top + bar / 2, g.middle - bar / 2],
+    [g.middle + bar / 2, g.bottom - bar / 2],
+    [g.bottom + bar / 2, H * 1.2],
+  ];
+  const cols = [
+    [g.left, g.centre - mullion / 2],
+    [g.centre + mullion / 2, g.right],
+  ];
+  const lites = rows.flatMap(([t, b]) => cols.map(([l, r]) => `M ${ox + l},${t} H ${ox + r} V ${b} H ${ox + l} Z`)).join(' ');
+  // Skew about the grid's centre point, so it stays put and lands on the grid.
+  // The viewBox is 1:1 with the layer's pixels, so the origin is in px.
+  gsap.set(svg, { transformOrigin: `${ox + g.centre}px ${g.middle}px` });
+
+  // The shade is one shape: a sheet far bigger than the frame with the lites cut
+  // out (even-odd), blurred as a whole. The blur region is set in user space and
+  // overshoots the sheet, or Chrome clips the blur to the shape's bounding box.
+  svg.innerHTML = `
+    <defs>
+      <filter id="window-light-soft" filterUnits="userSpaceOnUse" x="${-pad}" y="${-pad}" width="${SW + pad * 2}" height="${H + pad * 2}">
+        <feGaussianBlur stdDeviation="${EDGE_BLUR}" />
+      </filter>
+    </defs>
+    <g filter="url(#window-light-soft)">
+      <path class="window-light-shade" fill-rule="evenodd" opacity="${LIGHT_STRENGTH}"
+        d="M ${-pad},${-pad} H ${SW + pad} V ${H + pad} H ${-pad} Z ${lites}" />
+      <path class="window-light-warm" opacity="${WARMTH}" d="${lites}" />
+    </g>`;
+}
+
+// Points a caster's shadow from the sun at (sunX, sunY) through its centre (cx, cy),
+// all in the frame. Far from the sun a shadow lengthens a little (up to +40%), so
+// words sliding away stretch.
+function castShadow(caster, cx, cy, sunX, sunY) {
+  const dx = cx - sunX, dy = cy - sunY;
+  const d = Math.hypot(dx, dy);
+  const len = caster.length * (1 + 0.4 * Math.min(1, Math.abs(dx) / (window.innerWidth * 2)));
+  // Each write repaints the caster's blurred shadow. The offset turns slowly
+  // (the sun is ~1.6 screens away), so in 0.5 px steps, which can't be seen
+  // under a 10 px blur, most frames of the pan leave it unchanged and skip it.
+  const sx = Math.round(dx / d * len * 2) / 2, sy = Math.round(dy / d * len * 2) / 2;
+  if (sx === caster.sx && sy === caster.sy) return;
+  caster.sx = sx;
+  caster.sy = sy;
+  caster.el.style.setProperty('--shadow-x', `${sx}px`);
+  caster.el.style.setProperty('--shadow-y', `${sy}px`);
 }
 
 // The shade's colour: Alabaster under the multiply layer at LIGHT_STRENGTH,

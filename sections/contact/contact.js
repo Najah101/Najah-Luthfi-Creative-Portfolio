@@ -4,6 +4,8 @@ import { createWindowLight } from './window-light.js';
 import { contactLinks } from '../../shared/content/contact-links.js';
 import { renderLinkTiles } from '../../shared/components/link-tile.js';
 import { isMobileLayout } from '../../shared/layout/layout-mode.js';
+import { initRunwayDown } from './runway-mobile.js';
+import { drawUnderline, prefersReducedMotion, revealItem, settle } from './reveal.js';
 
 gsap.registerPlugin(ScrollTrigger);
 
@@ -15,24 +17,6 @@ export function initContact(lenis) {
   
   if (!stack || !track || !stills || !contact) return;
 
-  // Mobile: the form leaves the pinned track and follows it in the page's own
-  // flow, so the runway pans to "talk to me." and the page then scrolls down
-  // onto the form. In the track, a phone's keyboard opening under a field
-  // scrolls the page to show it, which moves the pin and pans the form away
-  // mid-word. Moved before anything measures the track.
-  const mobile = isMobileLayout();
-  // The hold around it keeps it still on screen before About wipes over it (contact.css).
-  const hold = mobile ? document.createElement('div') : null;
-  if (mobile) {
-    hold.className = 'contact-hold';
-    stack.after(hold);
-    hold.append(contact);
-    // Stuck by its bottom edge when it's taller than the screen, so all of it gets seen
-    const fitHold = () => contact.style.setProperty('--contact-top', `${Math.min(0, window.innerHeight - contact.offsetHeight)}px`);
-    new ResizeObserver(fitHold).observe(contact);
-    ScrollTrigger.addEventListener('refreshInit', fitHold);
-  }
-
   // Built first: the runway curve and the window light measure the tiles
   const contactGrid = contact.querySelector('.contact-info-grid');
   if (contactGrid) {
@@ -42,6 +26,70 @@ export function initContact(lenis) {
     });
   }
 
+  // A jump is a long camera move, so it cuts under reduced motion
+  const jumpTo = (targetScroll, duration) => {
+    const cut = prefersReducedMotion();
+    if (lenis) lenis.scrollTo(targetScroll, { duration, immediate: cut });
+    else window.scrollTo({ top: targetScroll, behavior: cut ? 'auto' : 'smooth' });
+  };
+
+  // Sideways on desktop, down the page on phones and tablets. Either way it answers
+  // where the stills and the whole form are, in page scroll.
+  const { stillsY, formY } = isMobileLayout()
+    ? initRunwayDown({ stack, stills, contact, jumpTo })
+    : initRunwayPan({ stack, track, stills, contact, contactGrid, jumpTo });
+
+  if (document.fonts) {
+    // The refresh re-lays the runway with the real fonts' widths
+    document.fonts.ready.then(() => ScrollTrigger.refresh());
+  }
+
+  document.querySelectorAll('a[href="#contact"], industrial-btn[href="#contact"]').forEach(link => {
+    link.addEventListener('click', (e) => {
+      e.preventDefault();
+      jumpTo(formY(), 1.8);
+    });
+  });
+
+  document.querySelectorAll('a[href="#stills"]').forEach(link => {
+    link.addEventListener('click', (e) => {
+      e.preventDefault();
+      jumpTo(stillsY(), 1.5);
+    });
+  });
+
+  // --------------------------------------------------------------------------
+  // Cursor Adaptation over Alabaster Grey Background
+  // --------------------------------------------------------------------------
+  const lightPanels = document.querySelectorAll('.typographic-runway, #contact');
+  const cursor = document.getElementById('custom-cursor');
+
+  if (cursor) {
+    lightPanels.forEach(panel => {
+      panel.addEventListener('mouseenter', () => {
+        cursor.classList.add('is-on-light-bg');
+      });
+      panel.addEventListener('mouseleave', () => {
+        cursor.classList.remove('is-on-light-bg');
+      });
+    });
+  }
+
+  // --------------------------------------------------------------------------
+  // Mad Libs Form → Formspree
+  // --------------------------------------------------------------------------
+  // Native <input type="text"> already keeps entries single-line and strips rich
+  // text on paste, so the inputs need no sanitizing handlers.
+  const form = document.getElementById('contact-form');
+  const successState = document.querySelector('.contact-success-state');
+  if (form && successState) initContactForm(form, successState);
+}
+
+// ----------------------------------------------------------------------------
+// The runway on desktop: a pinned track that pans sideways from the stills to
+// the form. The mobile layout's is in runway-mobile.js.
+// ----------------------------------------------------------------------------
+function initRunwayPan({ stack, track, stills, contact, contactGrid, jumpTo }) {
   // --------------------------------------------------------------------------
   // 1. Dynamic 90% Text Overlap Runway Layout & Dynamic Accent Curve
   // --------------------------------------------------------------------------
@@ -87,10 +135,8 @@ export function initContact(lenis) {
     // The curve runs past the runway into the contact panel and ends on the grid's
     // middle line at its left edge. Measured against the runway's box: both live in
     // the panned track, so the pan cancels out.
-    // Mobile: the form isn't in the track, so the wave settles on the runway's
-    // own end, level on the middle line, and the page carries on down from there.
     const runwayBox = runway.getBoundingClientRect();
-    const gridBox = contactGrid && !mobile ? contactGrid.getBoundingClientRect() : null;
+    const gridBox = contactGrid ? contactGrid.getBoundingClientRect() : null;
     const xEnd = gridBox ? gridBox.left - runwayBox.left : runway.offsetWidth;
     const yEnd = gridBox ? gridBox.top + gridBox.height / 2 - runwayBox.top : yMid;
     curveEndX = xEnd;
@@ -187,40 +233,13 @@ export function initContact(lenis) {
 
   layoutRunwayBeats();
 
-  if (document.fonts) {
-    // The refresh re-lays the runway with the real fonts' widths (refreshInit below)
-    document.fonts.ready.then(() => ScrollTrigger.refresh());
-  }
-
   // --------------------------------------------------------------------------
   // 2. Scroll-Triggered Text Mask (Reveal Once) & Scroll-Interactive Underline
   // --------------------------------------------------------------------------
-  // Mobile: the form isn't on the runway, so the pan can't reveal it; it rises
-  // as it scrolls up into view instead (section 3)
   const allRevealItems = [
     ...document.querySelectorAll('.runway-beat'),
-    mobile ? null : contact
+    contact
   ].filter(Boolean);
-
-  // Text Mask Reveal: animates in the first time and stays revealed
-  function revealItem(item) {
-    if (item.dataset.revealed === 'true') return;
-    item.dataset.revealed = 'true';
-    const maskContents = item.querySelectorAll('.mask-box > *');
-    settle(gsap.to(maskContents, {
-      y: '0%',
-      duration: 0.75,
-      stagger: 0.08,
-      ease: 'power3.out',
-      // A revealed beat stays revealed, so its masks open up and stop clipping
-      // the word's shadow. The form's masks stay shut: its success swap uses them.
-      onComplete: () => {
-        if (item.classList.contains('runway-beat')) {
-          item.querySelectorAll('.mask-box').forEach((mask) => mask.classList.add('is-open'));
-        }
-      }
-    }));
-  }
 
   function checkTextReveals() {
     allRevealItems.forEach(item => {
@@ -259,23 +278,13 @@ export function initContact(lenis) {
       if (rect.right <= screenWidth - 10) {
         if (!item.isActive) {
           item.isActive = true;
-          settle(gsap.to(item.underline, {
-            scaleX: 1,
-            duration: 0.55,
-            ease: 'power2.out',
-            overwrite: 'auto'
-          }));
+          drawUnderline(item.underline, true);
         }
       } else if (rect.right > screenWidth + 30) {
         // When scrolled backward and the word moves back off-screen to the right
         if (item.isActive) {
           item.isActive = false;
-          settle(gsap.to(item.underline, {
-            scaleX: 0,
-            duration: 0.35,
-            ease: 'power2.in',
-            overwrite: 'auto'
-          }));
+          drawUnderline(item.underline, false);
         }
       }
     });
@@ -293,18 +302,14 @@ export function initContact(lenis) {
   // How far the camera pans: from the track's start to the contact panel's right
   // edge, the last panel. Not track.scrollWidth: anything moved by transform inside
   // the track (the stills lag, the window light) can stretch that while it moves.
-  // Mobile: the runway is the last panel (the form follows in the page's flow).
-  const lastPanel = mobile ? runway : contact;
-  const panLength = () => lastPanel.offsetLeft + lastPanel.offsetWidth - window.innerWidth;
+  const panLength = () => contact.offsetLeft + contact.offsetWidth - window.innerWidth;
   const getScrollAmount = () => -panLength();
 
   // The pan runs over PAN_SCREENS of scroll (PAN_DURATION timeline seconds), with
   // HOLD_SCREENS of stillness either side: on the stills row before it starts and
   // on the form after it ends. Without the holds each was framed at a single
   // scroll pixel, so scrolling by hand ran straight on into the pan or into About.
-  // A phone's runway is about as many screens wide as a desktop's but each
-  // screen is short, so fewer of them keep the pan from crawling under the thumb
-  const PAN_SCREENS = mobile ? 3.2 : 4.2;
+  const PAN_SCREENS = 4.2;
   const HOLD_SCREENS = 0.5;
   const PAN_DURATION = 10;
   const HOLD_DURATION = PAN_DURATION * HOLD_SCREENS / PAN_SCREENS;
@@ -330,15 +335,13 @@ export function initContact(lenis) {
 
   // Window light over the runway and form, with the words' and tiles' shadows
   // (window-light.js). Rebuilt on every refresh, after the runway is laid out.
-  // Mobile: the light falls on the runway alone and lands on its end (no tiles
-  // in the track to land on, and none to cast shadows)
   const windowLight = createWindowLight({
     stack,
     track,
     runway,
-    contact: mobile ? null : contact,
+    contact,
     words: beats,
-    tiles: mobile ? [] : contact.querySelectorAll('.contact-info-item')
+    tiles: contact.querySelectorAll('.contact-info-item')
   });
   windowLight.layout();
   ScrollTrigger.addEventListener('refresh', windowLight.layout);
@@ -375,57 +378,6 @@ export function initContact(lenis) {
   ScrollTrigger.addEventListener('refreshInit', layoutRunwayBeats);
   ScrollTrigger.addEventListener('refresh', onScrollUpdate);
 
-  // --------------------------------------------------------------------------
-  // 4. Cursor Adaptation over Alabaster Grey Background
-  // --------------------------------------------------------------------------
-  const lightPanels = document.querySelectorAll('.typographic-runway, #contact');
-  const cursor = document.getElementById('custom-cursor');
-
-  if (cursor) {
-    lightPanels.forEach(panel => {
-      panel.addEventListener('mouseenter', () => {
-        cursor.classList.add('is-on-light-bg');
-      });
-      panel.addEventListener('mouseleave', () => {
-        cursor.classList.remove('is-on-light-bg');
-      });
-    });
-  }
-
-  // --------------------------------------------------------------------------
-  // 5. Seamless Anchor Navigation for Pinned Runway
-  // --------------------------------------------------------------------------
-  // The jump is a long sideways camera move, so it cuts under reduced motion
-  const jumpTo = (targetScroll, duration) => {
-    const cut = prefersReducedMotion();
-    if (lenis) lenis.scrollTo(targetScroll, { duration, immediate: cut });
-    else window.scrollTo({ top: targetScroll, behavior: cut ? 'auto' : 'smooth' });
-  };
-
-  // Where the form is whole on screen: the pin's end, or on a phone the form's
-  // own top in the page's flow
-  const formY = () => (mobile ? hold.getBoundingClientRect().top + window.scrollY : tl.scrollTrigger.end);
-
-  document.querySelectorAll('a[href="#contact"], industrial-btn[href="#contact"]').forEach(link => {
-    link.addEventListener('click', (e) => {
-      e.preventDefault();
-      if (tl.scrollTrigger) jumpTo(formY(), 1.8);
-    });
-  });
-
-  // Mobile: the form rises out of its masks as it comes up into view (on the
-  // runway the pan does that, checkTextReveals above)
-  if (mobile) {
-    ScrollTrigger.create({ trigger: hold, start: 'top 70%', once: true, onEnter: () => revealItem(contact) });
-  }
-
-  document.querySelectorAll('a[href="#stills"]').forEach(link => {
-    link.addEventListener('click', (e) => {
-      e.preventDefault();
-      if (tl.scrollTrigger) jumpTo(tl.scrollTrigger.start, 1.5);
-    });
-  });
-
   // Scroll rail landmarks (GEMINI.md contract). The track pans linearly between the
   // two holds, so a track offset converts straight to scroll y. `stills-hold-end`:
   // the pan starts. `runway`: the Alabaster runway's left edge reaches the rail at
@@ -443,10 +395,6 @@ export function initContact(lenis) {
     const st = tl.scrollTrigger;
     if (!st) return;
     const toY = panToScrollY;
-    // Mobile: Contact starts where the runway has panned home ("talk to me."
-    // whole), and the form is the page's next screen down, held flat on the
-    // rail since the form scrolls by rather than holding still
-    const formTop = formY();
     window.dispatchEvent(new CustomEvent('scrollMarks', {
       detail: {
         owner: 'contact',
@@ -454,9 +402,9 @@ export function initContact(lenis) {
           { id: 'stills', y: st.start },
           { id: 'stills-hold-end', y: toY(0) },
           { id: 'runway', y: toY(stills.offsetWidth - window.innerWidth + RAIL_INSET) },
-          { id: 'contact', y: mobile ? st.end : toY(stills.offsetWidth) },
-          { id: 'contact-form-hold', y: mobile ? formTop : toY(panLength()) },
-          { id: 'contact-form', y: mobile ? formTop : st.end }
+          { id: 'contact', y: toY(stills.offsetWidth) },
+          { id: 'contact-form-hold', y: toY(panLength()) },
+          { id: 'contact-form', y: st.end }
         ]
       }
     }));
@@ -497,29 +445,13 @@ export function initContact(lenis) {
     jumpTo(target, 0.9);
   });
 
-  // --------------------------------------------------------------------------
-  // 6. Mad Libs Form → Formspree
-  // --------------------------------------------------------------------------
-  // Native <input type="text"> already keeps entries single-line and strips rich
-  // text on paste, so the inputs need no sanitizing handlers.
-  const form = document.getElementById('contact-form');
-  const successState = document.querySelector('.contact-success-state');
-  if (form && successState) initContactForm(form, successState);
-
+  return { stillsY: () => tl.scrollTrigger.start, formY: () => tl.scrollTrigger.end };
 }
 
 // ----------------------------------------------------------------------------
 // Contact form: validation → sending → success (in-place swap, Send Another) | error.
 // Request/response shape is the GEMINI.md "Contact form → Formspree" contract.
 // ----------------------------------------------------------------------------
-const prefersReducedMotion = () => window.matchMedia('(prefers-reduced-motion: reduce)').matches;
-// Reduced motion: jump an animation to its end. progress(1) still fires its
-// callbacks (.add() steps, onComplete), so state stays in step.
-const settle = (anim) => {
-  if (prefersReducedMotion()) anim.progress(1);
-  return anim;
-};
-
 const FORMSPREE_ID = import.meta.env.VITE_FORMSPREE_ID;
 const FORMSPREE_ENDPOINT = `https://formspree.io/f/${FORMSPREE_ID}`;
 const EMAIL_PATTERN = /^[^\s@]+@[^\s@]+\.[^\s@]+$/;

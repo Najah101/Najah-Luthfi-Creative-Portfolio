@@ -1,0 +1,200 @@
+import gsap from 'gsap';
+import { ScrollTrigger } from 'gsap/ScrollTrigger';
+import { createStillWindowLight } from './window-light.js';
+import { drawUnderline, revealItem } from './reveal.js';
+import './runway-mobile.css';
+
+// ============================================================================
+// The runway on the mobile layout: it runs down the page, under the thumb,
+// instead of panning sideways (Najah picked it, PLAN.md 13.8). The stills hold
+// still while the paper slides up over them, the four lines follow one another
+// down it, each whole, and the red line weaves between them into the form.
+// All of it is in the page's flow: nothing is pinned or scrubbed.
+// ============================================================================
+
+const TIP = 0.72;         // screens from the top: where the red line's tip is drawn to
+const REVEAL_AT = 0.85;   // ...where a line of type rises out of its mask
+const UNDERLINE_AT = 0.8; // ...where its foot has to be before its underline draws
+const UNDERLINE_SLACK = 40; // px further down before it leaves again, so it can't flicker
+// Handle length of each bend, as a share of its height: long handles keep the line
+// upright beside the words and do the crossing in the gap between them
+const BEND = 0.8;
+// The part of each line's height the red line stands upright beside
+const UPRIGHT_FROM = 0.1;
+const UPRIGHT_TO = 0.8;
+const EDGE_ROOM = 14;     // px the line keeps from the screen's edge
+const LEAD_GAP = 14;      // px between the line's end and the form's first words
+const LENGTH_SAMPLES = 160;
+
+export function initRunwayDown({ stack, stills, contact, jumpTo }) {
+  const runway = stack.querySelector('.typographic-runway');
+  const curve = runway.querySelector('.runway-curve-path');
+  const prompt = contact.querySelector('.contact-prompt');
+
+  // The stills stick inside this, and the paper is pulled up over its last screen
+  const stillsHold = document.createElement('div');
+  stillsHold.className = 'stills-hold';
+  stills.before(stillsHold);
+  stillsHold.append(stills);
+
+  // The form follows in the page's own flow, not on the paper above it: a phone's
+  // keyboard opening under a field scrolls the page to show it, and nothing here may
+  // carry the form away mid-word when it does. The hold around it keeps it still on
+  // screen before About wipes over it (contact.css).
+  const formHold = document.createElement('div');
+  formHold.className = 'contact-hold';
+  stack.after(formHold);
+  formHold.append(contact);
+
+  const beats = [...runway.querySelectorAll('.runway-beat')].map((el) => ({
+    el, underline: el.querySelector('.trim-line'), isUnderlined: false, top: 0, bottom: 0
+  }));
+  const light = createStillWindowLight({ papers: [stack, formHold], runway, words: beats.map(({ el }) => el) });
+
+  // --------------------------------------------------------------------------
+  // The red line
+  // --------------------------------------------------------------------------
+  let runwayHeight = 0;
+  let curveLength = 0;
+  let leadLength = 0;
+  // Length along the line at evenly spaced heights. The bends make length and height
+  // drift apart, and the tip has to stay at TIP on screen or it runs ahead of the eye.
+  let lengthAt = [];
+
+  function layoutLine() {
+    const box = runway.getBoundingClientRect();
+    const width = box.width;
+    runwayHeight = box.height;
+
+    // Beside each line of type, in the middle of the room it leaves on its open side
+    const points = beats.map((beat) => {
+      const r = beat.el.getBoundingClientRect();
+      beat.top = r.top - box.top;
+      beat.bottom = r.bottom - box.top;
+      const roomLeft = r.left - box.left;
+      const roomRight = box.right - r.right;
+      const x = roomRight > roomLeft ? width - roomRight / 2 : roomLeft / 2;
+      const beside = gsap.utils.clamp(EDGE_ROOM, width - EDGE_ROOM, x);
+      // Upright between these two, so a bend never cuts through the tag or the underline
+      return [
+        { x: beside, y: beat.top + r.height * UPRIGHT_FROM },
+        { x: beside, y: beat.top + r.height * UPRIGHT_TO }
+      ];
+    }).flat();
+
+    // It ends over the form's first words; the last stretch is on the form's own
+    // paper, which moves apart from the runway's once the form holds still
+    const contactBox = contact.getBoundingClientRect();
+    const promptBox = prompt.getBoundingClientRect();
+    const leadX = promptBox.left - contactBox.left + 1;
+    leadLength = Math.max(0, promptBox.top - contactBox.top - LEAD_GAP);
+    contact.style.setProperty('--lead-x', `${leadX}px`);
+    contact.style.setProperty('--lead-length', `${leadLength}px`);
+
+    points.unshift({ x: width / 2, y: 0 });
+    points.push({ x: leadX, y: runwayHeight });
+    const d = points.map(({ x, y }, i) => {
+      if (i === 0) return `M ${x},${y}`;
+      const from = points[i - 1];
+      const reach = (y - from.y) * BEND;
+      return `C ${from.x},${from.y + reach} ${x},${y - reach} ${x},${y}`;
+    });
+    curve.setAttribute('d', d.join(' '));
+    curveLength = curve.getTotalLength();
+    curve.style.strokeDasharray = `${curveLength}`;
+
+    // The line only ever goes down, so one walk along it fills every height in order
+    lengthAt = [0];
+    for (let i = 1; i <= LENGTH_SAMPLES * 2; i++) {
+      const length = curveLength * i / (LENGTH_SAMPLES * 2);
+      const slot = Math.floor(curve.getPointAtLength(length).y / runwayHeight * LENGTH_SAMPLES);
+      while (lengthAt.length <= slot) lengthAt.push(length);
+    }
+    while (lengthAt.length <= LENGTH_SAMPLES) lengthAt.push(curveLength);
+  }
+
+  function drawLine(tipY) {
+    const at = gsap.utils.clamp(0, 1, tipY / runwayHeight) * LENGTH_SAMPLES;
+    const slot = Math.min(LENGTH_SAMPLES - 1, Math.floor(at));
+    const drawn = gsap.utils.interpolate(lengthAt[slot], lengthAt[slot + 1], at - slot);
+    curve.style.strokeDashoffset = `${(curveLength - drawn).toFixed(1)}`;
+    const lead = leadLength ? gsap.utils.clamp(0, 1, (tipY - runwayHeight) / leadLength) : 0;
+    contact.style.setProperty('--lead-drawn', lead.toFixed(3));
+  }
+
+  // --------------------------------------------------------------------------
+  // Everything the scroll drives
+  // --------------------------------------------------------------------------
+  function update() {
+    if (!runwayHeight) return;
+    const H = window.innerHeight;
+    const top = runway.getBoundingClientRect().top;
+    beats.forEach((beat) => {
+      if (top + beat.top < H * REVEAL_AT) revealItem(beat.el);
+      if (!beat.underline) return;
+      const foot = top + beat.bottom - H * UNDERLINE_AT;
+      if (beat.isUnderlined ? foot <= UNDERLINE_SLACK : foot > 0) return;
+      beat.isUnderlined = !beat.isUnderlined;
+      drawUnderline(beat.underline, beat.isUnderlined);
+    });
+    drawLine(H * TIP - top);
+    // 0 as the paper enters the screen, 1 as its foot does
+    light.update(gsap.utils.clamp(0, 1, (H - top) / runwayHeight));
+  }
+
+  // Stuck by its bottom edge when it's taller than the screen, so all of it gets seen
+  const fitForm = () => contact.style.setProperty('--contact-top', `${Math.min(0, window.innerHeight - contact.offsetHeight)}px`);
+
+  const pageY = (el) => el.getBoundingClientRect().top + window.scrollY;
+  const stillsY = () => pageY(stillsHold);
+  const formY = () => pageY(formHold);
+
+  function layout() {
+    fitForm();
+    layoutLine();
+    light.layout();
+    update();
+  }
+  layout();
+  new ResizeObserver(fitForm).observe(contact);
+
+  ScrollTrigger.create({
+    trigger: runway,
+    start: 'top bottom',
+    endTrigger: formHold,
+    end: 'top top',
+    onUpdate: update,
+    onToggle: update // a jump clean past it still has to finish the line
+  });
+  ScrollTrigger.create({ trigger: formHold, start: 'top 70%', once: true, onEnter: () => revealItem(contact) });
+
+  // Scroll marks (GEMINI.md contract). The paper comes up from below here: `runway` is
+  // its edge at the middle of the screen, `contact` its edge at the top, the stills gone.
+  ScrollTrigger.addEventListener('refresh', () => {
+    layout();
+    const H = window.innerHeight;
+    const paperTop = pageY(runway);
+    const form = formY();
+    window.dispatchEvent(new CustomEvent('scrollMarks', {
+      detail: {
+        owner: 'contact',
+        marks: [
+          { id: 'stills', y: stillsY() },
+          { id: 'stills-hold-end', y: paperTop - H },
+          { id: 'runway', y: paperTop - H / 2 },
+          { id: 'contact', y: paperTop },
+          { id: 'contact-form-hold', y: form },
+          { id: 'contact-form', y: form }
+        ]
+      }
+    }));
+  });
+
+  // Keyboard focus back onto the stills while the paper covers them: they are on screen
+  // as far as the browser knows, so it wouldn't scroll to them itself
+  stills.addEventListener('focusin', (e) => {
+    if (e.target.matches(':focus-visible') && window.scrollY > pageY(runway) - window.innerHeight) jumpTo(stillsY(), 0.9);
+  });
+
+  return { stillsY, formY };
+}

@@ -854,49 +854,19 @@
 }
 
 /* ── Mobile layout (shared/layout/layout-mode.js) ─────────────────────────
-   The runway still pans sideways ("talk to me." is the last thing it shows),
-   and the form follows it in the page's own flow (contact.js moves #contact
+   The runway runs down the page there (runway-mobile.js and .css) and the form
+   follows it in the page's own flow (runway-mobile.js moves #contact
    out of the track), on the same grained Alabaster, so the page simply turns
    downward onto the sentence. First step, the sentence, Send, then the four
    links as a directory listing for the visitor who would rather just email. */
-:root[data-layout="mobile"] #stills-contact-stack,
-:root[data-layout="mobile"] .horizontal-track,
-:root[data-layout="mobile"] .typographic-runway,
-:root[data-layout="mobile"] .runway-panel {
-  height: 100svh;
-}
-
-/* The runway's lines, set for a tall frame: each breaks over two lines (the <br>s
-   in index.html, desktop hides them) so it's read whole, at a size that still fills
-   the screen, instead of as a strip half of which is always out of frame */
+/* The runway's line breaks, for the mobile layout's tall frame (runway-mobile.css) */
 .runway-break {
   display: none;
 }
 
-@media (orientation: portrait) {
-  :root[data-layout="mobile"] .runway-break {
-    display: inline;
-  }
-
-  :root[data-layout="mobile"] .runway-beat .runway-text {
-    font-size: clamp(2.9rem, 14.5vw, 7rem);
-    line-height: 1.04;
-  }
-
-  :root[data-layout="mobile"] .runway-beat.beat-1,
-  :root[data-layout="mobile"] .runway-beat.beat-3 {
-    top: 16svh;
-  }
-
-  :root[data-layout="mobile"] .runway-beat.beat-2,
-  :root[data-layout="mobile"] .runway-beat.beat-4 {
-    bottom: 16svh;
-  }
-}
-
 /* Holds the form still for a while once it's all on screen, before About's wipe
    comes for it: scrolled straight through, the wipe started on the very pixel the
-   form landed. The extra height is that hold; contact.js sets --contact-top, which
+   form landed. The extra height is that hold; runway-mobile.js sets --contact-top, which
    lets a form taller than the screen scroll to its end first. */
 :root[data-layout="mobile"] .contact-hold {
   position: relative;

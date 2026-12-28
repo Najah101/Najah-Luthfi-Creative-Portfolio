@@ -1,0 +1,104 @@
+/* The runway on the mobile layout (runway-mobile.js): down the page, not sideways.
+   Desktop's is in contact.css. */
+:root[data-layout="mobile"] #stills-contact-stack {
+  width: 100%;
+  height: auto;
+  overflow: clip; /* not hidden: that would stop the stills and the light sticking */
+}
+
+:root[data-layout="mobile"] .horizontal-track {
+  display: block;
+  width: auto;
+  height: auto;
+  will-change: auto;
+}
+
+/* One screen of stills, a pause on them, and one screen for the paper to cover them in */
+:root[data-layout="mobile"] .stills-hold {
+  height: 220svh;
+}
+
+:root[data-layout="mobile"] #stills {
+  position: sticky;
+  top: 0;
+}
+
+:root[data-layout="mobile"] .typographic-runway {
+  display: flex;
+  flex-direction: column;
+  gap: 15svh;
+  width: 100%;
+  height: auto;
+  margin-top: -100svh;
+  padding: 20svh var(--mobile-gutter) 18svh;
+}
+
+/* The red splice line leads the paper in, so here it is the top edge */
+:root[data-layout="mobile"] .typographic-runway::before {
+  width: 100%;
+  height: 3px;
+}
+
+/* The lines step from side to side, and the red line takes the side each leaves open */
+:root[data-layout="mobile"] .runway-beat {
+  position: relative;
+  inset: auto;
+  align-self: flex-start;
+}
+
+:root[data-layout="mobile"] .runway-beat:is(.beat-2, .beat-4) {
+  align-self: flex-end;
+}
+
+:root[data-layout="mobile"] .runway-beat.beat-1 .mask-box:first-child {
+  position: static;
+}
+
+/* Set for a tall frame: each line breaks in two (the <br>s in index.html, which
+   desktop hides) at a size that fills the screen and still leaves the red line room */
+:root[data-layout="mobile"] .runway-beat .runway-text {
+  font-size: clamp(2.9rem, 16vw, 9rem);
+  line-height: 1.04;
+}
+
+@media (orientation: portrait) {
+  :root[data-layout="mobile"] .runway-break {
+    display: inline;
+  }
+}
+
+@media (orientation: landscape) {
+  :root[data-layout="mobile"] .runway-beat .runway-text {
+    font-size: clamp(3.35rem, 10vw, 8.25rem);
+  }
+}
+
+/* The light is held to the screen by sticking, while the paper scrolls through it.
+   It fades out before the form's paper, which has none. */
+:root[data-layout="mobile"] .window-light {
+  inset: 0;
+  mask-image: linear-gradient(to top, transparent, #000 45svh);
+}
+
+.window-light-sheet {
+  position: sticky;
+  top: 0;
+  height: 100svh;
+}
+
+/* The red line's last stretch, on the form's paper down to its first words. Sizes and
+   how much is drawn come from runway-mobile.js. */
+:root[data-layout="mobile"] #contact::before {
+  content: '';
+  position: absolute;
+  top: 0;
+  left: var(--lead-x, 0);
+  width: 2.5px; /* the curve's stroke */
+  height: var(--lead-length, 0);
+  margin-left: -1.25px;
+  border-radius: 0 0 2px 2px;
+  background-color: var(--color-accent);
+  transform: scaleY(var(--lead-drawn, 0));
+  transform-origin: top;
+  pointer-events: none;
+}
