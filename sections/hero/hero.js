@@ -114,7 +114,8 @@ const EASE = { leave: 'power2.out', push: 'power2.in', dissolve: 'sine.inOut' };
 // The fly-through runs over FLIGHT_SCREENS of scroll, in timeline seconds 0–1.
 // Then the pin holds Works still for HOLD_SCREENS more: without it Works sat
 // framed at a single scroll pixel, and scrolling by hand always ran past it.
-const FLIGHT_SCREENS = 2.5;
+// Shorter on phones and tablets, where 2.5 took several swipes to reach a video (Najah).
+const FLIGHT_SCREENS = isMobileLayout() ? 1.5 : 2.5;
 const HOLD_SCREENS = 0.5;
 const FLIGHT_DURATION = 1;
 
