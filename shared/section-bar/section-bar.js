@@ -1,7 +1,7 @@
 import gsap from 'gsap';
 
 // ============================================================================
-// Section bar: the mobile layout's navigation. Works, Stills, About and Contact
+// Section bar: the mobile layout's navigation. Works, Stills, Contact and About
 // along the bottom edge, one tap each, with a red block (the scroll rail's clip,
 // laid on its side) under the section on screen. It slides away while the page is
 // read downwards and returns on the first scroll up; at the very top and at the
@@ -12,13 +12,13 @@ import gsap from 'gsap';
 //   returns what initDirectory() returns, for the scroll cue, plus seat()
 // ============================================================================
 
-// `from` = the scroll mark the section starts at. Contact starts where its runway does:
+// In page order. `from` = the scroll mark the section starts at. Contact starts where its runway does:
 // those lines lead up to the form, so by then the visitor has left Stills.
 const SECTIONS = [
   { id: 'works', label: 'Works', from: 'works' },
   { id: 'stills', label: 'Stills', from: 'stills' },
-  { id: 'about', label: 'About', from: 'about' },
-  { id: 'contact', label: 'Contact', from: 'runway' }
+  { id: 'contact', label: 'Contact', from: 'runway' },
+  { id: 'about', label: 'About', from: 'about' }
 ];
 
 const LEAD = 0.5;        // screens: a section counts once it holds half the screen
