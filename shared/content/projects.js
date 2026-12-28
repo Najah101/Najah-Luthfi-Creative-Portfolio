@@ -742,6 +742,17 @@ export const projects = [
   },
 ];
 
+// The vertical videos in the Reels row under the featured ones, in display order (phones
+// and tablets only). Ids of 9:16 projects; an unknown id is skipped.
+export const reelIds = [
+  'nokte-nokte',
+  'girls-relay',
+  '4th-gen-bentley-continental-gt',
+  'food-transition-2',
+  'meshss-art-fest',
+  'its-the-company',
+];
+
 // A 9:16 project's tile poster: its three picked frames side by side, filling the
 // 16:9 tile (GEMINI.md → Project). null = no picks yet; the tile crops posterUrl.
 export function stripPosterUrl(project) {

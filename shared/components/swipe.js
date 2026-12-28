@@ -1,4 +1,4 @@
-// Swipes on `el`, used by the mobile carousel and both viewers, so a thumb pages
+// Swipes on `el`, used by both viewers, so a thumb pages
 // and closes everything the same way.
 //   onSwipe      handler(1) for a swipe to the left (next, the way a page is
 //                pulled on), handler(-1) for one to the right (previous)

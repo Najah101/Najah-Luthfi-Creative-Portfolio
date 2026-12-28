@@ -17,7 +17,8 @@ const AT_STOP = 4;    // px: resting this close to a stop counts as being on it
 
 // Where a click goes next, in page order (scroll mark ids). The form's stop is the start
 // of its hold: from its end, a click at the start would travel without moving anything.
-const STOPS = ['works', 'stills', 'contact-form-hold', 'about-slate', 'about-scene-1', 'about-scene-2',
+// The films and reels are stops only on the mobile layout, where Works is a long list.
+const STOPS = ['works', 'works-film-2', 'works-film-3', 'works-film-4', 'works-film-5', 'works-reels', 'stills', 'contact-form-hold', 'about-slate', 'about-scene-1', 'about-scene-2',
   'about-scene-3', 'about-experience', 'about-skills', 'end-stop'];
 // How much of the screen Contact may have crossed, from the right, before the cue leaves
 // Stills: short of the middle, so SCROLL never sits across the edge

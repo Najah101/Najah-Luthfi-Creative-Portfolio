@@ -1,0 +1,184 @@
+/* Works on phones and tablets (videos-mobile.js): films down the page edge to edge,
+   a row of reels, then the button to All Works. Desktop's carousel is in videos.css. */
+:root[data-layout="mobile"] #videos {
+  display: block;
+  /* The desktop grid's centring reaches block children too, and would shrink the reels
+     row and the button to their contents */
+  justify-items: stretch;
+  height: auto;
+  min-height: 100svh;
+  padding: var(--space-section-top) 0 var(--space-md);
+}
+
+:root[data-layout="mobile"] .video-header {
+  padding: 0 var(--mobile-gutter);
+  margin-bottom: var(--space-md);
+}
+
+:root[data-layout="mobile"] .video-header h2 {
+  font-size: clamp(1.75rem, 8vw, 2.55rem);
+  line-height: 1.05;
+}
+
+/* ── Films ── */
+:root[data-layout="mobile"] .film-list .video-item {
+  width: 100%;
+  border-radius: var(--radius-none); /* they run off both sides of the screen */
+}
+
+/* A tap leaves :hover stuck on the tile: the hairline answers the press instead */
+:root[data-layout="mobile"] #videos .video-item:hover:not(:active, :focus-visible)::after {
+  opacity: 0;
+}
+
+.film-caption {
+  position: relative;
+  padding: var(--space-sm) var(--mobile-gutter) var(--space-md);
+}
+
+/* A red line runs along the foot of the film that is playing, like a tally light.
+   In on expo.out with the picture; out faster, since the eye has already moved on. */
+.film-caption::before {
+  content: '';
+  position: absolute;
+  inset: 0 0 auto;
+  height: 2px;
+  background: var(--color-accent);
+  transform: scaleX(0);
+  transform-origin: right;
+  transition: transform 0.35s var(--ease-in-out-cubic);
+}
+
+.is-rolling + .film-caption::before {
+  transform: scaleX(1);
+  transform-origin: left;
+  transition: transform 0.9s var(--ease-out-expo);
+}
+
+.film-title {
+  font-family: var(--font-display);
+  font-size: clamp(1.35rem, 6vw, 2.1rem);
+  font-weight: 400;
+  line-height: 1.2;
+  letter-spacing: var(--tracking-heading);
+  color: var(--text-primary);
+  text-wrap: balance;
+}
+
+.film-meta {
+  margin-top: var(--space-xs);
+  font-family: var(--font-mono);
+  font-size: var(--text-label);
+  line-height: 1.5;
+  text-transform: uppercase;
+  letter-spacing: var(--tracking-label);
+  color: var(--text-secondary);
+}
+
+/* ── Reels ── */
+.reels {
+  margin-top: var(--space-md);
+}
+
+.reels-title {
+  padding: 0 var(--mobile-gutter);
+  margin-bottom: var(--space-sm);
+  font-family: var(--font-display);
+  font-size: clamp(1.75rem, 8vw, 2.55rem);
+  font-weight: 400;
+  line-height: 1.05;
+  color: var(--text-primary);
+}
+
+/* The phone's own sideways scroll. Two grid rows, covers over names, so every tile stays
+   a sibling of the others (videos-mobile.js). The next cover is always cut by the edge. */
+.reels-row {
+  --reel-width: min(58vw, 17rem, 62svh * 9 / 16);
+  display: grid;
+  grid-auto-flow: column;
+  grid-template-rows: auto auto;
+  grid-auto-columns: var(--reel-width);
+  gap: var(--space-xs) var(--space-sm);
+  padding: 0 var(--mobile-gutter);
+  overflow-x: auto;
+  overscroll-behavior-x: contain;
+  scroll-snap-type: x proximity;
+  scroll-padding-left: var(--mobile-gutter);
+  scrollbar-width: none;
+}
+
+.reels-row::-webkit-scrollbar {
+  display: none;
+}
+
+.reels-row .video-item {
+  width: 100%;
+  aspect-ratio: 9 / 16;
+  scroll-snap-align: start;
+}
+
+.reel-name {
+  font-family: var(--font-mono);
+  font-size: var(--text-label);
+  line-height: 1.5;
+  color: var(--text-secondary);
+}
+
+/* ── All works ── */
+:root[data-layout="mobile"] #view-all-btn {
+  display: block;
+  margin: var(--space-md) var(--mobile-gutter) 0;
+}
+
+:root[data-layout="mobile"] #view-all-btn .industrial-btn {
+  width: 100%;
+  min-height: calc(var(--touch-target) + var(--space-sm));
+}
+
+/* Held sideways a film as wide as the screen is taller than it: the credit stands
+   beside it, and the films take turns bleeding off either side */
+@media (orientation: landscape) {
+  /* On a phone the title gives up height, so the first film lands whole */
+  :root[data-layout="mobile"] #videos {
+    padding-top: min(var(--space-section-top), 4svh);
+  }
+
+  :root[data-layout="mobile"] .video-header {
+    margin-bottom: min(var(--space-md), 4svh);
+  }
+
+  :root[data-layout="mobile"] .video-header h2 {
+    font-size: clamp(var(--text-subheading), 5svh, var(--text-heading));
+  }
+
+  .film-list {
+    display: grid;
+    grid-template-columns: repeat(12, 1fr);
+    grid-auto-flow: dense;
+    align-items: end;
+    row-gap: var(--space-md);
+    margin-bottom: var(--space-md);
+  }
+
+  .film-list > .video-item {
+    grid-column: 1 / span 8;
+  }
+
+  .film-list > .film-caption {
+    grid-column: 9 / -1;
+    padding: var(--space-sm) var(--mobile-gutter) 0 var(--space-sm-md);
+  }
+
+  .film-list > .video-item:nth-child(4n + 3) {
+    grid-column: 5 / -1;
+  }
+
+  .film-list > .film-caption:nth-child(4n + 4) {
+    grid-column: 1 / span 4;
+    padding: var(--space-sm) var(--space-sm-md) 0 var(--mobile-gutter);
+  }
+
+  .film-title {
+    font-size: clamp(1.2rem, 2.6vw, 2.1rem);
+  }
+}

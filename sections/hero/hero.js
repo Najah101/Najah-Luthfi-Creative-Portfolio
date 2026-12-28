@@ -99,7 +99,7 @@ const REVEAL_TIMEOUT_MS = 8000;
 // mark this becomes.
 // 0.45, not later: Works' centre video shows only through this dissolve, and it
 // has to be seen coming out of the cloud (Najah: at 0.6 it came too late).
-// videos.js keeps the same number as SKY_THINS.
+// sections/videos/works-arrival.js keeps the same number as SKY_THINS.
 const HERO_FADE_START = 0.45;
 
 // One curve per role in the fly-through, scrubbed by scroll:
@@ -116,7 +116,9 @@ const EASE = { leave: 'power2.out', push: 'power2.in', dissolve: 'sine.inOut' };
 // framed at a single scroll pixel, and scrolling by hand always ran past it.
 // Shorter on phones and tablets, where 2.5 took several swipes to reach a video (Najah).
 const FLIGHT_SCREENS = isMobileLayout() ? 1.5 : 2.5;
-const HOLD_SCREENS = 0.5;
+// Phones and tablets only pause: Works runs on down the page there, so a long hold would
+// read as a stuck scroll.
+const HOLD_SCREENS = isMobileLayout() ? 0.15 : 0.5;
 const FLIGHT_DURATION = 1;
 
 // The layers that fill the frame: the reveal waits for these and the title. The
