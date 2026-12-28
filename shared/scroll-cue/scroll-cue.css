@@ -147,3 +147,23 @@
 :root[data-layout="mobile"] .scroll-cue-mask {
   margin-bottom: max(0px, env(safe-area-inset-bottom, 0px) - var(--cue-seat, 0px));
 }
+
+/* The word's tap area: a thumb's height, reaching up from the line */
+:root[data-layout="mobile"] .scroll-cue.is-on::before {
+  content: '';
+  position: absolute;
+  top: min(0px, 100% - var(--touch-target));
+  bottom: 0;
+  left: 50%;
+  width: 8rem;
+  transform: translateX(-50%);
+  pointer-events: auto;
+  cursor: pointer;
+  touch-action: manipulation;
+}
+
+/* On the hero, only the room its buttons leave above the bar (hero.css), so it
+   never takes a tap meant for them */
+:root[data-layout="mobile"] .scroll-cue.is-on[data-ground="clouds"]::before {
+  top: min(0px, 100% - 2.25rem);
+}

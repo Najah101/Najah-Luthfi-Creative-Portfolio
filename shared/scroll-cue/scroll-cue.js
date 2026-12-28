@@ -3,11 +3,12 @@
 // lifting out of its way. The first movement or click sends both away, and they return
 // at the next pause. The look and the motion are in scroll-cue.css, switched by .is-on. Near
 // the line the cursor melts into it (scroll-cue-blob.js), and a click goes on to the
-// next stop.
+// next stop; on the mobile layout, with no cursor, a tap on the word does.
 //   in:   scrollMarks, viewAllStateChange, detailStateChange
 //   uses: rail.goToMark(id), directory.setRaised() / isInUse() / box()
 //         (the section bar on the mobile layout, which adds seat())
 
+import { isMobileLayout } from '../layout/layout-mode.js';
 import { initCueBlob } from './scroll-cue-blob.js';
 
 const REST_MS = 3000; // stillness before it shows: long enough not to nag mid-read
@@ -46,6 +47,7 @@ export function initScrollCue(lenis, { rail, directory, hero }) {
     else if (next) rail.goToMark(next);
   };
   const blob = initCueBlob(cue, { onSelect: goOn, obstacle: () => directory?.box() });
+  if (isMobileLayout()) cue.addEventListener('click', goOn); // only its tap area takes the tap (scroll-cue.css)
 
   // The ground under the cue: 'clouds' (the hero), 'dark' or 'light', or null where it stays away: Contact's
   // runway, on the way to the form, and the end, with nothing below
