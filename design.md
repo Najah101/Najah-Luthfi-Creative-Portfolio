@@ -13,12 +13,12 @@ Screens and states it covers:
 - **Scroll cue:** when the visitor stops, a red line draws along the bottom edge with SCROLL at its centre, and the directory lifts to make room. On every section, but not on Contact's runway on the way to the form, nor at the end. Near the line the red soaks into the cursor from its tip, it rounds into a small drop and melts into the line, which swells into a semicircle that carries SCROLL along the line with the mouse, ducking under the directory; a click goes to the next stop.
 - **Hero:** pinned deep-parallax fly-through of cloud layers and mouse parallax.
 - **Videos:** 5-item looping 3D carousel with magnetic arrows.
-- **Videos View All:** full-screen infinite drag-to-pan mosaic with category filters.
+- **Videos View All:** full-screen infinite drag-to-pan mosaic with category filters; on phones and tablets, a page that scrolls, each video in its own shape with its name.
 - **Detail overlay:** full-screen Flip flight from any video, with its details.
 - **Fit band:** two rules and a split band with two statements between Works and Stills; plays once on scroll.
 - **Stills viewer:** stills have no details, so they open in their own viewer: the photo uncrops from its tile to the whole frame at its own ratio, with crop marks riding its corners.
 - **Stills:** horizontal preview row.
-- **Stills View All:** infinite 2D draggable moodboard with inertia and filter pills.
+- **Stills View All:** infinite 2D draggable moodboard with inertia and filter pills; on phones and tablets, a scrolling 3:4 grid.
 - **Contact runway:** horizontal pin-scroll from dark to Alabaster. Four typographic beats, a scroll-drawn accent wave, and word underlines. Sunlight through a French window falls across the grained paper, travels with the camera and lands its middle four panes on the contact tiles; the words and tiles cast shadows only where the light hits.
 - **Contact:** split layout, 40/60 in the form's favour. On the left, a 2×2 grid of links with corner markers; the Email tile copies its address. On the right, the mad-libs sentence form. On success, the sentence slides down out of view and the confirmation drops in from above in its place, with a Send Another button that slides both back up.
 - **About ("Final Cut"):** an angled wipe in from contact onto pitch black, lit by a backdrop of drifting lamps, dust and grain that relights per stop. Stepped scroll, one stop per gesture, with a travelling viewfinder (corners and REC only) framing each: the slate (portrait with the liquid logo, headline, specs), three origin scenes, the experience EDL (rows expand to a pull quote and up to two work tiles, with a hover photo), and the skills knowledge graph.
