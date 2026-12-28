@@ -167,6 +167,20 @@
 :root[data-layout="mobile"] #view-all-stills-btn .industrial-btn {
   width: 100%;
   min-height: calc(var(--touch-target) + var(--space-sm));
+  /* Dark on the row's grey: pale ink vanished when a white streak of the background
+     passed behind it (Najah, 2026-12-28) */
+  --btn-ink: var(--text-on-light);
+  border-color: color-mix(in srgb, var(--text-on-light) 35%, transparent);
+}
+
+/* The press floods the button dark, so its label turns pale while it's down */
+:root[data-layout="mobile"] #view-all-stills-btn .industrial-btn:active {
+  color: var(--text-primary);
+  border-color: var(--text-on-light);
+}
+
+:root[data-layout="mobile"] #view-all-stills-btn .industrial-btn:focus-visible {
+  outline-color: var(--color-accent);
 }
 
 /* Held sideways a phone has no height to spare under the photos: the button stands

@@ -1,5 +1,7 @@
 /* Base Button Styling */
 .industrial-btn {
+  /* Label and rivets. A section on light ground sets it dark. */
+  --btn-ink: var(--color-alabaster-grey);
   position: relative;
   display: inline-flex;
   align-items: center;
@@ -10,7 +12,7 @@
      this, the minifier kept the prefixed copy and dropped this one, and
      Firefox, which reads only this one, lost the glass. */
   backdrop-filter: var(--glass-blur);
-  color: var(--color-alabaster-grey);
+  color: var(--btn-ink);
   padding: 14px 36px;
   border-radius: var(--radius-xs);
   font-family: var(--font-mono);
@@ -29,10 +31,10 @@
   /* 4 Hollow Rivets in Corners */
   background-repeat: no-repeat;
   background-image:
-    radial-gradient(circle at 10px 10px, transparent 1.5px, var(--color-alabaster-grey) 1.5px, var(--color-alabaster-grey) 3.5px, transparent 3.5px),
-    radial-gradient(circle at calc(100% - 10px) 10px, transparent 1.5px, var(--color-alabaster-grey) 1.5px, var(--color-alabaster-grey) 3.5px, transparent 3.5px),
-    radial-gradient(circle at 10px calc(100% - 10px), transparent 1.5px, var(--color-alabaster-grey) 1.5px, var(--color-alabaster-grey) 3.5px, transparent 3.5px),
-    radial-gradient(circle at calc(100% - 10px) calc(100% - 10px), transparent 1.5px, var(--color-alabaster-grey) 1.5px, var(--color-alabaster-grey) 3.5px, transparent 3.5px);
+    radial-gradient(circle at 10px 10px, transparent 1.5px, var(--btn-ink) 1.5px, var(--btn-ink) 3.5px, transparent 3.5px),
+    radial-gradient(circle at calc(100% - 10px) 10px, transparent 1.5px, var(--btn-ink) 1.5px, var(--btn-ink) 3.5px, transparent 3.5px),
+    radial-gradient(circle at 10px calc(100% - 10px), transparent 1.5px, var(--btn-ink) 1.5px, var(--btn-ink) 3.5px, transparent 3.5px),
+    radial-gradient(circle at calc(100% - 10px) calc(100% - 10px), transparent 1.5px, var(--btn-ink) 1.5px, var(--btn-ink) 3.5px, transparent 3.5px);
 }
 
 /* The Ripple Element */

@@ -687,14 +687,9 @@
 
 /* Industrial Button Adaptation on Alabaster Grey */
 #contact .industrial-btn {
-  color: var(--color-cod-gray);
+  --btn-ink: var(--color-cod-gray);
   border-color: color-mix(in srgb, var(--color-cod-gray) 35%, transparent);
   background-color: color-mix(in srgb, var(--color-cod-gray) 4%, transparent);
-  background-image:
-    radial-gradient(circle at 10px 10px, transparent 1.5px, var(--color-cod-gray) 1.5px, var(--color-cod-gray) 3.5px, transparent 3.5px),
-    radial-gradient(circle at calc(100% - 10px) 10px, transparent 1.5px, var(--color-cod-gray) 1.5px, var(--color-cod-gray) 3.5px, transparent 3.5px),
-    radial-gradient(circle at 10px calc(100% - 10px), transparent 1.5px, var(--color-cod-gray) 1.5px, var(--color-cod-gray) 3.5px, transparent 3.5px),
-    radial-gradient(circle at calc(100% - 10px) calc(100% - 10px), transparent 1.5px, var(--color-cod-gray) 1.5px, var(--color-cod-gray) 3.5px, transparent 3.5px);
 }
 
 /* Keyboard focus: the same accent hairline as the tiles, standing off the frame */
