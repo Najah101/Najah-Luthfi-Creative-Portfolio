@@ -250,9 +250,9 @@ export function initDetailOverlay() {
     // moment the timeline is built, which jerked the old text sideways before
     // it had faded
     gsap.timeline()
-      .to(infoParts, { opacity: 0, x: 24 * dir, duration: 0.28, ease: 'power2.in', stagger: 0.04 })
+      .to(infoParts, { opacity: 0, x: -24 * dir, duration: 0.28, ease: 'power2.in', stagger: 0.04 })
       .call(() => fillInfo(data))
-      .set(infoParts, { x: -24 * dir })
+      .set(infoParts, { x: 24 * dir })
       .to(infoParts, { opacity: 1, x: 0, duration: 0.55, ease: 'power3.out', stagger: 0.06 });
   }
 
