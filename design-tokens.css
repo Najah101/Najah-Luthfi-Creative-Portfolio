@@ -104,6 +104,8 @@
   --touch-target: 44px;
   /* The section bar along the bottom edge, home bar included */
   --section-bar-height: calc(3rem + env(safe-area-inset-bottom, 0px));
+  /* Where Selected Works and Selected Stills start on phones and tablets: the top of the screen */
+  --mobile-title-top: calc(env(safe-area-inset-top, 0px) + var(--space-sm));
   /* Room to leave at the bottom of the screen so content clears that bar
      (the bar + air) */
   --mobile-dock-clearance: calc(var(--section-bar-height) + 1.75rem);

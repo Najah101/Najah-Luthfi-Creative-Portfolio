@@ -82,6 +82,9 @@ export function initVideosMobile(lenis) {
   observeProjectVideos(section, { prime: 'hover' });
 
   // ── Arrival: the camera lands on the first film ─────────────────
+  // Everything fades in from the top of the screen down (Najah, 2026-12-28): the title,
+  // the film the camera lands on, its credit, then each film and credit below it.
+  const header = section.querySelector('.video-header');
   const [firstTile, firstCaption, ...below] = list.children;
   let flight = 0;
   let arrival = null;
@@ -91,12 +94,20 @@ export function initVideosMobile(lenis) {
       section,
       shot: firstTile,
       shotCentre: () => firstTile.offsetTop + firstTile.offsetHeight / 2,
-      titles: [section.querySelector('.video-header'), firstCaption],
-      // The next film comes up from below, where the page goes on. power2.out, like
-      // the hero's leaving UI: it answers the scroll at once and eases into place.
-      settle: (tl, at) => {
-        const next = below.slice(0, 2);
-        if (next.length) tl.fromTo(next, { y: () => window.innerHeight * 0.12, opacity: 0 }, { y: 0, opacity: 1, duration: 0.18, ease: 'power2.out' }, at);
+      shotIn: 0.52,
+      landed: 0.86, // early, so what sits under it has time to follow in turn
+      settle: (tl) => {
+        // As soon as the clouds are thin enough to read through
+        tl.fromTo(header, { opacity: 0 }, { opacity: 1, duration: 0.12, ease: 'sine.inOut' }, 0.45);
+        tl.fromTo(firstCaption, { opacity: 0 }, { opacity: 1, duration: 0.08, ease: 'sine.inOut' }, 0.76);
+        // The rest come up from below, where the page goes on. power2.out, like the
+        // hero's leaving UI: they answer the scroll at once and ease into place.
+        // Only what the screen shows on landing, plus room for a toolbar sliding away.
+        const next = below.filter((item) => item.offsetTop < window.innerHeight * 1.2);
+        if (next.length) {
+          tl.fromTo(next, { y: () => window.innerHeight * 0.06, opacity: 0 },
+            { y: 0, opacity: 1, duration: 0.09, ease: 'power2.out', stagger: { amount: 0.09 } }, 0.82);
+        }
       },
       calm: reduceMotion.matches
     });

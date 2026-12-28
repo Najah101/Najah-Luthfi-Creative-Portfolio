@@ -12,8 +12,10 @@ const SKY_THINS = 0.45; // hero.js HERO_FADE_START
 //   shotCentre  () → px from the section's top to that tile's centre, at rest
 //   titles      the words that dissolve in once the camera has stopped
 //   settle      (timeline, position) → adds what comes in around the shot
+//   shotIn      progress at which the shot starts to show
+//   landed      progress at which it reaches its place
 //   calm        reduced motion
-export function buildWorksArrival({ section, shot, shotCentre, titles, settle, calm }) {
+export function buildWorksArrival({ section, shot, shotCentre, titles = [], settle, shotIn = SKY_THINS - 0.05, landed = 1, calm }) {
   const tl = gsap.timeline({ paused: true });
   tl.set(section, { pointerEvents: 'auto' }, SKY_THINS);
 
@@ -33,9 +35,9 @@ export function buildWorksArrival({ section, shot, shotCentre, titles, settle, c
   // so the camera lands on the frame instead of hitting it.
   tl.fromTo(shot,
     { scale: 0.12, y: () => window.innerHeight / 2 - shotCentre() },
-    { scale: 1, y: 0, duration: 1 - (SKY_THINS - 0.1), ease: 'power2.inOut' }, SKY_THINS - 0.1);
+    { scale: 1, y: 0, duration: landed - (SKY_THINS - 0.1), ease: 'power2.inOut' }, SKY_THINS - 0.1);
   // Dim far away, full once the clouds are thin enough to show it
-  tl.fromTo(shot, { opacity: 0 }, { opacity: 1, duration: 0.3, ease: 'sine.inOut' }, SKY_THINS - 0.05);
+  tl.fromTo(shot, { opacity: 0 }, { opacity: 1, duration: 0.3, ease: 'sine.inOut' }, shotIn);
 
   // The view widens as the camera settles
   settle(tl, 0.82);
