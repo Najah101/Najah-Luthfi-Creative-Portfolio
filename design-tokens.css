@@ -102,7 +102,9 @@
   --mobile-gutter: max(1rem, env(safe-area-inset-left, 0px), env(safe-area-inset-right, 0px));
   /* Least size of anything a thumb has to hit (Apple HIG, WCAG 2.5.5) */
   --touch-target: 44px;
-  /* Room the floating Directory bar takes at the bottom of the screen (its
-     2.75rem bar + its 1rem inset + air), so content clears it */
-  --mobile-dock-clearance: calc(4.75rem + env(safe-area-inset-bottom, 0px));
+  /* The section bar along the bottom edge, home bar included */
+  --section-bar-height: calc(3rem + env(safe-area-inset-bottom, 0px));
+  /* Room to leave at the bottom of the screen so content clears that bar
+     (the bar + air) */
+  --mobile-dock-clearance: calc(var(--section-bar-height) + 1.75rem);
 }

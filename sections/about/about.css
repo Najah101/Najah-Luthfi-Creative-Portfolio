@@ -2266,8 +2266,8 @@ button.viewfinder-status:focus-visible {
   gap: 0 var(--space-sm);
   margin-top: var(--space-sm);
   /* The band's padding is set by closing.js for the name alone: clear the
-     home bar here */
-  margin-bottom: calc(var(--space-xs) + env(safe-area-inset-bottom, 0px));
+     section bar here, always out at the end */
+  margin-bottom: calc(var(--section-bar-height) + var(--space-xs));
   font-size: 0.6875rem;
   letter-spacing: var(--tracking-label);
   align-items: center;
@@ -2334,6 +2334,6 @@ button.viewfinder-status:focus-visible {
   /* Edge to edge, the name alone took half the height and pushed the thank-you
      up under the nav; closing.js fits the letters to this width */
   :root[data-layout="mobile"] .closing-name {
-    max-width: 58vw;
+    max-width: min(58vw, 80svh);
   }
 }

@@ -40,7 +40,7 @@ New states are proposed in the existing style and approved before they are built
 
 Phones and tablets (`data-layout="mobile"`, `shared/layout/layout-mode.js`) get the same story, not a reduced site:
 - **Same scenes, touch-native.** The hero still flies, the runway still pans sideways under a vertical swipe, About still wipes in and relights. What only a mouse can do gets a thumb equivalent: swipes page the carousel and both viewers, the centred carousel tile plays its loop on its own, presses (`:active`) replace hovers, which stick after a tap.
-- **Thumb zone.** The Directory bar is the phone's navigation; viewers put their arrows and counter along the bottom, close X top right. Hit areas are at least `--touch-target`.
+- **Thumb zone.** A slim near-black section bar along the bottom edge (Works, Stills, About, Contact) is the phone's navigation: a red block slides under the current section, and the bar leaves as you read down and returns on the first scroll up; viewers put their arrows and counter along the bottom, close X top right. Hit areas are at least `--touch-target`.
 - **Small viewport.** Full-screen scenes are sized in `svh`, so nothing sits under the browser's toolbars; fixed controls clear the notch and home bar (`env(safe-area-inset-*)`).
 - **Stacked, then side by side.** Portrait stacks what desktop sets side by side (video over its details, photo over words, graph over inspector); landscape goes back to side by side.
 - **Nothing hides behind a hover.** Contact's links show the address beside the name, one to a row; a skill's name and links show in the inspector, not over the graph.

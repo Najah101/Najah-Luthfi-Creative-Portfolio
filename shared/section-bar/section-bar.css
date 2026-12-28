@@ -1,0 +1,89 @@
+/* ============================================================================
+   Section bar: the mobile layout's navigation (section-bar.js). Edge to edge and
+   square, near-black so it holds over the clouds, the dark sections and the
+   Alabaster alike; the red block is the scroll rail's clip, laid on its side.
+   ============================================================================ */
+
+.section-bar {
+  position: fixed;
+  inset: auto 0 0;
+  z-index: 1000; /* nav tier, over the scroll cue (890) */
+  display: grid;
+  grid-template-columns: repeat(4, 1fr);
+  height: var(--section-bar-height);
+  background: var(--color-cod-gray);
+  /* The edge that tells it from the dark sections; drawn inside, so the red
+     block covers it */
+  box-shadow: inset 0 1px 0 color-mix(in srgb, var(--color-alabaster-grey) 16%, transparent);
+  /* Back quickly: someone has just asked for it */
+  transition: transform 0.45s var(--ease-out-expo), visibility 0s;
+}
+
+.section-bar[hidden] {
+  display: none;
+}
+
+.section-bar.is-away {
+  transform: translateY(100%);
+  visibility: hidden;
+  /* Leaves with the reading, unhurried */
+  transition: transform 0.35s var(--ease-in-out-cubic), visibility 0s linear 0.35s;
+}
+
+.section-bar-clip {
+  position: absolute;
+  inset: 0;
+  background: var(--color-accent);
+  pointer-events: none;
+}
+
+.section-bar-item {
+  position: relative; /* over the block */
+  min-width: 0;
+  min-height: var(--touch-target);
+  padding: 0 0 env(safe-area-inset-bottom, 0px);
+  border: 0;
+  background: none;
+  color: var(--text-secondary);
+  font-family: var(--font-mono);
+  font-size: var(--text-label);
+  letter-spacing: var(--tracking-label);
+  /* Tracking adds a space after the last letter too; this centres the ink */
+  text-indent: var(--tracking-label);
+  text-transform: uppercase;
+  cursor: pointer;
+  touch-action: manipulation; /* no wait for a double tap */
+  transition: color 0.25s var(--ease-out-quart);
+}
+
+.section-bar-item[aria-current] {
+  color: var(--text-primary);
+  font-weight: 700;
+}
+
+/* Under the thumb at once, no fade in */
+.section-bar-item:active {
+  background: color-mix(in srgb, var(--color-alabaster-grey) 14%, transparent);
+  color: var(--text-primary);
+}
+
+.section-bar-item:focus-visible {
+  outline: 1px solid var(--text-primary);
+  outline-offset: -4px;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .section-bar,
+  .section-bar.is-away {
+    transform: none;
+    transition: opacity 0.2s linear, visibility 0s linear 0.2s;
+  }
+
+  .section-bar {
+    transition-delay: 0s;
+  }
+
+  .section-bar.is-away {
+    opacity: 0;
+  }
+}

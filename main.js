@@ -28,6 +28,7 @@ import { initDetailOverlay } from './shared/detail-overlay/detail-overlay.js'
 import { initCursor } from './shared/cursor/cursor.js'
 import { initScrollRail } from './shared/scroll-rail/scroll-rail.js'
 import { initDirectory } from './shared/directory/directory.js'
+import { initSectionBar } from './shared/section-bar/section-bar.js'
 import { initScrollCue } from './shared/scroll-cue/scroll-cue.js'
 import './shared/components/industrial-btn.js'
 
@@ -52,7 +53,8 @@ initPerfTier(lenis); // the slow-scroll watchdog
 if (!isMobileLayout()) initCursor();
 initScrollLock(); // mobile only: holds the page still under an open viewer
 const rail = initScrollRail(lenis); // before the sections: About emits its scroll marks during init
-const directory = initDirectory(lenis, rail); // navigates through the rail
+// One floating navigation per layout, both driving the rail
+const directory = isMobileLayout() ? initSectionBar(lenis, rail) : initDirectory(lenis, rail);
 initNav(lenis)
 initDetailOverlay();
 const hero = initHero('hero', lenis);

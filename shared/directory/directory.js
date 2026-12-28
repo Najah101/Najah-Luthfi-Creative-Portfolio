@@ -1,14 +1,13 @@
 import gsap from 'gsap';
 import { resetCursorHover } from '../cursor/cursor.js';
-import { isMobileLayout } from '../layout/layout-mode.js';
-import { createBackStep } from '../layout/back-button.js';
 import { contactLinks } from '../content/contact-links.js';
 
 // ============================================================================
 // Directory: a floating logo | Directory bar at the bottom centre. It arrives
 // once the hero fly-through has cleared the clouds (the top nav has left by
 // then) and leaves again in the hero. Directory unfolds a tile grid upward out
-// of the bar.
+// of the bar. Desktop only: phones and tablets have the section bar
+// (shared/section-bar/) in its place.
 //
 // Every jump goes through the scroll rail, so a section or View All opened here
 // lands exactly where the rail would put it (overlays closed first, parent
@@ -134,22 +133,7 @@ export function initDirectory(lenis, rail) {
     }
   }
 
-  // Phone: a viewer or a View All has its own controls along the bottom edge
-  // (arrows, counter, drag hint), right where the bar floats, so the bar steps
-  // out while one is open and comes back as it closes. Desktop keeps it: there
-  // the overlays leave the bottom centre clear.
-  const covering = new Set();
-  const isCovered = () => isMobileLayout() && covering.size > 0;
-  const onLayer = (e) => {
-    const key = `${e.type}:${e.detail.id}`;
-    if (e.detail.isOpen) covering.add(key);
-    else covering.delete(key);
-    update();
-  };
-  window.addEventListener('detailStateChange', onLayer);
-  window.addEventListener('viewAllStateChange', onLayer);
-
-  const update = () => setVisible(lenis.scroll >= showY && lenis.scroll < endY && !isCovered());
+  const update = () => setVisible(lenis.scroll >= showY && lenis.scroll < endY);
   lenis.on('scroll', update);
   window.addEventListener('scrollMarks', (e) => {
     const { owner, marks } = e.detail;
@@ -173,12 +157,9 @@ export function initDirectory(lenis, rail) {
     return (i) => rows.indexOf(tops[i]) * each;
   }
 
-  const backStep = createBackStep(closeGrid);
-
   function openGrid() {
     if (open || !visible) return;
     open = true;
-    backStep.open();
     toggle.setAttribute('aria-expanded', 'true');
     toggle.dataset.cursor = 'CLOSE';
     grid.inert = false;
@@ -207,7 +188,6 @@ export function initDirectory(lenis, rail) {
   function closeGrid() {
     if (!open) return;
     open = false;
-    backStep.close();
     toggle.setAttribute('aria-expanded', 'false');
     toggle.dataset.cursor = 'OPEN';
     grid.inert = true;

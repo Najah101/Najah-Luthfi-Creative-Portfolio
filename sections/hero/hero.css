@@ -232,8 +232,9 @@ html[data-intro]::after {
 
 :root[data-layout="mobile"] .hero-bottom-text {
   zoom: 1;
-  /* Above the scroll cue's line and word, which come up once the page rests */
-  bottom: calc(2.25rem + env(safe-area-inset-bottom, 0px));
+  /* Above the section bar and, on it, the scroll cue's line and word, which come
+     up once the page rests */
+  bottom: calc(var(--section-bar-height) + 2.25rem);
   width: calc(100vw - 2 * var(--mobile-gutter));
 }
 
@@ -253,4 +254,21 @@ html[data-intro]::after {
    at a phone's smaller line that reaches the bottom of the letters */
 :root[data-layout="mobile"] .hero-subtitle {
   top: calc(50% + var(--hero-image-height, 0px) / 2 + 0.15em);
+}
+
+/* Held sideways there's no height for the buttons under the role line: they
+   stand either side of the title instead (its width, plus room for both) */
+@media (orientation: landscape) {
+  :root[data-layout="mobile"] .hero-bottom-text {
+    width: min(100vw - 2 * var(--mobile-gutter), 62svh + 32rem);
+  }
+
+  :root[data-layout="mobile"] .hero-buttons {
+    justify-content: space-between;
+  }
+
+  /* Smaller on the shortest phones, so the role line fits between the buttons */
+  :root[data-layout="mobile"] .hero-title-line {
+    font-size: clamp(0.95rem, 2.2vw, 1.2rem);
+  }
 }

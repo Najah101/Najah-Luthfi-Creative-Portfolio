@@ -175,10 +175,8 @@
 }
 
 /* ── Mobile layout (shared/layout/layout-mode.js) ─────────────────────────
-   Mark left, the four links right, on one line down to a 320px phone: the
-   links drop to label size and close up, and each keeps a thumb-sized hit
-   area through its padding (the text doesn't grow). There's no hover, so the
-   mark plays its name only on focus. */
+   The mark alone: the section bar (shared/section-bar/) has the four links.
+   There's no hover, so the mark plays its name only on focus. */
 :root[data-layout="mobile"] .nav-inner {
   padding: calc(env(safe-area-inset-top, 0px) + 10px) var(--mobile-gutter) 0;
   align-items: center;
@@ -189,29 +187,5 @@
 }
 
 :root[data-layout="mobile"] .nav-links {
-  gap: clamp(0.15rem, 1.6vw, 1rem);
-  margin-right: calc(-1 * var(--space-xs));
-}
-
-:root[data-layout="mobile"] .nav-links a {
-  /* Never under 11px (functional text); the tracking closes up instead on
-     the narrowest phones so the four still fit one line */
-  font-size: clamp(0.6875rem, 2.9vw, 0.75rem);
-  letter-spacing: clamp(0.03em, 0.25vw - 0.02em, 0.08em);
-  min-height: var(--touch-target);
-  justify-content: center;
-  /* Narrower on a 360px phone, so ABOUT stays off the edge */
-  padding: 0 clamp(0.3rem, 1.6vw, 0.5rem);
-}
-
-/* The underline hangs from the text, not the padded box */
-:root[data-layout="mobile"] .nav-links a::after {
-  bottom: calc(50% - 0.85em);
-  left: clamp(0.3rem, 1.6vw, 0.5rem);
-  width: calc(100% - 2 * clamp(0.3rem, 1.6vw, 0.5rem));
-}
-
-/* A tap leaves :hover stuck on touch screens; the bold weight would stay on */
-:root[data-layout="mobile"] .nav-links a:hover {
-  font-weight: 400;
+  display: none;
 }

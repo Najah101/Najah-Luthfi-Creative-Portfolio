@@ -6,6 +6,7 @@
 // next stop.
 //   in:   scrollMarks, viewAllStateChange, detailStateChange
 //   uses: rail.goToMark(id), directory.setRaised() / isInUse() / box()
+//         (the section bar on the mobile layout, which adds seat())
 
 import { initCueBlob } from './scroll-cue-blob.js';
 
@@ -83,6 +84,8 @@ export function initScrollCue(lenis, { rail, directory, hero }) {
       // The directory mustn't move from under a hand that is using it
       if (directory?.isInUse()) { waitForRest({ keepRaised: true }); return; }
       cue.dataset.ground = ground;
+      // On the mobile layout's section bar while that is out, else on the screen's edge
+      cue.style.setProperty('--cue-seat', `${directory?.seat?.() ?? 0}px`);
       show(true);
       raiseDirectory(true);
     }, REST_MS);

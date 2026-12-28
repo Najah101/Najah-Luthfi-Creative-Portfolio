@@ -13,7 +13,7 @@ import { isMobileLayout } from './layout-mode.js';
 //
 // `stack` is what's open, topmost last. The browser's history is kept exactly
 // as many entries deep, each marked with its depth in history.state. The two
-// are matched once per tick, by count: the Directory opening All Works and
+// are matched once per tick, by count: one overlay opening another and
 // folding away in the same tap swaps one layer for another and leaves the
 // history alone. Desktop registers nothing, so its history is untouched.
 
@@ -25,7 +25,7 @@ let isQueued = false;
 const depth = () => history.state?.overlayDepth ?? 0;
 
 // Going back a step makes the browser restore the scroll position that step was
-// left at, which would cut short a jump the Directory has just started. So a
+// left at, which would cut short a jump that has just started. So a
 // step is set to 'manual' before another goes on top of it, and handed back to
 // 'auto' (which a reload relies on) once we've landed on it again. The wait
 // outlasts the browser's own restore, which comes after popstate.
