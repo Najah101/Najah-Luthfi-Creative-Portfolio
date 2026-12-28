@@ -25,10 +25,10 @@ const ORDERS = [
   { label: 'Shortest', key: 'duration', dir: 'asc' },
   { label: 'Longest', key: 'duration', dir: 'desc' },
 ];
-const SHAPES = [
+const ORIENTATIONS = [
   { label: 'All', aspect: 'default' },
-  { label: 'Wide', aspect: '16:9' },
-  { label: 'Tall', aspect: '9:16' },
+  { label: 'Horizontal', aspect: '16:9' },
+  { label: 'Vertical', aspect: '9:16' },
 ];
 
 // At least two reels to a row, on any phone
@@ -98,13 +98,13 @@ export function initViewAllMobile(lenis) {
 
   let categories = new Set();
   let order = ORDERS[0];
-  let shape = SHAPES[0];
+  let orientation = ORIENTATIONS[0];
   let shownIds = [];
   let perRow = 0; // 0 = nothing built yet
 
   function build() {
     perRow = reelsPerRow();
-    const rows = packRows(arrangeWorks(projects, { categories, aspect: shape.aspect, sort: order }), perRow);
+    const rows = packRows(arrangeWorks(projects, { categories, aspect: orientation.aspect, sort: order }), perRow);
     const placed = rows.flatMap(({ items, sum }) => items.map((project) => {
       const tile = tileFor(project);
       tile.style.setProperty('--share', ratioOf(project) / sum);
@@ -126,7 +126,7 @@ export function initViewAllMobile(lenis) {
     openVideoDetail(tile, shownIds);
   });
 
-  // ── Header: the pills, and one Sort button for order and shape ──
+  // ── Header: the pills, and one Sort button for order and orientation ──
   const pillRow = root.querySelector('.filter-pills');
   pillRow.className = 'filter-pills';
   pillRow.querySelector('.filter-clear').remove(); // the All pill does its job here
@@ -198,11 +198,11 @@ export function initViewAllMobile(lenis) {
     return show;
   }
   const showOrder = choiceRow('Order', ORDERS, (choice) => { order = choice; });
-  const showShape = choiceRow('Shape', SHAPES, (choice) => { shape = choice; });
+  const showOrientation = choiceRow('Orientation', ORIENTATIONS, (choice) => { orientation = choice; });
 
   // A red dot on Sort while it's changing what the list shows
   function syncSortBtn() {
-    const set = [order !== ORDERS[0] && order.label, shape !== SHAPES[0] && shape.label].filter(Boolean);
+    const set = [order !== ORDERS[0] && order.label, orientation !== ORIENTATIONS[0] && orientation.label].filter(Boolean);
     sortBtn.classList.toggle('is-set', set.length > 0);
     sortBtn.setAttribute('aria-label', ['Sort', ...set].join(', '));
   }
@@ -248,9 +248,9 @@ export function initViewAllMobile(lenis) {
     action: 'Show all',
     onAction: () => {
       order = ORDERS[0];
-      shape = SHAPES[0];
+      orientation = ORIENTATIONS[0];
       showOrder(order);
-      showShape(shape);
+      showOrientation(orientation);
       syncSortBtn();
       filters.reset();
       categories = new Set();

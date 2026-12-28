@@ -175,6 +175,6 @@
   }
 
   .works-sort-label {
-    flex-basis: 4rem;
+    flex: 0 0 7rem;
   }
 }
