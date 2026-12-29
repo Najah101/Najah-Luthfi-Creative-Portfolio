@@ -10,8 +10,8 @@ import { perfTier } from '../../shared/perf/perf-tier.js';
 
 // ---- Tuned values -------------------------------------------------------------
 const LIGHT_STRENGTH = 0.16; // how far the shade greys the paper (multiply alpha)
-const WARMTH = 0.08; // gold tint inside the lit panes
-const EDGE_BLUR = 6; // px; low = window close to the wall in hard sun, crisp frame
+const WARMTH = 0.09; // gold tint inside the lit panes
+const EDGE_BLUR = 6; // px (sigma); low = window close to the wall in hard sun, crisp frame
 // Sun falling down-right: the lites' bottoms land further right. The slant eases
 // from START, as the runway arrives, to END as the camera lands on the tiles: the
 // sun climbing while you read.
@@ -20,6 +20,7 @@ const SKEW_END = 10;
 // The light shares the camera's rig but lags it, the way the sun creeps across a
 // room: it drifts by this fraction of the pan. Off for reduced motion.
 const DRIFT = 0.06;
+const PANES_SCALE = 0.5; // canvas pixels per CSS px: the edges are too soft for more to show
 const GRAIN = 0.08; // paper grain; About's 0.035 vanishes on Alabaster
 // Shadow length in px at the light's centre line; softness and strength are in
 // contact.css (--word-shadow-*, --tile-shadow-*).
@@ -38,9 +39,9 @@ export function createWindowLight({ stack, track, runway, contact, words, tiles 
   const clip = document.createElement('div');
   clip.className = 'window-light';
   clip.setAttribute('aria-hidden', 'true');
-  clip.innerHTML = '<svg class="window-light-svg"></svg>';
+  clip.innerHTML = '<canvas class="window-light-panes"></canvas>';
   track.appendChild(clip);
-  const svg = clip.firstElementChild;
+  const panes = clip.firstElementChild;
 
   layPaper(stack);
 
@@ -95,7 +96,7 @@ export function createWindowLight({ stack, track, runway, contact, words, tiles 
 
     // Built back by the drift it will have gathered by the end of the pin.
     const endDrift = runwayEndX() * drift;
-    drawWindow(svg, g, W, H, endDrift);
+    drawWindow(panes, g, W, H, endDrift);
 
     // The sun sits far up and to the left along the skew, so shadows fall down-right.
     // update() moves it left by the current slant's share.
@@ -124,9 +125,9 @@ export function createWindowLight({ stack, track, runway, contact, words, tiles 
     const W = window.innerWidth;
     const x = runwayX(trackX);
     if (x > W) return; // the runway hasn't arrived yet
-    // Skewing the composited layer, not the SVG, so the blur is never redrawn.
+    // Skewing the composited layer, so the panes are never redrawn.
     const skew = skewAt(x);
-    gsap.set(svg, { x: -x + x * drift, skewX: skew, skewType: 'simple' });
+    gsap.set(panes, { x: -x + x * drift, skewX: skew, skewType: 'simple' });
     if (fixedShadows) return;
     // Every read before any write: a write between reads would force the browser
     // to recompute style for each caster's measurement, every frame of the pan.
@@ -174,9 +175,9 @@ export function createStillWindowLight({ papers, runway, words }) {
   const clip = document.createElement('div');
   clip.className = 'window-light';
   clip.setAttribute('aria-hidden', 'true');
-  clip.innerHTML = '<div class="window-light-sheet"><svg class="window-light-svg"></svg></div>';
+  clip.innerHTML = '<div class="window-light-sheet"><canvas class="window-light-panes"></canvas></div>';
   runway.append(clip);
-  const svg = clip.querySelector('svg');
+  const panes = clip.querySelector('canvas');
   papers.forEach(layPaper);
   const casters = [...words].map((el) => ({ el, length: SHADOW_LENGTH.word }));
 
@@ -185,7 +186,7 @@ export function createStillWindowLight({ papers, runway, words }) {
     // The lites one gutter in from each side, the bars a fifth of the height above
     // and below the centre line
     const g = { left: W * 0.1, right: W * 0.9, top: H * 0.3, bottom: H * 0.7, centre: W / 2, middle: H / 2 };
-    drawWindow(svg, g, W, H, 0);
+    drawWindow(panes, g, W, H, 0);
     const paper = runway.getBoundingClientRect();
     const boxes = casters.map(({ el }) => el.getBoundingClientRect());
     casters.forEach((caster, i) => {
@@ -197,7 +198,7 @@ export function createStillWindowLight({ papers, runway, words }) {
 
   // `progress`: 0 as the paper enters the screen, 1 as its foot does
   function update(progress) {
-    gsap.set(svg, { skewX: slantAt(progress), skewType: 'simple' });
+    gsap.set(panes, { skewX: slantAt(progress), skewType: 'simple' });
   }
 
   return { layout, update };
@@ -214,7 +215,7 @@ function layPaper(el) {
 
 // Draws the window into its layer: a frame W by H with the middle four lites on the
 // grid `g`, shifted back by `shift` px.
-function drawWindow(svg, g, W, H, shift) {
+function drawWindow(canvas, g, W, H, shift) {
   // A French window: two casements split by a thick centre mullion, glazing bars
   // into four lites each. The middle four lites are built from the grid, so on
   // landing the bars sit on its top, middle and bottom lines (skewX leaves
@@ -227,10 +228,9 @@ function drawWindow(svg, g, W, H, shift) {
   // to cover it at the steepest angle.
   const slant = Math.max(g.middle, H - g.middle) * Math.tan(rad(Math.max(SKEW_START, SKEW_END)));
   const margin = W * OVERSHOOT + slant;
-  const SW = W + margin * 2, pad = W;
-  svg.style.left = `${-margin}px`;
-  svg.style.width = `${SW}px`;
-  svg.setAttribute('viewBox', `0 0 ${SW} ${H}`);
+  const SW = W + margin * 2;
+  canvas.style.left = `${-margin}px`;
+  canvas.style.width = `${SW}px`;
   const ox = margin - shift;
   const rows = [
     [-H * 0.2, g.top - bar / 2],
@@ -242,25 +242,43 @@ function drawWindow(svg, g, W, H, shift) {
     [g.left, g.centre - mullion / 2],
     [g.centre + mullion / 2, g.right],
   ];
-  const lites = rows.flatMap(([t, b]) => cols.map(([l, r]) => `M ${ox + l},${t} H ${ox + r} V ${b} H ${ox + l} Z`)).join(' ');
   // Skew about the grid's centre point, so it stays put and lands on the grid.
-  // The viewBox is 1:1 with the layer's pixels, so the origin is in px.
-  gsap.set(svg, { transformOrigin: `${ox + g.centre}px ${g.middle}px` });
+  gsap.set(canvas, { transformOrigin: `${ox + g.centre}px ${g.middle}px` });
 
-  // The shade is one shape: a sheet far bigger than the frame with the lites cut
-  // out (even-odd), blurred as a whole. The blur region is set in user space and
-  // overshoots the sheet, or Chrome clips the blur to the shape's bounding box.
-  svg.innerHTML = `
-    <defs>
-      <filter id="window-light-soft" filterUnits="userSpaceOnUse" x="${-pad}" y="${-pad}" width="${SW + pad * 2}" height="${H + pad * 2}">
-        <feGaussianBlur stdDeviation="${EDGE_BLUR}" />
-      </filter>
-    </defs>
-    <g filter="url(#window-light-soft)">
-      <path class="window-light-shade" fill-rule="evenodd" opacity="${LIGHT_STRENGTH}"
-        d="M ${-pad},${-pad} H ${SW + pad} V ${H + pad} H ${-pad} Z ${lites}" />
-      <path class="window-light-warm" opacity="${WARMTH}" d="${lites}" />
-    </g>`;
+  // Painted pixel by pixel, not blurred with a filter: Safari drops an SVG blur this
+  // large and the whole light with it (iPhone and Mac, 2026-12-29). A blurred grid of
+  // boxes is just its blurred columns times its blurred rows, so this gives the same edges.
+  canvas.width = Math.ceil(SW * PANES_SCALE);
+  canvas.height = Math.ceil(H * PANES_SCALE);
+  const litAcross = softBands(cols.map(([l, r]) => [ox + l, ox + r]), canvas.width, SW);
+  const litDown = softBands(rows, canvas.height, H);
+  const shade = tokenRGB('--color-cod-gray'), warm = tokenRGB('--color-bright-gold');
+  const ctx = canvas.getContext('2d');
+  const image = ctx.createImageData(canvas.width, canvas.height);
+  let i = 0;
+  for (const down of litDown) {
+    for (const across of litAcross) {
+      const lit = across * down;
+      // The warmth laid over the shade, as one colour and alpha
+      const warmth = WARMTH * lit;
+      const dark = LIGHT_STRENGTH * (1 - lit) * (1 - warmth);
+      const alpha = warmth + dark;
+      for (let c = 0; c < 3; c++) image.data[i++] = (warm[c] * warmth + shade[c] * dark) / alpha;
+      image.data[i++] = alpha * 255;
+    }
+  }
+  ctx.putImageData(image, 0, 0);
+}
+
+// How lit each of `count` pixels spread over `size` px is, 0 to 1, by bands of light
+// ([from, to] in px) whose edges are softened by EDGE_BLUR. The logistic curve stands
+// in for a Gaussian's running total, within 1% of it.
+function softBands(bands, count, size) {
+  const past = (d) => 1 / (1 + Math.exp(-1.702 * d / EDGE_BLUR));
+  return Float32Array.from({ length: count }, (_, i) => {
+    const at = (i + 0.5) * size / count;
+    return bands.reduce((lit, [from, to]) => lit + past(at - from) - past(at - to), 0);
+  });
 }
 
 // Points a caster's shadow from the sun at (sunX, sunY) through its centre (cx, cy),
@@ -284,8 +302,11 @@ function castShadow(caster, cx, cy, sunX, sunY) {
 // The shade's colour: Alabaster under the multiply layer at LIGHT_STRENGTH,
 // channel by channel. Shadows are painted in it (see contact.css on darken).
 function shadeColour() {
-  const css = getComputedStyle(document.documentElement);
-  const rgb = (name) => css.getPropertyValue(name).trim().match(/[0-9a-f]{2}/gi).map((h) => parseInt(h, 16));
-  const paper = rgb('--color-alabaster-grey'), ink = rgb('--color-cod-gray');
+  const paper = tokenRGB('--color-alabaster-grey'), ink = tokenRGB('--color-cod-gray');
   return paper.map((c, i) => Math.round(c * (1 - LIGHT_STRENGTH + LIGHT_STRENGTH * ink[i] / 255)));
+}
+
+function tokenRGB(name) {
+  const hex = getComputedStyle(document.documentElement).getPropertyValue(name);
+  return hex.trim().match(/[0-9a-f]{2}/gi).map((h) => parseInt(h, 16));
 }
