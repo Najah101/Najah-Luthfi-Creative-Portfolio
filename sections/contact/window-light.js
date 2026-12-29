@@ -17,6 +17,7 @@ const EDGE_BLUR = 6; // px (sigma); low = window close to the wall in hard sun, 
 // sun climbing while you read.
 const SKEW_START = 28;
 const SKEW_END = 10;
+const SKEW_STILL = 18; // the mobile layout's one slant: its light doesn't move (Najah, 2026-12-29)
 // The light shares the camera's rig but lags it, the way the sun creeps across a
 // room: it drifts by this fraction of the pan. Off for reduced motion.
 const DRIFT = 0.06;
@@ -168,9 +169,8 @@ export function createWindowLight({ stack, track, runway, contact, words, tiles 
 
 // The same window for the runway that runs down the page (runway-mobile.js): the
 // light is held to the screen (its sheet sticks, runway-mobile.css) while the paper
-// scrolls up through it, and the sun climbs on the way. No tiles to land on, so the
-// window takes the middle of the frame. The shadows are aimed once, as each word
-// falls when it's centred: the mobile layout is always lite.
+// scrolls up through it. Nothing about it moves. No tiles to land on, so the window
+// takes the middle of the frame, and the shadows are aimed as if each word were there.
 export function createStillWindowLight({ papers, runway, words }) {
   const clip = document.createElement('div');
   clip.className = 'window-light';
@@ -187,25 +187,17 @@ export function createStillWindowLight({ papers, runway, words }) {
     // and below the centre line
     const g = { left: W * 0.1, right: W * 0.9, top: H * 0.3, bottom: H * 0.7, centre: W / 2, middle: H / 2 };
     drawWindow(panes, g, W, H, 0);
-    const paper = runway.getBoundingClientRect();
+    gsap.set(panes, { skewX: SKEW_STILL, skewType: 'simple' });
+    const sunX = g.centre - H * Math.tan(rad(SKEW_STILL)) * 1.6;
     const boxes = casters.map(({ el }) => el.getBoundingClientRect());
     casters.forEach((caster, i) => {
       const r = boxes[i];
-      const passed = (r.top + r.height / 2 - paper.top + H / 2) / paper.height; // of update()'s progress
-      castShadow(caster, r.left + r.width / 2, H / 2, g.centre - H * Math.tan(rad(slantAt(passed))) * 1.6, -H * 1.6);
+      castShadow(caster, r.left + r.width / 2, H / 2, sunX, -H * 1.6);
     });
   }
 
-  // `progress`: 0 as the paper enters the screen, 1 as its foot does
-  function update(progress) {
-    gsap.set(panes, { skewX: slantAt(progress), skewType: 'simple' });
-  }
-
-  return { layout, update };
+  return { layout };
 }
-
-// The light's slant, from SKEW_START as the runway arrives to SKEW_END at its end
-const slantAt = (progress) => SKEW_START + (SKEW_END - SKEW_START) * gsap.utils.clamp(0, 1, progress);
 
 // The grained paper, and the shade's colour that shadows on it are painted in
 function layPaper(el) {

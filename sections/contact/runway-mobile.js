@@ -24,6 +24,9 @@ const UPRIGHT_FROM = 0.1;
 const UPRIGHT_TO = 0.8;
 const EDGE_ROOM = 14;     // px the line keeps from the screen's edge
 const LENGTH_SAMPLES = 160;
+const KEYBOARD_CLOSE_MS = 250; // about what a phone takes to slide its keyboard away
+const KEYBOARD_RETURN = 0.6;   // s, the glide back to the form after it
+const KEYBOARD_MIN = 120;      // px: less than this off the screen is a toolbar
 
 export function initRunwayDown({ stack, stills, contact, jumpTo }) {
   const runway = stack.querySelector('.typographic-runway');
@@ -128,8 +131,6 @@ export function initRunwayDown({ stack, stills, contact, jumpTo }) {
       drawUnderline(beat.underline, beat.isUnderlined);
     });
     drawLine(H * TIP - top);
-    // 0 as the paper enters the screen, 1 as its foot does
-    light.update(gsap.utils.clamp(0, 1, (H - top) / runwayHeight));
   }
 
   // Stuck by its bottom edge when it's taller than the screen, so all of it gets seen.
@@ -140,6 +141,7 @@ export function initRunwayDown({ stack, stills, contact, jumpTo }) {
   // of the keyboard, a stuck form doesn't move, so it scrolls again with every letter,
   // on into About's wipe. So the form comes unstuck while a field is in use, with the
   // page moved by what it had stuck, so nothing jumps.
+  const isTyping = () => contact.contains(document.activeElement) && document.activeElement.matches('input');
   contact.addEventListener('focusin', (e) => {
     if (!e.target.matches('input') || formHold.classList.contains('is-typing')) return;
     const before = contact.getBoundingClientRect().top;
@@ -150,7 +152,7 @@ export function initRunwayDown({ stack, stills, contact, jumpTo }) {
   // Stuck again only where that moves nothing: scrolled back to before the hold, or
   // with the form off the screen
   const holdAgain = () => {
-    if (!formHold.classList.contains('is-typing') || contact.contains(document.activeElement)) return;
+    if (!formHold.classList.contains('is-typing') || isTyping()) return;
     const free = contact.getBoundingClientRect();
     formHold.classList.remove('is-typing');
     const isSeen = free.bottom > 0 && free.top < window.innerHeight;
@@ -158,9 +160,32 @@ export function initRunwayDown({ stack, stills, contact, jumpTo }) {
   };
   window.addEventListener('scroll', holdAgain, { passive: true });
 
+  // The keyboard closes: back to where the form rests, or the scrolling that cleared the
+  // keyboard stays behind as a gap under it. The wait lets the keyboard get out of the
+  // way, and lets the next field, if that's where the focus went, call it off.
+  contact.addEventListener('focusout', (e) => {
+    if (!e.target.matches('input')) return;
+    setTimeout(() => {
+      const { top, bottom } = contact.getBoundingClientRect();
+      const hasLeft = bottom <= 0 || top > screenHeight() / 2;
+      if (!isTyping() && !hasLeft) jumpTo(restY(), KEYBOARD_RETURN);
+    }, KEYBOARD_CLOSE_MS);
+  });
+  // Android's Back closes the keyboard but leaves the field focused: end the typing there
+  let isKeyboardUp = false;
+  window.visualViewport?.addEventListener('resize', ({ target: view }) => {
+    const wasUp = isKeyboardUp;
+    isKeyboardUp = view.height * view.scale < screenHeight() - KEYBOARD_MIN;
+    if (wasUp && !isKeyboardUp && isTyping()) document.activeElement.blur();
+  });
+
   const pageY = (el) => el.getBoundingClientRect().top + window.scrollY;
   const stillsY = () => pageY(stillsHold);
   const formY = () => pageY(formHold);
+  // 100svh in px, off the stills panel: innerHeight can't be trusted near a keyboard
+  const screenHeight = () => stills.offsetHeight;
+  // Where the hold catches the form: its foot, with Send, on screen
+  const restY = () => formY() + Math.max(0, contact.offsetHeight - screenHeight());
 
   function layout() {
     fitForm();
