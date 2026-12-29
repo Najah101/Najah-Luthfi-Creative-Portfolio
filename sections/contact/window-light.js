@@ -18,6 +18,9 @@ const EDGE_BLUR = 6; // px (sigma); low = window close to the wall in hard sun, 
 const SKEW_START = 28;
 const SKEW_END = 10;
 const SKEW_STILL = 18; // the mobile layout's one slant: its light doesn't move (Najah, 2026-12-29)
+// The mobile layout's windows: each pane's width and the wall between two windows as
+// shares of the paper's width, a lite's height as a share of the screen's
+const STILL_WINDOW = { pane: 0.385, wall: 0.4, lite: 0.25 };
 // The light shares the camera's rig but lags it, the way the sun creeps across a
 // room: it drifts by this fraction of the pan. Off for reduced motion.
 const DRIFT = 0.06;
@@ -167,32 +170,44 @@ export function createWindowLight({ stack, track, runway, contact, words, tiles 
   return { layout, update };
 }
 
-// The same window for the runway that runs down the page (runway-mobile.js): the
-// light is held to the screen (its sheet sticks, runway-mobile.css) while the paper
-// scrolls up through it. Nothing about it moves. No tiles to land on, so the window
-// takes the middle of the frame, and the shadows are aimed as if each word were there.
-export function createStillWindowLight({ papers, runway, words }) {
+// The light for the runway that runs down the page (runway-mobile.js). It lies on the
+// paper and scrolls with it, so against the words it never moves: held to the screen
+// instead, it slid down over them (Najah, 2026-12-29). One window can't reach down a
+// paper several screens long, so the wall has a row of tall ones side by side, and the
+// slant brings the next into view as the last leaves.
+export function createStillWindowLight({ papers, runway, words, screenHeight }) {
   const clip = document.createElement('div');
   clip.className = 'window-light';
   clip.setAttribute('aria-hidden', 'true');
-  clip.innerHTML = '<div class="window-light-sheet"><canvas class="window-light-panes"></canvas></div>';
+  clip.innerHTML = '<canvas class="window-light-panes"></canvas>';
   runway.append(clip);
-  const panes = clip.querySelector('canvas');
+  const panes = clip.firstElementChild;
   papers.forEach(layPaper);
   const casters = [...words].map((el) => ({ el, length: SHADOW_LENGTH.word }));
 
   function layout() {
-    const W = window.innerWidth, H = clip.firstElementChild.offsetHeight;
-    // The lites one gutter in from each side, the bars a fifth of the height above
-    // and below the centre line
-    const g = { left: W * 0.1, right: W * 0.9, top: H * 0.3, bottom: H * 0.7, centre: W / 2, middle: H / 2 };
-    drawWindow(panes, g, W, H, 0);
-    gsap.set(panes, { skewX: SKEW_STILL, skewType: 'simple' });
-    const sunX = g.centre - H * Math.tan(rad(SKEW_STILL)) * 1.6;
+    const W = runway.offsetWidth, H = runway.offsetHeight, screen = screenHeight();
+    const slant = Math.tan(rad(SKEW_STILL));
+    const pane = W * STILL_WINDOW.pane, lite = screen * STILL_WINDOW.lite;
+    const mullion = W * 0.03, bar = W * 0.012;
+    const pitch = pane * 2 + mullion + W * STILL_WINDOW.wall;
+
+    const rows = [];
+    for (let y = -lite / 2; y < H; y += lite) rows.push([y + bar / 2, y + lite - bar / 2]);
+    // Enough windows to the left for the slant to bring in by the paper's foot
+    const cols = [];
+    const first = (W - pane * 2 - mullion) / 2 - screen / 2 * slant; // centred half a screen down
+    for (let x = first - Math.ceil((H * slant + first) / pitch) * pitch; x < W; x += pitch) {
+      cols.push([x, x + pane], [x + pane + mullion, x + pane * 2 + mullion]);
+    }
+    paintPanes(panes, { width: W, height: H, cols, rows, slant });
+
+    // Aimed as if each word were in the middle of the screen
+    const sunX = W / 2 - screen * slant * 1.6;
     const boxes = casters.map(({ el }) => el.getBoundingClientRect());
     casters.forEach((caster, i) => {
       const r = boxes[i];
-      castShadow(caster, r.left + r.width / 2, H / 2, sunX, -H * 1.6);
+      castShadow(caster, r.left + r.width / 2, screen / 2, sunX, -screen * 1.6);
     });
   }
 
@@ -237,20 +252,33 @@ function drawWindow(canvas, g, W, H, shift) {
   // Skew about the grid's centre point, so it stays put and lands on the grid.
   gsap.set(canvas, { transformOrigin: `${ox + g.centre}px ${g.middle}px` });
 
-  // Painted pixel by pixel, not blurred with a filter: Safari drops an SVG blur this
-  // large and the whole light with it (iPhone and Mac, 2026-12-29). A blurred grid of
-  // boxes is just its blurred columns times its blurred rows, so this gives the same edges.
-  canvas.width = Math.ceil(SW * PANES_SCALE);
-  canvas.height = Math.ceil(H * PANES_SCALE);
-  const litAcross = softBands(cols.map(([l, r]) => [ox + l, ox + r]), canvas.width, SW);
-  const litDown = softBands(rows, canvas.height, H);
+  paintPanes(canvas, { width: SW, height: H, cols: cols.map(([l, r]) => [ox + l, ox + r]), rows });
+}
+
+// Paints lit panes and the shade around them into the canvas, `width` by `height` px.
+// `cols` and `rows` are the panes' [from, to] in px; `slant` leans the columns right by
+// that many px for each px down (0 = upright, for a layer that is skewed by transform).
+// Painted pixel by pixel, not blurred with a filter: Safari drops an SVG blur this
+// large and the whole light with it (iPhone and Mac, 2026-12-29). A blurred grid of
+// boxes is just its blurred columns times its blurred rows, so this gives the same edges.
+function paintPanes(canvas, { width, height, cols, rows, slant = 0 }) {
+  canvas.width = Math.ceil(width * PANES_SCALE);
+  canvas.height = Math.ceil(height * PANES_SCALE);
+  // The columns as they stand at the top, from as far left as the slant reaches
+  const lean = Math.ceil(canvas.height * slant) + 1;
+  const px = width / canvas.width;
+  const litAcross = softBands(cols.map(([l, r]) => [l + lean * px, r + lean * px]), canvas.width + lean + 1, (canvas.width + lean + 1) * px);
+  const litDown = softBands(rows, canvas.height, height);
   const shade = tokenRGB('--color-cod-gray'), warm = tokenRGB('--color-bright-gold');
   const ctx = canvas.getContext('2d');
   const image = ctx.createImageData(canvas.width, canvas.height);
   let i = 0;
-  for (const down of litDown) {
-    for (const across of litAcross) {
-      const lit = across * down;
+  for (let y = 0; y < canvas.height; y++) {
+    const from = lean - y * slant;
+    const whole = Math.floor(from), part = from - whole;
+    for (let x = whole; x < whole + canvas.width; x++) {
+      // Between two pixels, or the slanted edges would climb in steps
+      const lit = (litAcross[x] * (1 - part) + litAcross[x + 1] * part) * litDown[y];
       // The warmth laid over the shade, as one colour and alpha
       const warmth = WARMTH * lit;
       const dark = LIGHT_STRENGTH * (1 - lit) * (1 - warmth);

@@ -51,7 +51,9 @@ export function initRunwayDown({ stack, stills, contact, jumpTo }) {
   const beats = [...runway.querySelectorAll('.runway-beat')].map((el) => ({
     el, underline: el.querySelector('.trim-line'), isUnderlined: false, top: 0, bottom: 0
   }));
-  const light = createStillWindowLight({ papers: [stack, formHold], runway, words: beats.map(({ el }) => el) });
+  // 100svh in px, off the stills panel: innerHeight can't be trusted near a keyboard
+  const screenHeight = () => stills.offsetHeight;
+  const light = createStillWindowLight({ papers: [stack, formHold], runway, words: beats.map(({ el }) => el), screenHeight });
 
   // --------------------------------------------------------------------------
   // The red line
@@ -182,8 +184,6 @@ export function initRunwayDown({ stack, stills, contact, jumpTo }) {
   const pageY = (el) => el.getBoundingClientRect().top + window.scrollY;
   const stillsY = () => pageY(stillsHold);
   const formY = () => pageY(formHold);
-  // 100svh in px, off the stills panel: innerHeight can't be trusted near a keyboard
-  const screenHeight = () => stills.offsetHeight;
   // Where the hold catches the form: its foot, with Send, on screen
   const restY = () => formY() + Math.max(0, contact.offsetHeight - screenHeight());
 

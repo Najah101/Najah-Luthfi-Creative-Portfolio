@@ -3,7 +3,7 @@
 :root[data-layout="mobile"] #stills-contact-stack {
   width: 100%;
   height: auto;
-  overflow: clip; /* not hidden: that would stop the stills and the light sticking */
+  overflow: clip; /* not hidden: that would stop the stills sticking */
 }
 
 :root[data-layout="mobile"] .horizontal-track {
@@ -75,15 +75,15 @@
   }
 }
 
-/* The light is held to the screen by sticking, while the paper scrolls through it.
-   It fades out before the form's paper, which has none. */
+/* The light lies on the paper and scrolls with it. It fades out before the form's
+   paper, which has none. */
 :root[data-layout="mobile"] .window-light {
   inset: 0;
   mask-image: linear-gradient(to top, transparent, #000 45svh);
 }
 
-.window-light-sheet {
-  position: sticky;
-  top: 0;
-  height: 100svh;
+:root[data-layout="mobile"] .window-light-panes {
+  left: 0;
+  width: 100%;
+  will-change: auto; /* nothing moves it, so no layer several screens tall */
 }
