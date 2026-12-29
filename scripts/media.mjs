@@ -102,12 +102,11 @@ function writePoster(id, { source, at, image }) {
 }
 
 // About's liquid logo, rendered by Najah on black, with the black turned into alpha
-// in the file (PLAN.md 10.8a). The page used to key it live with an SVG filter on
-// every video frame (#about-logo-key in about.js); this bakes the same key in, so
-// browsers that play VP9 alpha draw the video as is. Safari can't, and keeps the
-// MP4 + filter. Alpha is the filter's own formula (2.4 R + 1.6 G + 0.6 B on the
+// in the file (PLAN.md 10.8a): the page's old live SVG key, baked in, so browsers that
+// play VP9 alpha draw the video as is. Safari can't, and shows the poster as a still
+// (sections/about/liquid-logo.js). Alpha is that key's formula (2.4 R + 1.6 G + 0.6 B on the
 // sRGB values, clamped), colour left as is (straight alpha, which is what VP9 alpha
-// and the filter both give), so it composites the same: checked in Chrome over a
+// and the key both give), so it composites the same: checked in Chrome over a
 // dark and a lit backdrop (2026-11-03; numbers below).
 const LIQUID_LOGO = [
   // The loop master's last frame repeats its first: dropped, or the wrap stutters

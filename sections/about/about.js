@@ -270,14 +270,6 @@ export function initAbout(lenis) {
     <filter id="about-motion-blur" x="0" y="-10%" width="100%" height="120%" color-interpolation-filters="sRGB">
       <feGaussianBlur in="SourceGraphic" stdDeviation="0 0" />
     </filter>
-    <filter id="about-logo-key" color-interpolation-filters="sRGB">
-      <!-- Luma key for the liquid logo, which is on black: alpha comes from brightness,
-           weighted to red because the logo is red-gold, so the black goes fully clear,
-           the red body stays solid and only the glow's falloff turns translucent.
-           A blend mode can't do this here: #about is its own transparent stacking
-           context, so lighten would blend with nothing and show the black. -->
-      <feColorMatrix type="matrix" values="1 0 0 0 0  0 1 0 0 0  0 0 1 0 0  2.4 1.6 0.6 0 0" />
-    </filter>
   `;
   section.appendChild(fxDefs);
 

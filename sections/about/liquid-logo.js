@@ -10,21 +10,22 @@
 // video within one task keeps it playing, on the same frame, with its buffer.
 //
 // Markup per copy: .about-logo-frame[data-logo-phase] > video.about-logo-intro
-// + video.about-logo-loop, each with a data-media-key (the MP4) and data-poster. The
-// first copy added keeps its videos; later copies (clones) have theirs removed. CSS
-// shows the video matching data-logo-phase; until the intro starts, its poster (the
-// bare mark) is what shows.
+// + video.about-logo-loop, each with a data-media-key and data-poster. The first copy
+// added keeps its videos; later copies (clones) have theirs removed. CSS shows the
+// video matching data-logo-phase; until the intro starts, its poster (the bare mark)
+// is what shows.
 //
-// Najah renders the logo on black. Where the browser plays VP9 alpha (Chromium,
-// Firefox), it gets the same file as a WebM with the black already turned into alpha
-// (`npm run media:logo`: <key>.webm beside the MP4, <poster>-alpha.webp beside the
-// poster) and the videos get .is-alpha, which drops the live SVG key: that filter
-// reprocessed every video frame (PLAN.md 10.8a). Safari can't decode VP9 alpha (and
-// every iOS browser is Safari underneath), so it keeps the MP4 + filter. Najah saw no
-// difference between the two (2026-11-03); Firefox checked to draw the alpha too.
+// Najah renders the logo on black; `npm run media:logo` turns the black into alpha
+// (VP9 WebMs and WebP posters). Safari can't decode VP9 alpha, and every iOS browser is
+// Safari underneath. It used to get an MP4 on black with an SVG filter keying the black
+// out live, but on Najah's phone that hid the portrait in Safari and the logo in Vivaldi
+// (2026-12-29), so Safari and phones get the finished logo as a still, with its alpha
+// in the picture and nothing live to fail.
 import { mediaUrl } from '../../shared/media/media-url.js';
+import { isMobileLayout } from '../../shared/layout/layout-mode.js';
 
-const playsAlphaWebm = () => navigator.vendor !== 'Apple Computer, Inc.'
+const playsAlphaWebm = () => !isMobileLayout()
+  && navigator.vendor !== 'Apple Computer, Inc.'
   && document.createElement('video').canPlayType('video/webm; codecs="vp9"') !== '';
 
 export function createLiquidLogo({ reduceMotion = false } = {}) {
@@ -38,26 +39,33 @@ export function createLiquidLogo({ reduceMotion = false } = {}) {
   let intro = null;
   let loop = null;
   let paused = false; // About's pause control: hold the current frame
-  let alpha = playsAlphaWebm();
+  let still = !playsAlphaWebm();
 
   function paint() {
     const shown = phase === 'loop' ? 'loop' : 'intro';
     frames.forEach((frame) => { frame.dataset.logoPhase = shown; });
   }
 
-  // Poster and src are set here, not in the markup, so a browser fetches only the
-  // pair it will show. With preload="none" a src downloads nothing until needed.
+  // Poster and src are set here, not in the markup, so a browser that gets the still
+  // fetches neither video. With preload="none" a src downloads nothing until needed.
   function applySource() {
     [intro, loop].forEach((video) => {
-      video.classList.toggle('is-alpha', alpha);
-      const key = video.dataset.mediaKey;
-      const poster = video.dataset.poster;
-      video.setAttribute('poster', alpha ? poster.replace(/\.webp$/, '-alpha.webp') : poster);
-      video.setAttribute('src', mediaUrl(alpha ? key.replace(/\.mp4$/, '.webm') : key));
+      video.setAttribute('poster', video.dataset.poster);
+      video.setAttribute('src', mediaUrl(video.dataset.mediaKey));
     });
   }
 
+  // The loop's first frame, in place of the videos
+  function placeStill(frame) {
+    const img = document.createElement('img');
+    img.className = 'about-logo';
+    img.alt = ''; // the frame carries the label
+    img.src = loop.dataset.poster;
+    frame.replaceChildren(img);
+  }
+
   function update() {
+    if (still) return;
     const host = frames.findLast((frame) => onScreen.has(frame));
     if (host && intro.parentNode !== host) host.append(loop, intro);
     const playing = host && !reduceMotion && !paused && phase !== 'waiting'
@@ -87,24 +95,25 @@ export function createLiquidLogo({ reduceMotion = false } = {}) {
       } else {
         intro = frame.querySelector('.about-logo-intro');
         loop = frame.querySelector('.about-logo-loop');
-        applySource();
-        intro.addEventListener('ended', onIntroEnded);
-        // A WebM that won't load (missing on R2, or a browser that claimed VP9 but
-        // can't do alpha) falls back to the MP4 + filter rather than leaving a hole
-        [intro, loop].forEach((video) => video.addEventListener('error', () => {
-          if (!alpha) return;
-          alpha = false;
+        if (!still) {
           applySource();
-          update();
-        }));
+          intro.addEventListener('ended', onIntroEnded);
+          // A WebM that won't load leaves the still rather than a hole
+          [intro, loop].forEach((video) => video.addEventListener('error', () => {
+            if (still) return;
+            still = true;
+            frames.forEach(placeStill);
+          }));
+        }
       }
+      if (still) placeStill(frame);
       paint();
     },
 
     // The intro is fetched as soon as a copy is seen, so it's ready by the reveal
     show(frame) {
       onScreen.add(frame);
-      if (phase === 'waiting') intro.setAttribute('preload', 'auto');
+      if (phase === 'waiting' && !still) intro.setAttribute('preload', 'auto');
       update();
     },
 
@@ -118,7 +127,7 @@ export function createLiquidLogo({ reduceMotion = false } = {}) {
     reveal() {
       if (phase !== 'waiting') return;
       phase = 'intro';
-      loop.setAttribute('preload', 'auto');
+      if (!still) loop.setAttribute('preload', 'auto');
       update();
     },
 
