@@ -24,13 +24,15 @@
 }
 
 :root[data-layout="mobile"] .typographic-runway {
+  --runway-type: clamp(2.45rem, 13.6vw, 7.65rem);
   display: flex;
   flex-direction: column;
   gap: 15svh;
   width: 100%;
   height: auto;
   margin-top: -100svh;
-  padding: 20svh var(--mobile-gutter) 18svh;
+  /* The foot: --contact-pad under "talk to me.", less the room its line keeps for descenders */
+  padding: 20svh var(--mobile-gutter) calc(var(--contact-pad) - 0.35 * var(--runway-type));
 }
 
 /* The red splice line leads the paper in, so here it is the top edge */
@@ -57,7 +59,7 @@
 /* Set for a tall frame: each line breaks in two (the <br>s in index.html, which
    desktop hides) at a size that leaves the red line room and the screen some air (Najah, 2026-12-29) */
 :root[data-layout="mobile"] .runway-beat .runway-text {
-  font-size: clamp(2.45rem, 13.6vw, 7.65rem);
+  font-size: var(--runway-type);
   line-height: 1.04;
 }
 
@@ -68,8 +70,8 @@
 }
 
 @media (orientation: landscape) {
-  :root[data-layout="mobile"] .runway-beat .runway-text {
-    font-size: clamp(2.85rem, 8.5vw, 7rem);
+  :root[data-layout="mobile"] .typographic-runway {
+    --runway-type: clamp(2.85rem, 8.5vw, 7rem);
   }
 }
 
@@ -84,20 +86,4 @@
   position: sticky;
   top: 0;
   height: 100svh;
-}
-
-/* The red line's last stretch, on the form's paper down to the links' top rule. Sizes and
-   how much is drawn come from runway-mobile.js. */
-:root[data-layout="mobile"] #contact::before {
-  content: '';
-  position: absolute;
-  top: 0;
-  left: var(--lead-x, 0);
-  width: 2.5px; /* the curve's stroke */
-  height: var(--lead-length, 0);
-  margin-left: -1.25px;
-  background-color: var(--color-accent);
-  transform: scaleY(var(--lead-drawn, 0));
-  transform-origin: top;
-  pointer-events: none;
 }

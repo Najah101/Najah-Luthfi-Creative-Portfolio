@@ -55,7 +55,6 @@ export function initRunwayDown({ stack, stills, contact, jumpTo }) {
   // --------------------------------------------------------------------------
   let runwayHeight = 0;
   let curveLength = 0;
-  let leadLength = 0;
   // Length along the line at evenly spaced heights. The bends make length and height
   // drift apart, and the tip has to stay at TIP on screen or it runs ahead of the eye.
   let lengthAt = [];
@@ -66,10 +65,9 @@ export function initRunwayDown({ stack, stills, contact, jumpTo }) {
     runwayHeight = box.height;
 
     // Beside each line of type, in the middle of the room it leaves on its open side.
-    // Beside the last one it already stands over the links, to drop straight onto them.
-    const contactBox = contact.getBoundingClientRect();
-    const linksBox = links.getBoundingClientRect();
-    const leadX = linksBox.left - contactBox.left + 1;
+    // Beside the last one it stands over the links' left edge, to drop straight
+    // onto the divider between the two.
+    const landingX = links.getBoundingClientRect().left - box.left + 1;
     const points = beats.map((beat, i) => {
       const r = beat.el.getBoundingClientRect();
       beat.top = r.top - box.top;
@@ -77,7 +75,7 @@ export function initRunwayDown({ stack, stills, contact, jumpTo }) {
       const roomLeft = r.left - box.left;
       const roomRight = box.right - r.right;
       const x = roomRight > roomLeft ? width - roomRight / 2 : roomLeft / 2;
-      const beside = i === beats.length - 1 ? leadX : gsap.utils.clamp(EDGE_ROOM, width - EDGE_ROOM, x);
+      const beside = i === beats.length - 1 ? landingX : gsap.utils.clamp(EDGE_ROOM, width - EDGE_ROOM, x);
       // Upright between these two, so a bend never cuts through the tag or the underline
       return [
         { x: beside, y: beat.top + r.height * UPRIGHT_FROM },
@@ -85,14 +83,8 @@ export function initRunwayDown({ stack, stills, contact, jumpTo }) {
       ];
     }).flat();
 
-    // It lands on the links' top rule. The last stretch is on the form's own paper,
-    // which moves apart from the runway's once the form holds still.
-    leadLength = Math.max(0, linksBox.top - contactBox.top);
-    contact.style.setProperty('--lead-x', `${leadX}px`);
-    contact.style.setProperty('--lead-length', `${leadLength}px`);
-
     points.unshift({ x: width / 2, y: 0 });
-    points.push({ x: leadX, y: runwayHeight });
+    points.push({ x: landingX, y: runwayHeight });
     const d = points.map(({ x, y }, i) => {
       if (i === 0) return `M ${x},${y}`;
       const from = points[i - 1];
@@ -118,8 +110,6 @@ export function initRunwayDown({ stack, stills, contact, jumpTo }) {
     const slot = Math.min(LENGTH_SAMPLES - 1, Math.floor(at));
     const drawn = gsap.utils.interpolate(lengthAt[slot], lengthAt[slot + 1], at - slot);
     curve.style.strokeDashoffset = `${(curveLength - drawn).toFixed(1)}`;
-    const lead = leadLength ? gsap.utils.clamp(0, 1, (tipY - runwayHeight) / leadLength) : 0;
-    contact.style.setProperty('--lead-drawn', lead.toFixed(3));
   }
 
   // --------------------------------------------------------------------------

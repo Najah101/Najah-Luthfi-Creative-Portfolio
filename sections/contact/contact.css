@@ -860,6 +860,22 @@
    downward onto the sentence. The four links come first, as a directory
    listing for the visitor who would rather just email (Najah, 2026-12-29), then
    First step, the sentence and Send. */
+/* Dividers run edge to edge between "talk to me.", the links, First step and the
+   sentence, with one padding on both sides of each (Najah, 2026-12-29). Darker than
+   the rules between the links, so the parts read before the rows do. */
+:root[data-layout="mobile"] :is(#stills-contact-stack, #contact) {
+  --contact-pad: 3rem;
+  --ink-divider: color-mix(in srgb, var(--color-cod-gray) 40%, transparent);
+}
+
+:root[data-layout="mobile"] #contact::before {
+  content: '';
+  position: absolute;
+  inset: 0 0 auto;
+  height: 1px;
+  background-color: var(--ink-divider);
+}
+
 /* The runway's line breaks, for the mobile layout's tall frame (runway-mobile.css) */
 .runway-break {
   display: none;
@@ -1025,6 +1041,68 @@
 
 :root[data-layout="mobile"] .contact-info-item:active {
   background-color: color-mix(in srgb, var(--color-cod-gray) 6%, transparent);
+}
+
+/* Upright: links, First step and the sentence stacked, a divider between each */
+@media (orientation: portrait) {
+  :root[data-layout="mobile"] #contact.runway-panel {
+    align-items: flex-start;
+    padding-top: 0;
+  }
+
+  :root[data-layout="mobile"] .contact-inner {
+    gap: 0;
+  }
+
+  /* A row is taller than its words, so the list pads by that much less */
+  :root[data-layout="mobile"] .contact-left {
+    padding-block: calc(max(var(--contact-pad), env(safe-area-inset-top, 0px)) - 1.2rem) calc(var(--contact-pad) - 1.2rem);
+  }
+
+  :root[data-layout="mobile"] .grid-horizontal-line.top {
+    display: none;
+  }
+
+  :root[data-layout="mobile"] .contact-info-item:last-child {
+    border-bottom: 0;
+  }
+
+  :root[data-layout="mobile"] .contact-right {
+    padding-top: var(--contact-pad);
+  }
+
+  :root[data-layout="mobile"] .contact-prompt {
+    position: relative;
+    /* Less what the lines of type keep above and below their letters */
+    margin-bottom: calc(var(--contact-pad) - 0.35rem);
+    padding-bottom: calc(var(--contact-pad) - 0.35rem);
+  }
+
+  :root[data-layout="mobile"] .contact-right::before,
+  :root[data-layout="mobile"] .contact-prompt::after {
+    content: '';
+    display: block;
+    position: absolute;
+    left: calc(50% - 50vw);
+    width: 100vw;
+    height: 1px;
+    background-color: var(--ink-divider);
+  }
+
+  :root[data-layout="mobile"] .contact-right::before {
+    top: 0;
+  }
+
+  :root[data-layout="mobile"] .contact-prompt::after {
+    bottom: 0;
+    transition: transform 0.45s var(--ease-in-out-cubic);
+  }
+
+  /* First step leaves when the message is sent, and its divider with it: the
+     confirmation takes the whole space */
+  :root[data-layout="mobile"] .mad-libs-form:has(.contact-success-state.active) .contact-prompt::after {
+    transform: scaleX(0);
+  }
 }
 
 /* Landscape: beside each other again, the links in the narrower column */
