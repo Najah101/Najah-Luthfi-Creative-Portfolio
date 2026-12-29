@@ -26,7 +26,16 @@ const STILLS_OUT = 1 / 3;
 // Stills' background turns from dark to light as the section comes up; this many screens
 // before its stop the change is half done (interactive-bg.js), and the word turns dark
 const STILLS_LIGHT = 0.6;
+// About on the mobile layout scrolls freely, its parts longer or shorter than a screen.
+// In screens: stops nearer than ABOUT_NEAR are taken in one go (a tablet shows two scenes
+// at once), and one further than ABOUT_FAR is reached a screenful at a time, so a tap
+// never skips past what hasn't been read (the skills list)
+const ABOUT_NEAR = 0.25;
+const ABOUT_FAR = 1.25;
+const ABOUT_PAGE = 0.8;
 const FIELDS = 'input, textarea';
+
+const prefersReducedMotion = () => window.matchMedia('(prefers-reduced-motion: reduce)').matches;
 
 // `hero` = what initHero() returns: `revealed` resolves once the page can be seen, so
 // the line never draws behind the intro, and `goToWorks` is its own glide to Works.
@@ -43,7 +52,17 @@ export function initScrollCue(lenis, { rail, directory, hero }) {
   let lastY = lenis.scroll;
 
   const goOn = (e) => {
-    const next = STOPS.find((id) => marks.get(id) > lenis.scroll + AT_STOP);
+    const y = lenis.scroll;
+    const H = window.innerHeight;
+    const ahead = STOPS.filter((id) => marks.get(id) > y + AT_STOP);
+    let next = ahead[0];
+    if (isMobileLayout() && y >= marks.get('about-slate') - AT_STOP) {
+      next = ahead.findLast((id) => marks.get(id) < y + H * ABOUT_NEAR) ?? next;
+      if (marks.get(next) > y + H * ABOUT_FAR) {
+        lenis.scrollTo(y + H * ABOUT_PAGE, { immediate: prefersReducedMotion() });
+        return;
+      }
+    }
     if (next === 'works') hero.goToWorks(e);
     else if (next) rail.goToMark(next);
   };
