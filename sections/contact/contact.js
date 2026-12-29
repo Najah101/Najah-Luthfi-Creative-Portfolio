@@ -561,6 +561,22 @@ function initContactForm(form, successState) {
     input.addEventListener('blur', () => requestAnimationFrame(update));
   });
 
+  // ── A phone keyboard's action key ─────────────────────────────────────────
+  // Next on the first two blanks, Send on the last. Left alone it would submit from
+  // any of them, and flag the blanks nobody has reached yet.
+  if (isMobileLayout()) {
+    fieldKeys.forEach((key, i) => {
+      const next = fields[fieldKeys[i + 1]];
+      fields[key].enterKeyHint = next ? 'next' : 'send';
+      if (!next) return;
+      fields[key].addEventListener('keydown', (e) => {
+        if (e.key !== 'Enter' || e.isComposing) return; // composing: Enter picks the suggestion
+        e.preventDefault();
+        next.focus();
+      });
+    });
+  }
+
   // ── Field + note helpers ──────────────────────────────────────────────────
   const fieldIssue = (key) => {
     const value = fields[key].value.trim();
@@ -795,6 +811,8 @@ function initContactForm(form, successState) {
 
     fieldKeys.forEach((key) => setInvalid(key, false));
     hideNote();
+    // Sent from the keyboard: close it, so the button's REC and the confirmation show
+    if (isMobileLayout() && form.contains(document.activeElement)) document.activeElement.blur();
     setSending(true);
     const outcome = await send();
 
