@@ -55,9 +55,9 @@
 }
 
 /* Set for a tall frame: each line breaks in two (the <br>s in index.html, which
-   desktop hides) at a size that fills the screen and still leaves the red line room */
+   desktop hides) at a size that leaves the red line room and the screen some air (Najah, 2026-12-29) */
 :root[data-layout="mobile"] .runway-beat .runway-text {
-  font-size: clamp(2.9rem, 16vw, 9rem);
+  font-size: clamp(2.45rem, 13.6vw, 7.65rem);
   line-height: 1.04;
 }
 
@@ -69,7 +69,7 @@
 
 @media (orientation: landscape) {
   :root[data-layout="mobile"] .runway-beat .runway-text {
-    font-size: clamp(3.35rem, 10vw, 8.25rem);
+    font-size: clamp(2.85rem, 8.5vw, 7rem);
   }
 }
 
@@ -86,7 +86,7 @@
   height: 100svh;
 }
 
-/* The red line's last stretch, on the form's paper down to its first words. Sizes and
+/* The red line's last stretch, on the form's paper down to the links' top rule. Sizes and
    how much is drawn come from runway-mobile.js. */
 :root[data-layout="mobile"] #contact::before {
   content: '';
@@ -96,7 +96,6 @@
   width: 2.5px; /* the curve's stroke */
   height: var(--lead-length, 0);
   margin-left: -1.25px;
-  border-radius: 0 0 2px 2px;
   background-color: var(--color-accent);
   transform: scaleY(var(--lead-drawn, 0));
   transform-origin: top;

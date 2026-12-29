@@ -857,8 +857,9 @@
    The runway runs down the page there (runway-mobile.js and .css) and the form
    follows it in the page's own flow (runway-mobile.js moves #contact
    out of the track), on the same grained Alabaster, so the page simply turns
-   downward onto the sentence. First step, the sentence, Send, then the four
-   links as a directory listing for the visitor who would rather just email. */
+   downward onto the sentence. The four links come first, as a directory
+   listing for the visitor who would rather just email (Najah, 2026-12-29), then
+   First step, the sentence and Send. */
 /* The runway's line breaks, for the mobile layout's tall frame (runway-mobile.css) */
 .runway-break {
   display: none;
@@ -902,7 +903,7 @@
   max-width: 40rem;
   max-height: none;
   padding: 0;
-  gap: 3.5rem; /* takes the note's three lines, see .contact-note */
+  gap: 3.5rem;
 }
 
 :root[data-layout="mobile"] .contact-left,
@@ -912,10 +913,9 @@
 }
 
 :root[data-layout="mobile"] .contact-right {
-  order: -1;
   padding-right: 0;
   --footer-gap: var(--space-md);
-  /* The button's row. The note under it opens into the gap above the links */
+  /* The button's row. The note under it opens into the panel's foot */
   --footer-reserve: calc(var(--footer-gap) + 3.5rem);
 }
 
@@ -1036,7 +1036,6 @@
   }
 
   :root[data-layout="mobile"] .contact-right {
-    order: 0;
     flex: 3;
     width: auto;
     min-width: 0;

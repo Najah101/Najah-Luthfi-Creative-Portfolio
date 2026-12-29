@@ -23,13 +23,12 @@ const BEND = 0.8;
 const UPRIGHT_FROM = 0.1;
 const UPRIGHT_TO = 0.8;
 const EDGE_ROOM = 14;     // px the line keeps from the screen's edge
-const LEAD_GAP = 14;      // px between the line's end and the form's first words
 const LENGTH_SAMPLES = 160;
 
 export function initRunwayDown({ stack, stills, contact, jumpTo }) {
   const runway = stack.querySelector('.typographic-runway');
   const curve = runway.querySelector('.runway-curve-path');
-  const prompt = contact.querySelector('.contact-prompt');
+  const links = contact.querySelector('.contact-info-grid');
 
   // The stills stick inside this, and the paper is pulled up over its last screen
   const stillsHold = document.createElement('div');
@@ -66,15 +65,19 @@ export function initRunwayDown({ stack, stills, contact, jumpTo }) {
     const width = box.width;
     runwayHeight = box.height;
 
-    // Beside each line of type, in the middle of the room it leaves on its open side
-    const points = beats.map((beat) => {
+    // Beside each line of type, in the middle of the room it leaves on its open side.
+    // Beside the last one it already stands over the links, to drop straight onto them.
+    const contactBox = contact.getBoundingClientRect();
+    const linksBox = links.getBoundingClientRect();
+    const leadX = linksBox.left - contactBox.left + 1;
+    const points = beats.map((beat, i) => {
       const r = beat.el.getBoundingClientRect();
       beat.top = r.top - box.top;
       beat.bottom = r.bottom - box.top;
       const roomLeft = r.left - box.left;
       const roomRight = box.right - r.right;
       const x = roomRight > roomLeft ? width - roomRight / 2 : roomLeft / 2;
-      const beside = gsap.utils.clamp(EDGE_ROOM, width - EDGE_ROOM, x);
+      const beside = i === beats.length - 1 ? leadX : gsap.utils.clamp(EDGE_ROOM, width - EDGE_ROOM, x);
       // Upright between these two, so a bend never cuts through the tag or the underline
       return [
         { x: beside, y: beat.top + r.height * UPRIGHT_FROM },
@@ -82,12 +85,9 @@ export function initRunwayDown({ stack, stills, contact, jumpTo }) {
       ];
     }).flat();
 
-    // It ends over the form's first words; the last stretch is on the form's own
-    // paper, which moves apart from the runway's once the form holds still
-    const contactBox = contact.getBoundingClientRect();
-    const promptBox = prompt.getBoundingClientRect();
-    const leadX = promptBox.left - contactBox.left + 1;
-    leadLength = Math.max(0, promptBox.top - contactBox.top - LEAD_GAP);
+    // It lands on the links' top rule. The last stretch is on the form's own paper,
+    // which moves apart from the runway's once the form holds still.
+    leadLength = Math.max(0, linksBox.top - contactBox.top);
     contact.style.setProperty('--lead-x', `${leadX}px`);
     contact.style.setProperty('--lead-length', `${leadLength}px`);
 
