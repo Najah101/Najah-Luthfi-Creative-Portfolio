@@ -132,8 +132,31 @@ export function initRunwayDown({ stack, stills, contact, jumpTo }) {
     light.update(gsap.utils.clamp(0, 1, (H - top) / runwayHeight));
   }
 
-  // Stuck by its bottom edge when it's taller than the screen, so all of it gets seen
-  const fitForm = () => contact.style.setProperty('--contact-top', `${Math.min(0, window.innerHeight - contact.offsetHeight)}px`);
+  // Stuck by its bottom edge when it's taller than the screen, so all of it gets seen.
+  // In svh: innerHeight shrinks under an open keyboard in some browsers.
+  const fitForm = () => contact.style.setProperty('--contact-top', `min(0px, 100svh - ${contact.offsetHeight}px)`);
+
+  // The hold and a phone's keyboard fight: the browser scrolls to lift the field clear
+  // of the keyboard, a stuck form doesn't move, so it scrolls again with every letter,
+  // on into About's wipe. So the form comes unstuck while a field is in use, with the
+  // page moved by what it had stuck, so nothing jumps.
+  contact.addEventListener('focusin', (e) => {
+    if (!e.target.matches('input') || formHold.classList.contains('is-typing')) return;
+    const before = contact.getBoundingClientRect().top;
+    formHold.classList.add('is-typing');
+    const slipped = contact.getBoundingClientRect().top - before;
+    if (Math.abs(slipped) >= 1) window.scrollTo({ top: window.scrollY + slipped, behavior: 'instant' });
+  });
+  // Stuck again only where that moves nothing: scrolled back to before the hold, or
+  // with the form off the screen
+  const holdAgain = () => {
+    if (!formHold.classList.contains('is-typing') || contact.contains(document.activeElement)) return;
+    const free = contact.getBoundingClientRect();
+    formHold.classList.remove('is-typing');
+    const isSeen = free.bottom > 0 && free.top < window.innerHeight;
+    if (isSeen && Math.abs(contact.getBoundingClientRect().top - free.top) >= 1) formHold.classList.add('is-typing');
+  };
+  window.addEventListener('scroll', holdAgain, { passive: true });
 
   const pageY = (el) => el.getBoundingClientRect().top + window.scrollY;
   const stillsY = () => pageY(stillsHold);
