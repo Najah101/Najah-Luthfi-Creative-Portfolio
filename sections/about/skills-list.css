@@ -1,0 +1,200 @@
+/* Skills on the mobile layout (skills-list.js): three areas, each a title over
+   rows that open in place. Areas stand side by side wherever three fit (a phone on
+   its side, a tablet), one under the other on an upright phone. */
+.skills-graph-stage--list {
+  display: block;
+}
+
+.skills-list {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(min(100%, 14.5rem), 1fr));
+  align-items: start;
+  align-content: start;
+  gap: var(--space-md);
+}
+
+/* ── Area: its name large, its icon opposite, one line on what it's for ── */
+.skills-list-head {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) auto;
+  align-items: center;
+  column-gap: var(--space-sm);
+  padding-bottom: var(--space-sm);
+}
+
+.skills-list-title {
+  margin: 0;
+  font-family: var(--font-display);
+  font-weight: 400;
+  font-size: var(--text-display-md);
+  line-height: 1.25;
+  letter-spacing: var(--tracking-display);
+  color: var(--text-primary);
+}
+
+.skills-list-intro {
+  grid-column: 1 / -1;
+  margin: 0;
+  font-size: var(--text-small);
+  line-height: 1.5;
+  color: var(--text-secondary);
+}
+
+.skills-list-items {
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+
+/* ── Row ── */
+.skills-list-item {
+  position: relative;
+}
+
+.skills-list-item::before {
+  content: '';
+  position: absolute;
+  inset: 0 0 auto;
+  height: 1px;
+  background: var(--skills-hairline);
+  transform-origin: left;
+}
+
+.skills-list-row {
+  display: grid;
+  grid-template-columns: 1.375rem minmax(0, 1fr) auto;
+  align-items: center;
+  gap: var(--space-sm);
+  width: 100%;
+  min-height: max(2.875rem, var(--touch-target));
+  padding: 0 var(--space-xs) 0 0;
+  border: 0;
+  background: none;
+  color: var(--text-primary);
+  text-align: left;
+  -webkit-tap-highlight-color: transparent;
+}
+
+.skills-list-icon {
+  width: 1.375rem;
+  height: 1.375rem;
+  background-color: var(--text-secondary);
+  -webkit-mask: center / contain no-repeat;
+  mask: center / contain no-repeat;
+}
+
+.skills-list-head .skills-list-icon {
+  width: 1.75rem;
+  height: 1.75rem;
+}
+
+.skills-list-abbr {
+  font-family: var(--font-mono);
+  font-weight: 700;
+  font-size: var(--text-label);
+  color: var(--text-secondary);
+}
+
+.skills-list-name {
+  font-family: var(--font-display);
+  font-size: 1.0625rem;
+  line-height: 1.35;
+  letter-spacing: var(--tracking-heading);
+}
+
+/* A plus whose upright turns down into the bar as the row opens */
+.skills-list-mark {
+  position: relative;
+  width: 0.75rem;
+  height: 0.75rem;
+  color: var(--text-secondary);
+}
+
+.skills-list-mark::before,
+.skills-list-mark::after {
+  content: '';
+  position: absolute;
+  top: calc(50% - 0.5px);
+  left: 0;
+  width: 100%;
+  height: 1px;
+  background: currentColor;
+  transition: transform 0.45s var(--ease-out-expo);
+}
+
+.skills-list-mark::after { transform: rotate(90deg); }
+
+.skills-list-row[aria-expanded="true"] .skills-list-mark { color: var(--color-brown-red); }
+.skills-list-row[aria-expanded="true"] .skills-list-mark::before { transform: rotate(180deg); }
+.skills-list-row[aria-expanded="true"] .skills-list-mark::after { transform: rotate(180deg); }
+
+/* Answers the finger at once; the panel is still on its way */
+.skills-list-row:active .skills-list-mark { color: var(--color-brown-red); }
+
+.skills-list-row:focus-visible {
+  outline: 2px solid var(--color-alabaster-grey);
+  outline-offset: -2px;
+}
+
+/* ── Description, under its name ── */
+.skills-list-panel {
+  display: grid;
+  grid-template-rows: 0fr;
+  visibility: hidden;
+  /* Shut a little quicker than it opens, and hidden only once shut */
+  transition: grid-template-rows 0.32s var(--ease-out-cubic), visibility 0s 0.32s;
+}
+
+.skills-list-row[aria-expanded="true"] + .skills-list-panel {
+  grid-template-rows: 1fr;
+  visibility: visible;
+  transition: grid-template-rows 0.5s var(--ease-out-quint), visibility 0s;
+}
+
+.skills-list-panel-clip {
+  min-height: 0;
+  overflow: hidden;
+}
+
+.skills-list-desc {
+  margin: 0;
+  padding: 0 var(--space-md) var(--space-sm) calc(1.375rem + var(--space-sm));
+  font-size: var(--text-body);
+  line-height: 1.5;
+  color: var(--text-secondary);
+}
+
+/* Shut, and at once, while skills-list.js measures */
+.skills-list.is-measuring .skills-list-panel {
+  grid-template-rows: 0fr !important;
+  transition: none !important;
+}
+
+/* ── Arrival: each rule draws across, its row coming up from under it ── */
+.skills-list-area:not(.is-shown) .skills-list-item::before { transform: scaleX(0); }
+.skills-list-area:not(.is-shown) .skills-list-item { clip-path: inset(0 0 100% 0); }
+.skills-list-area:not(.is-shown) .skills-list-head { clip-path: inset(0 100% 0 0); }
+
+.skills-list-head {
+  clip-path: inset(0);
+  transition: clip-path 0.8s var(--ease-out-quart);
+}
+
+.skills-list-item {
+  clip-path: inset(0);
+  transition: clip-path 0.55s var(--ease-out-cubic) calc(var(--i, 0) * 60ms + 160ms);
+}
+
+.skills-list-item::before {
+  transition: transform 0.9s var(--ease-out-expo) calc(var(--i, 0) * 60ms + 160ms);
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .skills-list :is(.skills-list-head, .skills-list-item, .skills-list-panel),
+  .skills-list-item::before,
+  .skills-list-mark::before,
+  .skills-list-mark::after,
+  .skills-list-row[aria-expanded="true"] + .skills-list-panel {
+    transition: none;
+  }
+}

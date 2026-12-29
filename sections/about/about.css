@@ -2045,11 +2045,11 @@ button.viewfinder-status:focus-visible {
   display: none;
 }
 
-/* ── Scenes: a third of a screen between them, not a whole one ── */
-/* Scrolled freely, a full screen of black between paragraphs reads as the page
-   having ended; a third keeps one scene in focus at a time and the next in reach */
+/* ── Scenes: a sixth of a screen between them, not a whole one ── */
+/* Scrolled freely, a wide gap of black between paragraphs reads as the page having
+   ended; this one keeps them one story, each still with a beat of its own */
 :root[data-layout="mobile"] .scenes-container {
-  --scene-gap: 30svh;
+  --scene-gap: 15svh;
   /* Room for the viewfinder's REC between the header's rule and the first scene */
   padding-top: var(--space-lg);
   padding-bottom: var(--space-lg);
@@ -2126,6 +2126,11 @@ button.viewfinder-status:focus-visible {
   letter-spacing: 0;
 }
 
+/* The dates a step up from the role beside them */
+:root[data-layout="mobile"] :is(.edl-row-toggle, .edl-row-static, .edl-expand-header-cells) > .col-time {
+  font-size: var(--text-small);
+}
+
 :root[data-layout="mobile"] :is(.edl-row-toggle, .edl-row-static, .edl-expand-header-cells) > .col-org { grid-area: org; }
 :root[data-layout="mobile"] :is(.edl-row-toggle, .edl-row-static, .edl-expand-header-cells) > .col-time { grid-area: time; }
 :root[data-layout="mobile"] :is(.edl-row-toggle, .edl-row-static, .edl-expand-header-cells) > .col-role { grid-area: role; }
@@ -2175,62 +2180,15 @@ button.viewfinder-status:focus-visible {
   height: calc(9rem + var(--works-caption));
 }
 
-/* ── Skills: the graph over its inspector. A vertical swipe across the graph
-   scrolls the page; only a node (touch-action: none) takes the finger ── */
-:root[data-layout="mobile"] .skills-graph-stage {
-  flex: none;
-  grid-template-columns: minmax(0, 1fr);
-  /* What's left of the screen once the header, the inspector's longest entry and the
-     Directory bar have had theirs, so a tapped skill's description is on screen
-     with the graph and not under the bar */
-  grid-template-rows: clamp(300px, 100svh - 26.5rem, 118vw) auto;
-  gap: var(--space-sm-md);
-}
-
-/* "HUBS 03 · SKILLS 17…" is in the inspector too, and beside the title it wrapped both */
-:root[data-layout="mobile"] .skills-count {
-  display: none;
-}
-
-:root[data-layout="mobile"] .skills-insp-body {
-  padding-top: var(--space-sm);
-  /* Room for the longest entry, so tapping a skill never moves the page under it */
-  min-height: 19rem;
-}
-
-/* The tapped skill and its links are named in the inspector here; on the graph, a
-   phone's width set the names over each other's discs */
-:root[data-layout="mobile"] .skills-node:not(.skills-node--hub) .skills-node-label {
-  opacity: 0;
-}
-
-:root[data-layout="mobile"] .skills-graph {
-  touch-action: pan-y;
-}
-
-:root[data-layout="mobile"] .skills-insp-name {
-  font-size: clamp(1.6rem, 7vw, 2.5rem);
-}
-
-:root[data-layout="mobile"] .skills-insp-desc {
-  max-width: none;
-  font-size: var(--text-body);
-}
-
-/* Clear of the inspector, whose height changes with the skill */
+/* ── Skills: a list in place of the graph (skills-list.css) ── */
 :root[data-layout="mobile"] .skills-ethos {
   margin-top: 0;
-  padding-top: var(--space-md);
+  padding-top: var(--space-lg);
 }
 
 :root[data-layout="mobile"] .skills-ethos-text {
   font-size: clamp(1.35rem, 6vw, 1.9rem);
   line-height: 1.3;
-}
-
-:root[data-layout="mobile"] .skills-chip {
-  min-height: 36px;
-  align-items: center;
 }
 
 /* ── The end: the thank-you sized to a phone, links in their one row but
@@ -2285,8 +2243,7 @@ button.viewfinder-status:focus-visible {
 }
 
 /* Landscape (a phone on its side, a tablet): the slate goes back to photo
-   beside words, the photo held to the screen's height, and the skills graph
-   takes the width beside its inspector */
+   beside words, the photo held to the screen's height */
 @media (orientation: landscape) {
   :root[data-layout="mobile"] .slate-grid {
     flex-direction: row;
@@ -2308,11 +2265,6 @@ button.viewfinder-status:focus-visible {
 
   :root[data-layout="mobile"] .slate-headline {
     font-size: clamp(1.5rem, 6.1cqi, 3rem);
-  }
-
-  :root[data-layout="mobile"] .skills-graph-stage {
-    grid-template-columns: minmax(0, 1fr) minmax(220px, 34%);
-    grid-template-rows: max(78svh, 300px);
   }
 
   /* The end on one short screen: the thank-you on a line, clear of the nav */

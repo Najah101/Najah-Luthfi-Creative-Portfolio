@@ -16,10 +16,12 @@ const FRAME_PAD = isMobileLayout() ? 10 : 28;
 
 // Mobile scrolls freely, so the page rests anywhere, not only on a stop: there the
 // frame rides the page with its shot, and crosses to the next one within this share
-// of a screen, as the gap between the two passes the middle. Moving evenly from stop
+// of a screen, as the gap between the two passes the middle; a shorter gap (the
+// scenes') gets a quicker crossing, down to the least share that still reads as a move. Moving evenly from stop
 // to stop, as the desktop's does, left it (and REC) lying across the text mid-way.
 const FREE = isMobileLayout();
 const FREE_CROSSING = 0.3;
+const FREE_CROSSING_MIN = 0.12;
 
 // Width and height are layout, so only write when the frame has really moved:
 // on a settled stop the lerps converge and the ticker stops touching the DOM.
@@ -176,10 +178,12 @@ export function createViewfinder({ app, section, backdrop, reduceMotion, getScro
       let from = 0;
       for (let i = 1; i < shots.length; i++) {
         if (targets[i] === targets[i - 1]) continue; // frameless: stays with the last one
-        const gapMiddle = (targets[i - 1].y + targets[i - 1].h + targets[i].y) / 2;
-        const at = Math.max(from, gapMiddle - H * (0.5 + FREE_CROSSING / 2) - stops[0]);
-        frameTl.to(frameState, { ...targets[i], duration: H * FREE_CROSSING, ease: 'sine.inOut' }, at);
-        from = at + H * FREE_CROSSING;
+        const gapTop = targets[i - 1].y + targets[i - 1].h;
+        const crossing = gsap.utils.clamp(H * FREE_CROSSING_MIN, H * FREE_CROSSING, targets[i].y - gapTop);
+        const gapMiddle = (gapTop + targets[i].y) / 2;
+        const at = Math.max(from, gapMiddle - H * 0.5 - crossing / 2 - stops[0]);
+        frameTl.to(frameState, { ...targets[i], duration: crossing, ease: 'sine.inOut' }, at);
+        from = at + crossing;
       }
       frameTl.to({}, { duration: Math.max(1, total - frameTl.duration()) });
     } else {

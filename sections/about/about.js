@@ -3,6 +3,7 @@ import { ScrollTrigger } from 'gsap/ScrollTrigger';
 import { SplitText } from 'gsap/SplitText';
 import { skills, skillAreas } from '../../shared/content/about.js';
 import { createSkillsGraph } from './skills-graph.js';
+import { initSkillsList } from './skills-list.js';
 import { createLiquidLogo } from './liquid-logo.js';
 import { initExperienceLog } from './experience-log.js';
 import { initSlateWipe, wipeProgressAtRightEdge } from './slate-wipe.js';
@@ -51,8 +52,10 @@ export function initAbout(lenis) {
   // Experience: EDL rows, split-wipe expand panel, hover photo (Revision 4)
   const experienceLog = initExperienceLog(section, { reduceMotion });
 
-  // Skills Knowledge Graph (Revision 7): built here, grown in further down
-  const skillsGraph = skillsStage
+  // Skills Knowledge Graph (Revision 7): built here, grown in further down.
+  // The mobile layout has a list in its place, which needs nothing more from here
+  if (skillsStage && isMobileLayout()) initSkillsList(skillsStage, { skills, areas: skillAreas });
+  const skillsGraph = skillsStage && !isMobileLayout()
     ? createSkillsGraph(skillsStage, { skills, areas: skillAreas, reduceMotion })
     : null;
   const skillsCount = section.querySelector('.skills-count');
@@ -159,9 +162,13 @@ export function initAbout(lenis) {
     // Show the frame once the wipe has covered the middle of the screen, not while
     // the contact runway still fills most of it
     frameActiveY = aboutTop - H * 0.35;
-    // A frameless last shot (the end) hides the frame halfway through the step onto it
+    // The end starts halfway through the step onto it, the paper half up the screen.
+    // On the mobile layout the part before it can run past a screen (the skills list),
+    // so it's counted back from the end's stop there, not from the middle of the two
     const last = stops.length - 1;
-    frameEndY = shots[shots.length - 1].frame ? Infinity : (stops[last - 1] + stops[last]) / 2;
+    const endY = Math.max((stops[last - 1] + stops[last]) / 2, stops[last] - H / 2);
+    // A frameless last shot (the end) hides the frame there
+    frameEndY = shots[shots.length - 1].frame ? Infinity : endY;
 
     viewfinder.build({ stops, rects, shots, activeY: frameActiveY, endY: frameEndY });
 
@@ -177,8 +184,7 @@ export function initAbout(lenis) {
           { id: 'about-wipe', y: aboutTop - H + wipeProgressAtRightEdge(0.5) * H },
           { id: 'about', y: stops[1] },
           ...shots.map((shot, i) => ({ id: shot.mark, y: stops[i + 1] })),
-          // The end starts halfway through the step onto it: the paper is half up
-          { id: 'end', y: (stops[stops.length - 2] + stops[stops.length - 1]) / 2 }
+          { id: 'end', y: endY }
         ]
       }
     }));

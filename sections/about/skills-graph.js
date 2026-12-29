@@ -3,11 +3,11 @@
 // related skills (Skill.links). Hovering lights a node and its neighbours and darkens
 // the rest; the inspector beside the graph shows what Najah does with that skill.
 // Positions come from a small hand-rolled force sim stepped on gsap.ticker; DOM nodes
-// and SVG lines only (no Canvas, no library). Prototype: prototypes/skills/graph.html.
+// and SVG lines only (no Canvas, no library). Desktop only: the mobile layout has a
+// list instead (skills-list.js). Prototype: prototypes/skills/graph.html.
 import gsap from 'gsap';
 import { escapeHTML } from './escape-html.js';
 import { perfTier } from '../../shared/perf/perf-tier.js';
-import { isMobileLayout } from '../../shared/layout/layout-mode.js';
 
 // Tuned by Najah in the prototype's live settings (2026-09-27)
 const SIM = {
@@ -28,11 +28,8 @@ const NODE_RADIUS = 18;
 // Area anchors as fractions of the field: software high right, AI upper left, craft low
 const ANCHORS = { ai: [0.2, 0.28], core: [0.919, 0.093], craft: [0.403, 0.891] };
 const SVGNS = 'http://www.w3.org/2000/svg';
-// The inspector before anything is picked: how to use the graph, in the words
-// of the hand that's holding it (a phone has no hover, no Tab)
-const EMPTY = isMobileLayout()
-  ? { title: 'Tap a node', body: 'Three areas, one practice. Lines show which skills feed each other. Tap a node to pin it, drag one to rearrange.' }
-  : { title: 'Hover a node', body: 'Three areas, one practice. Lines show which skills feed each other. Click a node to pin it, drag to rearrange.' };
+// The inspector before anything is picked: how to use the graph
+const EMPTY = { title: 'Hover a node', body: 'Three areas, one practice. Lines show which skills feed each other. Click a node to pin it, drag to rearrange.' };
 const pad2 = (n) => String(n).padStart(2, '0');
 const f1 = (v) => v.toFixed(1);
 
@@ -346,7 +343,7 @@ export function createSkillsGraph(stage, { skills, areas, reduceMotion }) {
     const n = id && byId[id];
     inspArea.textContent = !n ? 'INSPECT // —' : `${n.kind === 'hub' ? 'AREA' : 'INSPECT'} // ${areaById[n.group].name.toUpperCase()}`;
     const locked = !!id && id === lockedId;
-    inspState.textContent = locked ? (isMobileLayout() ? 'Pinned' : 'Locked · Esc') : id ? 'Preview' : '';
+    inspState.textContent = locked ? 'Locked · Esc' : id ? 'Preview' : '';
     inspState.classList.toggle('is-locked', locked);
     if (id === shownId) return;
     shownId = id;
