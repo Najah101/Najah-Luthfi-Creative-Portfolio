@@ -16,13 +16,20 @@
 // is what shows.
 //
 // Najah renders the logo on black; `npm run media:logo` turns the black into alpha
-// (VP9 WebMs and WebP posters). Safari can't decode VP9 alpha, and every iOS browser is
-// Safari underneath. It used to get an MP4 on black with an SVG filter keying the black
-// out live, but on Najah's phone that hid the portrait in Safari and the logo in Vivaldi
-// (2026-12-29), so Safari and phones get the finished logo as a still, with its alpha
-// in the picture and nothing live to fail.
+// (WebP posters, and the video twice). Desktop Chromium and Firefox play a VP9 WebM with
+// its own alpha. Safari can't, and every iOS browser is Safari underneath, so Safari and
+// phones get the same frames as colour over alpha, put together on a canvas
+// (stacked-video.js): there the two canvases stand where the two videos would.
+// Never an SVG filter on a live video again: one keyed the black out here until
+// 2026-12-29, when Najah's phone lost the portrait in Safari and the logo in Vivaldi.
+// If the video can't load, draw or play (Low Power Mode refuses it), and under reduced
+// motion there, the finished logo stands as a still.
 import { mediaUrl } from '../../shared/media/media-url.js';
 import { isMobileLayout } from '../../shared/layout/layout-mode.js';
+import { createStackedVideo } from './stacked-video.js';
+// With the site, not on R2: WebGL can only read a same-origin video (GEMINI.md, Stack)
+import stackedIntro from '../../resources/logo/liquid-logo-intro-stacked.mp4';
+import stackedLoop from '../../resources/logo/liquid-logo-stacked.mp4';
 
 const playsAlphaWebm = () => !isMobileLayout()
   && navigator.vendor !== 'Apple Computer, Inc.'
@@ -36,49 +43,88 @@ export function createLiquidLogo({ reduceMotion = false } = {}) {
   // slate and covers it, so while both are on screen the later one hosts the videos
   const frames = [];
   const onScreen = new Set();
-  let intro = null;
+  let intro = null; // the two <video>s that play
   let loop = null;
+  let layers = []; // what's painted for them, [loop, intro]: themselves, or their canvases
+  let stillSrc = '';
+  let loopReady = false; // it has a frame to show, so it can take the intro's place
   let paused = false; // About's pause control: hold the current frame
-  let still = !playsAlphaWebm();
+  const stacked = !playsAlphaWebm();
+  let still = stacked && reduceMotion;
 
   function paint() {
-    const shown = phase === 'loop' ? 'loop' : 'intro';
+    const shown = phase === 'loop' && (loopReady || still) ? 'loop' : 'intro';
     frames.forEach((frame) => { frame.dataset.logoPhase = shown; });
   }
 
-  // Poster and src are set here, not in the markup, so a browser that gets the still
-  // fetches neither video. With preload="none" a src downloads nothing until needed.
-  function applySource() {
+  // Poster and src are set here, not in the markup, so a browser fetches only the pair
+  // it will show. With preload="none" a src downloads nothing until needed.
+  function useAlphaVideos() {
     [intro, loop].forEach((video) => {
       video.setAttribute('poster', video.dataset.poster);
       video.setAttribute('src', mediaUrl(video.dataset.mediaKey));
     });
+    layers = [loop, intro];
+    loopReady = true; // its poster is that frame
   }
 
-  // The loop's first frame, in place of the videos
+  // The markup's videos give their place to two canvases. The videos behind those stay
+  // out of the frames, unseen behind the page: only the canvases move between copies.
+  function useStackedVideos(frame) {
+    const introLayer = createStackedVideo({
+      src: stackedIntro, poster: intro.dataset.poster, className: intro.className,
+      onWrong: fallBackToStill,
+    });
+    const loopLayer = introLayer && createStackedVideo({
+      src: stackedLoop, poster: loop.dataset.poster, className: loop.className, loop: true,
+      onWrong: fallBackToStill,
+      onFirstFrame: () => { loopReady = true; paint(); },
+    });
+    if (!loopLayer) {
+      still = true;
+      return;
+    }
+    intro = introLayer.video;
+    loop = loopLayer.video;
+    layers = [loopLayer.canvas, introLayer.canvas];
+    frame.replaceChildren(...layers);
+    document.body.append(intro, loop);
+  }
+
   function placeStill(frame) {
     const img = document.createElement('img');
     img.className = 'about-logo';
     img.alt = ''; // the frame carries the label
-    img.src = loop.dataset.poster;
+    img.src = stillSrc;
     frame.replaceChildren(img);
+  }
+
+  function fallBackToStill() {
+    if (still) return;
+    still = true;
+    [intro, loop].forEach((video) => video.pause());
+    frames.forEach(placeStill);
+    paint();
   }
 
   function update() {
     if (still) return;
     const host = frames.findLast((frame) => onScreen.has(frame));
-    if (host && intro.parentNode !== host) host.append(loop, intro);
+    if (host && layers[0].parentNode !== host) host.append(...layers);
     const playing = host && !reduceMotion && !paused && phase !== 'waiting'
       ? (phase === 'loop' ? loop : intro)
       : null;
     [intro, loop].forEach((video) => {
-      if (video === playing) video.play().catch(() => {});
+      // A pause() during loading rejects too (AbortError); only a refusal matters
+      if (video === playing) video.play().catch((e) => { if (stacked && e.name === 'NotAllowedError') fallBackToStill(); });
       else video.pause();
     });
   }
 
   // Ended holds the intro's last frame, which the loop's poster and first frame
-  // repeat exactly, so the loop can take over before it has decoded anything
+  // repeat exactly, so the loop can take over before it has decoded anything. On a
+  // canvas the intro's last frame holds until the loop has drawn one (loopReady): the
+  // poster there is a CSS background, which may not be decoded yet.
   function onIntroEnded() {
     if (phase !== 'intro') return;
     phase = 'loop';
@@ -91,19 +137,16 @@ export function createLiquidLogo({ reduceMotion = false } = {}) {
     add(frame) {
       frames.push(frame);
       if (intro) {
-        frame.querySelectorAll('video').forEach((video) => video.remove());
+        frame.replaceChildren();
       } else {
         intro = frame.querySelector('.about-logo-intro');
         loop = frame.querySelector('.about-logo-loop');
+        stillSrc = loop.dataset.poster;
+        if (stacked && !still) useStackedVideos(frame);
+        else if (!stacked) useAlphaVideos();
         if (!still) {
-          applySource();
           intro.addEventListener('ended', onIntroEnded);
-          // A WebM that won't load leaves the still rather than a hole
-          [intro, loop].forEach((video) => video.addEventListener('error', () => {
-            if (still) return;
-            still = true;
-            frames.forEach(placeStill);
-          }));
+          [intro, loop].forEach((video) => video.addEventListener('error', fallBackToStill));
         }
       }
       if (still) placeStill(frame);

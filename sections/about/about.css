@@ -518,8 +518,8 @@ button.viewfinder-status:hover .viewfinder-rec-text {
 }
 
 /* Intro and loop are stacked; only the one data-logo-phase names is painted, since
-   both are see-through and the other would show through. On phones and in Safari the
-   frame holds one still image instead (liquid-logo.js). */
+   both are see-through and the other would show through. On phones and in Safari
+   they are canvases, or one still image (liquid-logo.js). */
 .about-logo {
   position: absolute;
   inset: 0;
@@ -531,6 +531,19 @@ button.viewfinder-status:hover .viewfinder-rec-text {
 .about-logo-frame[data-logo-phase="intro"] .about-logo-loop,
 .about-logo-frame[data-logo-phase="loop"] .about-logo-intro {
   visibility: hidden;
+}
+
+/* The videos behind those canvases: laid out whole, or WebKit hands the canvas only the
+   part it can see (stacked-video.js), but never visible */
+.about-logo-source {
+  position: fixed;
+  top: 0;
+  left: 0;
+  z-index: -1;
+  max-width: 100vw;
+  height: auto;
+  opacity: 0;
+  pointer-events: none;
 }
 
 /* The flash: slate-photo.js snaps it on and lets it decay. Alabaster burns the frame out

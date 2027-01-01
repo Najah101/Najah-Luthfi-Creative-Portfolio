@@ -25,6 +25,9 @@ dist-ssr
 *.mp4
 # The hero intro ships with the site (same origin, so WebGL can read its frames): npm run media:intro
 !/resources/intro/intro-stacked-alpha.mp4
+# So does the liquid logo for phones and Safari, for the same reason: npm run media:logo
+!/resources/logo/liquid-logo-stacked.mp4
+!/resources/logo/liquid-logo-intro-stacked.mp4
 # After Effects / ProRes masters (the site serves H.264 encodes from R2)
 *.mov
 

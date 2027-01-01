@@ -103,8 +103,8 @@ function writePoster(id, { source, at, image }) {
 
 // About's liquid logo, rendered by Najah on black, with the black turned into alpha
 // in the file (PLAN.md 10.8a): the page's old live SVG key, baked in, so browsers that
-// play VP9 alpha draw the video as is. Safari can't, and shows the poster as a still
-// (sections/about/liquid-logo.js). Alpha is that key's formula (2.4 R + 1.6 G + 0.6 B on the
+// play VP9 alpha draw the video as is. Safari can't: for it and for phones
+// the same frames go out as colour over alpha (STACKED_LOGO). Alpha is that key's formula (2.4 R + 1.6 G + 0.6 B on the
 // sRGB values, clamped), colour left as is (straight alpha, which is what VP9 alpha
 // and the key both give), so it composites the same: checked in Chrome over a
 // dark and a lit backdrop (2026-11-03; numbers below).
@@ -113,14 +113,28 @@ const LIQUID_LOGO = [
   { master: 'resources/NL Liquid Logo Intro.mov', key: 'liquid-logo-intro', frames: 31 },
   { master: 'resources/NL Liquid Logo Loop.mov', key: 'liquid-logo', frames: 119 },
 ];
+const ALPHA_FROM_LUMA = "geq=r='r(X,Y)':g='g(X,Y)':b='b(X,Y)':a='clip(2.4*r(X,Y)+1.6*g(X,Y)+0.6*b(X,Y),0,255)'";
 const LUMA_KEY = [
   'scale=in_color_matrix=bt709:in_range=tv:out_range=pc', 'format=gbrap',
-  "geq=r='r(X,Y)':g='g(X,Y)':b='b(X,Y)':a='clip(2.4*r(X,Y)+1.6*g(X,Y)+0.6*b(X,Y),0,255)'",
+  ALPHA_FROM_LUMA,
   'scale=out_color_matrix=bt709:out_range=tv', 'format=yuva420p',
 ].join(',');
 
+// Colour in the top 720 rows, alpha as grey from row 736: the 16-row gap keeps the two
+// halves in separate H.264 blocks. sections/about/stacked-video.js puts them together
+// and must match these numbers. Committed with the site, as the hero intro is and for
+// the same reason (WebGL needs a same-origin video; Najah, 2027-01-01): 181 KB the pair.
+const STACKED_LOGO_DIR = 'resources/logo';
+const STACKED_LOGO = [
+  `[0:v]scale=960:720:flags=lanczos:in_color_matrix=bt709:in_range=tv:out_range=pc,format=gbrap,${ALPHA_FROM_LUMA},split[colour][key]`,
+  '[colour]format=gbrp,format=rgb24,pad=960:1456:0:0:black[colourpad]',
+  '[key]alphaextract,format=gray,format=rgb24[mask]',
+  '[colourpad][mask]overlay=0:736,scale=out_color_matrix=bt709:out_range=tv,format=yuv420p[v]',
+].join(';');
+
 function encodeLiquidLogo() {
   mkdirSync(VIDEO_DIR, { recursive: true });
+  mkdirSync(STACKED_LOGO_DIR, { recursive: true });
   for (const { master, key, frames } of LIQUID_LOGO) {
     if (!existsSync(master)) fail(`Master not found: ${master}`);
     const video = path.join(VIDEO_DIR, `${key}.webm`);
@@ -143,9 +157,18 @@ function encodeLiquidLogo() {
       '-y', '-hide_banner', '-loglevel', 'warning', '-i', master, '-frames:v', '1',
       '-vf', LUMA_KEY, '-c:v', 'libwebp', '-quality', '80', poster,
     ]);
-    console.log(`  ${megabytes(video)}, poster ${megabytes(poster)}`);
+    const stacked = path.join(STACKED_LOGO_DIR, `${key}-stacked.mp4`);
+    console.log(`→ ${stacked}`);
+    run('ffmpeg', [
+      '-y', '-hide_banner', '-loglevel', 'warning', '-i', master, '-frames:v', String(frames),
+      '-filter_complex', STACKED_LOGO, '-map', '[v]', '-an',
+      '-c:v', 'libx264', '-preset', 'slow', '-crf', '22', '-profile:v', 'high', '-movflags', '+faststart',
+      '-colorspace', 'bt709', '-color_primaries', 'bt709', '-color_trc', 'bt709', '-color_range', 'tv',
+      stacked,
+    ]);
+    console.log(`  ${megabytes(video)}, poster ${megabytes(poster)}, stacked ${megabytes(stacked)}`);
   }
-  console.log('\nThen: npm run media:upload -- --pending (and commit the posters)\n');
+  console.log('\nThen: npm run media:upload -- --pending (and commit the posters and the stacked MP4s)\n');
 }
 
 // The hero's opening intro (sections/hero/hero-intro.js), rendered by Najah as
